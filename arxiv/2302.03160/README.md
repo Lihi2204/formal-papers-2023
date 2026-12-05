@@ -45,7 +45,7 @@ in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
   (with counterexamples for the unnormalized `\Psi` of `def:AveragingOperator`; see
   `## Formalization Notes`), and worked examples `ex:ex_a` through `ex:ex_d`.
 
-All declarations live inside `namespace Papers.«arxiv-2302.03160»` and are stated on canonical
+All declarations live inside `namespace Papers.arxiv_2302_03160` and are stated on canonical
 `Mathlib` and `PaperLib` carriers (`Matrix`, `PiTensorProduct`, `Matrix.colMajorEquiv`,
 `Matrix.modeKronOp`, `Matrix.upperJordanBlock`, `Matrix.jordanNormalMatrix`, `Matrix.IsSimilar`).
 
@@ -71,28 +71,28 @@ All declarations live inside `namespace Papers.«arxiv-2302.03160»` and are sta
    two matrices `T_1, T_2` can satisfy `\rho_F(T_1) = \rho_F(T_2)` while
    `\rho_{F \circ \sigma}(T_1) \neq \rho_{F \circ \sigma}(T_2)`. Well-definedness holds under the
    sharp fiber-compatibility condition `F(\overline{i}) = F(\overline{j}) \implies F(\sigma(\overline{i})) = F(\sigma(\overline{j}))`
-   (`Papers.«arxiv-2302.03160».IsSubPermCompatible`, automatic when `F` is injective).
-   Counterexample: `Papers.«arxiv-2302.03160».erratum_permOp_not_wellDefined_witness`; non-injective
-   compatible witness: `Papers.«arxiv-2302.03160».isSubPermCompatible_witness`; repaired operator and
-   laws: `Papers.«arxiv-2302.03160».permOp`, `Papers.«arxiv-2302.03160».permOp_comp`,
-   `Papers.«arxiv-2302.03160».permOp_inv`, `Papers.«arxiv-2302.03160».permOpLinearEquiv`.
+   (`Papers.arxiv_2302_03160.IsSubPermCompatible`, automatic when `F` is injective).
+   Counterexample: `Papers.arxiv_2302_03160.erratum_permOp_not_wellDefined_witness`; non-injective
+   compatible witness: `Papers.arxiv_2302_03160.isSubPermCompatible_witness`; repaired operator and
+   laws: `Papers.arxiv_2302_03160.permOp`, `Papers.arxiv_2302_03160.permOp_comp`,
+   `Papers.arxiv_2302_03160.permOp_inv`, `Papers.arxiv_2302_03160.permOpLinearEquiv`.
 
 2. **Dimension order in transpose identity and mode permutations (`main.tex:505-510,532-541`, `arXiv:2302.03160v1`, Section 4, Corollary 4.3(a) and Proposition 4.5(a))**:
    - Corollary 4.3(a) prints `(\rho_{n_1,\ldots,n_l}(T))^{\mathrm{t}} = \rho_{n_l,\ldots,n_1}(\star T)`,
      reversing `(n_1,\ldots,n_l)`, whereas transposition swaps `(I, J) \mapsto (J, I)` using the
      same mixed-radix weights `(1, n_1, n_1 n_2, \ldots)`, giving
      `(\rho_{n_1,\ldots,n_l}(T))^{\mathrm{t}} = \rho_{n_1,\ldots,n_l}(\star T)`.
-     Counterexample: `Papers.«arxiv-2302.03160».erratum_transpose_tensorProductMap_reverse_false`;
-     repaired theorem: `Papers.«arxiv-2302.03160».transpose_tensorProductMap`.
+     Counterexample: `Papers.arxiv_2302_03160.erratum_transpose_tensorProductMap_reverse_false`;
+     repaired theorem: `Papers.arxiv_2302_03160.transpose_tensorProductMap`.
    - Proposition 4.5(a) invokes Definition 2.3 on `\mathbb{A} = \prod_{s=1}^l \{0,\ldots,n_s-1\}`
      with `R_\sigma(\rho_{n_1,\ldots,n_l}(B_1 \otimes \cdots \otimes B_l)) = \rho_{n_{\sigma(1)},\ldots,n_{\sigma(l)}}(B_{\sigma(1)} \otimes \cdots \otimes B_{\sigma(l)})`.
      As an instance of Definition 2.3 (`\sigma(\mathbb{A}) \subset \mathbb{A}`), this requires
      `n_{\sigma(s)} = n_s`; for distinct dimensions, `F_{\mathrm{TP}} \circ \sigma` does not agree
      with the mixed-radix map for `(n_{\sigma(1)},\ldots,n_{\sigma(l)})`.
-     Counterexample: `Papers.«arxiv-2302.03160».erratum_permTensorProductMap_unequalDims_false`;
-     repaired declarations: `Papers.«arxiv-2302.03160».permTensorProductMap_tprod`,
-     `Papers.«arxiv-2302.03160».isSimilar_permTensorProductMap_of_dim_eq`, and
-     `Papers.«arxiv-2302.03160».permTensorProductMap_eq_permOp_of_dim_eq`.
+     Counterexample: `Papers.arxiv_2302_03160.erratum_permTensorProductMap_unequalDims_false`;
+     repaired declarations: `Papers.arxiv_2302_03160.permTensorProductMap_tprod`,
+     `Papers.arxiv_2302_03160.isSimilar_permTensorProductMap_of_dim_eq`, and
+     `Papers.arxiv_2302_03160.permTensorProductMap_eq_permOp_of_dim_eq`.
 
 3. **Eigenvalue in Parts (2) and (3) of the Jordan classification theorem (`main.tex:622-637`, `arXiv:2302.03160v1`, Section 4)**:
    In Parts (2) and (3), the source prints `\bigoplus_{k=1}^p J_q(a)` (for `a \neq 0`, `b = 0`) and
@@ -100,10 +100,10 @@ All declarations live inside `namespace Papers.«arxiv-2302.03160»` and are sta
    algebra homomorphism sending `A \otimes B` to `B \otimes_K A`, `\rho_{p,q}(J_p(a) \otimes J_q(0))`
    and `\rho_{p,q}(J_p(0) \otimes J_q(b))` are nilpotent, so their Jordan blocks have eigenvalue `0`
    rather than `a` or `b`.
-   Counterexamples: `Papers.«arxiv-2302.03160».erratum_jordan_right_zero_eig_false`,
-   `Papers.«arxiv-2302.03160».erratum_jordan_left_zero_eig_false`; repaired theorems:
-   `Papers.«arxiv-2302.03160».isSimilar_tensorProductMap_jordan_right_zero`,
-   `Papers.«arxiv-2302.03160».isSimilar_tensorProductMap_jordan_left_zero`.
+   Counterexamples: `Papers.arxiv_2302_03160.erratum_jordan_right_zero_eig_false`,
+   `Papers.arxiv_2302_03160.erratum_jordan_left_zero_eig_false`; repaired theorems:
+   `Papers.arxiv_2302_03160.isSimilar_tensorProductMap_jordan_right_zero`,
+   `Papers.arxiv_2302_03160.isSimilar_tensorProductMap_jordan_left_zero`.
 
 4. **Fiber normalization in the averaging operator `\Psi` (`main.tex:700-717`, `arXiv:2302.03160v1`, Section 5, Definition 5.4 and Theorem)**:
    For `\Psi(T) := \mathrm{Id} \ast (T \ast \mathrm{Id})`, we have
@@ -114,13 +114,13 @@ All declarations live inside `namespace Papers.«arxiv-2302.03160»` and are sta
    characteristic-zero field, dividing by `|F^{-1}(F(\overline{i}))| \cdot |F^{-1}(F(\overline{j}))|`
    yields `\widetilde{\Psi}` (`normalizedAveragingOp` and `normalizedAveragingOpInf`) satisfying
    `\rho_F(\widetilde{\Psi}(T)) = \rho_F(T)` with `\rho_F` injective on `\mathrm{range}(\widetilde{\Psi})`.
-   Counterexamples: `Papers.«arxiv-2302.03160».erratum_averagingOp_stretchingMap_ne_witness`,
-   `Papers.«arxiv-2302.03160».erratum_averagingOp_range_card_lt_witness`; repaired declarations:
-   `Papers.«arxiv-2302.03160».stretchingMap_averagingOp`,
-   `Papers.«arxiv-2302.03160».normalizedAveragingOp`,
-   `Papers.«arxiv-2302.03160».stretchingMap_normalizedAveragingOp`,
-   `Papers.«arxiv-2302.03160».stretchingMap_injOn_range_normalizedAveragingOp`,
-   `Papers.«arxiv-2302.03160».normalizedAveragingOpInf`,
-   `Papers.«arxiv-2302.03160».stretchingMapInf_normalizedAveragingOpInf`,
-   `Papers.«arxiv-2302.03160».stretchingMapInf_injOn_range_normalizedAveragingOpInf`,
-   `Papers.«arxiv-2302.03160».stretchingMapInf_eq_universalTensorMap`.
+   Counterexamples: `Papers.arxiv_2302_03160.erratum_averagingOp_stretchingMap_ne_witness`,
+   `Papers.arxiv_2302_03160.erratum_averagingOp_range_card_lt_witness`; repaired declarations:
+   `Papers.arxiv_2302_03160.stretchingMap_averagingOp`,
+   `Papers.arxiv_2302_03160.normalizedAveragingOp`,
+   `Papers.arxiv_2302_03160.stretchingMap_normalizedAveragingOp`,
+   `Papers.arxiv_2302_03160.stretchingMap_injOn_range_normalizedAveragingOp`,
+   `Papers.arxiv_2302_03160.normalizedAveragingOpInf`,
+   `Papers.arxiv_2302_03160.stretchingMapInf_normalizedAveragingOpInf`,
+   `Papers.arxiv_2302_03160.stretchingMapInf_injOn_range_normalizedAveragingOpInf`,
+   `Papers.arxiv_2302_03160.stretchingMapInf_eq_universalTensorMap`.

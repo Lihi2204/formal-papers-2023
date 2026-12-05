@@ -6,7 +6,7 @@ This directory contains a complete Lean 4 formalization of the mathematical defi
 - **Authors**: Luca Avena, Rajat Subhra Hazra, Nandan Malhotra
 - **Source**: `arXiv:2312.02805v1` (`2023-12-05`)
 
-All declarations are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no extra axioms, and no external conjecture assumptions, inside `namespace Papers.«arxiv-2312.02805»` and exported by [`Papers/arxiv-2312.02805.lean`](Papers/arxiv_2312_02805/).
+All declarations are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no extra axioms, and no external conjecture assumptions, inside `namespace Papers.arxiv_2312_02805` and exported by [`Papers/arxiv-2312.02805.lean`](Papers/arxiv_2312_02805/).
 
 ## Source & Attribution
 
@@ -61,7 +61,7 @@ All declarations are verified **under standard Lean axioms** (`propext`, `Classi
 
 ## Formalization Notes
 
-Literal statement discrepancies identified during the Lean 4 formalization of `arXiv:2312.02805v1` (`main.tex`), together with compiling Lean counterexamples under the paper's stated assumptions and the corresponding repaired formulations proved in `Papers.«arxiv-2312.02805»`:
+Literal statement discrepancies identified during the Lean 4 formalization of `arXiv:2312.02805v1` (`main.tex`), together with compiling Lean counterexamples under the paper's stated assumptions and the corresponding repaired formulations proved in `Papers.arxiv_2312_02805`:
 
 ### 1. Special Symmetric Partitions & Chung–Lu Moments
 

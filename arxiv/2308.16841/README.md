@@ -8,8 +8,8 @@ This directory contains a Lean 4 formalization of *The degrees of the orientatio
    - **Source statement**: For the rotational group $G$ of $\{3,6\}_{(s_1,s_2)}$ with $(s_1, s_2) \in \{(0, 2), (2, 0)\}$, Theorem 5.4 states that the set of all possible degrees of a faithful transitive permutation representation of $G$ is $\{6, 8, 12\}$.
    - **Note**: For $(s_1, s_2) \in \{(0, 2), (2, 0)\}$, the translation subgroup $T$ has order $s_1^2 + s_1 s_2 + s_2^2 = 4$ and the rotational group $G$ has order $6 \cdot 4 = 24$. Every finite group $G$ admits a faithful transitive left-regular permutation representation of degree $|G|$ (corresponding to the trivial core-free subgroup $\{1\} \le G$), so $24$ is also a faithful transitive permutation degree of $G$. The complete degree set is $\{6, 8, 12, 24\}$.
    - **Formalized counterexamples and amended theorem**:
-     - Counterexamples: `Papers.«arxiv-2308.16841».twentyFour_mem_faithfulTransitiveDegrees_model36_two_zero` and `Papers.«arxiv-2308.16841».twentyFour_mem_faithfulTransitiveDegrees_model36_zero_two` in `Papers/arxiv-2308.16841/Toroidal36.lean` prove `24 ∈ faithfulTransitiveDegrees (Model36 s₁ s₂)` and `24 ∉ ({6, 8, 12} : Set ℕ)` for `(s₁, s₂) = (2, 0)` and `(0, 2)`.
-     - Amended statement: `Papers.«arxiv-2308.16841».faithfulTransitiveDegrees_model36_special` proves `faithfulTransitiveDegrees (Model36 s₁ s₂) = {6, 8, 12, 24}` whenever `(s₁, s₂) ∈ {(0, 2), (2, 0)}`.
+     - Counterexamples: `Papers.arxiv_2308_16841.twentyFour_mem_faithfulTransitiveDegrees_model36_two_zero` and `Papers.arxiv_2308_16841.twentyFour_mem_faithfulTransitiveDegrees_model36_zero_two` in `Papers/arxiv-2308.16841/Toroidal36.lean` prove `24 ∈ faithfulTransitiveDegrees (Model36 s₁ s₂)` and `24 ∉ ({6, 8, 12} : Set ℕ)` for `(s₁, s₂) = (2, 0)` and `(0, 2)`.
+     - Amended statement: `Papers.arxiv_2308_16841.faithfulTransitiveDegrees_model36_special` proves `faithfulTransitiveDegrees (Model36 s₁ s₂) = {6, 8, 12, 24}` whenever `(s₁, s₂) ∈ {(0, 2), (2, 0)}`.
 
 ## Source & Attribution
 
@@ -23,7 +23,7 @@ This directory contains a Lean 4 formalization of *The degrees of the orientatio
 
 ## Scope & Main Results
 
-All declarations live inside `namespace Papers.«arxiv-2308.16841»` and are re-exported by `Papers.«arxiv-2308.16841»` (`Papers/arxiv-2308.16841.lean`):
+All declarations live inside `namespace Papers.arxiv_2308_16841` and are re-exported by `Papers.arxiv_2308_16841` (`Papers/arxiv-2308.16841.lean`):
 
 - **Faithful transitive degrees & imprimitivity** (`CoreFreeImprimitivity.lean`):
   - Characterization of `faithfulTransitiveDegrees G` via injective transitive homomorphisms `G →* Equiv.Perm (Fin n)` (`mem_faithfulTransitiveDegrees_iff_perm`) and finite-index core-free subgroups `H.normalCore = ⊥` (`mem_faithfulTransitiveDegrees_iff_normalCore`).

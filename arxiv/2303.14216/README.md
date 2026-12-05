@@ -103,7 +103,7 @@ and amended theorem statements in `Papers/arxiv_2303_14216/`.
 
 ## Scope & Verification
 
-- **Axioms**: Every theorem and lemma in `Papers.«arxiv-2303.14216»` is verified in Lean 4 under
+- **Axioms**: Every theorem and lemma in `Papers.arxiv_2303_14216` is verified in Lean 4 under
   standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 - **Mathematical coverage**: All continuous PDE formulations and properties ((1),
   (2), (3), (26)), all conforming $P_1$ log-density scheme
@@ -120,7 +120,7 @@ and amended theorem statements in `Papers/arxiv_2303_14216/`.
 
 ## Module Structure
 
-All declarations reside in `namespace Papers.«arxiv-2303.14216»` and are exported via
+All declarations reside in `namespace Papers.arxiv_2303_14216` and are exported via
 `Papers/arxiv_2303_14216.lean`:
 
 | Module | Contents | Source Reference |

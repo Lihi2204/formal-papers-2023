@@ -57,7 +57,7 @@ All items below concern statements in the compiled LaTeX source of Samarth Gupta
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, theorems, algorithms, and counterexamples across the compiled LaTeX source (`neurips_2023.tex` and its 13 `\input`ed section and SI files, up to `\end{document}`) are formalized in Lean 4 inside `namespace Papers.«arxiv-2307.00032»` and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero conjectured hypotheses.
+All mathematical definitions, lemmas, propositions, theorems, algorithms, and counterexamples across the compiled LaTeX source (`neurips_2023.tex` and its 13 `\input`ed section and SI files, up to `\end{document}`) are formalized in Lean 4 inside `namespace Papers.arxiv_2307_00032` and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero conjectured hypotheses.
 
 - **Non-theorem experimental figures and tables**: MCMC posterior histogram plots, convergence curves, simulated infection/hospitalization trajectory plots, and GA hyperparameter runs (`sampling_results.tex`, `exp_results.tex` numerical simulation figures, `seir_pop_3_exps.tex`, `seir_pop_4_exps.tex`, `seqihr_exps.tex`, `k_means_results.tex`, and `supplement_icml.tex` §12) are empirical simulation outputs rather than formal mathematical theorems; the underlying ground-truth parameters (`trueSEIRParam`, `trueSEPIHRParam`, `baseMobilityMatrix`, `benchmarkPop3`) are formalized and verified via non-vacuity theorems (`benchmark_seirTraj_nonstationary`, `benchmark_sepihrTraj_nonstationary`, `benchmarkPop3_nonvacuity`).
 - **Source notation and statement discrepancies**: For the stochastic SEPIHRM formulation (`supplement_icml.tex:348–355`), we follow the consistent compartment names and rate conventions of `supplement_icml.tex:250–311` (`P_k`, `δ₁, δ₂, δ₃`, `γ₁, γ₂, γ₃`, shared policy `V_k(t)`) rather than the typographical symbol swaps (`Q_k^ω`, `δ₂ ↔ δ₃`, `γ₂^ω ↔ γ₃`, `V_k^ω`) printed at lines 349–353. Four mathematical discrepancies in the compiled preprint—the GP cross-covariance transpose, the omitted normalizing constant in FGPGM, the missing susceptible supply-adequacy condition in Theorem 5.2, and the omitted $-\eta V_k(t)$ outflow in printed SEPIHRM $\dot{S}_k(t)$—are documented with compiling Lean counterexamples and amended formulations in `## Formalization Notes`.
@@ -66,7 +66,7 @@ All mathematical definitions, lemmas, propositions, theorems, algorithms, and co
 
 | Module | Contents & Source Sections |
 |:--- |:--- |
-| [`Papers.«arxiv-2307.00032»`](Papers/arxiv_2307_00032/) | Top-level module re-exporting all six formalization modules |
+| [`Papers.arxiv_2307_00032`](Papers/arxiv_2307_00032/) | Top-level module re-exporting all six formalization modules |
 | [`CompartmentalModels.lean`](Papers/arxiv_2307_00032/CompartmentalModels.lean) | Deterministic SEIR (`neurips_2023.tex` §2), NLLS calibration (§2.1), SEPIHR (`supplement_icml.tex` §8), stability & benchmarks |
 | [`BayesianInference.lean`](Papers/arxiv_2307_00032/BayesianInference.lean) | GP derivative conditioning (`Bayesian_inference.tex`), marginal log-likelihood (`supplement_icml.tex` §2–3), FGPGM, PoE independence (`poe_approach.tex`) |
 | [`ScenarioReduction.lean`](Papers/arxiv_2307_00032/ScenarioReduction.lean) | Wasserstein LP, exact $k$-means reduction on convex sets (`scenario_reduction.tex`), Lloyd descent, nonconvex sharpness, $c_2^k$ augmentation (`supplement_icml.tex` §4) |
@@ -89,6 +89,6 @@ Verified under Lean 4 (`v4.36.0`):
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2307.00032»'
-lake exe axioms --module 'Papers.«arxiv-2307.00032»'
+lake exe module-system 'Papers.arxiv_2307_00032'
+lake exe axioms --module 'Papers.arxiv_2307_00032'
 ```

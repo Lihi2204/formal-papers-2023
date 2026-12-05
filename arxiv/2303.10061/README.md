@@ -5,7 +5,7 @@ asymptotic space-time dilation estimates, operator semigroup constructions, Theo
 two-slit benchmark initial data from Glenn Webb, *"The nonlocal advection diffusion equation and
 the two-slit experiment in quantum mechanics"* (`arXiv:2303.10061v1`), proved in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All Lean
-declarations reside in `namespace Papers.«arxiv-2303.10061»`.
+declarations reside in `namespace Papers.arxiv_2303_10061`.
 
 ## Formalization Notes
 
@@ -31,21 +31,21 @@ experiment in quantum mechanics"* (`arXiv:2303.10061v1`, compiled source
   strictly positive constant cannot have finite integral over $\mathbb{R}$.
 - **Formalized statements and witness**:
   - Pointwise convergence for every $x \in \mathbb{R}$:
-    `Papers.«arxiv-2303.10061».tendsto_mul_freeSchrodingerDensity1D` and
-    `Papers.«arxiv-2303.10061».tendsto_mul_freeSchrodingerDensity1D_mul` in
+    `Papers.arxiv_2303_10061.tendsto_mul_freeSchrodingerDensity1D` and
+    `Papers.arxiv_2303_10061.tendsto_mul_freeSchrodingerDensity1D_mul` in
     `Papers/arxiv_2303_10061/SchrodingerAsymptotics.lean`.
   - Quantitative rate and uniform convergence on every bounded interval $[-M, M] \subset \mathbb{R}$:
-    `Papers.«arxiv-2303.10061».abs_mul_freeSchrodingerDensity1D_sub_le_on_Icc`,
-    `Papers.«arxiv-2303.10061».tendstoUniformlyOn_mul_freeSchrodingerDensity1D_Icc`, and
-    `Papers.«arxiv-2303.10061».tendstoUniformlyOn_mul_freeSchrodingerDensity1D_mul_Icc` in
+    `Papers.arxiv_2303_10061.abs_mul_freeSchrodingerDensity1D_sub_le_on_Icc`,
+    `Papers.arxiv_2303_10061.tendstoUniformlyOn_mul_freeSchrodingerDensity1D_Icc`, and
+    `Papers.arxiv_2303_10061.tendstoUniformlyOn_mul_freeSchrodingerDensity1D_mul_Icc` in
     `Papers/arxiv_2303_10061/SchrodingerAsymptotics.lean`.
   - Disproof of global uniform convergence over all $x \in \mathbb{R}$ whenever
     $\int_{\mathbb{R}} \psi_0 \neq 0$, instantiated on the paper's two-slit rectangular step initial
     wavefunction (`s = 1`, `b = 1/10`):
-    `Papers.«arxiv-2303.10061».not_tendstoUniformly_mul_freeSchrodingerDensity1D` and
-    `Papers.«arxiv-2303.10061».not_tendstoUniformly_mul_freeSchrodingerDensity1D_mul` in
+    `Papers.arxiv_2303_10061.not_tendstoUniformly_mul_freeSchrodingerDensity1D` and
+    `Papers.arxiv_2303_10061.not_tendstoUniformly_mul_freeSchrodingerDensity1D_mul` in
     `Papers/arxiv_2303_10061/SchrodingerAsymptotics.lean` and
-    `Papers.«arxiv-2303.10061».not_tendstoUniformly_mul_freeSchrodingerDensity1D_twoSlit_fig3` in
+    `Papers.arxiv_2303_10061.not_tendstoUniformly_mul_freeSchrodingerDensity1D_twoSlit_fig3` in
     `Papers/arxiv_2303_10061/SchrodingerTwoSlit.lean`.
 
 ### 2. Gaussian Normalization Factor $\sqrt{\pi}$ in Equation (3.5)
@@ -68,27 +68,27 @@ experiment in quantum mechanics"* (`arXiv:2303.10061v1`, compiled source
     of every $f \in L^1(\mathbb{R})$ by $\sqrt{\pi}$, and fails to preserve unit integral ($\neq 1$)
     on every unit-mass $f \in L^1(\mathbb{R})$ — instantiated explicitly on the nonnegative
     unit-normalized two-slit initial probability density `nladTwoSlitInitialL1 1 (1/10)`:
-    `Papers.«arxiv-2303.10061».nladDiffusionKernelUnnormalized` and
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionKernelUnnormalized` in
+    `Papers.arxiv_2303_10061.nladDiffusionKernelUnnormalized` and
+    `Papers.arxiv_2303_10061.integral_nladDiffusionKernelUnnormalized` in
     `Papers/arxiv_2303_10061/NladDiffusion.lean`,
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionKernelUnnormalized_mul_eq_sqrt_pi_mul` and
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionKernelUnnormalized_mul_ne_one` in
+    `Papers.arxiv_2303_10061.integral_nladDiffusionKernelUnnormalized_mul_eq_sqrt_pi_mul` and
+    `Papers.arxiv_2303_10061.integral_nladDiffusionKernelUnnormalized_mul_ne_one` in
     `Papers/arxiv_2303_10061/NladDiffusionEquation.lean`, and
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionKernelUnnormalized_twoSlit_ne_one` in
+    `Papers.arxiv_2303_10061.integral_nladDiffusionKernelUnnormalized_twoSlit_ne_one` in
     `Papers/arxiv_2303_10061/NladSemigroup.lean`.
   - Formalization of the standard normalized diffusion kernel
     $K_\sigma(t, x, y) = \frac{1}{2\sqrt{\pi \sigma t}} \exp(-(x - y)^2 / (4\sigma t))$ and
     contraction semigroup $T_\sigma(t)$ satisfying $\|T_\sigma(t)\| \le 1$, Equation (3.6),
     Equation (3.7), and Theorem 3.1:
-    `Papers.«arxiv-2303.10061».nladDiffusionKernel`,
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionKernel`,
-    `Papers.«arxiv-2303.10061».nladDiffusionSemigroup`,
-    `Papers.«arxiv-2303.10061».integral_nladDiffusionSemigroup` in
+    `Papers.arxiv_2303_10061.nladDiffusionKernel`,
+    `Papers.arxiv_2303_10061.integral_nladDiffusionKernel`,
+    `Papers.arxiv_2303_10061.nladDiffusionSemigroup`,
+    `Papers.arxiv_2303_10061.integral_nladDiffusionSemigroup` in
     `Papers/arxiv_2303_10061/NladDiffusion.lean`,
-    `Papers.«arxiv-2303.10061».deriv_time_nladDiffusionSol_eq` and
-    `Papers.«arxiv-2303.10061».generator_nladDiffusionSemigroup` in
+    `Papers.arxiv_2303_10061.deriv_time_nladDiffusionSol_eq` and
+    `Papers.arxiv_2303_10061.generator_nladDiffusionSemigroup` in
     `Papers/arxiv_2303_10061/NladDiffusionEquation.lean`, and
-    `Papers.«arxiv-2303.10061».nladSemigroup_nonneg_and_integral_eq_one` in
+    `Papers.arxiv_2303_10061.nladSemigroup_nonneg_and_integral_eq_one` in
     `Papers/arxiv_2303_10061/NladSemigroup.lean`.
 
 ### 3. Minor Typographical Notes in Displayed Equations
@@ -97,27 +97,27 @@ experiment in quantum mechanics"* (`arXiv:2303.10061v1`, compiled source
   "with scaling $\hbar / 2m = 1$", whereas line 98 specifies $\hbar / m = 1$; the propagator kernel
   $(2\pi i t)^{-1/2} \exp(i(x - y)^2 / (2t))$ in Equation (2.2) corresponds to
   $\hbar / m = 1$, i.e., $\partial_t \psi = \frac{i}{2}\partial_x^2 \psi$
-  (`Papers.«arxiv-2303.10061».deriv_time_freeSchrodingerKernel1D_eq` in
+  (`Papers.arxiv_2303_10061.deriv_time_freeSchrodingerKernel1D_eq` in
   `Papers/arxiv_2303_10061/SchrodingerPropagator.lean`).
 - **Section 3, lines 227–229, 272, 289, and 291–293**:
   - In Equation (3.4), lines 227–229 write integral limits $\pm \frac{3}{2b}$ and
     $\pm \frac{5}{2b}$ (with $s = 1$ substituted) while lines 237–241 write the general shifts
     $\frac{3s}{2b}$ and $\frac{5s}{2b}$
-    (`Papers.«arxiv-2303.10061».hasDerivAt_nonlocalAdvectionIntegral_threeLevel` in
+    (`Papers.arxiv_2303_10061.hasDerivAt_nonlocalAdvectionIntegral_threeLevel` in
     `Papers/arxiv_2303_10061/NladDiffusion.lean`).
   - In Equation (3.6), line 272 writes $\frac{\partial}{\partial x} u(x,t)$ on the
     left-hand side of the diffusion equation $\frac{\partial}{\partial t} u(x,t) = \sigma
     \frac{\partial^2}{\partial x^2} u(x,t)$
-    (`Papers.«arxiv-2303.10061».deriv_nladDiffusionKernel_time_eq_mul_deriv_sq` in
+    (`Papers.arxiv_2303_10061.deriv_nladDiffusionKernel_time_eq_mul_deriv_sq` in
     `Papers/arxiv_2303_10061/NladDiffusion.lean` and
-    `Papers.«arxiv-2303.10061».deriv_time_nladDiffusionSol_eq` in
+    `Papers.arxiv_2303_10061.deriv_time_nladDiffusionSol_eq` in
     `Papers/arxiv_2303_10061/NladDiffusionEquation.lean`).
   - On line 289, the displayed definition of $B_2 f$ writes shift $s$ in place of $\frac{5s}{2b}$
-    from lines 241 and 285 (`Papers.«arxiv-2303.10061».nladDiffOp2` in
+    from lines 241 and 285 (`Papers.arxiv_2303_10061.nladDiffOp2` in
     `Papers/arxiv_2303_10061/NladOperators.lean`).
   - On lines 291–293, the intermediate step of the exponential factorization writes
     $e^{-2\beta_k t}\exp(t B_k)$ before $e^{-2\beta_k t}\exp(t B_{k,+})\exp(t B_{k,-})$
-    (`Papers.«arxiv-2303.10061».exp_smul_nladDiffOp` in
+    (`Papers.arxiv_2303_10061.exp_smul_nladDiffOp` in
     `Papers/arxiv_2303_10061/NladOperators.lean`).
 
 ## Source & Attribution
@@ -200,7 +200,7 @@ experiment on the real line $\mathbb{R}$:
 
 ## Section-to-Module Mapping
 
-All symbols listed below belong to `Papers.«arxiv-2303.10061»`:
+All symbols listed below belong to `Papers.arxiv_2303_10061`:
 
 | Source location (`QM-November21,2022.tex`) | Module | Key Lean declarations |
 |:--- |:--- |:--- |
@@ -218,5 +218,5 @@ All symbols listed below belong to `Papers.«arxiv-2303.10061»`:
 
 - `lake build`
 - `lake exe runLinter --no-build` (includes axiom auditing)
-- `lake exe module-system 'Papers.«arxiv-2303.10061»'`
+- `lake exe module-system 'Papers.arxiv_2303_10061'`
 - See [Formalization Notes](#formalization-notes) for formalization notes.

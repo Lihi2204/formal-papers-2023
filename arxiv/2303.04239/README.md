@@ -22,7 +22,7 @@ $$\frac{\mathbb{E}_x[r_2^{\tau_B}] - 1}{r_2 - 1} \le \mathbb{E}_x\left[\sum_{k=0
 
 Because both hypotheses constrain only trajectories starting in $C$, nothing in the literal hypotheses of Corollary 2.4 prevents trajectories starting at $x \notin C$ from never reaching $C$ or $B$.
 
-* **Formal counterexample (`Papers.«arxiv-2303.04239».mainCor_counterexample`, in `ReturnStopping.lean`)**: verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the two-state space `Bool` with the identity Markov kernel `Kernel.id`, `C = B = {false}`, `V ≡ 1`, `r₁ = 2`, `M₀ = 1`, `N₀ = 1`, and `c = 1`. Every stated hypothesis of Corollary 2.4 holds on `C`, yet starting from `x = true ∉ C`, `firstReturnTime {false} = ⊤` `ℙ_true`-almost surely and
+* **Formal counterexample (`Papers.arxiv_2303_04239.mainCor_counterexample`, in `ReturnStopping.lean`)**: verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the two-state space `Bool` with the identity Markov kernel `Kernel.id`, `C = B = {false}`, `V ≡ 1`, `r₁ = 2`, `M₀ = 1`, `N₀ = 1`, and `c = 1`. Every stated hypothesis of Corollary 2.4 holds on `C`, yet starting from `x = true ∉ C`, `firstReturnTime {false} = ⊤` `ℙ_true`-almost surely and
   `∫⁻ ω, weightedSumUpTo V r₂ (firstReturnTime B ω) ω ∂markovChainLaw (Measure.dirac true) κ = ⊤`
   for every `r₂ > 1`.
 
@@ -30,9 +30,9 @@ Because both hypotheses constrain only trajectories starting in $C$, nothing in 
 
 Both Appendices B and C actually apply Corollary 2.4 in settings where a Foster–Lyapunov drift condition (`Theorem 2.3`, `CReturnTimes`) gives a global return-time bound on `τ_C` for every `x`. Accordingly, `TransferTools.lean` formalizes three adjusted formulations under standard Lean axioms:
 
-1. **`Papers.«arxiv-2303.04239».mainCor_on_set`** (and `lintegral_weightedReturnSum_le_on_set`): under the exact literal hypotheses of Corollary 2.4, the geometric return-time transfer bound holds for all `x ∈ C` with explicit rate `mainCorRate r₁ M₀ c N₀ > 1` and constant `mainCorSetConst M₀ c N₀ r₂`.
-2. **`Papers.«arxiv-2303.04239».mainCor_global`** (and `lintegral_weightedReturnSum_le_global`): adding a global `τ_C` moment bound `∀ x, ∫⁻ ω, weightedSumUpTo V r₁ (firstReturnTime C ω) ω ∂ℙ_x ≤ ENNReal.ofReal (M₁ * V x)` yields the global transfer bound for all `x : S` with explicit constant `mainCorConst M₀ M₁ c N₀ r₂`.
-3. **`Papers.«arxiv-2303.04239».mainCor_of_drift`**: combines Theorem 2.3 (`cReturnTimes`) and `mainCor_global` whenever `IsFosterDrift κ V lam b C`, `IsQuantPetite κ C B N₀ c`, and `∀ x ∈ C, V x ≤ M_C` hold, recovering every downstream application in Appendix B (`KendallRenewal.lean`), Appendix C (`SplitChain.lean`), and Theorem 2.1 (`HarrisTheorem.lean`).
+1. **`Papers.arxiv_2303_04239.mainCor_on_set`** (and `lintegral_weightedReturnSum_le_on_set`): under the exact literal hypotheses of Corollary 2.4, the geometric return-time transfer bound holds for all `x ∈ C` with explicit rate `mainCorRate r₁ M₀ c N₀ > 1` and constant `mainCorSetConst M₀ c N₀ r₂`.
+2. **`Papers.arxiv_2303_04239.mainCor_global`** (and `lintegral_weightedReturnSum_le_global`): adding a global `τ_C` moment bound `∀ x, ∫⁻ ω, weightedSumUpTo V r₁ (firstReturnTime C ω) ω ∂ℙ_x ≤ ENNReal.ofReal (M₁ * V x)` yields the global transfer bound for all `x : S` with explicit constant `mainCorConst M₀ M₁ c N₀ r₂`.
+3. **`Papers.arxiv_2303_04239.mainCor_of_drift`**: combines Theorem 2.3 (`cReturnTimes`) and `mainCor_global` whenever `IsFosterDrift κ V lam b C`, `IsQuantPetite κ C B N₀ c`, and `∀ x ∈ C, V x ≤ M_C` hold, recovering every downstream application in Appendix B (`KendallRenewal.lean`), Appendix C (`SplitChain.lean`), and Theorem 2.1 (`HarrisTheorem.lean`).
 
 ## Source & Attribution
 
@@ -46,7 +46,7 @@ Both Appendices B and C actually apply Corollary 2.4 in settings where a Foster�
 
 ## Formalization Scope and Verification
 
-* **Namespace & Axioms**: All declarations reside inside `namespace Papers.«arxiv-2303.04239»` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+* **Namespace & Axioms**: All declarations reside inside `namespace Papers.arxiv_2303_04239` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 * **Coverage**: Formalizes every definition, intermediate construction, lemma, theorem, and corollary in Section 2 and Appendices A–C of `YetAnotherQuantiativeHarrisTheorem.tex`, including:
   * **Theorem 2.3 (`cReturnTimes`)**: Foster–Lyapunov exponential return-time moment bound (Meyn–Tweedie Theorem 15.2.5).
   * **Corollary 2.4 (`MainCor`)**: Formal counterexample (`mainCor_counterexample`) showing why the global `∀ x` claim requires a global `τ_C` assumption outside `C`, together with adjusted formulations (`mainCor_on_set`, `mainCor_global`, `mainCor_of_drift`) logged in `## Formalization Notes`.
@@ -57,7 +57,7 @@ To build and verify the paper module:
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.«arxiv-2303.04239»'
+lake exe axioms --module 'Papers.arxiv_2303_04239'
 ```
 
 ## Module Map

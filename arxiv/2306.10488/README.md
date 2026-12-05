@@ -16,7 +16,7 @@ Lean 4 formalization of *Distributions of points on non-extensible closed curves
 
 ## Conditional Hypotheses
 
-- **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 1.3 (label `large enough`, `Cheng-Wang_4.tex`, lines 198–200) is formalized as the `Prop` definition `Papers.«arxiv-2306.10488».DoubleStraightArcConjecture` in `Energy.lean` rather than assumed as an axiom.
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 1.3 (label `large enough`, `Cheng-Wang_4.tex`, lines 198–200) is formalized as the `Prop` definition `Papers.arxiv_2306_10488.DoubleStraightArcConjecture` in `Energy.lean` rather than assumed as an axiom.
 
 ## Mathematical Scope
 
@@ -28,7 +28,7 @@ Lean 4 formalization of *Distributions of points on non-extensible closed curves
 
 ## Module Inventory
 
-All declarations reside in `namespace Papers.«arxiv-2306.10488»` and are re-exported by [Papers/arxiv-2306.10488.lean](Papers/arxiv_2306_10488/).
+All declarations reside in `namespace Papers.arxiv_2306_10488` and are re-exported by [Papers/arxiv-2306.10488.lean](Papers/arxiv_2306_10488/).
 
 | Module | Contents & Source Correspondence |
 | :--- | :--- |
@@ -58,7 +58,7 @@ All declarations reside in `namespace Papers.«arxiv-2306.10488»` and are re-ex
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2306.10488»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2306_10488'
 ```
 
 ## Formalization Notes

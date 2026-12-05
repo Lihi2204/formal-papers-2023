@@ -3,7 +3,7 @@ module
    Adapted from Georgii Veprev (https://arxiv.org/abs/2311.17580v1); copyright (c) 2023 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2311_17580/README.md. -/
+   README.md. -/
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Georgii Veprev,

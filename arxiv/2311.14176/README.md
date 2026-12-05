@@ -14,7 +14,7 @@ Lean 4 formalization of Federico Sau, *"Concentration and local smoothness of th
 
 ## Mathematical Scope
 
-This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v1`) in `namespace Papers.«arxiv-2311.14176»`, exported through the umbrella module `Papers/arxiv-2311.14176.lean`. Every declaration in `Papers.«arxiv-2311.14176»` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v1`) in `namespace Papers.arxiv_2311_14176`, exported through the umbrella module `Papers/arxiv-2311.14176.lean`. Every declaration in `Papers.arxiv_2311_14176` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Key mathematical components formalized:
 
@@ -56,7 +56,7 @@ Key mathematical components formalized:
 
 ## Source-to-Lean Correspondence
 
-| Source Item (`main.tex`) | Lean Declaration(s) (`Papers.«arxiv-2311.14176».*`) |
+| Source Item (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2311_14176.*`) |
 | :--- | :--- |
 | `eq:conv-qualitative` (lines 177–179) | `tendsto_avgLpMoment_two_atTop_zero`, `ae_tendsto_etaProcess_atTop` |
 | `eq:generator-RW`, `eq:mean` (lines 201–204) | `avgGenerator_eval`, `integral_etaProcess_eq_vecMul_heatKernelMatrix`, `integral_etaKernel_eq_heatKernelMatrix` |
@@ -82,7 +82,7 @@ Key mathematical components formalized:
 
 ## Formalization Notes
 
-Two minor boundary and display-level clarifications were needed to formalize `main.tex` (`arXiv:2311.14176v1`) without weakening any asymptotic theorem of the paper; each is accompanied by a public standard-Lean-axioms counterexample and sharp repaired formulation in `namespace Papers.«arxiv-2311.14176»`.
+Two minor boundary and display-level clarifications were needed to formalize `main.tex` (`arXiv:2311.14176v1`) without weakening any asymptotic theorem of the paper; each is accompanied by a public standard-Lean-axioms counterexample and sharp repaired formulation in `namespace Papers.arxiv_2311_14176`.
 
 ### 1. Torus Side-Length Boundary $N \ge 3$ in Propositions 3.1, 3.2, and Lemma 5.1
 
@@ -92,13 +92,13 @@ Two minor boundary and display-level clarifications were needed to formalize `ma
   - **Lemma 5.1** (`lemma:concentration1`, `eq:Nt`, `eq:Nt3`, `main.tex:801-808`) states for all $d \ge 1$, $N \in \mathbb{N}$, $t \ge 0$, and $|e| = 1$ that $\mathbb{E}[\|\eta_t(0,\cdot)/\pi - \pi_t(0,\cdot)/\pi\|_2^2] = \frac{1}{d N^d}\int_0^t \mathbb{E}[\mathcal{E}(\eta_{t-s}(0,\cdot)/\pi)]\,\mathcal{E}(\pi_s(0,\cdot)/\pi)\,\mathrm{d}s = d N^d \int_0^t (S_{t-s}(0,0)-S_{t-s}(e,0))(S_s^0(0,0)-S_s^0(e,0))\,\mathrm{d}s$.
 - **Mathematical reason**: When $N = 2$, $+1 \equiv -1 \pmod{2}$ in `ZMod 2`, so the two unit steps $\pm e_i$ coincide along each axis and `discreteTorusGraph d 2` is $d$-regular rather than $2d$-regular. Summing over nearest neighbors $|y| = 1$ contributes $d$ instead of $2d$, shifting the prefactors in Propositions 3.1, 3.2, and Lemma 5.1 by factors of $2$ at $N = 2$. At $d = 1, N = 2, t = 1$, the fluctuation variance equals $e^{-1} - e^{-2}$, whereas `eq:Nt` gives $\frac{1}{2}(e^{-1} - e^{-2})$ and `eq:Nt3` gives $2(e^{-1} - e^{-2})$.
 - **Counterexamples at $d = 1, N = 2$**:
-  - `Papers.«arxiv-2311.14176».counterexample_dir_form_crw_two` (`CoupledWalks.lean`)
-  - `Papers.«arxiv-2311.14176».counterexample_dir_form_diffKernel_two` (`CoupledWalks.lean`)
-  - `Papers.«arxiv-2311.14176».counterexample_concentration1_two` (`Concentration.lean`)
+  - `Papers.arxiv_2311_14176.counterexample_dir_form_crw_two` (`CoupledWalks.lean`)
+  - `Papers.arxiv_2311_14176.counterexample_dir_form_diffKernel_two` (`CoupledWalks.lean`)
+  - `Papers.arxiv_2311_14176.counterexample_concentration1_two` (`Concentration.lean`)
 - **Sharp repairs ($3 \le N$ and all-$N$ forms)**:
-  - `Papers.«arxiv-2311.14176».mul_crw_diff_eq_integral_dirichletForm` (all `N` with `[NeZero N]`) and `Papers.«arxiv-2311.14176».dirichletForm_avg_div_eq_crw_diff` (`3 ≤ N`)
-  - `Papers.«arxiv-2311.14176».dirichletForm_avg_div_eq_diffKernel_sub` and `Papers.«arxiv-2311.14176».dirichletForm_rw_div_eq_diffFreeKernel_sub` (`3 ≤ N`)
-  - `Papers.«arxiv-2311.14176».avgFluctuationL2Sq_pi_single_zero_eq_sub` (all `N` with `[NeZero N]`), `Papers.«arxiv-2311.14176».avgFluctuationL2Sq_pi_single_zero_eq_integral_dirichletForm`, and `Papers.«arxiv-2311.14176».avgFluctuationL2Sq_pi_single_zero_eq_integral_diffKernel_sub` (`3 ≤ N`)
+  - `Papers.arxiv_2311_14176.mul_crw_diff_eq_integral_dirichletForm` (all `N` with `[NeZero N]`) and `Papers.arxiv_2311_14176.dirichletForm_avg_div_eq_crw_diff` (`3 ≤ N`)
+  - `Papers.arxiv_2311_14176.dirichletForm_avg_div_eq_diffKernel_sub` and `Papers.arxiv_2311_14176.dirichletForm_rw_div_eq_diffFreeKernel_sub` (`3 ≤ N`)
+  - `Papers.arxiv_2311_14176.avgFluctuationL2Sq_pi_single_zero_eq_sub` (all `N` with `[NeZero N]`), `Papers.arxiv_2311_14176.avgFluctuationL2Sq_pi_single_zero_eq_integral_dirichletForm`, and `Papers.arxiv_2311_14176.avgFluctuationL2Sq_pi_single_zero_eq_integral_diffKernel_sub` (`3 ≤ N`)
 
 ### 2. Domain, Initial-Density Normalization, and Quadrature Regularity in Corollary 2.6
 
@@ -110,11 +110,11 @@ Two minor boundary and display-level clarifications were needed to formalize `ma
   2. **Initial-density normalization (`main.tex:402`)**: because $g : \mathbb{T}^d \to \mathbb{R}$ is already a macroscopic density relative to uniform measure (e.g., $g \equiv 1$ corresponds to $\xi = \pi$ with $h_t^1 \equiv 1$), the discrete $L^1(\pi)$ discrepancy is $\|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)} = \sum_x \pi(x)\,|\xi(x)/\pi(x) - g(x/N)|$. Writing $g(\cdot/N)/\pi$ divides $g$ by $\pi \equiv N^{-d}$ a second time: for $d = 1$, $t = 1$, $\xi = \pi$, $g \equiv N^{-1}$, and $\Psi \equiv 1$, the literal initial term vanishes while the left-hand side equals $1 - N^{-1} \to 1$.
   3. **Lipschitz regularity for uniform $O(1/N)$ quadrature**: even with the corrected initial term $\|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ and fixed $g \equiv 1$, no constant $C = C(a, b, d)$ independent of $\Psi$ can hold over all continuous $\Psi \in \mathcal{C}(\mathbb{T}^d)$: at $d = 1$, $t = 1$, $\xi = \pi$, $g \equiv 1$, the oscillatory mode $\Psi_N(u) = \mathrm{Re}(e^{2\pi i N u_0})$ satisfies $\|\Psi_N\|_\infty \le 1$, $\Psi_N(x/N) = 1$ on the grid, and $\int_{\mathbb{T}^1} \Psi_N(u)\,\mathrm{d}u = 0$, giving left-hand side $1$ versus right-hand side $C/N < 1$ for $N > C$. Imposing Lipschitz continuity on $g$ and $\Psi$ restores the uniform $O(1/N)$ Riemann-sum error rate.
 - **Counterexamples (`HydrodynamicLimit.lean`)**:
-  - `Papers.«arxiv-2311.14176».counterexample_hdl_div_pi`
-  - `Papers.«arxiv-2311.14176».counterexample_hdl_oscillatory_continuous` (for fixed $g \equiv 1$)
+  - `Papers.arxiv_2311_14176.counterexample_hdl_div_pi`
+  - `Papers.arxiv_2311_14176.counterexample_hdl_oscillatory_continuous` (for fixed $g \equiv 1$)
 - **Sharp repaired theorems (`HydrodynamicLimit.lean`)**:
-  - `Papers.«arxiv-2311.14176».exists_hydrodynamic_limit_lipschitz_le` and `Papers.«arxiv-2311.14176».csup_hydrodynamic_limit_lipschitz_le` (uniform $O(1/N)$ bound with explicit dependence on $\|g\|_\infty$, $\|\Psi\|_\infty$, and Lipschitz constants $L_g, L_\Psi$)
-  - `Papers.«arxiv-2311.14176».exists_hydrodynamic_limit_of_lipschitz` (fixed-pair corollary giving $C'/N + \|\Psi\|_\infty \|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ uniformly over $t \in [a, b]$ and $\xi \in \mathcal{P}(\mathbb{T}^d_N)$)
+  - `Papers.arxiv_2311_14176.exists_hydrodynamic_limit_lipschitz_le` and `Papers.arxiv_2311_14176.csup_hydrodynamic_limit_lipschitz_le` (uniform $O(1/N)$ bound with explicit dependence on $\|g\|_\infty$, $\|\Psi\|_\infty$, and Lipschitz constants $L_g, L_\Psi$)
+  - `Papers.arxiv_2311_14176.exists_hydrodynamic_limit_of_lipschitz` (fixed-pair corollary giving $C'/N + \|\Psi\|_\infty \|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ uniformly over $t \in [a, b]$ and $\xi \in \mathcal{P}(\mathbb{T}^d_N)$)
 
 ### 3. Implicit $N \ge 3$ Convention in Lemma 4.1
 

@@ -32,7 +32,7 @@ Every compiled theorem, lemma, remark, and worked example in Sections 1–3 of `
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`arxiv.tex`) | Lean Declaration (`Papers.«arxiv-2312.15677».*`) |
+| Paper Item (`arxiv.tex`) | Lean Declaration (`Papers.arxiv_2312_15677.*`) |
 | --- | --- |
 | $p(4) = 5$ (`arxiv.tex:165-166`) | `partitionCount_four` |
 | Theorem 1.1: Euler's Theorem (`arxiv.tex:172-174`) | `euler_partition_theorem` |
@@ -57,8 +57,8 @@ The following minor typographical discrepancies were identified in the compiled 
 - **Compiled text (`arxiv.tex:207`, `arXiv:2312.15677v1`)**:
   > "We will use the notation $rrg_{k,a}(m,n)$ to denote the number of partition of $n$ into $m$ parts which satisfy the modulus condition side of Theorem 1.4 (`RRG`)."
 - **Discrepancy**: Counting by number of parts $m$ does not agree between the modulus-condition side and the difference-condition side of the Rogers–Ramanujan–Gordon identities, and the generating series $T_a(x)$ in Theorem 1.6 (`arxiv.tex:224-234`) and Theorem 3.1 (`arxiv.tex:371-376`) count partitions satisfying the *difference-condition* side (as used consistently throughout Sections 2–3, e.g., `arxiv.tex:243, 249, 373`). Specifically, at $k = 3, a = 3, n = 3, m = 1$, there are $0$ partitions of $3$ into $1$ part with parts $\not\equiv 0, \pm 3 \pmod 7$, whereas there is $1$ difference-condition partition of $3$ into $1$ part (namely $3$), matching the coefficient of $x^1 q^3$ in $T_3(x)$.
-- **Formalized counterexample**: `Papers.«arxiv-2312.15677».erratum_rrg_modulus_vs_difference_counterexample` (`Papers/arxiv-2312.15677/MainTheorem.lean`).
-- **Repair**: Define $rrg_{3, a}(m, n)$ (`Papers.«arxiv-2312.15677».rrgCount`) as the number of partitions of $n$ into $m$ parts satisfying the difference-condition side (`Nat.Partition.IsGordonB 3 a`).
+- **Formalized counterexample**: `Papers.arxiv_2312_15677.erratum_rrg_modulus_vs_difference_counterexample` (`Papers/arxiv-2312.15677/MainTheorem.lean`).
+- **Repair**: Define $rrg_{3, a}(m, n)$ (`Papers.arxiv_2312_15677.rrgCount`) as the number of partitions of $n$ into $m$ parts satisfying the difference-condition side (`Nat.Partition.IsGordonB 3 a`).
 
 ### 2. Off-by-One Singleton Shift in Prose Base-Partition Displays (`arxiv.tex:406` and `arxiv.tex:455`)
 
@@ -68,7 +68,7 @@ The following minor typographical discrepancies were identified in the compiled 
   - In Remark 3.3 (`arxiv.tex:455`), the base partition for $a = 1$ is written as
     $$(2n_1 + n_2) + \dots + (2n_1 + 2) + (2n_1 + 1) + [2n_1, 2n_1] + \dots + [4, 4] + [2, 2].$$
 - **Discrepancy**: In both displays the singletons are shifted down by $1$, placing the smallest singleton only $1$ above the largest pair and violating the $k = 3$ difference condition $\lambda_i \ge \lambda_{i+2} + 2$ whenever $n_1, n_2 \ge 1$. At $n_1 = n_2 = 1$, $(2) + [1, 1]$ fails the $rrg_{3, 3}$ condition and has weight $4 \neq 5$, while $(3) + [2, 2]$ fails the $rrg_{3, 1}$ condition and has weight $7 \neq 8$. By contrast, Lemma 3.2 (`arxiv.tex:382`) and Example 2.1 (`arxiv.tex:256`) state the exact base partition for $a = 3$ with singletons $(2n_1 + n_2) + \dots + (2n_1 + 1)$, and the $q$-exponent in Theorem 1.6 (`arxiv.tex:227`) and Remark 3.3 (`arxiv.tex:455`) matches singletons $(2n_1 + n_2 + 1) + \dots + (2n_1 + 2)$ for $a = 1$.
-- **Formalized counterexample**: `Papers.«arxiv-2312.15677».erratum_base_partition_singletons_counterexample` (`Papers/arxiv-2312.15677/MainTheorem.lean`).
+- **Formalized counterexample**: `Papers.arxiv_2312_15677.erratum_base_partition_singletons_counterexample` (`Papers/arxiv-2312.15677/MainTheorem.lean`).
 - **Repair**: Use `baseSingletons3 m n = {2m + 1, ..., 2m + n}` for $a = 3$ (matching Lemma 3.2) and `baseSingletons1 m n = {2m + 2, ..., 2m + n + 1}` for $a = 1$, verified valid and uniquely weight-minimal in `lemma_shape_base3` and `lemma_shape_base1` (`Papers/arxiv-2312.15677/BaseAndMoves.lean`).
 
 ### 3. Domain Restriction $k \ge 2$ in `andrews_gordon_formal` and `andrews_gordon_analytic` (`arxiv.tex:211-214`)

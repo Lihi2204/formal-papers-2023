@@ -30,16 +30,16 @@ proved in `Papers/arxiv-2310.01618/`.
      for every $n \ge 1$ (additionally requiring $n \ge 1$ for `eqn:BC_rate2` so $u_{n-1}$ is indexed
      in $\mathbb{N}$).
 - **Compiling counterexamples**:
-  - `Papers.«arxiv-2310.01618».banach_caccioppoli_strict_rate_counterexample_fixedPoint`
+  - `Papers.arxiv_2310_01618.banach_caccioppoli_strict_rate_counterexample_fixedPoint`
     (`Papers/arxiv-2310.01618/ErrataCounterexamples.lean`)
-  - `Papers.«arxiv-2310.01618».banach_caccioppoli_strict_rate_counterexample_nonzero_init`
+  - `Papers.arxiv_2310_01618.banach_caccioppoli_strict_rate_counterexample_nonzero_init`
     (`Papers/arxiv-2310.01618/ErrataCounterexamples.lean`)
 - **Amended statements**:
-  - `Papers.«arxiv-2310.01618».theorem_banach_caccioppoli`
+  - `Papers.arxiv_2310_01618.theorem_banach_caccioppoli`
     (`Papers/arxiv-2310.01618/OperatorIteration.lean`) proves the sharp non-strict bounds ($\le$)
     for all $u_0 \in X$ and $n \in \mathbb{N}$ (with $1 \le n$ for the a posteriori bound).
-  - `Papers.«arxiv-2310.01618».banach_caccioppoli_rate1_strict` and
-    `Papers.«arxiv-2310.01618».banach_caccioppoli_rate2_strict`
+  - `Papers.arxiv_2310_01618.banach_caccioppoli_rate1_strict` and
+    `Papers.arxiv_2310_01618.banach_caccioppoli_rate2_strict`
     (`Papers/arxiv-2310.01618/OperatorIteration.lean`) prove strict inequality ($<$) whenever $T$
     is strictly $k$-contractive ($\|T(x) - T(y)\| < k\|x - y\|$ for $x \neq y$) and $u_0 \neq u$
     (respectively $u_{n-1} \neq u$).
@@ -65,11 +65,11 @@ proved in `Papers/arxiv-2310.01618/`.
   $y_{n+1} = 10 + \frac{1}{32} y_n^3$ componentwise, remain outside $\overline{U}$, and diverge to
   $+\infty$.
 - **Compiling counterexample**:
-  - `Papers.«arxiv-2310.01618».transformer_unbounded_init_counterexample`
+  - `Papers.arxiv_2310_01618.transformer_unbounded_init_counterexample`
     (`Papers/arxiv-2310.01618/TransformerIteration.lean`)
 - **Amended statements**:
-  - `Papers.«arxiv-2310.01618».theorem_transformer_iteration_convergence` and
-    `Papers.«arxiv-2310.01618».theorem_transformer_unitBall_convergence`
+  - `Papers.arxiv_2310_01618.theorem_transformer_iteration_convergence` and
+    `Papers.arxiv_2310_01618.theorem_transformer_unitBall_convergence`
     (`Papers/arxiv-2310.01618/TransformerIteration.lean`) assume the open-ball derivative bound
     $\|T'(y)\| \le M$ for $y \in B(0, r)$ with $|\lambda| M < 1$ and add the forward-invariance
     condition $\|f\| \le (1 - |\lambda| M) r$ (specializing at $r = 1, \lambda = 1$ to
@@ -96,11 +96,11 @@ proved in `Papers/arxiv-2310.01618/`.
   Corollary 1 (`cor:existence`), and Corollary 2 (`cor:uniform`) hold without any modification to
   their hypotheses or conclusions.
 - **Compiling counterexample**:
-  - `Papers.«arxiv-2310.01618».picardIterate_step_missing_lambda_counterexample`
+  - `Papers.arxiv_2310_01618.picardIterate_step_missing_lambda_counterexample`
     (`Papers/arxiv-2310.01618/ErrataCounterexamples.lean`)
 - **Amended step estimate**:
-  - `Papers.«arxiv-2310.01618».picardIterate_sub_succ_norm_le` and
-    `Papers.«arxiv-2310.01618».picardIterate_sub_succ_norm_le_of_abs_le_one`
+  - `Papers.arxiv_2310_01618.picardIterate_sub_succ_norm_le` and
+    `Papers.arxiv_2310_01618.picardIterate_sub_succ_norm_le_of_abs_le_one`
     (`Papers/arxiv-2310.01618/OperatorIteration.lean`).
 
 ## Source & Attribution
@@ -117,7 +117,7 @@ proved in `Papers/arxiv-2310.01618/`.
 
 All mathematical definitions, intermediate lemmas, propositions, theorems, corollaries, and
 iterative solver procedures in `arXiv:2310.01618v1` are formalized inside
-`namespace Papers.«arxiv-2310.01618»` under standard Lean axioms (`propext`, `Classical.choice`,
+`namespace Papers.arxiv_2310_01618` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero external megatheorems or open-conjecture hypotheses:
 
 - **Section 3 (`sec:operator_equations`)**: Nonlinear operator equations $\lambda T(x) + f = x$ on
@@ -167,4 +167,4 @@ invariance $\|f\| \le (1 - |\lambda| M) r$ for the local cubic self-attention co
 | Appendix A.2 (`subsec:Transformers`) & Appendix B (`sec:app_Examples`) | `Papers/arxiv-2310.01618/TransformerIteration.lean` | `gridDiscretize`, `selfAttentionOp`, `selfAttentionFDeriv`, `lemma_trans_frechet`, `theorem_transformer_iteration_convergence`, `theorem_transformer_unitBall_convergence`, `alphaFoldCycle`, `urysohnOp`, `theorem_nie_urysohn_convergence`, `autoregressiveOp`, `theorem_autoregressive_finite_convergence` |
 | Appendix A.3 (`subsec:theoretical_GNN`) & PIGN (`subsec:PIGN`, `subsec:app_Graphs`) | `Papers/arxiv-2310.01618/GraphNeuralNetworkIteration.lean` | `VertexFeatureLp`, `GraphFeatureSpace`, `reluLp`, `finsetMaxLp`, `gnnVertexAgg`, `gnnOperator`, `gnnSupportPoly`, `lemma_gnn_poly`, `exists_gnn_poly`, `gnnMaxCoeff`, `theorem_gnn_iteration_convergence`, `theorem_gnn_hilbert_iteration_convergence` |
 | Statement Discrepancies & Sharpness Witnesses | `Papers/arxiv-2310.01618/ErrataCounterexamples.lean` | `banach_caccioppoli_strict_rate_counterexample_fixedPoint`, `banach_caccioppoli_strict_rate_counterexample_nonzero_init`, `picardIterate_step_missing_lambda_counterexample` |
-| Top-Level Umbrella | `Papers/arxiv-2310.01618.lean` | Re-exports all modules under `Papers.«arxiv-2310.01618»` |
+| Top-Level Umbrella | `Papers/arxiv-2310.01618.lean` | Re-exports all modules under `Papers.arxiv_2310_01618` |

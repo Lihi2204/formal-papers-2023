@@ -6,7 +6,7 @@ Formalization in Lean 4 (`module` system) of:
 - **Title**: *Periodic optimal control of a plug flow reactor model with an isoperimetric constraint*
 - **Publication**: *Journal of Optimization Theory and Applications* (2024), DOI: `10.1007/s10957-024-02439-w`
 - **Source**: `arXiv:2308.04804` (`main.tex` and `perc1.tikz`)
-- **Lean Umbrella**: `Papers.«arxiv-2308.04804»`
+- **Lean Umbrella**: `Papers.arxiv_2308_04804`
 
 ## Formalization Notes
 
@@ -128,5 +128,5 @@ Run from the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2308.04804»'
+lake exe axioms --module 'Papers.arxiv_2308_04804'
 ```

@@ -18,7 +18,7 @@ https://arxiv.org/abs/2312.01019v1. Original paper copyright (c) 2023 the author
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
-authors is implied. See Papers/arxiv_2312_01019/README.md.
+authors is implied. See README.md.
 -/
 
 public import Mathlib.FieldTheory.Finite.Extension

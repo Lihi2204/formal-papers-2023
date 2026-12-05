@@ -5,7 +5,7 @@ Lean 4 (`v4.36.0`) formalization of André Bertolace, Konstantinos Gatsis, and K
 (`arXiv:2309.01559`).
 
 All definitions, propositions, algorithms, depth bounds, convergence proofs, and witness theorems
-are proved unconditionally under standard Lean axioms inside `namespace Papers.«arxiv-2309.01559»`.
+are proved unconditionally under standard Lean axioms inside `namespace Papers.arxiv_2309_01559`.
 Empirical runtime measurements and Microsoft SEAL Monte Carlo box plots in Section V (Figures 1–2
 and Table 3) are experimental benchmarks and are not formalized as theorems; the analytical
 circuit-depth caps (Section IV-B and Section V) and fixed-depth condition-number trade-off are
@@ -76,7 +76,7 @@ proved formally.
 
 ## Source-to-Lean Correspondence
 
-| Compiled source item (`main.tex`) | Lean declaration(s) in `Papers.«arxiv-2309.01559»` |
+| Compiled source item (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2309_01559` |
 | :--- | :--- |
 | Unconstrained QP, convexity, gradient, closed-form minimizer (`main.tex:135-150`) | `qpObj`, `qpGrad`, `hasGradientAt_qpObj`, `gradient_qpObj`, `convexOn_qpObj_of_posSemidef`, `isMinOn_qpObj_iff_qpGrad_eq_zero`, `existsUnique_isMinOn_qpObj_of_posDef`, `isMinOn_qpObj_neg_inv_mulVec` |
 | Definition 2.1 (`β`-smoothness, `main.tex:156-160`) | `IsBetaSmooth`, `isBetaSmooth_iff_lipschitzWith`, `IsBetaSmooth.quad_upper_bound` |

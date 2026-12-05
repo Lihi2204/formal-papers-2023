@@ -69,8 +69,8 @@ The following five items record verified statement discrepancies in the compiled
 
 ## Scope
 
-- **Axioms**: Every theorem and counterexample in `Papers.«arxiv-2309.12687»` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
-- **Compiled-source coverage**: Every compiled mathematical definition, algorithm, lemma, theorem, and corollary in `ms.tex` (Sections 1–4, 6 and Appendices A–B of `arXiv:2309.12687v1`) is formalized inside `namespace Papers.«arxiv-2309.12687»`.
+- **Axioms**: Every theorem and counterexample in `Papers.arxiv_2309_12687` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+- **Compiled-source coverage**: Every compiled mathematical definition, algorithm, lemma, theorem, and corollary in `ms.tex` (Sections 1–4, 6 and Appendices A–B of `arXiv:2309.12687v1`) is formalized inside `namespace Papers.arxiv_2309_12687`.
   - Section 5 (`revised_results.tex`) presents numerical simulation experiments and plots with no mathematical theorems and is outside the theorem formalization scope.
   - The `\ignore{...}` block in `revised_one_v_one_iless.tex` (lines 109–204) and the unincluded file `revised_plot.tex` are excluded from the compiled manuscript and are not formalized.
 - **Statement discrepancies and repairs**: Five statement discrepancies in the compiled Section 4 / Appendix B lower-bound comparison, relaxation analysis, and literal `IB-CME` stopping threshold are documented in `## Formalization Notes`, together with compiling counterexamples (`LowerBounds/Comparison.lean`, `IdentityBased/ErrataRelaxation.lean`, `IdentityBased/ErrataAlgorithmSetup.lean`, `IdentityBased/ErrataAlgorithm.lean`) and proved repairs:
@@ -104,7 +104,7 @@ All modules live under `Papers/arxiv-2309.12687/` and are re-exported by [`Paper
 
 ## Result Correspondence
 
-All declaration names below are inside `namespace Papers.«arxiv-2309.12687»`.
+All declaration names below are inside `namespace Papers.arxiv_2309_12687`.
 
 | Paper item (`arXiv:2309.12687v1`) | Lean declaration(s) | Status |
 |:--- |:--- |:--- |

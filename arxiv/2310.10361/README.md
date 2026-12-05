@@ -23,11 +23,11 @@ DOI: `10.1007/s40993-024-00573-y`).
   $N_{i+1} - N_1 = (N_{i+1} - N_i) + \dots + (N_2 - N_1)$ (lines 368–374), which presupposes
   $i \ge 1$. For $i = 0$ with $n = 2$ and $d = 4$, all standing assumptions ($n \ge 2$, $d \ge 3$)
   and $2(i+1) \le d$ hold, yet $N_{0+1} - N_1 = 0 < 4 - 3 = 1$. (Part (a) remains valid at $i = 0$.)
-- **Lean counterexample**: `Papers.«arxiv-2310.10361».erratum_lem_1001_zero_counterexample` and
-  `Papers.«arxiv-2310.10361».not_lem_1001_b_without_one_le` in
+- **Lean counterexample**: `Papers.arxiv_2310_10361.erratum_lem_1001_zero_counterexample` and
+  `Papers.arxiv_2310_10361.not_lem_1001_b_without_one_le` in
   `Papers/arxiv-2310.10361/CombinatorialBounds.lean`.
 - **Formalized statement**: Adding the intended hypothesis $1 \le i$ makes part (b) true
-  (`Papers.«arxiv-2310.10361».lem_1001_b`), and every subsequent application of
+  (`Papers.arxiv_2310_10361.lem_1001_b`), and every subsequent application of
   Lemma 4.1(b) in the paper invokes it with $i \ge 1$.
 
 ### 2. Term count and intermediate bound in the proof of Lemma 4.1(a)
@@ -40,12 +40,12 @@ DOI: `10.1007/s40993-024-00573-y`).
   The actual number of terms in $\sum_{j=i+2}^{d-i}$ is $(d - i) - (i + 2) + 1 = d - 2i - 1$.
   For $(n, d, i) = (2, 4, 1)$, all standing assumptions ($n \ge 2$, $d \ge 3$, $1 \le i$, and
   $2(i+1) \le d$) hold, while $N_2 - N_1 = 1 < 4 - 2 \cdot 1 + 1 = 3$.
-- **Lean counterexample**: `Papers.«arxiv-2310.10361».erratum_lem_1001_a_proof_step_counterexample`
-  and `Papers.«arxiv-2310.10361».not_lem_1001_a_proof_step` in
+- **Lean counterexample**: `Papers.arxiv_2310_10361.erratum_lem_1001_a_proof_step_counterexample`
+  and `Papers.arxiv_2310_10361.not_lem_1001_a_proof_step` in
   `Papers/arxiv-2310.10361/CombinatorialBounds.lean`.
 - **Formalized statement**: The statement of Lemma 4.1(a) at line 351 already gives
   the sharp bound $N_{i+1} - N_i \ge d - 2i - 1$, proved directly in
-  `Papers.«arxiv-2310.10361».lem_1001_a`.
+  `Papers.arxiv_2310_10361.lem_1001_a`.
 
 ## Source & Attribution
 
@@ -63,17 +63,17 @@ All sections (Sections 1–8) and the six computer-assisted exceptional triples 
 `hypersurfaces-v8.tex` are formalized unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
 
-- **Theorem 1.1** (`Papers.«arxiv-2310.10361».exists_point_not_mem_projectiveZeroSet`):
+- **Theorem 1.1** (`Papers.arxiv_2310_10361.exists_point_not_mem_projectiveZeroSet`):
   for every field $F$ with $|F| > 2$, integers $n, d \ge 1$, and separable field extension $E/F$ of
   degree $m = \binom{n+d}{n}$, there exists a point $P \in \mathbb{P}^n(E)$ not lying on any
   degree-$d$ hypersurface defined over $F$ (equivalently, $(a_0, \dots, a_n) \in E^{n+1}$ whose
   degree-$d$ monomials are $F$-linearly independent, specializing at $n = 1$ to the Primitive
   Element Theorem).
-- **Theorem 1.3** (`Papers.«arxiv-2310.10361».thm_irreducible`):
+- **Theorem 1.3** (`Papers.arxiv_2310_10361.thm_irreducible`):
   over any finite field $F$ with $|F| > 2$ and integers $d \ge 2$, $n \ge 1$, sharp maximal
   dimensions $r - 1$ and $m - 1 - r$ for completely reducible and completely irreducible
   $F$-linear systems of degree-$d$ hypersurfaces in $\mathbb{P}^n$.
-- **Proposition 8.1** (`Papers.«arxiv-2310.10361».prop_irreducible`) and
+- **Proposition 8.1** (`Papers.arxiv_2310_10361.prop_irreducible`) and
   **Remark 8.2**: over any algebraically closed field $F$ and integers
   $n, d \ge 2$, sharp maximal dimensions $r - 1$ and $m - r - n - 1$ for completely reducible and
   completely irreducible $F$-linear systems, proved unconditionally via Bertini's theorem for
@@ -81,7 +81,7 @@ All sections (Sections 1–8) and the six computer-assisted exceptional triples 
 
 ## Section-to-Module Mapping
 
-All paper declarations live inside `namespace Papers.«arxiv-2310.10361»` and are re-exported by
+All paper declarations live inside `namespace Papers.arxiv_2310_10361` and are re-exported by
 `Papers/arxiv-2310.10361.lean`:
 
 | Paper section | Source items | Lean module |

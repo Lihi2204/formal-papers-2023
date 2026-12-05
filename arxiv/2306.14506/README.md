@@ -10,7 +10,7 @@ All definitions, intermediate steps, propositions, theorems, and remarks in the 
 
 ## Module Map
 
-| File | Paper Coverage | Main Declarations (`Papers.«arxiv-2306.14506»`) |
+| File | Paper Coverage | Main Declarations (`Papers.arxiv_2306_14506`) |
 | :--- | :--- | :--- |
 | [`Defs.lean`](Papers/arxiv_2306_14506/Defs.lean) | Section 1 (eq. (1)–(2)), Appendix A | `cdfRV`, `upperQuantile`, `vaR`, `es`, `IsDualProbMeasure`, `dualExpectationSet`, `IsDiscreteRV` |
 | [`Quantiles.lean`](Papers/arxiv_2306_14506/Quantiles.lean) | Appendix A (Lemma 5(a)–(e)) | `integral_eq_setIntegral_upperQuantile`, `upperQuantile_mono_ae`, `upperQuantile_add_const`, `integrableOn_abs_upperQuantile`, `integrableOn_upperQuantile`, `antitone_upperQuantile_of_antitone`, `tendsto_upperQuantile_of_tendsto_ae`, `exists_nat_upperQuantile_min_eq`, `counterexample_abs_upperQuantile_le_two_mul` |
@@ -39,7 +39,7 @@ This document records a localized discrepancy observed in the compiled LaTeX sou
   $$|q^+_\beta(X)| = q^+_\beta(X^+) - q^+_\beta(-X^-) \le 2 q^+_\beta(|X|)$$
   by monotonicity (Lemma 5(b)).
 - **Discrepancy**: While `q^+_β(X^+) ≤ q^+_β(|X|)` holds, `-q^+_β(-X^-)` is not bounded above by `q^+_β(|X|)` in general. Instead, passing from `-X^-` to `X^-` reflects the quantile level from `β` to `1 - β`, giving `-q^+_β(-X^-) ≤ q^+_{1 - β}(X^-) ≤ q^+_{1 - β}(|X|)`.
-- **Counterexample**: Let `Ω = ℝ`, `P = 0.1 δ_{-10} + 0.9 δ_{-1}`, `X(ω) = ω`, and `β = 0.05`. Then `q^+_{0.05}(X) = -10`, so `|q^+_{0.05}(X)| = 10`, whereas `|X|` takes values `1` and `10` with probabilities `0.9` and `0.1`, giving `q^+_{0.05}(|X|) = 1` and `2 q^+_{0.05}(|X|) = 2 < 10`. This is formally verified in `Papers.«arxiv-2306.14506».counterexample_abs_upperQuantile_le_two_mul` (`Quantiles.lean`).
+- **Counterexample**: Let `Ω = ℝ`, `P = 0.1 δ_{-10} + 0.9 δ_{-1}`, `X(ω) = ω`, and `β = 0.05`. Then `q^+_{0.05}(X) = -10`, so `|q^+_{0.05}(X)| = 10`, whereas `|X|` takes values `1` and `10` with probabilities `0.9` and `0.1`, giving `q^+_{0.05}(|X|) = 1` and `2 q^+_{0.05}(|X|) = 2 < 10`. This is formally verified in `Papers.arxiv_2306_14506.counterexample_abs_upperQuantile_le_two_mul` (`Quantiles.lean`).
 - **Repair**: Lemma 5(a) itself (`∫_0^1 |q^+_β(X)| dβ < ∞`) remains completely true via the sharp pointwise inequality
   $$|q^+_\beta(X)| \le q^+_\beta(|X|) + q^+_{1 - \beta}(|X|)$$
-  proved in `Papers.«arxiv-2306.14506».abs_upperQuantile_le`, because integrating both `β ↦ q^+_β(|X|)` and `β ↦ q^+_{1 - β}(|X|)` over `(0, 1)` yields `2 E_P[|X|] < ∞` (`Papers.«arxiv-2306.14506».integrableOn_abs_upperQuantile`).
+  proved in `Papers.arxiv_2306_14506.abs_upperQuantile_le`, because integrating both `β ↦ q^+_β(|X|)` and `β ↦ q^+_{1 - β}(|X|)` over `(0, 1)` yields `2 E_P[|X|] < ∞` (`Papers.arxiv_2306_14506.integrableOn_abs_upperQuantile`).

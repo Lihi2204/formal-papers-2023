@@ -7,7 +7,7 @@ https://arxiv.org/abs/2303.15862v1. Original paper copyright (c) 2023 Jiuzhao Hu
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
-See Papers/arxiv_2303_15862/README.md.
+See README.md.
 -/
 
 public import Papers.arxiv_2303_15862.CanonicalForms

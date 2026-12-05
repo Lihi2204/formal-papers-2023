@@ -2,7 +2,7 @@
 
 Lean 4 formalization of Michael C. H. Choi and Geoffrey Wolfer, *Systematic Approaches to Generate
 Reversiblizations of Markov Chains* (`arXiv:2303.03650v4`), inside
-`namespace Papers.«arxiv-2303.03650»`.
+`namespace Papers.arxiv_2303_03650`.
 
 ## Formalization Notes
 
@@ -11,7 +11,7 @@ formalizing `paper.tex` (`arXiv:2303.03650v4`, Michael C. H. Choi
 and Geoffrey Wolfer, *Systematic Approaches to Generate Reversiblizations of Markov Chains*). Every
 item below corresponds to compiled LaTeX prior to `\end{document}` under the paper's stated
 assumptions, is accompanied by a compiling counterexample on finite-state Markov generators inside
-`namespace Papers.«arxiv-2303.03650»`, and is paired with the amended theorem proved under
+`namespace Papers.arxiv_2303_03650`, and is paired with the amended theorem proved under
 standard Lean axioms.
 
 ---
@@ -48,11 +48,11 @@ standard Lean axioms.
      D_{h_\Delta}(L \Vert M)$, $JS(L \Vert M) > \frac{1}{2}(D_{\mathrm{KL}}(L \Vert M) +
      D_{\mathrm{KL}}(M \Vert L))$, and $\Delta(L \Vert M) > D_{\chi^2}(L \Vert M)$.
 - **Compiling Lean counterexamples**:
-  - `Papers.«arxiv-2303.03650».posAsymGeneratorFinThree_chiSq_zero_counterexample`
+  - `Papers.arxiv_2303_03650.posAsymGeneratorFinThree_chiSq_zero_counterexample`
     (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`);
-  - `Papers.«arxiv-2303.03650».pureCyclicGeneratorFinThree_hellinger_boundary_counterexample`
+  - `Papers.arxiv_2303_03650.pureCyclicGeneratorFinThree_hellinger_boundary_counterexample`
     (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`);
-  - `Papers.«arxiv-2303.03650».starReversibleFinThree_boundary_counterexample`
+  - `Papers.arxiv_2303_03650.starReversibleFinThree_boundary_counterexample`
     (`Papers/arxiv-2303.03650/SymmetricDivergences.lean`).
 - **Resolution**: Matching the interior parameterization $a = \pi(x) M(x, y) \in (0, \infty)$ used
   in Section 3.7.1 (lines 1371–1395), `IsGenFProj`, `IsUniqueGenFProj`, `IsGenFStarProj`,
@@ -77,10 +77,10 @@ standard Lean axioms.
   $f_2(t) = \frac{1}{2}(t - 1)^2$ rather than $(t - 1)^2$ (for instance at $t = 2$,
   $f_2(2) = 1 / 2 \ne 1 = (2 - 1)^2$).
 - **Compiling Lean verification**:
-  - `Papers.«arxiv-2303.03650».alphaDivGen_two_of_pos` and
-    `Papers.«arxiv-2303.03650».genChiSqDiv_eq_two_mul_genAlphaDiv_two`
+  - `Papers.arxiv_2303_03650.alphaDivGen_two_of_pos` and
+    `Papers.arxiv_2303_03650.genChiSqDiv_eq_two_mul_genAlphaDiv_two`
     (`Papers/arxiv-2303.03650/AlphaAndRenyiProjections.lean`), together with the concrete
-    separation `Papers.«arxiv-2303.03650».alphaDivGen_two_ne_chiSqDivGen`
+    separation `Papers.arxiv_2303_03650.alphaDivGen_two_ne_chiSqDivGen`
     (`Papers/arxiv-2303.03650/ProjectionCentroids.lean`).
 - **Resolution**: `chiSqDivGen` is defined as $(t - 1)^2$ (matching Section 3.3 Definition 3.2,
   Section 3.6 Theorem 3.8, and Section 3.7 Theorem 3.10(2)), related to `alphaDivGen 2` by the
@@ -105,7 +105,7 @@ standard Lean axioms.
   the logarithmic mean vanish off-diagonally: $P_{-\infty} = P_{-1} = P_0 = C_{1, \ln} = 0$, even
   when $L$ is an irreducible $\pi$-stationary non-reversible generator.
 - **Compiling Lean counterexample**:
-  - `Papers.«arxiv-2303.03650».unidirCyclicGeneratorFinThree_powerMeanRev_nonpos_counterexample`
+  - `Papers.arxiv_2303_03650.unidirCyclicGeneratorFinThree_powerMeanRev_nonpos_counterexample`
     (`Papers/arxiv-2303.03650/PeskunComparisons.lean`).
 - **Resolution**: Equivalence with $\pi$-reversibility is proved unconditionally for all
   $L \in \mathcal{L}$ whenever $0 < q$ (`forall_l2Inner_neg_powerMeanRev_eq_iff_of_zero_lt_right`),
@@ -139,10 +139,10 @@ standard Lean axioms.
      $\sum_{x \in \mathcal{X}} \pi(x) \sum_{y \ne x} M(x, y)$ (`totalJumpFlux π M`), which can
      exceed $1$ for continuous-time generators even when $1 \in [\underline{m}, \overline{m}]$.
 - **Compiling Lean counterexamples**:
-  - `Papers.«arxiv-2303.03650».unanchored_chiSq_approx_counterexample_finTwo`
+  - `Papers.arxiv_2303_03650.unanchored_chiSq_approx_counterexample_finTwo`
     (`Papers/arxiv-2303.03650/TaylorApproximation.lean`, unit jump flux on `Fin 2` with $L = 2 M$
     and $f(t) = (t - 1)^2 + (t - 1)^4$: unanchored RHS $= 0 < 1 =$ LHS);
-  - `Papers.«arxiv-2303.03650».unscaled_chiSq_approx_counterexample_finThree`
+  - `Papers.arxiv_2303_03650.unscaled_chiSq_approx_counterexample_finThree`
     (`Papers/arxiv-2303.03650/TaylorApproximation.lean`, $\pi$-stationary generators on `Fin 3`
     with $[\underline{m}, \overline{m}] = [1, 2]$ and $f(t) = (t - 1)^2 + (t - 1)^4$: unscaled
     RHS $= 4 < 5 =$ LHS).

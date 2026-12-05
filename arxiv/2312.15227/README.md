@@ -2,7 +2,7 @@
 
 Lean 4 formalization of Aled Williams and Daiki Haijima, *Considering a Classical Upper Bound on the Frobenius Number* (`arXiv:2312.15227v1`).
 
-All definitions, propositions, lemmas, corollaries, and theorems in `Papers/arxiv-2312.15227/` (exported via `Papers/arxiv-2312.15227.lean` in `namespace Papers.«arxiv-2312.15227»`) and the supporting library module `PaperLib/NumberTheory/GaussSum/FourierDedekind.lean` are proved completely (`0` `sorry`s) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or megatheorems.
+All definitions, propositions, lemmas, corollaries, and theorems in `Papers/arxiv-2312.15227/` (exported via `Papers/arxiv-2312.15227.lean` in `namespace Papers.arxiv_2312_15227`) and the supporting library module `PaperLib/NumberTheory/GaussSum/FourierDedekind.lean` are proved completely (`0` `sorry`s) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or megatheorems.
 
 ## Formalization Notes
 
@@ -16,15 +16,15 @@ The two main upper-bound theorems — **Theorem 1** (`Corrected_Beck_bound`, `ma
 
 **Discrepancies**:
 1. **Infinite $a_1 = a_2 = 1$ family**: Because condition (2) allows $a_1 = a_2 = 1$ (since $\gcd(1, 1) = 1$) and Theorem 3 uses non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, every vector $(1, 1, k)^\top$ with $k \ge 1$ satisfies all stated hypotheses of Theorem 3 and has $UB_2(1, 1, k) < UB_1(1, 1, k)$, yet $(1, 1, k)$ does not belong to the 30-element list.
-   - Compiling witness: `Papers.«arxiv-2312.15227».erratum_theorem3_one_one_counterexample`.
+   - Compiling witness: `Papers.arxiv_2312_15227.erratum_theorem3_one_one_counterexample`.
 2. **Exact equality at $(1, 2, 25)$**: The triple $(1, 2, 25)$ listed at `main.tex:303` satisfies
    $$1 \cdot 2 \cdot 25 \cdot (1 + 2 + 25) = 1400 = 1^2 + 2^2 + 25^2 + 10(2 + 50 + 25),$$
    so $UB_2(1, 2, 25) = UB_1(1, 2, 25)$ rather than $UB_2(1, 2, 25) < UB_1(1, 2, 25)$.
-   - Compiling witness: `Papers.«arxiv-2312.15227».erratum_theorem3_equality_one_two_twentyFive`.
+   - Compiling witness: `Papers.arxiv_2312_15227.erratum_theorem3_equality_one_two_twentyFive`.
 
 **Adjusted formulation**:
-- Under the strict initial ordering $a_1 < a_2$ (which, together with condition (2) and $a_1 \le a_2 \le \dots \le a_n$, forces $a_1 < a_2 < a_3$), $UB_2(\mathbf{a}) \le UB_1(\mathbf{a})$ holds if and only if $(a_1, a_2, a_3) \in \text{sharper30Triples}$ (30 triples), and strict sharpness $UB_2(\mathbf{a}) < UB_1(\mathbf{a})$ holds if and only if $(a_1, a_2, a_3) \in \text{strictSharper29Triples}$ (the 29 triples excluding $(1, 2, 25)$). Formalized in `Papers.«arxiv-2312.15227».ub2_vs_ub1_finite_cases`.
-- Under the unamended non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, the exact characterization adjoins the branch $a_1 = a_2 = 1$ to both equivalences. Formalized in `Papers.«arxiv-2312.15227».ub2_vs_ub1_finite_cases_monotone`.
+- Under the strict initial ordering $a_1 < a_2$ (which, together with condition (2) and $a_1 \le a_2 \le \dots \le a_n$, forces $a_1 < a_2 < a_3$), $UB_2(\mathbf{a}) \le UB_1(\mathbf{a})$ holds if and only if $(a_1, a_2, a_3) \in \text{sharper30Triples}$ (30 triples), and strict sharpness $UB_2(\mathbf{a}) < UB_1(\mathbf{a})$ holds if and only if $(a_1, a_2, a_3) \in \text{strictSharper29Triples}$ (the 29 triples excluding $(1, 2, 25)$). Formalized in `Papers.arxiv_2312_15227.ub2_vs_ub1_finite_cases`.
+- Under the unamended non-strict ordering $a_1 \le a_2 \le \dots \le a_n$, the exact characterization adjoins the branch $a_1 = a_2 = 1$ to both equivalences. Formalized in `Papers.arxiv_2312_15227.ub2_vs_ub1_finite_cases_monotone`.
 
 ### 2. Sign and Radicand Coefficients in the Section 4 Difference Formula (`main.tex:350–354`)
 
@@ -32,16 +32,16 @@ The two main upper-bound theorems — **Theorem 1** (`Corrected_Beck_bound`, `ma
 $$UB_1(\mathbf{a}) - UB_2(\mathbf{a}) = \frac{1}{2}\Bigl(\sqrt{a_1 a_2 a_3(a_1+a_2+a_3)} - \sqrt{\tfrac{1}{3} a_1 a_2 a_3(a_1+a_2+a_3) + (a_1+a_2+a_3)^2 + \tfrac{8}{3}(a_1 a_2 + a_2 a_3 + a_3 a_1)}\Bigr).$$
 
 **Discrepancy**: Comparing against the definitions of $UB_1$ and $UB_2$ (`main.tex:279–294`), the right-hand side has the opposite sign (corresponding to $UB_2(\mathbf{a}) - UB_1(\mathbf{a})$, consistent with the surrounding prose on `main.tex:312, 348–359` and the diagonal formula on `main.tex:357`) and writes $\frac{1}{3} a_1 a_2 a_3(a_1 + a_2 + a_3) + (a_1 + a_2 + a_3)^2$ in place of $\frac{2}{3} a_1 a_2 a_3(a_1 + a_2 + a_3) + \frac{1}{3}(a_1 + a_2 + a_3)^2$.
-- Compiling witness (at $(2, 3, 5)$): `Papers.«arxiv-2312.15227».erratum_section4_diff_formula_false`.
+- Compiling witness (at $(2, 3, 5)$): `Papers.arxiv_2312_15227.erratum_section4_diff_formula_false`.
 
 **Adjusted formulation**:
-- Exact identity for $UB_2(a_1, a_2, a_3) - UB_1(a_1, a_2, a_3)$: `Papers.«arxiv-2312.15227».ub2Triple_sub_ub1Triple_eq`.
-- Diagonal specialization at $a_1 = a_2 = a_3 = x > 0$, recovering $\frac{1}{2} x^2 (\sqrt{3} - \sqrt{2 + 11/x^2})$ from `main.tex:357`: `Papers.«arxiv-2312.15227».ub2Triple_sub_ub1Triple_diag`.
+- Exact identity for $UB_2(a_1, a_2, a_3) - UB_1(a_1, a_2, a_3)$: `Papers.arxiv_2312_15227.ub2Triple_sub_ub1Triple_eq`.
+- Diagonal specialization at $a_1 = a_2 = a_3 = x > 0$, recovering $\frac{1}{2} x^2 (\sqrt{3} - \sqrt{2 + 11/x^2})$ from `main.tex:357`: `Papers.arxiv_2312_15227.ub2Triple_sub_ub1Triple_diag`.
 
 ### Minor Typographical Notes in Proofs
 
 The following local typographical slips appear inside proofs in `main.tex` without affecting the validity of the proved theorems (our formal proofs use the algebraically exact intermediate steps):
-- **Section 5 (`main.tex:394, 421–424`)**: The dimension reduction writes $F^*(\mathbf{a}) \le F^*(a_1, a_2, a_3) + a_3 + a_4 + \dots + a_n$ with an extra $+ a_3$, and `main.tex:422` omits the factor $\frac{1}{2}$ on $a_1 + a_2 + a_3$; the exact reduction is $F^*(\mathbf{a}) \le F^*(a_1, a_2, a_3) + \sum_{i \ge 4} a_i$ (`Papers.«arxiv-2312.15227».posFrobenius_le_first_three_add_tail`), which yields Theorem 1 cleanly.
+- **Section 5 (`main.tex:394, 421–424`)**: The dimension reduction writes $F^*(\mathbf{a}) \le F^*(a_1, a_2, a_3) + a_3 + a_4 + \dots + a_n$ with an extra $+ a_3$, and `main.tex:422` omits the factor $\frac{1}{2}$ on $a_1 + a_2 + a_3$; the exact reduction is $F^*(\mathbf{a}) \le F^*(a_1, a_2, a_3) + \sum_{i \ge 4} a_i$ (`Papers.arxiv_2312_15227.posFrobenius_le_first_three_add_tail`), which yields Theorem 1 cleanly.
 - **Section 5 (`main.tex:399–400`)**: The intermediate expansion of $-\sum_{m=0}^{c-1} ((m/c))^2 - \frac{1}{4c}$ drops a leading minus sign on `main.tex:399` and a factor of $6$ in the denominator of $\frac{(2c-1)(c-1)c}{6c^2}$ on `main.tex:400`, while the resulting lower bound $-\frac{c}{12} - \frac{5}{12c}$ on `main.tex:401` is exact (`GaussSum.neg_le_re_fourierDedekindSum_two`).
 - **Section 6 (`main.tex:524, 559`)**: On `main.tex:524`, the right-hand side writes $UB_2(2, 3, 5) \le UB_2(2, 3, 5)$ instead of $UB_2(2, 3, 5) \le UB_2(2, 3, a_3)$; on `main.tex:559`, $(3 - 1)(5 - 1) - 1$ is printed as $9$ instead of $7$ (both $7$ and $9$ lie strictly below $UB_2(3, 5, 7) \approx 12.343135$).
 
@@ -72,7 +72,7 @@ The following local typographical slips appear inside proofs in `main.tex` witho
 
 ## Paper-to-Lean Correspondence
 
-| Paper Result (`main.tex`, `arXiv:2312.15227v1`) | Lean Declaration (`Papers.«arxiv-2312.15227».*`) |
+| Paper Result (`main.tex`, `arXiv:2312.15227v1`) | Lean Declaration (`Papers.arxiv_2312_15227.*`) |
 | --- | --- |
 | Conditions (1) & (2) (`main.tex:75, 93`) | `IsPrimitiveVec`, `IsPairwiseCoprimeVec`, `isPairwiseCoprimeVec_iff_isPrimitiveVec_two` |
 | Knapsack polytope $P(\mathbf{a}, b)$ (`main.tex:84–87`) | `knapsackPolytope`, `isGreatest_noIntPoint_knapsackPolytope`, `exists_isGreatest_noIntPoint_knapsackPolytope_iff` |

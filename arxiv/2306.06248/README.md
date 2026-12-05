@@ -21,7 +21,7 @@ None.
 This directory contains a complete, unconditional Lean 4 formalization of every definition,
 construction, lemma, proposition, theorem, corollary, and proof in Polavarapu and Troitsky,
 *A representation of sup-completion* (`arXiv:2306.06248`), carried out inside
-`namespace Papers.«arxiv-2306.06248»` and proved strictly under standard Lean axioms
+`namespace Papers.arxiv_2306_06248` and proved strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s.
 
 ## Module Map

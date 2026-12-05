@@ -7,7 +7,7 @@ module
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2303.14049/README.md.
+   README.md.
 -/
 
 public import Mathlib.CategoryTheory.Category.RelCat

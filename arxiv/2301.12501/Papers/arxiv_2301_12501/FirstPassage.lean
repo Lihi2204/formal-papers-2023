@@ -7,7 +7,7 @@ https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper c
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2301_12501/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2301_12501.DirichletEvolution

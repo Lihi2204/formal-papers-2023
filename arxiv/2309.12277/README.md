@@ -1,6 +1,6 @@
 # Formalization of `arXiv:2309.12277`
 
-Lean 4 formalization of Amos Uderzo, *"On some generalizations of Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`, math.OC, 2023). Every declaration resides strictly inside `namespace Papers.«arxiv-2309.12277»`, and every theorem is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+Lean 4 formalization of Amos Uderzo, *"On some generalizations of Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`, math.OC, 2023). Every declaration resides strictly inside `namespace Papers.arxiv_2309_12277`, and every theorem is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
@@ -13,24 +13,24 @@ All five items below are minor/local statement discrepancies (Type 1): each lite
 - **Compiled statement**: *"Whenever $f$ is locally Lipschitz around $\bar{x}$, it admits $h_{\bar{x}} \equiv 0$ as a $\mu$-estimator at $\bar{x}$, for every $\mu < \mathrm{lip}(f; \bar{x})$."*
 - **Note**: Two issues occur literally: (1) Definition `def:mestim`(i) requires $h_{\bar{x}}(\bar{x}) = f(\bar{x})$, which fails for $h_{\bar{x}} \equiv 0$ whenever $f(\bar{x}) \neq 0$; and (2) even when $f(\bar{x}) = 0$, Definition `def:mestim`(ii) requires $\mathrm{lip}(f - 0; \bar{x}) = \mathrm{lip}(f; \bar{x}) \le \mu$, i.e., $\mu \ge \mathrm{lip}(f; \bar{x})$ rather than $\mu < \mathrm{lip}(f; \bar{x})$.
 - **Counterexample & adjusted formulations** (`Section2A.lean`):
-  - Counterexample: `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_zero_counterexample` proves that on `id : ℝ → ℝ` at `0`, `lipBound id 0 = 1 > 1 / 2` yet `fun _ ↦ 0` is not a strict `(1 / 2)`-estimator, and on `fun x : ℝ ↦ x + 1` at `0`, `fun _ ↦ 0` fails to be a strict `μ`-estimator for every `μ : ℝ`.
-  - Adjusted formulations: `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_const_repairs` proves that `fun _ ↦ f xBar` is a strict `μ`-estimator for every `μ ≥ 0` with `lipBound f xBar ≤ ENNReal.ofReal μ`, and `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_zero_repair` specializes this to `fun _ ↦ 0` when `f xBar = 0`.
+  - Counterexample: `Papers.arxiv_2309_12277.rem_strmuestpro_ii_zero_counterexample` proves that on `id : ℝ → ℝ` at `0`, `lipBound id 0 = 1 > 1 / 2` yet `fun _ ↦ 0` is not a strict `(1 / 2)`-estimator, and on `fun x : ℝ ↦ x + 1` at `0`, `fun _ ↦ 0` fails to be a strict `μ`-estimator for every `μ : ℝ`.
+  - Adjusted formulations: `Papers.arxiv_2309_12277.rem_strmuestpro_ii_const_repairs` proves that `fun _ ↦ f xBar` is a strict `μ`-estimator for every `μ ≥ 0` with `lipBound f xBar ≤ ENNReal.ofReal μ`, and `Papers.arxiv_2309_12277.rem_strmuestpro_ii_zero_repair` specializes this to `fun _ ↦ 0` when `f xBar = 0`.
 
 ### 2. Missing Locally Closed Graph Hypothesis in Proposition `pro:lopenest` (`Pall2.tex:582-598`)
 
 - **Compiled statement**: Proposition `pro:lopenest` asserts that if $h_{\bar{x}} : \mathbb{R}^n \to \mathbb{R}^m$ is a strict $\mu$-estimator of $f$ at $\bar{x}$ with $\mathrm{lop}(h_{\bar{x}}; \bar{x}) > \mu$, then $f$ is linearly open around $\bar{x}$ with $\mathrm{lop}(f; \bar{x}) \ge \mathrm{lop}(h_{\bar{x}}; \bar{x}) - \mu$ (and $\alpha$-covering at $\bar{x}$ for every $\alpha < \mathrm{lop}(h_{\bar{x}}; \bar{x}) - \mu$), without requiring $h_{\bar{x}}$ to have locally closed graph around $(\bar{x}, h_{\bar{x}}(\bar{x}))$ (compare `[DonRoc14, Thm. 3F.1]`, which assumes locally closed graph).
 - **Note**: Without local closedness of the graph of $h_{\bar{x}}$, Picard–Milyutin–Robinson iteration limits need not lie in $\mathrm{gph}\, h_{\bar{x}}$. Using a $\mathbb{Q}$-linear surjection $\varphi : \mathbb{R} \to \mathbb{R}$ with $\varphi(1) = 0$ and a selective modification around $0$, there exist $f, h : \mathbb{R} \to \mathbb{R}$ such that $h$ is a strict $(1/2)$-estimator of $f$ at $0$ with $\mathrm{lop}(h; 0) = \infty$, yet $f$ omits $1 / (k + 1)$ for every $k \in \mathbb{N}$ and fails to be linearly open around $0$.
 - **Counterexample & adjusted formulations** (`Section2A.lean`):
-  - Counterexample: `Papers.«arxiv-2309.12277».pro_lopenest_counterexample_without_closedGraph`.
-  - Adjusted formulations: `Papers.«arxiv-2309.12277».coveringAt_of_isStrictMuEstimator` (adding `hasLocallyClosedGraphAt h xBar`), `Papers.«arxiv-2309.12277».isLinearlyOpenAround_of_isStrictMuEstimator` (adding `hasLocallyClosedGraphAt h xBar` and `ContinuousAt h xBar`), `Papers.«arxiv-2309.12277».isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousAt_f`, and `Papers.«arxiv-2309.12277».isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousOn_nhds`. All downstream global inversion theorems assume continuity of $f$ (and hence of $h_{\bar{x}}$ near $\bar{x}$), so every downstream theorem holds unconditionally.
+  - Counterexample: `Papers.arxiv_2309_12277.pro_lopenest_counterexample_without_closedGraph`.
+  - Adjusted formulations: `Papers.arxiv_2309_12277.coveringAt_of_isStrictMuEstimator` (adding `hasLocallyClosedGraphAt h xBar`), `Papers.arxiv_2309_12277.isLinearlyOpenAround_of_isStrictMuEstimator` (adding `hasLocallyClosedGraphAt h xBar` and `ContinuousAt h xBar`), `Papers.arxiv_2309_12277.isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousAt_f`, and `Papers.arxiv_2309_12277.isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousOn_nhds`. All downstream global inversion theorems assume continuity of $f$ (and hence of $h_{\bar{x}}$ near $\bar{x}$), so every downstream theorem holds unconditionally.
 
 ### 3. Linear vs. Squared Norm in Definition `def:lochypmonot` (`Pall2.tex:1573-1582`)
 
 - **Compiled statement**: Display (`Pall2.tex:1579`) defines local hypomonotonicity around $(\bar{x}, \bar{y}) \in \mathrm{gph}\, F$ via $\langle y_1 - y_2, x_1 - x_2 \rangle \ge -\gamma \|x_1 - x_2\|$ instead of the standard squared-norm condition $\langle y_1 - y_2, x_1 - x_2 \rangle \ge -\gamma \|x_1 - x_2\|^2$ (`[Mord18, Ch. 5]`).
 - **Note**: The linear-norm inequality is strictly weaker than squared-norm local hypomonotonicity and is insufficient for the strong regularity criterion (`[Mord18, Cor. 5.15]`) invoked in the proof of Theorem `in:Rcoderposcon`.
 - **Counterexamples & adjusted formulation** (`Section4.lean`):
-  - Single-valued separation: `Papers.«arxiv-2309.12277».locallyLinearHypomonotone_not_squared_witness` shows `x ↦ -sgn(x) √|x|` is continuous and satisfies `isLocallyLinearHypomonotoneAt` at `(0, 0)` while failing `isLocallySquaredHypomonotoneAt`.
-  - Set-valued closed-graph counterexample to `[Mord18, Cor. 5.15]` under the linear-norm definition: `Papers.«arxiv-2309.12277».setValued_linearHypomonotone_not_stronglyRegular_counterexample` constructs $F(x) = \{x\} \cup \{x + 2^{-k} : k \in \mathbb{N}\}$ with closed graph, literal linear-norm local hypomonotonicity at $(0, 0)$, and regular coderivative positivity $\langle u, v \rangle \ge \|v\|^2$ everywhere, yet $F$ fails strong metric regularity around $(0, 0)$.
+  - Single-valued separation: `Papers.arxiv_2309_12277.locallyLinearHypomonotone_not_squared_witness` shows `x ↦ -sgn(x) √|x|` is continuous and satisfies `isLocallyLinearHypomonotoneAt` at `(0, 0)` while failing `isLocallySquaredHypomonotoneAt`.
+  - Set-valued closed-graph counterexample to `[Mord18, Cor. 5.15]` under the linear-norm definition: `Papers.arxiv_2309_12277.setValued_linearHypomonotone_not_stronglyRegular_counterexample` constructs $F(x) = \{x\} \cup \{x + 2^{-k} : k \in \mathbb{N}\}$ with closed graph, literal linear-norm local hypomonotonicity at $(0, 0)$, and regular coderivative positivity $\langle u, v \rangle \ge \|v\|^2$ everywhere, yet $F$ fails strong metric regularity around $(0, 0)$.
   - Adjusted formulation: `isLocallySquaredHypomonotoneAt` (`Defs.lean`) together with implications from global hypomonotonicity, local monotonicity, and local Lipschitz continuity (`Section4.lean`).
 
 ### 4. Inverse Lipschitz Constant $\widehat{\alpha}$ vs. $\widehat{\alpha}^{-1}$ in `in:Rcoderposcon` (tt) (`Pall2.tex:1620-1621`)
@@ -38,16 +38,16 @@ All five items below are minor/local statement discrepancies (Type 1): each lite
 - **Compiled statement**: Theorem `in:Rcoderposcon` (tt) states that $f^{-1}$ is Lipschitz continuous on $\mathbb{R}^n$ with constant $\widehat{\alpha}$ rather than $\widehat{\alpha}^{-1}$.
 - **Note**: In the proof (`Pall2.tex:1634`), the linear openness / covering rate is $\mathrm{lop}(f; x) \ge \widehat{\alpha}$, whose corresponding metric regularity / inverse Lipschitz modulus is $\mathrm{reg}(f; x) = \mathrm{lop}(f; x)^{-1} \le \widehat{\alpha}^{-1}$.
 - **Counterexample & adjusted formulation** (`Section4.lean`):
-  - Counterexample: `Papers.«arxiv-2309.12277».rcoder_inversion_literal_counterexample` exhibits $f(x) = \frac{1}{2} x$ on $\mathbb{R}$ satisfying every hypothesis with $\widehat{\alpha} = \frac{1}{2} > 0$, while $f^{-1}(y) = 2y$ is not $\frac{1}{2}$-Lipschitz.
-  - Adjusted formulation: `Papers.«arxiv-2309.12277».globallyInvertible_of_regularCoderivative_pos` (and `isStronglyRegularAround_of_regularCoderivative_pos`) proves strong regularity and global $\widehat{\alpha}^{-1}$-Lipschitz invertibility directly under standard Lean axioms.
+  - Counterexample: `Papers.arxiv_2309_12277.rcoder_inversion_literal_counterexample` exhibits $f(x) = \frac{1}{2} x$ on $\mathbb{R}$ satisfying every hypothesis with $\widehat{\alpha} = \frac{1}{2} > 0$, while $f^{-1}(y) = 2y$ is not $\frac{1}{2}$-Lipschitz.
+  - Adjusted formulation: `Papers.arxiv_2309_12277.globallyInvertible_of_regularCoderivative_pos` (and `isStronglyRegularAround_of_regularCoderivative_pos`) proves strong regularity and global $\widehat{\alpha}^{-1}$-Lipschitz invertibility directly under standard Lean axioms.
 
 ### 5. Missing Normalization $\|w\|^2$ in the Section 4 Basic-Subdifferential Remark (`Pall2.tex:1648-1652`)
 
 - **Compiled statement**: *"For every $x \in \mathbb{R}^n$ there exists $\alpha_x > 0$ such that $\langle w, v \rangle \ge \alpha_x$ for all $v \in \partial_M \langle w, f \rangle(x)$ and all $w \in \mathbb{R}^n \setminus \{\mathbf{0}\}$."*
 - **Note**: Because $\partial_M \langle \lambda w, f \rangle(x) = \lambda \partial_M \langle w, f \rangle(x)$ for $\lambda > 0$, $\langle w, v \rangle$ scales quadratically in $\|w\|$, so a constant positive lower bound fails as $w \to \mathbf{0}$ even for $f = \mathrm{id}$.
 - **Counterexample & adjusted formulations** (`Section4.lean`):
-  - Counterexample: `Papers.«arxiv-2309.12277».remark_basicSubdiff_literal_counterexample` proves that on `id : ℝ → ℝ`, for every `α > 0`, `w = √(α / 2) ≠ 0` gives `w ∈ innerLimitingSubdiff (fun z ↦ (⟪w, id z⟫_ℝ : EReal)) 0` with `⟪w, w⟫_ℝ = α / 2 < α`.
-  - Adjusted formulations: `Papers.«arxiv-2309.12277».forall_mem_sphere_innerLimitingSubdiff_iff` establishes equivalence between `w ∈ sphere 0 1` ($\langle w, v \rangle \ge \alpha_x$) and unrestricted `w` ($\langle w, v \rangle \ge \alpha_x \|w\|^2$), and `Papers.«arxiv-2309.12277».globallyInvertible_of_limitingSubdiff_pos` proves full global $\widehat{\alpha}^{-1}$-Lipschitz invertibility under this amended condition.
+  - Counterexample: `Papers.arxiv_2309_12277.remark_basicSubdiff_literal_counterexample` proves that on `id : ℝ → ℝ`, for every `α > 0`, `w = √(α / 2) ≠ 0` gives `w ∈ innerLimitingSubdiff (fun z ↦ (⟪w, id z⟫_ℝ : EReal)) 0` with `⟪w, w⟫_ℝ = α / 2 < α`.
+  - Adjusted formulations: `Papers.arxiv_2309_12277.forall_mem_sphere_innerLimitingSubdiff_iff` establishes equivalence between `w ∈ sphere 0 1` ($\langle w, v \rangle \ge \alpha_x$) and unrestricted `w` ($\langle w, v \rangle \ge \alpha_x \|w\|^2$), and `Papers.arxiv_2309_12277.globallyInvertible_of_limitingSubdiff_pos` proves full global $\widehat{\alpha}^{-1}$-Lipschitz invertibility under this amended condition.
 
 ## Source & Attribution
 
@@ -67,7 +67,7 @@ Five local statement discrepancies in the compiled preprint (`Pall2.tex:563-565`
 
 ## Module Map
 
-Root import: `Papers.«arxiv-2309.12277»` ([`Papers/arxiv-2309.12277.lean`](Papers/arxiv_2309_12277/))
+Root import: `Papers.arxiv_2309_12277` ([`Papers/arxiv-2309.12277.lean`](Papers/arxiv_2309_12277/))
 
 1. [`Defs.lean`](Papers/arxiv_2309_12277/Defs.lean) — Moduli and predicates (`coveringAt`, `covBound`, `isAlphaCovering`, `isLinearlyOpenAround`, `lopBound`, `isMetricallyRegularAround`, `regBound`, `lipBound`, `isStrictMuEstimator`, `isStrictFirstOrderApprox`, `hasLocallyClosedGraphAt`, `isMetricallyInjectiveAround`, `injBound`, `globalInjBound`, `isStronglyRegularAround`), equivalence with `VariationalAnalysis.surModulus`/`regModulus` (`regBound_eq_inv_lopBound`, `lopBound_mul_regBound_eq_one`, `isLinearlyOpenAround_iff_isMetricallyRegularAround`), Hörmander quotient `HormanderQuotient`, `subdiffZero`, `isScalarlyQuasidiffAt`, `sqdcoder`, `starcoder`, `satisfiesCondC`, `flatStarZero`, and `isLocallyLinearHypomonotoneAt` / `isLocallySquaredHypomonotoneAt`.
 2. [`CoderivativeRegularity.lean`](Papers/arxiv_2309_12277/CoderivativeRegularity.lean) — Finite-dimensional regular-coderivative linear openness (`isLinearlyOpenAtRateAround_of_innerRegularCoderivative_bound`, `ofReal_le_lopBound_of_innerRegularCoderivative_bound`), inner Fréchet scalarization (`mem_innerRegularCoderivative_iff_mem_innerFrechetSubdiff_inner`), open-convex and ball Lebourg Lipschitz bounds (`lipschitzOnWith_ball_of_innerRegularCoderivative_bound`), and Clarke generalized Jacobian right-inverse norm lower bounds (`inv_le_norm_of_mem_innerRegularCoderivative_of_clarkeJacobian_rightInv`).

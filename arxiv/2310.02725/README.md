@@ -27,7 +27,7 @@ amended statements.
   cluster evaluates $\xi_{ij}^\psi(\Phi, \Psi) = H_4'(\Phi_j - \Phi_i) + \Psi(H_5'(\Phi_j - \Phi_i)
   + H_6'(\Phi_j - \Phi_i))$, so the coefficient multiplying $\Psi$ is $H_5'(2\pi i/M) +
   H_6'(2\pi i/M)$ (analogous to $H_2' + H_3'$ in $b_i^{(1)}$ on line 463).
-- **Lean counterexample**: `Papers.«arxiv-2310.02725».counterexample_balanced_b3_typo` in
+- **Lean counterexample**: `Papers.arxiv_2310_02725.counterexample_balanced_b3_typo` in
   `Papers/arxiv-2310.02725/BalancedClusters.lean` instantiates a $4$-cluster balanced state of
   $N = 8$ ($M = 4, m = 2$) Stuart–Landau / MF-CGLE oscillators with $\omega = 1 > 0$,
   $\kappa = -2 < 0$, $\varepsilon = 1/2 > 0$, and smooth $2\pi$-periodic interaction functions
@@ -35,8 +35,8 @@ amended statements.
   $H_5(\chi) = -1$, $H_6(\chi) = \cos\chi$, for which $H_5'(\pi/2) = 0$ while $H_6'(\pi/2) = -1$,
   so the $H_5' + H_5'$ expression disagrees with the true Jacobian block entry at cluster lag
   $i = 1$.
-- **Formalized statement**: `Papers.«arxiv-2310.02725».balancedB3` and
-  `Papers.«arxiv-2310.02725».jacBlock3_balanced` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.balancedB3` and
+  `Papers.arxiv_2310_02725.jacBlock3_balanced` in
   `Papers/arxiv-2310.02725/BalancedClusters.lean`.
 
 ---
@@ -52,16 +52,16 @@ amended statements.
   diagonal terms are $s_3^A = -N_A a_3 - N_B b_3$ (from $a_3, b_3$, which are entries $(2, 1)$ of
   $\mathcal{A}, \mathcal{B}$) and $s_1^B = -N_A c_1 - N_B d_1$ (from $c_1, d_1$, which are entries
   $(1, 1)$ of $\mathcal{C}, \mathcal{D}$).
-- **Lean counterexample**: `Papers.«arxiv-2310.02725».counterexample_twoCluster_SA_SB_swap` in
+- **Lean counterexample**: `Papers.arxiv_2310_02725.counterexample_twoCluster_SA_SB_swap` in
   `Papers/arxiv-2310.02725/TwoClusterStability.lean` constructs an unbalanced two-cluster
   phase-locked equilibrium with $N_A = 2, N_B = 4$ ($N = 6$), $\omega = 1 > 0$, $\kappa = -1 < 0$,
   $\varepsilon = 1 > 0$, $\Omega = 8/3$, $\chi = \pi/2$, $\Psi_A = 1/3$, $\Psi_B = 2/3$, and smooth
   $2\pi$-periodic interaction functions, showing that swapping $s_3^A$ and $s_1^B$ alters both
   entries and reverses the sign of $\det(\mathcal{S}^A)$ ($11/3 > 0$ vs. $-7/3 < 0$).
-- **Formalized statement**: `Papers.«arxiv-2310.02725».twoClusterSA`,
-  `Papers.«arxiv-2310.02725».twoClusterSB`,
-  `Papers.«arxiv-2310.02725».twoClusterJacBlock1_eq`, and
-  `Papers.«arxiv-2310.02725».twoClusterJacBlock3_eq` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.twoClusterSA`,
+  `Papers.arxiv_2310_02725.twoClusterSB`,
+  `Papers.arxiv_2310_02725.twoClusterJacBlock1_eq`, and
+  `Papers.arxiv_2310_02725.twoClusterJacBlock3_eq` in
   `Papers/arxiv-2310.02725/TwoClusterJacobian.lean`.
 
 ---
@@ -79,14 +79,14 @@ amended statements.
   cluster $B$ receives $N_A$ identical inputs from cluster $A$. For $N_A \ne N_B$, using
   $N_A \mathcal{B}$ and $N_B \mathcal{C}$ breaks the rotational zero mode $(1, 0, 1, 0)^T \in
   \ker(\mathcal{J}_M)$.
-- **Lean counterexample**: `Papers.«arxiv-2310.02725».counterexample_twoCluster_JM_eq34_swap` in
+- **Lean counterexample**: `Papers.arxiv_2310_02725.counterexample_twoCluster_JM_eq34_swap` in
   `Papers/arxiv-2310.02725/TwoClusterStability.lean` verifies on the $N_A = 2, N_B = 4$
   two-cluster equilibrium ($\omega = 1, \kappa = -1, \varepsilon = 1, \chi = \pi/2$) that the
   matrix with off-diagonal blocks $N_A \mathcal{B}, N_B \mathcal{C}$ differs from $\mathcal{J}_M$,
   does not annihilate $(1, 0, 1, 0)^T$, and (when paired with lines 979–980) has nonzero
   determinant.
-- **Formalized statement**: `Papers.«arxiv-2310.02725».twoClusterJM` and
-  `Papers.«arxiv-2310.02725».det_twoClusterJacobian_sub_smul_one` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.twoClusterJM` and
+  `Papers.arxiv_2310_02725.det_twoClusterJacobian_sub_smul_one` in
   `Papers/arxiv-2310.02725/TwoClusterJacobian.lean`.
 
 ---
@@ -102,12 +102,12 @@ amended statements.
   N_A c_3)^T$ and the third column is $(N_B b_1,\, N_B b_3,\, -N_A c_1,\, -N_A c_3)^T$: their sum
   is zero, so column $1$ is the negative of column $3$, corresponding to the uniform phase-shift
   eigenvector $(1, 0, 1, 0)^T$.
-- **Lean counterexample**: `Papers.«arxiv-2310.02725».counterexample_twoCluster_JM_cols_neg` in
+- **Lean counterexample**: `Papers.arxiv_2310_02725.counterexample_twoCluster_JM_cols_neg` in
   `Papers/arxiv-2310.02725/TwoClusterStability.lean` exhibits nonzero opposite entries in columns
   $1$ and $3$ of $\mathcal{J}_M$ on the $N_A = 2, N_B = 4$ unbalanced two-cluster equilibrium.
-- **Formalized statement**: `Papers.«arxiv-2310.02725».twoClusterJM_col_sum_eq_zero`,
-  `Papers.«arxiv-2310.02725».twoClusterJM_mulVec_rotational`, and
-  `Papers.«arxiv-2310.02725».det_twoClusterJM_eq_zero` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.twoClusterJM_col_sum_eq_zero`,
+  `Papers.arxiv_2310_02725.twoClusterJM_mulVec_rotational`, and
+  `Papers.arxiv_2310_02725.det_twoClusterJM_eq_zero` in
   `Papers/arxiv-2310.02725/TwoClusterStability.lean`.
 
 ---
@@ -123,13 +123,13 @@ amended statements.
   term instead of $\epsilon_{a,3}$. Evaluating $\operatorname{Re}(\lambda_1) = 0$ at $N = 2$ yields
   the quadratic equation in $\epsilon_{a,3}$ with middle term $-2 \epsilon_{a,3} (1 + c_2^2) c_1^2$.
 - **Lean counterexample**:
-  `Papers.«arxiv-2310.02725».HigherOrder.counterexample_mfcgl_eps_a3_subscript_typo` in
+  `Papers.arxiv_2310_02725.HigherOrder.counterexample_mfcgl_eps_a3_subscript_typo` in
   `Papers/arxiv-2310.02725/HigherOrderMFCGL.lean` evaluates the MF-CGLE at $c_1 = 2, c_2 = 1 > 0$,
   where the positive $N = 3$ splay boundary $\epsilon_{0,3} = (-2 + 2\sqrt{15})/7 > 0$ and the
   positive $N = 2$ antisynchrony boundary $\epsilon_{a,3} = (-2 + \sqrt{10})/2 > 0$ satisfy
   $\operatorname{Re}(\lambda_1) = 0$ for $N = 3$ and $N = 2$ respectively, while substituting
   $\epsilon_{0,3}$ into the linear term leaves the left-hand side of line 666 nonzero.
-- **Formalized statement**: `Papers.«arxiv-2310.02725».HigherOrder.mfcgl_eps_a3_iff` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.HigherOrder.mfcgl_eps_a3_iff` in
   `Papers/arxiv-2310.02725/HigherOrderMFCGL.lean`.
 
 ---
@@ -146,13 +146,13 @@ amended statements.
   (for $p = 1, 2, 3$) or $2(\epsilon - 1)$ (for $p = 4$) to all $q \ne 1$, omitting the conjugate
   mode $\Lambda_{-1} = \overline{\Lambda_1}$.
 - **Lean counterexample**:
-  `Papers.«arxiv-2310.02725».MFCGL.counterexample_mfcglLambda1_neg_one_ne_zero` in
+  `Papers.arxiv_2310_02725.MFCGL.counterexample_mfcglLambda1_neg_one_ne_zero` in
   `Papers/arxiv-2310.02725/MFCGLSplay.lean` evaluates the oscillatory MF-CGLE at $c_1 = 0$,
   $c_2 = 1 > 0$ ($\omega = 1 > 0, \kappa = -2 < 0$), and $\varepsilon = 1/2 \in (0, 1)$, proving
   $\lambda_{-1}^{(1)} \ne 0$.
-- **Formalized statement**: `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrix_neg_one_eq_conj`,
-  `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrix_trivial_mode`, and
-  `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrixFinite_classification` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrix_neg_one_eq_conj`,
+  `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrix_trivial_mode`, and
+  `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrixFinite_classification` in
   `Papers/arxiv-2310.02725/MFCGLSplay.lean`.
 
 ---
@@ -171,14 +171,14 @@ amended statements.
   complex-conjugate Hopf pair of the real $2N \times 2N$ Jacobian $\mathcal{J}$ (yielded by the
   same quintic splay stability boundary in Section 4.1.1).
 - **Lean counterexample**:
-  `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrix_one_not_both_purely_imaginary` and
-  `Papers.«arxiv-2310.02725».MFCGL.counterexample_mfcglPISplayMatrix_one_hopf_locus` in
+  `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrix_one_not_both_purely_imaginary` and
+  `Papers.arxiv_2310_02725.MFCGL.counterexample_mfcglPISplayMatrix_one_hopf_locus` in
   `Papers/arxiv-2310.02725/MFCGLSplay.lean` (exhibiting an explicit point on the quintic Hopf
   locus with $c_2 = 3 > 0$, $\varepsilon = 1/3 \in (0, 1)$, and $\sigma \ne 0$ where $+i\sigma \in
   \operatorname{spec}(\Lambda_1)$, $-i\sigma \in \operatorname{spec}(\Lambda_{-1})$, and
   $-i\sigma \notin \operatorname{spec}(\Lambda_1)$).
-- **Formalized statement**: `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrix_one_hopf_iff` and
-  `Papers.«arxiv-2310.02725».MFCGL.mfcglPISplayMatrix_neg_one_hopf_iff` in
+- **Formalized statement**: `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrix_one_hopf_iff` and
+  `Papers.arxiv_2310_02725.MFCGL.mfcglPISplayMatrix_neg_one_hopf_iff` in
   `Papers/arxiv-2310.02725/MFCGLSplay.lean`.
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
    Adapted from Xiaoyan Li, Ryo Ikehata (https://arxiv.org/abs/2305.12666); copyright (c) 2023
    the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2305_12666/README.md. -/
+   README.md. -/
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyan Li and Ryo Ikehata,

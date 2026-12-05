@@ -77,7 +77,7 @@ The following discrepancies were identified while formalizing Wen Teng, Jiulin J
 
 ## Scope
 
-- **Root umbrella**: `Papers/arxiv-2307.00961.lean` (`Papers.«arxiv-2307.00961»`)
+- **Root umbrella**: `Papers/arxiv-2307.00961.lean` (`Papers.arxiv_2307_00961`)
 - **Coverage**: Formalizes every definition, proposition, lemma, theorem, and example in Sections
   2–4 of `main.tex` over general commutative rings `K` wherever
   division is not needed, and over fields `K` of characteristic `0` (matching the paper's standing

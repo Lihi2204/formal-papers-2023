@@ -8,7 +8,7 @@
 - **arXiv**: [2306.01627v1](https://arxiv.org/abs/2306.01627) (`arXiv:2306.01627v1`)
 - **Read-only source**: `main.tex`,
   `table.tex`
-- **Umbrella target**: `'Papers.«arxiv-2306.01627»'` ([`Papers/arxiv-2306.01627.lean`](Papers/arxiv_2306_01627/))
+- **Umbrella target**: `'Papers.arxiv_2306_01627'` ([`Papers/arxiv-2306.01627.lean`](Papers/arxiv_2306_01627/))
 
 ## Source & Attribution
 
@@ -23,7 +23,7 @@
 ## Architecture & Carriers
 
 Every declaration in `Papers/arxiv-2306.01627/` lives strictly inside
-`namespace Papers.«arxiv-2306.01627»` and uses canonical carriers from `Mathlib`, `TauCeti`, and
+`namespace Papers.arxiv_2306_01627` and uses canonical carriers from `Mathlib`, `TauCeti`, and
 `PaperLib`:
 
 - **Transposition graph $T_n$**: `SimpleGraph.transpositionGraph n` on `Equiv.Perm (Fin n)` from
@@ -100,34 +100,34 @@ typos in intermediate Section 3 calculations are noted below:
 
 1. **Section 1 distance-regularity and distance-transitivity (`main.tex:96`, `arXiv:2306.01627v1`)**:
    The source states that for $n \ge 2$, $T_n$ is not distance-regular and hence not
-   distance-transitive. In fact, $T_2 \cong K_2$ (`Papers.«arxiv-2306.01627».transpositionGraphTwoIsoTop`)
+   distance-transitive. In fact, $T_2 \cong K_2$ (`Papers.arxiv_2306_01627.transpositionGraphTwoIsoTop`)
    and $T_3 \cong K_{3,3}$
-   (`Papers.«arxiv-2306.01627».transpositionGraphThreeIsoCompleteBipartiteThree`) are both
+   (`Papers.arxiv_2306_01627.transpositionGraphThreeIsoCompleteBipartiteThree`) are both
    distance-transitive and distance-regular
-   (`Papers.«arxiv-2306.01627».isDistanceRegular_transpositionGraph_two`,
-   `Papers.«arxiv-2306.01627».isDistanceTransitive_transpositionGraph_two`,
-   `Papers.«arxiv-2306.01627».isDistanceRegular_transpositionGraph_three`,
-   `Papers.«arxiv-2306.01627».isDistanceTransitive_transpositionGraph_three`), refuting the
+   (`Papers.arxiv_2306_01627.isDistanceRegular_transpositionGraph_two`,
+   `Papers.arxiv_2306_01627.isDistanceTransitive_transpositionGraph_two`,
+   `Papers.arxiv_2306_01627.isDistanceRegular_transpositionGraph_three`,
+   `Papers.arxiv_2306_01627.isDistanceTransitive_transpositionGraph_three`), refuting the
    unqualified $n \ge 2$ and $n \ge 3$ claims
-   (`Papers.«arxiv-2306.01627».not_forall_two_le_not_isDistanceRegular_transpositionGraph`,
-   `Papers.«arxiv-2306.01627».not_forall_two_le_not_isDistanceTransitive_transpositionGraph`,
-   `Papers.«arxiv-2306.01627».not_forall_three_le_not_isDistanceRegular_transpositionGraph`,
-   `Papers.«arxiv-2306.01627».not_forall_three_le_not_isDistanceTransitive_transpositionGraph`).
+   (`Papers.arxiv_2306_01627.not_forall_two_le_not_isDistanceRegular_transpositionGraph`,
+   `Papers.arxiv_2306_01627.not_forall_two_le_not_isDistanceTransitive_transpositionGraph`,
+   `Papers.arxiv_2306_01627.not_forall_three_le_not_isDistanceRegular_transpositionGraph`,
+   `Papers.arxiv_2306_01627.not_forall_three_le_not_isDistanceTransitive_transpositionGraph`).
    For every $n \ge 4$, $(0\; 1\; 2)$ and $(0\; 1)(2\; 3)$ lie at distance $2$ from $1$ with $3$
    and $2$ common neighbors with $1$ respectively, so non-distance-regularity and
    non-distance-transitivity hold sharply for all $n \ge 4$
-   (`Papers.«arxiv-2306.01627».not_isDistanceRegular_transpositionGraph`,
-   `Papers.«arxiv-2306.01627».not_isDistanceTransitive_transpositionGraph`).
+   (`Papers.arxiv_2306_01627.not_isDistanceRegular_transpositionGraph`,
+   `Papers.arxiv_2306_01627.not_isDistanceTransitive_transpositionGraph`).
 2. **Section 2 and Table 1 even upper-subsegment lower bound (`main.tex:151` and `table.tex:24`, `arXiv:2306.01627v1`)**:
    Both the inline table in Section 2 and the corresponding row in Table 1
    print the second even-$n$ subsegment as $[\frac{n+2}{2}, \frac{n-4}{2}]$,
    which is empty for every $n \in \mathbb{N}$
-   (`Papers.«arxiv-2306.01627».even_upper_misprint_interval_empty`) and misses integers in
+   (`Papers.arxiv_2306_01627.even_upper_misprint_interval_empty`) and misses integers in
    $[0, \frac{n-4}{2}]$ such as $\lambda = 6$ at $n = 20$
-   (`Papers.«arxiv-2306.01627».sec2_even_upper_segment_counterexample`). Lemma 6
+   (`Papers.arxiv_2306_01627.sec2_even_upper_segment_counterexample`). Lemma 6
    itself (`main.tex:224,248`) assumes and proves the sharp lower bound
    $\frac{n+2}{4} \le \lambda \le \frac{n-4}{2}$, which completes the even-$n$ covering in
-   `Papers.«arxiv-2306.01627».sec2_even_covering` and yields `Papers.«arxiv-2306.01627».segment_0_n2_theorem`
+   `Papers.arxiv_2306_01627.sec2_even_covering` and yields `Papers.arxiv_2306_01627.segment_0_n2_theorem`
    for all $n \ge 19$.
 3. **Non-statement display typos in Section 3 and Table 1**:
    - `main.tex:193` (proof of Lemma 4): stray `[` before the reference to Lemma 3 (`Lemma [3`).

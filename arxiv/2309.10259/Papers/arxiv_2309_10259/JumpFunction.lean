@@ -8,7 +8,7 @@ module
    Adapted from Jiangtao Li (https://arxiv.org/abs/2309.10259v1); copyright (c) 2023 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2309_10259/README.md. -/
+   README.md. -/
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
 public import Papers.arxiv_2309_10259.CantorSetProperties
 public import Papers.arxiv_2309_10259.LimitingIntegrals

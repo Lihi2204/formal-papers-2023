@@ -7,7 +7,7 @@ copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2307_15350/README.md. -/
+README.md. -/
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic

@@ -15,7 +15,7 @@
 This formalization covers all mathematical definitions, equations, and derivations in the compiled
 body of C. V. Sukumar, *Comment on WKB Series Of All Orders* (`arXiv:2302.03515v1`,
 `main.tex`, lines 1–138 up to `\end{document}`), formalized inside
-`namespace Papers.«arxiv-2302.03515»` and re-exported from [`Papers/arxiv-2302.03515.lean`](Papers/arxiv_2302_03515/).
+`namespace Papers.arxiv_2302_03515` and re-exported from [`Papers/arxiv-2302.03515.lean`](Papers/arxiv_2302_03515/).
 
 Tacit analytic and index hypotheses from the paper—such as `1 ≤ n` in the rescaled odd-term
 recurrence `(eq:A1)`, analyticity of `Q` on an open neighborhood of the branch cut `[x₁, x₂]` with
@@ -41,7 +41,7 @@ factor) is noted, disproved, and repaired under [`## Formalization Notes`](#form
   hypotheses (a holomorphic function $Q$ with two simple real turning points $x_1 < x_2$ enclosed
   with winding number $1$), the printed left-hand side integral equals $-2\pi \neq -\frac{\pi}{2}$.
 - **Counterexample (`standard Lean axioms`)**: In
-  [`Papers.«arxiv-2302.03515».n1_unscaled_integral_counterexample`](Papers/arxiv_2302_03515/LowOrderQuantization.lean),
+  [`Papers.arxiv_2302_03515.n1_unscaled_integral_counterexample`](Papers/arxiv_2302_03515/LowOrderQuantization.lean),
   for $Q(z) = z^2 - 1$ (which has two simple real zeros at $x_1 = -1$ and $x_2 = 1$, with
   $Q'(-1) = -2 \neq 0$ and $Q'(1) = 2 \neq 0$) and the contour cycle `circleCycle 0 2` enclosing
   both zeros with winding number $1$, we prove:
@@ -49,10 +49,10 @@ factor) is noted, disproved, and repaired under [`## Formalization Notes`](#form
 - **Repair and downstream results**: Replacing the integrand by $S_1'(z) = -\frac{Q'(z)}{4 Q(z)}$
   restores exact equality, proved generally for any analytic $Q$ with two simple zeros enclosed with
   winding number $1$ in
-  [`Papers.«arxiv-2302.03515».quantization_n1_of_two_simple_zeros`](Papers/arxiv_2302_03515/LowOrderQuantization.lean) and
-  [`Papers.«arxiv-2302.03515».quantization_n1_wkbT_of_two_simple_zeros`](Papers/arxiv_2302_03515/LowOrderQuantization.lean),
+  [`Papers.arxiv_2302_03515.quantization_n1_of_two_simple_zeros`](Papers/arxiv_2302_03515/LowOrderQuantization.lean) and
+  [`Papers.arxiv_2302_03515.quantization_n1_wkbT_of_two_simple_zeros`](Papers/arxiv_2302_03515/LowOrderQuantization.lean),
   and specifically for $Q(z) = z^2 - 1$ in
-  [`Papers.«arxiv-2302.03515».n1_scaled_integral_repaired`](Papers/arxiv_2302_03515/LowOrderQuantization.lean). All
+  [`Papers.arxiv_2302_03515.n1_scaled_integral_repaired`](Papers/arxiv_2302_03515/LowOrderQuantization.lean). All
   downstream leading-order and Dunham quantization theorems use the repaired $S_1'$ expression.
 
 ## Module Overview

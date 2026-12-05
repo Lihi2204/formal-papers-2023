@@ -120,7 +120,7 @@ satisfy every standing hypothesis of Section 3 (`0 < e₁`, `1 < e₂`, `e₂ �
 - **Complete scope**: Every formalizable definition, construction, lemma, theorem, corollary, and
   benchmark example in Sections 2--4 (`DNA_Graphs.tex`, `Results.tex`, `Algorithm.tex`) of
   `arXiv:2310.04398` (`v1`, 2023-10-06) is formalized in Lean 4 inside
-  `namespace Papers.«arxiv-2310.04398»` and re-exported by `Papers.«arxiv-2310.04398»`
+  `namespace Papers.arxiv_2310_04398` and re-exported by `Papers.arxiv_2310_04398`
   (`Papers/arxiv-2310.04398.lean`).
 - **Discrepancies & repairs**: Two converse claims in Section 3 (for $\gcd(e_1 + 1, -e_2 + 1) = d
   \ne 1$), one numerical prose observation in the `(6, 4)` example, and two intermediate proof-step

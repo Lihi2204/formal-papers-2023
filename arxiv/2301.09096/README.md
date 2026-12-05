@@ -26,12 +26,12 @@ every $\bm{r} \in \{0, 1\}^Q$. Consequently, for any channel realization, any no
 $\sigma^2$, and any SNR threshold $\tau$, the zero-beam, all-zones-covered stacked vector
 $\bm{v}_0 = [\bm{0}_N^T, \bm{1}_Q^T, 1]^T$ and matrix $\bm{V}_0 = \bm{v}_0 \bm{v}_0^T$ satisfy all
 literal constraints of Problem (P2) and globally maximize literal (P2) with objective
-$\sum_{q=1}^Q w_q$ whenever $w_q \ge 0$ (`Papers.«arxiv-2301.09096».isP2Feasible_zero_beams_all_zones`,
-`Papers.«arxiv-2301.09096».isP2Optimal_zero_beams_all_zones`).
+$\sum_{q=1}^Q w_q$ whenever $w_q \ge 0$ (`Papers.arxiv_2301_09096.isP2Feasible_zero_beams_all_zones`,
+`Papers.arxiv_2301_09096.isP2Optimal_zero_beams_all_zones`).
 
 A concrete multi-antenna ($N_a = 2$), multi-element RIS ($M = 2$), multi-beam ($N = 2$),
 multi-zone ($Q = 2$) line-of-sight counterexample is formally proved under standard Lean axioms in
-`Papers.«arxiv-2301.09096».p2_literal_not_equiv_p1_counterexample` (`Benchmarks.lean`): with
+`Papers.arxiv_2301_09096.p2_literal_not_equiv_p1_counterexample` (`Benchmarks.lean`): with
 $\sigma = 1$, $\tau = 20$ (strictly exceeding the achievable received SNR of $18$), $w = \bm{1}$,
 and $\bm{\theta} = \bm{0}$, every binary pair $(\bm{y}, \bm{r}) \in \{0, 1\}^2 \times \{0, 1\}^2$
 satisfying the activation inequalities of Eq. (1) has $\bm{r} = \bm{0}$ and objective $0$, whereas
@@ -40,19 +40,19 @@ $\bm{V}_0$ is feasible and globally optimal for literal Problem (P2) with object
 #### Adjusted formulation
 Introduce the diagonal active-beam indicator matrix
 $\bm{D} = \mathrm{diag}([\bm{1}_{1 \times N}, \bm{0}_{1 \times Q}, 0]^T)$
-(`Papers.«arxiv-2301.09096».p2MatrixD`) and add the single linear trace constraint
+(`Papers.arxiv_2301_09096.p2MatrixD`) and add the single linear trace constraint
 $$\mathrm{Tr}(\bm{D}\bm{V}) \ge 1$$
-to Problem (P2) and its semidefinite relaxation (`Papers.«arxiv-2301.09096».IsP2RepairedSDRFeasible`,
-`Papers.«arxiv-2301.09096».IsP2RepairedFeasible`,
-`Papers.«arxiv-2301.09096».IsP2RepairedOptimal`). For binary rank-one matrices
+to Problem (P2) and its semidefinite relaxation (`Papers.arxiv_2301_09096.IsP2RepairedSDRFeasible`,
+`Papers.arxiv_2301_09096.IsP2RepairedFeasible`,
+`Papers.arxiv_2301_09096.IsP2RepairedOptimal`). For binary rank-one matrices
 $\bm{V} = \bm{v}\bm{v}^T$, $\mathrm{Tr}(\bm{D}\bm{V}) = \sum_{n=1}^N y_n^2 = \sum_{n=1}^N y_n$,
 so $\mathrm{Tr}(\bm{D}\bm{V}) \ge 1$ holds if and only if $\sum_{n=1}^N y_n > 0$. This excludes
 $\bm{V}_0$ and restores exact full matrix-level feasibility and optimality equivalence with the
 fixed-$\bm{\theta}$ sub-problem of (P1)
-(`Papers.«arxiv-2301.09096».isP2RepairedFeasible_iff_exists_isP1Feasible`,
-`Papers.«arxiv-2301.09096».isP2RepairedOptimal_iff_exists_isP1FixedThetaOptimal`), as well as
-Algorithm 3's monotone convergence (`Papers.«arxiv-2301.09096».p1Objective_le_of_isP2RepairedOptimal_step`,
-`Papers.«arxiv-2301.09096».isAlternatingOptStep_of_subproblems`).
+(`Papers.arxiv_2301_09096.isP2RepairedFeasible_iff_exists_isP1Feasible`,
+`Papers.arxiv_2301_09096.isP2RepairedOptimal_iff_exists_isP1FixedThetaOptimal`), as well as
+Algorithm 3's monotone convergence (`Papers.arxiv_2301_09096.p1Objective_le_of_isP2RepairedOptimal_step`,
+`Papers.arxiv_2301_09096.isAlternatingOptStep_of_subproblems`).
 
 ## Source & Attribution
 
@@ -159,9 +159,9 @@ open-conjecture hypotheses:
 
 | Paper Section | Compiled TeX Items | Lean Module |
 |:--- |:--- |:--- |
-| Section II-A | Eqs. (1)–(7), RIS matrix $\bm{\Theta}$, steering vector $\bm{a}(\phi, N)$, $2$-periodicity, path loss $L(d)$, LoS channels | `Papers.«arxiv-2301.09096».SystemModel` |
-| Section II-B (Problem (P1)) | Problem (P1) objective, feasibility (with $\sum_n y_n > 0$), joint & fixed-$\bm{\theta}$ optimality | `Papers.«arxiv-2301.09096».SystemModel` |
-| Section III-A (Problem (P2), Algorithm 1) | Problem (P2), Eqs. (8)–(13), trace identities, rank-1 Hermitian recovery, literal (P2) collapse & adjusted formulation $\mathrm{Tr}(\bm{D}\bm{V}) \ge 1$, SDR relaxation, Algorithm 1 | `Papers.«arxiv-2301.09096».FirstSubproblem` |
-| Section III-B (Problems (P3)–(P4), Algorithm 2) | Cascaded matrix $\bm{\Omega}_q$, Eqs. (14)–(15), Problem (P3) & matrix-level rank-1 recovery, Algorithm 2 EVD & phase extraction, Problem (P4), feasible-set equivalence | `Papers.«arxiv-2301.09096».SecondSubproblem` |
-| Section III-C (Algorithms 3–4) | Algorithm 3 wired to repaired (P2) and (P3)/(P4), Eq. (16), Proposition 1 (monotonicity and convergence), Algorithm 4 multi-timeslot termination | `Papers.«arxiv-2301.09096».AlternatingOptimization` |
-| Section III-A formalization note & Section IV | Benchmark simulation parameters, joint LoS non-vacuity, concrete literal-(P2) counterexample, and strictly improving alternating trajectory | `Papers.«arxiv-2301.09096».Benchmarks` |
+| Section II-A | Eqs. (1)–(7), RIS matrix $\bm{\Theta}$, steering vector $\bm{a}(\phi, N)$, $2$-periodicity, path loss $L(d)$, LoS channels | `Papers.arxiv_2301_09096.SystemModel` |
+| Section II-B (Problem (P1)) | Problem (P1) objective, feasibility (with $\sum_n y_n > 0$), joint & fixed-$\bm{\theta}$ optimality | `Papers.arxiv_2301_09096.SystemModel` |
+| Section III-A (Problem (P2), Algorithm 1) | Problem (P2), Eqs. (8)–(13), trace identities, rank-1 Hermitian recovery, literal (P2) collapse & adjusted formulation $\mathrm{Tr}(\bm{D}\bm{V}) \ge 1$, SDR relaxation, Algorithm 1 | `Papers.arxiv_2301_09096.FirstSubproblem` |
+| Section III-B (Problems (P3)–(P4), Algorithm 2) | Cascaded matrix $\bm{\Omega}_q$, Eqs. (14)–(15), Problem (P3) & matrix-level rank-1 recovery, Algorithm 2 EVD & phase extraction, Problem (P4), feasible-set equivalence | `Papers.arxiv_2301_09096.SecondSubproblem` |
+| Section III-C (Algorithms 3–4) | Algorithm 3 wired to repaired (P2) and (P3)/(P4), Eq. (16), Proposition 1 (monotonicity and convergence), Algorithm 4 multi-timeslot termination | `Papers.arxiv_2301_09096.AlternatingOptimization` |
+| Section III-A formalization note & Section IV | Benchmark simulation parameters, joint LoS non-vacuity, concrete literal-(P2) counterexample, and strictly improving alternating trajectory | `Papers.arxiv_2301_09096.Benchmarks` |

@@ -1,6 +1,6 @@
 # Achievable Information Rate Analysis in Diffusive Channels with Memory and Markov Source (`arXiv:2308.03042v1`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Fardad Vakilipoor, Luca Barletta, Stefano Bregni, and Maurizio Magarini's paper *Achievable Information Rate Analysis in Diffusive Channels with Memory and Markov Source*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) under `namespace Papers.«arxiv-2308.03042»`.
+Lean 4 (`v4.36.0`, `module` system) formalization of Fardad Vakilipoor, Luca Barletta, Stefano Bregni, and Maurizio Magarini's paper *Achievable Information Rate Analysis in Diffusive Channels with Memory and Markov Source*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) under `namespace Papers.arxiv_2308_03042`.
 
 ## Formalization Notes
 

@@ -28,12 +28,12 @@ noted below.
   both subcases of `(XIII.)` is therefore $\frac{21}{8} + \frac{5}{8} = \frac{13}{4} = 2\beta$,
   rather than $\frac{21}{8}$.
 - **Verified counterexamples on genuine carriers (`Papers/arxiv-2303.09993/LowerBound.lean`)**:
-  - `Papers.«arxiv-2303.09993».case_xiii_counterexample_pathGraph_four`: on the $4$-vertex path tree
+  - `Papers.arxiv_2303_09993.case_xiii_counterexample_pathGraph_four`: on the $4$-vertex path tree
     $T = P_4$ (`SimpleGraph.pathGraph 4`), every vertex has move score $\frac{5}{4}$, so Sweller's
     choice $w_1^S = 1$ satisfies `IsGreedySwellerMove`; Diminisher's unique reply $w_1^D = 3$ in
     $T - N_T[1]$ has $l = 0$ and $p = 0$, and the resulting round score is
     $(1 - \beta) k_1 + v_1 - \alpha e_1 = \frac{23}{8} > \frac{21}{8}$.
-  - `Papers.«arxiv-2303.09993».case_xiii_sharp_counterexample_forest`: on the $3$-vertex forest
+  - `Papers.arxiv_2303_09993.case_xiii_sharp_counterexample_forest`: on the $3$-vertex forest
     $F = P_2 \sqcup P_1$ (`Fin 3` with single edge $\{0, 1\}$), every vertex has move score
     $\frac{13}{8}$, so $w_1^S = 0$ satisfies `IsGreedySwellerMove`; Diminisher's unique reply
     $w_1^D = 2$ has $l = 0$ and $p = 0$, and $(1 - \beta) k_1 + v_1 - \alpha e_1 = \frac{13}{4} = 2\beta > \frac{21}{8}$,
@@ -75,7 +75,7 @@ noted below.
 
 ## Module Structure
 
-All paper-specific declarations reside inside `namespace Papers.«arxiv-2303.09993»` and are
+All paper-specific declarations reside inside `namespace Papers.arxiv_2303_09993` and are
 re-exported by `Papers/arxiv-2303.09993.lean`:
 
 | Module | Paper Coverage | Main Declarations |

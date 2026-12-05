@@ -2,7 +2,7 @@
 
 - **Authors**: Tiago M. P. de Abreu, Ricardo Miranda Martins
 - **Paper**: *Sharp estimates for the number of limit cycles in discontinuous generalized Liénard equations*, `arXiv:2307.09599` (<https://arxiv.org/abs/2307.09599>)
-- **Root Namespace**: `Papers.«arxiv-2307.09599»`
+- **Root Namespace**: `Papers.arxiv_2307_09599`
 - **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero `sorry`s, zero custom axioms.
 
 ## Overview
@@ -42,7 +42,7 @@ where $I(f, r)$ is an odd polynomial of degree at most $2\lfloor n/2\rfloor + 1$
 
 ## Source Correspondence
 
-| Compiled Result (`main.tex`) | Lean Declaration (`Papers.«arxiv-2307.09599»`) |
+| Compiled Result (`main.tex`) | Lean Declaration (`Papers.arxiv_2307_09599`) |
 | :--- | :--- |
 | Theorem 1 / Martins–Mereu (`main.tex:90-102`) | `regularizedSign_tendsto_sign_of_ne_zero`, `regularizedSign_zero_eq_sign`, `regularizedLienardVectorField_tendsto_of_snd_ne_zero`, `regularizedLienardVectorField_snd_zero`, `martins_mereu_sharp_limit_cycles`, `regularized_bifurcation_radius_root`, `martins_mereu_regularized_upper_bound`, `martins_mereu_regularized_first_order_disjoint_upper_bound`, `martins_mereu_regularized_sharp_limit_cycles`, `erratum_martins_mereu_fixed_w_counterexample` |
 | Theorem 2 / Main Result (`main.tex:103-109`) | `main_result_sharp_limit_cycles` |
@@ -71,7 +71,7 @@ where $I(f, r)$ is an odd polynomial of degree at most $2\lfloor n/2\rfloor + 1$
 
 ## Formalization Notes
 
-This document records discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2307.09599`) during formalization, together with their verified repairs in `Papers.«arxiv-2307.09599»`.
+This document records discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2307.09599`) during formalization, together with their verified repairs in `Papers.arxiv_2307_09599`.
 
 ### 1. Sign of the Second Averaged Integral $J(g, r)$ (`main.tex:253-257, 291, 301`)
 
@@ -80,34 +80,34 @@ This document records discrepancies identified in the compiled LaTeX source (`ma
   concluding that $J = \sum_{j=0}^{\lfloor m/2 \rfloor} \frac{-2 b_{2j} r^{2j}}{2j+1}$ (repeated in `main.tex:291` and `main.tex:301`).
 - **Counterexample**: For $g(x) = 1$ ($m = 0$, $b_0 = 1$) and $r = 1$,
   $$\int_0^\pi \sin\theta\,d\theta = [-\cos\theta]_0^\pi = 2 \neq -2.$$
-  Verified in `Papers.«arxiv-2307.09599».erratum_evenPolarIntegral_sign_counterexample` (`Papers/arxiv-2307.09599/AveragedPoly.lean`). Note that the worked example in Section 4 (`main.tex:323`) uses the positive sign $+32 b_2 r + 96 b_0$.
+  Verified in `Papers.arxiv_2307_09599.erratum_evenPolarIntegral_sign_counterexample` (`Papers/arxiv-2307.09599/AveragedPoly.lean`). Note that the worked example in Section 4 (`main.tex:323`) uses the positive sign $+32 b_2 r + 96 b_0$.
 - **Repair**: Since $du = -\sin\theta\,d\theta$, $\int_0^\pi \cos^j\theta \sin\theta\,d\theta = \int_{-1}^1 u^j\,du = \frac{1 - (-1)^{j+1}}{j+1}$, giving
   $$J(g, r) = \sum_{j=0}^{\lfloor m/2 \rfloor} \frac{2 b_{2j} r^{2j}}{2j+1}.$$
-  Verified in `Papers.«arxiv-2307.09599».integral_cos_even_mul_sin_zero_pi` and `Papers.«arxiv-2307.09599».evenPolarIntegral_eq_sum` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
+  Verified in `Papers.arxiv_2307_09599.integral_cos_even_mul_sin_zero_pi` and `Papers.arxiv_2307_09599.evenPolarIntegral_eq_sum` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
 
 ### 2. Subscript Index $\alpha_{2i}$ vs. $\alpha_i$ in $I(f, r)$ (`main.tex:246, 291, 301`)
 
 - **Compiled statement (`main.tex:242, 246`)**: After defining $\pi \alpha_k = \int_0^{2\pi} \cos^{2k}\theta \sin^2\theta\,d\theta$ (`main.tex:242`), `main.tex:246` writes $I = \sum_{i=0}^{\lfloor n/2 \rfloor} \pi a_{2i} \alpha_{2i} r^{2i+1}$ (repeated in `main.tex:291` and `main.tex:301`).
-- **Counterexample**: For $f(x) = x^2$ ($n = 2$, $a_2 = 1$, $a_0 = 0$) and $r = 1$, $\int_0^{2\pi} \cos^2\theta \sin^2\theta\,d\theta = \pi / 4 = \pi \alpha_1$, whereas $\pi \alpha_2 = \pi / 8$. Verified in `Papers.«arxiv-2307.09599».erratum_oddPolarIntegral_index_counterexample` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
-- **Repair**: The $i$-th term has coefficient $\pi a_{2i} \alpha_i$, where $\alpha_i = \frac{1}{\pi}\int_0^{2\pi} \cos^{2i}\theta \sin^2\theta\,d\theta > 0$. Verified in `Papers.«arxiv-2307.09599».integral_cos_even_mul_sin_sq` and `Papers.«arxiv-2307.09599».oddPolarIntegral_eq_sum` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
+- **Counterexample**: For $f(x) = x^2$ ($n = 2$, $a_2 = 1$, $a_0 = 0$) and $r = 1$, $\int_0^{2\pi} \cos^2\theta \sin^2\theta\,d\theta = \pi / 4 = \pi \alpha_1$, whereas $\pi \alpha_2 = \pi / 8$. Verified in `Papers.arxiv_2307_09599.erratum_oddPolarIntegral_index_counterexample` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
+- **Repair**: The $i$-th term has coefficient $\pi a_{2i} \alpha_i$, where $\alpha_i = \frac{1}{\pi}\int_0^{2\pi} \cos^{2i}\theta \sin^2\theta\,d\theta > 0$. Verified in `Papers.arxiv_2307_09599.integral_cos_even_mul_sin_sq` and `Papers.arxiv_2307_09599.oddPolarIntegral_eq_sum` (`Papers/arxiv-2307.09599/AveragedPoly.lean`).
 
 ### 3. Swapped Lie Derivative Labels $Xh(p)$ and $Yh(p)$ (`main.tex:274-275`)
 
 - **Compiled statement (`main.tex:267-275`)**: For $X(x, y) = (y, -x - \varepsilon(f(x)y + g(x)))$, $Y(x, y) = (y, -x - \varepsilon(f(x)y - g(x)))$, and $h(x, y) = y$, `main.tex:274-275` writes $Xh(p) = -x + \varepsilon g(x)$ and $Yh(p) = -x - \varepsilon g(x)$ at $p = (x, 0)$.
-- **Counterexample**: Evaluating at $p = (0, 0)$ with $g(0) = 1$ and $\varepsilon = 1$ gives $X(0, 0) = (0, -1)$ and $Y(0, 0) = (0, 1)$, so $Xh(0, 0) = -1$ and $Yh(0, 0) = +1$, opposite to the displayed labels. Verified in `Papers.«arxiv-2307.09599».erratum_lieDeriv_labels_counterexample` (`Papers/arxiv-2307.09599/PolarReduction.lean`).
-- **Repair**: $Xh(x, 0) = -x - \varepsilon g(x)$ and $Yh(x, 0) = -x + \varepsilon g(x)$; their product $Xh(p) \cdot Yh(p) = x^2 - \varepsilon^2 g(x)^2$ (`main.tex:277`) is unchanged. Verified in `Papers.«arxiv-2307.09599».lieDeriv_switching_upper`, `Papers.«arxiv-2307.09599».lieDeriv_switching_lower`, and `Papers.«arxiv-2307.09599».lieDeriv_switching_prod` (`Papers/arxiv-2307.09599/PolarReduction.lean`).
+- **Counterexample**: Evaluating at $p = (0, 0)$ with $g(0) = 1$ and $\varepsilon = 1$ gives $X(0, 0) = (0, -1)$ and $Y(0, 0) = (0, 1)$, so $Xh(0, 0) = -1$ and $Yh(0, 0) = +1$, opposite to the displayed labels. Verified in `Papers.arxiv_2307_09599.erratum_lieDeriv_labels_counterexample` (`Papers/arxiv-2307.09599/PolarReduction.lean`).
+- **Repair**: $Xh(x, 0) = -x - \varepsilon g(x)$ and $Yh(x, 0) = -x + \varepsilon g(x)$; their product $Xh(p) \cdot Yh(p) = x^2 - \varepsilon^2 g(x)^2$ (`main.tex:277`) is unchanged. Verified in `Papers.arxiv_2307_09599.lieDeriv_switching_upper`, `Papers.arxiv_2307_09599.lieDeriv_switching_lower`, and `Papers.arxiv_2307_09599.lieDeriv_switching_prod` (`Papers/arxiv-2307.09599/PolarReduction.lean`).
 
 ### 4. Stray Factor of $\varepsilon$ in the Section 4 Formula for $F_0(r)$ (`main.tex:323`)
 
 - **Compiled statement (`main.tex:323`)**: Defining $F(r, \theta)$ as the coefficient multiplying $\varepsilon$ in $dr/d\theta$ (`main.tex:318-321`, consistent with `main.tex:217-219`), `main.tex:323` displays
   $$F_0(r) = \frac{\varepsilon\bigl(r(3\pi(8 a_0 + 2 a_2 r^2 + a_4 r^4) + 32 b_2 r) + 96 b_0\bigr)}{48\pi}.$$
-- **Counterexample**: For $a_0 = a_2 = a_4 = b_0 = 0$, $b_2 = 1$, $r = 1$, and $\varepsilon = 2$, $F(1, \theta) = \mathrm{sgn}(\sin\theta)\cos^2\theta$ is independent of $\varepsilon$, so $F_0(1) = \frac{1}{2\pi}\int_0^{2\pi} \mathrm{sgn}(\sin\theta)\cos^2\theta\,d\theta = \frac{2}{3\pi} = \frac{32}{48\pi}$, whereas the displayed formula with the leading factor of $\varepsilon$ evaluates to $2 \cdot \frac{32}{48\pi} = \frac{4}{3\pi} \neq \frac{2}{3\pi}$. Verified in `Papers.«arxiv-2307.09599».erratum_example_averagedFunc_stray_eps_counterexample` (`Papers/arxiv-2307.09599/Example.lean`).
-- **Repair**: $F_0(r) = \frac{r(3\pi(8 a_0 + 2 a_2 r^2 + a_4 r^4) + 32 b_2 r) + 96 b_0}{48\pi}$, matching the Section 4 root-forcing linear system (`main.tex:326-333`). Verified in `Papers.«arxiv-2307.09599».example_averagedFunc_eq` (`Papers/arxiv-2307.09599/Example.lean`).
+- **Counterexample**: For $a_0 = a_2 = a_4 = b_0 = 0$, $b_2 = 1$, $r = 1$, and $\varepsilon = 2$, $F(1, \theta) = \mathrm{sgn}(\sin\theta)\cos^2\theta$ is independent of $\varepsilon$, so $F_0(1) = \frac{1}{2\pi}\int_0^{2\pi} \mathrm{sgn}(\sin\theta)\cos^2\theta\,d\theta = \frac{2}{3\pi} = \frac{32}{48\pi}$, whereas the displayed formula with the leading factor of $\varepsilon$ evaluates to $2 \cdot \frac{32}{48\pi} = \frac{4}{3\pi} \neq \frac{2}{3\pi}$. Verified in `Papers.arxiv_2307_09599.erratum_example_averagedFunc_stray_eps_counterexample` (`Papers/arxiv-2307.09599/Example.lean`).
+- **Repair**: $F_0(r) = \frac{r(3\pi(8 a_0 + 2 a_2 r^2 + a_4 r^4) + 32 b_2 r) + 96 b_0}{48\pi}$, matching the Section 4 root-forcing linear system (`main.tex:326-333`). Verified in `Papers.arxiv_2307_09599.example_averagedFunc_eq` (`Papers/arxiv-2307.09599/Example.lean`).
 
 ### 5. Missing Small-$w$ Hypothesis in Theorem 1 for the Regularized System (`main.tex:92-101`)
 
 - **Compiled statement (`main.tex:92-101`)**: For the Sotomayor–Teixeira regularized system,
   $$\dot{x} = y, \qquad \dot{y} = -x - \varepsilon\bigl(f(x) y + \varphi_w(y)(k_1 x + k_2)\bigr),$$
   Theorem 1 asserts without restricting the regularization width $w > 0$ that for $n = \deg f \ge 1$ and $|\varepsilon|$ sufficiently small, the maximum number of limit cycles bifurcating from periodic orbits of the linear center is $\lfloor n/2 \rfloor + 1$.
-- **Counterexample**: Fix $w = 1$ with $f_{\mathrm{ce}}(x) = (-10\pi - \frac{1}{2}) + 8 x^2$ (`ceF`, $\deg f_{\mathrm{ce}} = 2$) and $g_{\mathrm{ce}}(x) = x + 10\pi$ (`ceG`, $\deg g_{\mathrm{ce}} = 1$). Then the regularized first-order averaged function $F_{0,1}(r)$ admits three simple positive zeros $r = \frac{1}{2}$, $r_1 \in (1, 2)$, and $r_2 \in (2, 5)$ (`Papers.«arxiv-2307.09599».ce_three_simple_pos_roots` in `Papers/arxiv-2307.09599/RegularizedAveraging.lean`), which lift for all sufficiently small $|\varepsilon| \neq 0$ to $3 > \lfloor 2/2 \rfloor + 1 = 2$ pairwise disjoint limit-cycle families bifurcating from center circles. Verified in `Papers.«arxiv-2307.09599».erratum_martins_mereu_fixed_w_counterexample` (`Papers/arxiv-2307.09599/MartinsMereu.lean`).
-- **Repair**: Restricting to $0 < w < w_0$ for a sufficiently small $w_0 = w_0(f, g) > 0$ yields uniform $O(w^2)$ $C^k$-convergence $F_{0,w} \to F_0$ (`Papers.«arxiv-2307.09599».regularizedAveragedFunc_iteratedDeriv_converges`), restoring the upper bound $\lfloor n/2 \rfloor + 1$ and exact $\lfloor n/2 \rfloor + 1$-cycle realization for all $w \in (0, w_0)$. Verified in `Papers.«arxiv-2307.09599».martins_mereu_regularized_upper_bound`, `Papers.«arxiv-2307.09599».martins_mereu_regularized_first_order_disjoint_upper_bound`, and `Papers.«arxiv-2307.09599».martins_mereu_regularized_sharp_limit_cycles` (`Papers/arxiv-2307.09599/MartinsMereu.lean`).
+- **Counterexample**: Fix $w = 1$ with $f_{\mathrm{ce}}(x) = (-10\pi - \frac{1}{2}) + 8 x^2$ (`ceF`, $\deg f_{\mathrm{ce}} = 2$) and $g_{\mathrm{ce}}(x) = x + 10\pi$ (`ceG`, $\deg g_{\mathrm{ce}} = 1$). Then the regularized first-order averaged function $F_{0,1}(r)$ admits three simple positive zeros $r = \frac{1}{2}$, $r_1 \in (1, 2)$, and $r_2 \in (2, 5)$ (`Papers.arxiv_2307_09599.ce_three_simple_pos_roots` in `Papers/arxiv-2307.09599/RegularizedAveraging.lean`), which lift for all sufficiently small $|\varepsilon| \neq 0$ to $3 > \lfloor 2/2 \rfloor + 1 = 2$ pairwise disjoint limit-cycle families bifurcating from center circles. Verified in `Papers.arxiv_2307_09599.erratum_martins_mereu_fixed_w_counterexample` (`Papers/arxiv-2307.09599/MartinsMereu.lean`).
+- **Repair**: Restricting to $0 < w < w_0$ for a sufficiently small $w_0 = w_0(f, g) > 0$ yields uniform $O(w^2)$ $C^k$-convergence $F_{0,w} \to F_0$ (`Papers.arxiv_2307_09599.regularizedAveragedFunc_iteratedDeriv_converges`), restoring the upper bound $\lfloor n/2 \rfloor + 1$ and exact $\lfloor n/2 \rfloor + 1$-cycle realization for all $w \in (0, w_0)$. Verified in `Papers.arxiv_2307_09599.martins_mereu_regularized_upper_bound`, `Papers.arxiv_2307_09599.martins_mereu_regularized_first_order_disjoint_upper_bound`, and `Papers.arxiv_2307_09599.martins_mereu_regularized_sharp_limit_cycles` (`Papers/arxiv-2307.09599/MartinsMereu.lean`).

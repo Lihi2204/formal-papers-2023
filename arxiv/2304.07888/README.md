@@ -16,13 +16,13 @@ Formalization of Wenxiong Chen and Lingwei Ma, *"Gibbons' conjecture for entire 
 
 Every definition, construction, counterexample, lemma, theorem, remark, and corollary in `main.tex` has been formalized in Lean 4 on canonical `EuclideanSpace ℝ (Fin n)` and `FractionalHeat.masterOperator` carriers under standard Lean axioms, incorporating the source repairs and genuine-carrier counterexamples documented in [Formalization Notes](#formalization-notes):
 
-- **Lemma 2.1**: the unguarded claim of a cutoff-independent constant $C_0(n, s)$ over all $\eta \in C_0^\infty(B_1(0) \times (-1, 1))$ with values in $[0, 1]$ is refuted by parabolic dilation (`Papers.«arxiv-2304.07888».not_exists_uniform_cutoff_bound`, `Papers.«arxiv-2304.07888».not_exists_uniform_compact_cutoff_bound`) and repaired via explicit $C^{2,1}$ derivative bounds (`Papers.«arxiv-2304.07888».abs_masterOperator_cutoff_le_of_deriv_bounds`) and fixed-cutoff boundedness (`Papers.«arxiv-2304.07888».exists_masterOperator_bound_of_smooth_cutoff`).
-- **Theorem 1.1 & Section 4 Step 2**: the general non-autonomous statement omits uniform-in-$t$ boundedness and equicontinuity of $f(t, \cdot)$ on $[-1, 1]$ (counterexamples `unboundedTimeF`, `fastTimeU`, `periodicSpikeU` in `Papers/arxiv-2304.07888/AsymptoticWitnesses.lean`). Adding those two hypotheses yields the repaired theorem `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation`, which implies the unamended autonomous statement `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation_autonomous` and the De Giorgi nonlinearity specialization `Papers.«arxiv-2304.07888».gibbons_conjecture_deGiorgi` ($f(u) = u - u^3$).
+- **Lemma 2.1**: the unguarded claim of a cutoff-independent constant $C_0(n, s)$ over all $\eta \in C_0^\infty(B_1(0) \times (-1, 1))$ with values in $[0, 1]$ is refuted by parabolic dilation (`Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound`, `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound`) and repaired via explicit $C^{2,1}$ derivative bounds (`Papers.arxiv_2304_07888.abs_masterOperator_cutoff_le_of_deriv_bounds`) and fixed-cutoff boundedness (`Papers.arxiv_2304_07888.exists_masterOperator_bound_of_smooth_cutoff`).
+- **Theorem 1.1 & Section 4 Step 2**: the general non-autonomous statement omits uniform-in-$t$ boundedness and equicontinuity of $f(t, \cdot)$ on $[-1, 1]$ (counterexamples `unboundedTimeF`, `fastTimeU`, `periodicSpikeU` in `Papers/arxiv-2304.07888/AsymptoticWitnesses.lean`). Adding those two hypotheses yields the repaired theorem `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation`, which implies the unamended autonomous statement `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_autonomous` and the De Giorgi nonlinearity specialization `Papers.arxiv_2304_07888.gibbons_conjecture_deGiorgi` ($f(u) = u - u^3$).
 - **Dimension $n \ge 1$ uniformity**: Section 4 Step 2's sliding proof in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean` handles all $n \ge 1$ uniformly without relying on the $n \ge 2$ condition $|x'| > r$ in `main.tex:1229-1239`.
 
 ## Module Inventory
 
-### Paper Modules (`Papers.«arxiv-2304.07888»`)
+### Paper Modules (`Papers.arxiv_2304_07888`)
 
 Imported via [Papers/arxiv-2304.07888.lean](Papers/arxiv_2304_07888/):
 
@@ -56,9 +56,9 @@ Paper-independent analytical foundations added in `PaperLib/Analysis/PDE/`:
 
 ## Non-Vacuity & Counterexample Witnesses
 
-- **Bounded-domain maximum principle (Corollary 1.3)**: `Papers.«arxiv-2304.07888».exists_strict_subsolution_bounded_cylinder`.
-- **Corollary 1.5 (upper half-space monotonicity)**: `Papers.«arxiv-2304.07888».corollary_1_5_nonvacuity` ($s = 1/2$, $u(x, t) = \frac{2}{\pi} \arctan(\sqrt{(x_n)_+})$ in arbitrary dimension $n \ge 1$).
-- **Theorem 1.1 (Gibbons' conjecture, repaired)**: `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation_nonvacuity` ($s = 1/2$, $u(x, t) = \frac{2}{\pi} \arctan(x_n)$, $f(t, u) = \frac{1}{\pi} \sin(\pi u)$ in arbitrary dimension $n \ge 1$).
+- **Bounded-domain maximum principle (Corollary 1.3)**: `Papers.arxiv_2304_07888.exists_strict_subsolution_bounded_cylinder`.
+- **Corollary 1.5 (upper half-space monotonicity)**: `Papers.arxiv_2304_07888.corollary_1_5_nonvacuity` ($s = 1/2$, $u(x, t) = \frac{2}{\pi} \arctan(\sqrt{(x_n)_+})$ in arbitrary dimension $n \ge 1$).
+- **Theorem 1.1 (Gibbons' conjecture, repaired)**: `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_nonvacuity` ($s = 1/2$, $u(x, t) = \frac{2}{\pi} \arctan(x_n)$, $f(t, u) = \frac{1}{\pi} \sin(\pi u)$ in arbitrary dimension $n \ge 1$).
 - **Refuted unguarded statements**: Lemma 2.1 (`not_exists_uniform_cutoff_bound`, `not_exists_uniform_compact_cutoff_bound`), Section 4 Step 2 without uniform-in-$t$ hypotheses (`not_tendsto_f_sub_of_continuous_tailNonincreasing`, `not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`, `not_uniform_lam_continuity_on_slab_times_univ`), unbounded Remark 1.5 (`remark_1_5_counterexample`), and localized initial-data Counterexample 1 (`exists_initial_exterior_counterexample`).
 
 ## Formalization Notes
@@ -88,15 +88,15 @@ remains in $C_0^\infty(B_1(0) \times (-1, 1))$ and takes values in $[0, 1]$, yet
 \]
 Hence no constant $C_0(n, s)$ independent of $\eta$ can hold (even within the class of compactly supported smooth cutoffs on $B_1(0) \times (-1, 1)$ taking values in $[0, 1]$).
 
-- **Formalized refutations**: `Papers.«arxiv-2304.07888».not_exists_uniform_cutoff_bound` and `Papers.«arxiv-2304.07888».not_exists_uniform_compact_cutoff_bound` (`Papers/arxiv-2304.07888/CutoffBounds.lean`).
+- **Formalized refutations**: `Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound` and `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound` (`Papers/arxiv-2304.07888/CutoffBounds.lean`).
 
 ### Repair
 The argument in `main.tex:729-779` implicitly bounds $|\eta(x, t) - \eta(x, \tau)| \le M_t |t - \tau|$ and $\|D_x^2 \eta\| \le M_{xx}$. Explicitly recording these derivative bounds yields:
-1. Quantitative bound (`Papers.«arxiv-2304.07888».abs_masterOperator_cutoff_le_of_deriv_bounds`):
+1. Quantitative bound (`Papers.arxiv_2304_07888.abs_masterOperator_cutoff_le_of_deriv_bounds`):
    \[
      \bigl|(\partial_t - \Delta)^s \eta(p)\bigr| \le C(n, s)\,(M_0 + M_t + M_{xx}) \qquad \forall p \in \mathbb{R}^n \times \mathbb{R}.
    \]
-2. Fixed-cutoff bound (`Papers.«arxiv-2304.07888».exists_masterOperator_bound_of_smooth_cutoff`): for any fixed $\eta \in C_0^\infty(B_1(0) \times (-1, 1))$ with values in $[0, 1]$, there exists $C_0(n, s, \eta) > 0$ bounding $|(\partial_t - \Delta)^s \eta|$ globally (which suffices for Corollary 2.2, Theorem 1.4, and Section 4 Step 2, all of which rescale a single fixed cutoff $\eta$).
+2. Fixed-cutoff bound (`Papers.arxiv_2304_07888.exists_masterOperator_bound_of_smooth_cutoff`): for any fixed $\eta \in C_0^\infty(B_1(0) \times (-1, 1))$ with values in $[0, 1]$, there exists $C_0(n, s, \eta) > 0$ bounding $|(\partial_t - \Delta)^s \eta|$ globally (which suffices for Corollary 2.2, Theorem 1.4, and Section 4 Step 2, all of which rescale a single fixed cutoff $\eta$).
 
 ---
 
@@ -108,18 +108,18 @@ Theorem 1.1 assumes only that $f(t, u)$ is jointly continuous on $\mathbb{R} \ti
 2. **Global uniform continuity of $u$ and Arzelà–Ascoli on translates (`main.tex:1178-1193`, `(Main13)`, `(Main16)`, `1262-1280`)**: to extract a uniformly convergent subsequence of $u_k(x, t) = u(x + \bar{x}^k, t + \bar{t}_k)$ and ensure uniform continuity of $u$ on $\mathbb{R}^n \times \mathbb{R}$ when sliding $\lambda_0$ down to $\lambda_0 - \varepsilon$. In the absence of global boundedness of $(\partial_t - \Delta)^s u = f(t, u)$, neither property follows from the standing hypotheses on $u$ and $f$.
 
 ### Explicit Counterexamples
-- **`unboundedTimeF` (`Papers.«arxiv-2304.07888».not_tendsto_f_sub_of_continuous_tailNonincreasing`)**: $f(t, u) = (1 + t^2)(u - u^3)$ is continuous on $\mathbb{R} \times [-1, 1]$ and tail-nonincreasing with $\delta = 1/4$, yet taking $t_k = k$, $a_k = (1 + k^2)^{-1}$, $b_k = 0$ gives $a_k - b_k \to 0$ while $f(t_k, a_k) - f(t_k, b_k) \to 1 \neq 0$.
-- **`fastTimeU` (`Papers.«arxiv-2304.07888».not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `Papers.«arxiv-2304.07888».not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`)**: $u(x, t) = \frac{2}{\pi} \arctan((1 + t^2) x_n)$ belongs to $C^\infty(\mathbb{R}^n \times \mathbb{R})$, satisfies $|u| \le 1$, converges uniformly to $\pm 1$ as $x_n \to \pm\infty$, and satisfies $w_\lambda < 0$ everywhere for $\lambda > 0$, yet $\sup_{|x_n| \le a} w_\lambda = 0$ and the time-translates $(x, t) \mapsto u(x, t + k + 5)$ admit no uniformly convergent subsequence on $\overline{B_2(0)} \times [-4, -1]$.
-- **`periodicSpikeU` (`Papers.«arxiv-2304.07888».not_uniform_lam_continuity_on_slab_times_univ`)**: an explicit globally $C^\infty$ bounded profile satisfying uniform convergence $\lim_{x_n \to \pm\infty} u(x', x_n, t) = \pm 1$ and $\sup_{|x_n| \le 2} w_1 < 0$, yet attaining strictly positive values of $w_\lambda$ inside $\{|x_n| \le 2\} \times \mathbb{R}$ for every $\lambda \in (0, 1)$, refuting the uniform continuity of $\lambda \mapsto \sup_{|x_n| \le a} w_\lambda$ asserted in `(Main16)` (`main.tex:1264-1279`) without global uniform continuity of $u$.
+- **`unboundedTimeF` (`Papers.arxiv_2304_07888.not_tendsto_f_sub_of_continuous_tailNonincreasing`)**: $f(t, u) = (1 + t^2)(u - u^3)$ is continuous on $\mathbb{R} \times [-1, 1]$ and tail-nonincreasing with $\delta = 1/4$, yet taking $t_k = k$, $a_k = (1 + k^2)^{-1}$, $b_k = 0$ gives $a_k - b_k \to 0$ while $f(t_k, a_k) - f(t_k, b_k) \to 1 \neq 0$.
+- **`fastTimeU` (`Papers.arxiv_2304_07888.not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `Papers.arxiv_2304_07888.not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`)**: $u(x, t) = \frac{2}{\pi} \arctan((1 + t^2) x_n)$ belongs to $C^\infty(\mathbb{R}^n \times \mathbb{R})$, satisfies $|u| \le 1$, converges uniformly to $\pm 1$ as $x_n \to \pm\infty$, and satisfies $w_\lambda < 0$ everywhere for $\lambda > 0$, yet $\sup_{|x_n| \le a} w_\lambda = 0$ and the time-translates $(x, t) \mapsto u(x, t + k + 5)$ admit no uniformly convergent subsequence on $\overline{B_2(0)} \times [-4, -1]$.
+- **`periodicSpikeU` (`Papers.arxiv_2304_07888.not_uniform_lam_continuity_on_slab_times_univ`)**: an explicit globally $C^\infty$ bounded profile satisfying uniform convergence $\lim_{x_n \to \pm\infty} u(x', x_n, t) = \pm 1$ and $\sup_{|x_n| \le 2} w_1 < 0$, yet attaining strictly positive values of $w_\lambda$ inside $\{|x_n| \le 2\} \times \mathbb{R}$ for every $\lambda \in (0, 1)$, refuting the uniform continuity of $\lambda \mapsto \sup_{|x_n| \le a} w_\lambda$ asserted in `(Main16)` (`main.tex:1264-1279`) without global uniform continuity of $u$.
 
 (All three counterexamples live in `Papers/arxiv-2304.07888/AsymptoticWitnesses.lean`.)
 
 ### Repair
-Theorem 1.1 (`Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation` in `Papers/arxiv-2304.07888/GibbonsConjecture.lean`, plus `slideDiff_nonpos` and `slideDiff_neg` in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean`) is repaired by adding the two missing uniform-in-$t$ hypotheses on $f$:
+Theorem 1.1 (`Papers.arxiv_2304_07888.gibbons_conjecture_master_equation` in `Papers/arxiv-2304.07888/GibbonsConjecture.lean`, plus `slideDiff_nonpos` and `slideDiff_neg` in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean`) is repaired by adding the two missing uniform-in-$t$ hypotheses on $f$:
 1. $f$ is bounded on $\mathbb{R} \times [-1, 1]$ (`BddAbove ((fun q ↦ |f q.1 q.2|) '' (Set.univ ×ˢ Set.Icc (-1 : ℝ) 1))`), which guarantees global boundedness of $(\partial_t - \Delta)^s u$ and hence global parabolic uniform continuity of $u$ and equicontinuity of its space-time translates (`PaperLib/Analysis/PDE/MasterTemporalRegularity.lean`);
 2. $\{u \mapsto f(t, u) : t \in \mathbb{R}\}$ is uniformly equicontinuous on $[-1, 1]$ (`UniformEquicontinuousOn f (Set.Icc (-1 : ℝ) 1)`).
 
-In the autonomous case $f = f(u)$ (`Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation_autonomous` and the De Giorgi case $f(u) = u - u^3$ in `Papers.«arxiv-2304.07888».gibbons_conjecture_deGiorgi`), continuity of $f$ on $[-1, 1]$ automatically implies both hypotheses, so no additional assumption is needed.
+In the autonomous case $f = f(u)$ (`Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_autonomous` and the De Giorgi case $f(u) = u - u^3$ in `Papers.arxiv_2304_07888.gibbons_conjecture_deGiorgi`), continuity of $f$ on $[-1, 1]$ automatically implies both hypotheses, so no additional assumption is needed.
 
 ---
 

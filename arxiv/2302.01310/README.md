@@ -12,7 +12,7 @@
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical model, acquisition functions, convergence analysis, and asymptotic consistency theory of *Knowledge Gradient for Multi-Objective Bayesian Optimization with Decoupled Evaluations* (`arXiv:2302.01310v3`). All declarations in `Papers/arxiv-2302.01310/` live in `namespace Papers.«arxiv-2302.01310»` and are verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems.
+This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical model, acquisition functions, convergence analysis, and asymptotic consistency theory of *Knowledge Gradient for Multi-Objective Bayesian Optimization with Decoupled Evaluations* (`arXiv:2302.01310v3`). All declarations in `Papers/arxiv-2302.01310/` live in `namespace Papers.arxiv_2302_01310` and are verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems.
 
 The empirical benchmark study and runtime experiments in Section 5 (and algorithmic implementation details such as L-BFGS-B optimization and Sobol quasi-Monte Carlo sampling heuristics) are outside the scope of mathematical theorem proving; all definitions, formulas, remarks, lemmas, propositions, corollaries, and main consistency theorems from Sections 2–3 and Appendix A of the compiled paper are formalized faithfully.
 
@@ -20,7 +20,7 @@ One minor discrepancy in the source definition of the filtration $\mathcal{F}_n$
 
 ## Module Map and Paper Correspondence
 
-| Paper Reference (`arXiv:2302.01310v3`) | Lean Module | Key Declarations (`Papers.«arxiv-2302.01310»`) |
+| Paper Reference (`arXiv:2302.01310v3`) | Lean Module | Key Declarations (`Papers.arxiv_2302_01310`) |
 | --- | --- | --- |
 | Sec. 2.1–2.2, App. A.1 (`eq:conditioning-gp`, `eq:app-obs-model`, filtration $\mathcal{F}_n$) | [`Model.lean`](Papers/arxiv_2302_01310/Model.lean) | `linearScalarize`, `maxScalarized`, `Hist`, `histVal`, `obsFiltration`, `postMean`, `postCov`, `postMeanCont`, `postCovCont`, `isCondMeanCov_post`, `condDistrib_nextObs_ae_eq`, `condExp_postMean_ae_eq`, `condExp_postCov_ae_eq` |
 | Sec. 2.3, Sec. 3.1–3.4, App. A.1 (`eq:mokg`–`eq:mokg-costs`, `eq:mokg-discrete`–`eq:mokg-e-discrete`, `eq:bayes-regret`, `eq:app-cmokg`, `eq:app-quasi-sur`, `defn:app-resid-uncert`) | [`Acquisitions.lean`](Papers/arxiv_2302_01310/Acquisitions.lean) | `mokgOf`, `kgOf`, `cmokgOf`, `mokgExpOf`, `cmokgExpOf`, `residUncertOf`, `cmokgAt`, `cmokgExpAt`, `supCmokgAt`, `supCmokgExpAt`, `residUncertAt`, `residUncertExpAt`, `mokgDiscreteOf`, `cmokgDiscreteOf`, `cmokgDiscreteQmcOf`, `r2Metric`, `recUtility`, `bayesRegret`, `IsRecMaximizer`, `IsQuasiSurRandom`, `IsQuasiSurExpectation` |

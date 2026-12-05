@@ -20,7 +20,7 @@ amended theorem proved under standard Lean axioms.
   $d_A(v, \acute{f}) = \min\{d_A(v, \acute{\alpha}), d_A(v, \acute{\beta})\}$, the edge $f$
   itself has distance $0$ from both $\alpha$ and $\beta$, so $\acute{D}_0^0(f) = \{f\} \neq
   \emptyset$.
-* **Counterexample**: `Papers.«arxiv-2312.14863».edgeDistShell_zero_zero_ne_empty_c4` in
+* **Counterexample**: `Papers.arxiv_2312_14863.edgeDistShell_zero_zero_ne_empty_c4` in
   [`StronglyBalanced.lean`](Papers/arxiv_2312_14863/StronglyBalanced.lean) verifies
   `(cycleGraph 4).edgeDistShell 0 1 0 0 = {⟨s(0, 1), _⟩} ≠ ∅`.
 * **Formalized statement**: `SimpleGraph.edgeDistShell_zero_zero_eq_singleton` (in
@@ -37,9 +37,9 @@ amended theorem proved under standard Lean axioms.
   $\acute{D}_i^{i-1}(f) \subseteq M_\alpha^A(f)$ and $\acute{D}_{i-1}^i(f) \subseteq
   M_\beta^A(f)$ under `template.tex:79` are disjoint whenever $i \ge 1$, literal set equality fails
   whenever any closer edge exists.
-* **Counterexamples**: `Papers.«arxiv-2312.14863».edgeDistShell_disjoint_pred` proves disjointness
+* **Counterexamples**: `Papers.arxiv_2312_14863.edgeDistShell_disjoint_pred` proves disjointness
   for all $i \ge 1$, and
-  `Papers.«arxiv-2312.14863».not_set_eq_stronglyEdgeDistBalanced_cycleGraph_four` in
+  `Papers.arxiv_2312_14863.not_set_eq_stronglyEdgeDistBalanced_cycleGraph_four` in
   [`StronglyBalanced.lean`](Papers/arxiv_2312_14863/StronglyBalanced.lean) verifies that `cycleGraph 4` has
   `(cycleGraph 4).edgeDistShell 0 1 0 1 ≠ (cycleGraph 4).edgeDistShell 0 1 1 0` while satisfying
   cardinality equality.
@@ -47,7 +47,7 @@ amended theorem proved under standard Lean axioms.
   `PaperLib.Combinatorics.SimpleGraph.EdgeDistanceBalanced`) uses shell cardinality
   $|\acute{D}_{i-1}^i(f)| = |\acute{D}_i^{i-1}(f)|$ (`edgeDistShellCard`), under which
   `SimpleGraph.IsStronglyEdgeDistBalanced.isEdgeDistBalanced` and
-  `Papers.«arxiv-2312.14863».isEdgeDistBalanced_of_isStronglyEdgeDistBalanced` prove
+  `Papers.arxiv_2312_14863.isEdgeDistBalanced_of_isStronglyEdgeDistBalanced` prove
   $SEDB \implies EDB$.
 
 ### Section 2
@@ -60,13 +60,13 @@ amended theorem proved under standard Lean axioms.
   both $\alpha$ and $\beta$ and therefore belongs to $M_0(f)$ rather than $M_\alpha(f)$ or
   $M_\beta(f)$. Thus $m_\alpha(f) = tn - 1$ and $m_\beta(f) = n - 1$, so $K_{n, tn}$ fails to be
   $Gt\text{-EDB}$ whenever $n \ge 1$ and $t > 1$.
-* **Counterexample**: `Papers.«arxiv-2312.14863».not_isGenEdgeDistBalanced_completeBipartiteGraph_mul`
+* **Counterexample**: `Papers.arxiv_2312_14863.not_isGenEdgeDistBalanced_completeBipartiteGraph_mul`
   (for all `1 ≤ n` and `1 < t`) and
-  `Papers.«arxiv-2312.14863».not_isGenEdgeDistBalanced_completeBipartiteGraph_two_four` ($K_{2,4}$)
+  `Papers.arxiv_2312_14863.not_isGenEdgeDistBalanced_completeBipartiteGraph_two_four` ($K_{2,4}$)
   in [`CompleteBipartite.lean`](Papers/arxiv_2312_14863/CompleteBipartite.lean).
 * **Formalized statement**:
-  `Papers.«arxiv-2312.14863».isNicelyGenEdgeDistBalanced_completeBipartiteGraph_repaired` and
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_completeBipartiteGraph_repaired` prove that
+  `Papers.arxiv_2312_14863.isNicelyGenEdgeDistBalanced_completeBipartiteGraph_repaired` and
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_completeBipartiteGraph_repaired` prove that
   $K_{n, t(n-1)+1}$ is $Gt\text{-NEDB}$ and $Gt\text{-EDB}$ for all $n \ge 2$ and $t \in \mathbb{N}$.
 
 #### 4. Proposition 2.2 and Equation (1) (`template.tex:111–123, 337, 347, 351`, `arXiv:2312.14863v1`)
@@ -85,10 +85,10 @@ amended theorem proved under standard Lean axioms.
   shells $\acute{D}_0^1(f)$ and $\acute{D}_1^0(f)$ of $K_{n, m}$ as $\acute{D}_1^2(f)$ and
   $\acute{D}_2^1(f)$, respectively (both empty in $K_{n, m}$).
 * **Counterexample**:
-  `Papers.«arxiv-2312.14863».exists_bipartite_diam_two_isGenEdgeDistBalanced_degree_ne_mul` in
+  `Papers.arxiv_2312_14863.exists_bipartite_diam_two_isGenEdgeDistBalanced_degree_ne_mul` in
   [`CompleteBipartite.lean`](Papers/arxiv_2312_14863/CompleteBipartite.lean) exhibits $K_{2,3}$, which is connected,
   bipartite, diameter $2$, and $G2\text{-EDB}$, with adjacent vertex degrees $3$ and $2$.
-* **Amended statements**: `Papers.«arxiv-2312.14863».degree_sub_one_eq_mul_of_isBipartite_diam_two`
+* **Amended statements**: `Papers.arxiv_2312_14863.degree_sub_one_eq_mul_of_isBipartite_diam_two`
   proves $\deg(a) - 1 = t(\deg(b) - 1) \lor \deg(b) - 1 = t(\deg(a) - 1)$, and
   `SimpleGraph.closerEdgeCard_eq_sum_edgeDistShell` gives the exact full-range decomposition over
   $1 \le i \le d$.
@@ -98,10 +98,10 @@ amended theorem proved under standard Lean axioms.
 * **Note**: Deduces from Proposition 2.2 that any diameter-$2$ bipartite $Gt\text{-EDB}$
   graph can only be $K_{n, tn}$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.14863».exists_bipartite_diam_two_isGenEdgeDistBalanced_not_iso_mul` in
+  `Papers.arxiv_2312_14863.exists_bipartite_diam_two_isGenEdgeDistBalanced_not_iso_mul` in
   [`CompleteBipartite.lean`](Papers/arxiv_2312_14863/CompleteBipartite.lean) shows that $K_{2,3}$ (connected, bipartite,
   diameter $2$, $G2\text{-EDB}$) has $5$ vertices and is not isomorphic to $K_{n, 2n}$ for any $n$.
-* **Formalized statement**: `Papers.«arxiv-2312.14863».isBipartite_diam_two_isGenEdgeDistBalanced_iff`
+* **Formalized statement**: `Papers.arxiv_2312_14863.isBipartite_diam_two_isGenEdgeDistBalanced_iff`
   proves that a finite connected bipartite graph of diameter $2$ is $Gt\text{-EDB}$ if and only if
   it is isomorphic to $K_{n, t(n-1)+1}$ for some $n \ge 2$.
 
@@ -111,19 +111,19 @@ amended theorem proved under standard Lean axioms.
   $S_{z_e}(A) = t \frac{(tn + t + 1)^2 \cdot tn^2}{(t+1)^2}$ (where $n$ is an unbound parameter
   originating from $K_{n, tn}$ with shifted counts). Both directions fail as stated.
 * **Counterexamples**:
-  * Forward direction: `Papers.«arxiv-2312.14863».not_edgeSzegedIndex_prop_two_four_k23` shows
+  * Forward direction: `Papers.arxiv_2312_14863.not_edgeSzegedIndex_prop_two_four_k23` shows
     $K_{2,3}$ is bipartite $G2\text{-EDB}$ with $S_{z_e}(K_{2,3}) = 12$, so $9 \cdot 12 = 108$
     differs from $4n^2(2n + 3)^2$ for every $n \in \mathbb{N}$.
   * Converse direction:
-    `Papers.«arxiv-2312.14863».exists_bipartite_not_isGenEdgeDistBalanced_with_prop_two_four_rhs`
-    constructs `Papers.«arxiv-2312.14863».counterexampleGraph` ($K_{3,7}$ minus two disjoint
+    `Papers.arxiv_2312_14863.exists_bipartite_not_isGenEdgeDistBalanced_with_prop_two_four_rhs`
+    constructs `Papers.arxiv_2312_14863.counterexampleGraph` ($K_{3,7}$ minus two disjoint
     edges), which is connected and bipartite with $S_{z_e} = 324$ (matching the right-hand side at
     $t = 2, n = 3$) yet fails to be $G2\text{-EDB}$.
-* **Amended statements**: `Papers.«arxiv-2312.14863».mul_sq_edgeSzegedIndex_of_isGenEdgeDistBalanced`
+* **Amended statements**: `Papers.arxiv_2312_14863.mul_sq_edgeSzegedIndex_of_isGenEdgeDistBalanced`
   gives the general identity $(t + 1)^2 S_{z_e}(G) = t \sum_{e \in E(G)} (|E(G)| - m_0(e))^2$,
-  `Papers.«arxiv-2312.14863».edgeSzegedIndex_completeBipartiteGraph_repaired` computes
+  `Papers.arxiv_2312_14863.edgeSzegedIndex_completeBipartiteGraph_repaired` computes
   $S_{z_e}(K_{n, t(n-1)+1}) = tn(n - 1)^2 (t(n - 1) + 1)$, and
-  `Papers.«arxiv-2312.14863».four_mul_edgeSzegedIndex_iff_isEdgeDistBalanced` establishes the sharp
+  `Papers.arxiv_2312_14863.four_mul_edgeSzegedIndex_iff_isEdgeDistBalanced` establishes the sharp
   $t = 1$ equivalence for edge distance-balanced graphs.
 
 ### Section 3
@@ -137,17 +137,17 @@ amended theorem proved under standard Lean axioms.
   forward direction, $A \square B$ can be $Gt\text{-EDB}$ even when a finite, connected, bipartite,
   edge-nonempty factor is neither $Gt\text{-EDB}$ nor $Gt\text{-DB}$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_boxProd_g420_g18_3` in
-  [`Products.lean`](Papers/arxiv_2312_14863/Products.lean) (built from `Papers.«arxiv-2312.14863».subsetComplementGraph` in
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_boxProd_g420_g18_3` in
+  [`Products.lean`](Papers/arxiv_2312_14863/Products.lean) (built from `Papers.arxiv_2312_14863.subsetComplementGraph` in
   [`SubsetComplement.lean`](Papers/arxiv_2312_14863/SubsetComplement.lean)): both $G_{4,20}$ and $G_{18,17,3}$ are finite,
   connected, bipartite, and edge-nonempty ($60$ and $918$ edges respectively), and
   $G_{4,20} \square G_{18,17,3}$ is $G2\text{-EDB}$ while $G_{18,17,3}$ is neither $G2\text{-EDB}$
   nor $G2\text{-DB}$.
-* **Amended statements**: `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_boxProd_iff`,
-  `Papers.«arxiv-2312.14863».isCoorientedGenBalanced_boxProd`, and
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_boxProd_of_cooriented` in
+* **Amended statements**: `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_boxProd_iff`,
+  `Papers.arxiv_2312_14863.isCoorientedGenBalanced_boxProd`, and
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_boxProd_of_cooriented` in
   [`Products.lean`](Papers/arxiv_2312_14863/Products.lean) (witnessed on $G_{4,20} \square G_{4,20}$ via
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_boxProd_g420_g420`).
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_boxProd_g420_g420`).
 
 #### 8. Proposition 3.2 (`template.tex:267–282`, `arXiv:2312.14863v1`)
 
@@ -158,16 +158,16 @@ amended theorem proved under standard Lean axioms.
   without a diameter-$2$ assumption. Both directions of the claimed equivalence fail on finite,
   connected, edge-nonempty base graphs $A$ with $|V(B)| \ge 2$ and $t > 1$.
 * **Counterexamples**:
-  * `Papers.«arxiv-2312.14863».not_isGenEdgeDistBalanced_lexProd_k23_e2`: $K_{2,3}$ is
+  * `Papers.arxiv_2312_14863.not_isGenEdgeDistBalanced_lexProd_k23_e2`: $K_{2,3}$ is
     $G2\text{-EDB}$ and $E_2$ is empty, yet $K_{2,3}[E_2]$ is not $G2\text{-EDB}$ (closer-edge
     counts $(5, 3)$).
-  * `Papers.«arxiv-2312.14863».not_isGenEdgeDistBalanced_lexProd_top_fin_two`: $K_2[H]$ is never
+  * `Papers.arxiv_2312_14863.not_isGenEdgeDistBalanced_lexProd_top_fin_two`: $K_2[H]$ is never
     $Gt\text{-EDB}$ for any $t > 1$ and $|V(H)| \ge 2$.
-  * `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_lexProd_p3_e2_not_left`: $P_3[E_2] \simeq_g
+  * `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_lexProd_p3_e2_not_left`: $P_3[E_2] \simeq_g
     K_{2,4}$ is $G3\text{-EDB}$ while $P_3$ is not $G3\text{-EDB}$.
-* **Amended statements**: `Papers.«arxiv-2312.14863».closerEdgeCard_lexProd_bot`,
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_lexProd_bot_iff`, and
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_lexProd_unique_right_iff` in
+* **Amended statements**: `Papers.arxiv_2312_14863.closerEdgeCard_lexProd_bot`,
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_lexProd_bot_iff`, and
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_lexProd_unique_right_iff` in
   [`Products.lean`](Papers/arxiv_2312_14863/Products.lean).
 
 ### Section 4
@@ -176,7 +176,7 @@ amended theorem proved under standard Lean axioms.
 
 * **Note**: States that every bipartite $Gt\text{-EDB}$ graph is $Gt\text{-NEDB}$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_not_isNicelyGenEdgeDistBalanced_bipartite_boxProd`
+  `Papers.arxiv_2312_14863.isGenEdgeDistBalanced_not_isNicelyGenEdgeDistBalanced_bipartite_boxProd`
   in [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean): $G_{4,20} \square G_{18,17,3}$ is finite,
   connected, bipartite, and $G2\text{-EDB}$ with strictly positive closer-edge counts $(16416, 8208)$
   on horizontal edges and $(5472, 2736)$ on vertical edges, so it is not $G2\text{-NEDB}$.
@@ -187,11 +187,11 @@ amended theorem proved under standard Lean axioms.
   equidistant from $\alpha$ and $\beta$, and then states $m_0^A(f) = |E(A)| - (t + 1)\acute{\gamma}_A - 1$.
   Since $M_0^A(f) = \{\acute{f} \in E(A) \mid d_A(\alpha, \acute{f}) = d_A(\beta, \acute{f})\}$
   contains $f$ itself, $m_0^A(f) = |E(A)| - (t + 1)\acute{\gamma}_A$.
-* **Counterexample**: `Papers.«arxiv-2312.14863».not_equidistEdgeCard_eq_sub_one_k23` ($K_{2,3}$ has
+* **Counterexample**: `Papers.arxiv_2312_14863.not_equidistEdgeCard_eq_sub_one_k23` ($K_{2,3}$ has
   $m_0 = 3 \neq 2$) in [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean).
-* **Amended statements**: `Papers.«arxiv-2312.14863».equidistEdgeCard_eq_of_isNicelyGenEdgeDistBalanced`,
-  `Papers.«arxiv-2312.14863».unique_gamma_of_isNicelyGenEdgeDistBalanced`, and
-  `Papers.«arxiv-2312.14863».exists_edgeSzegedIndex_eq_of_isNicelyGenEdgeDistBalanced` in
+* **Amended statements**: `Papers.arxiv_2312_14863.equidistEdgeCard_eq_of_isNicelyGenEdgeDistBalanced`,
+  `Papers.arxiv_2312_14863.unique_gamma_of_isNicelyGenEdgeDistBalanced`, and
+  `Papers.arxiv_2312_14863.exists_edgeSzegedIndex_eq_of_isNicelyGenEdgeDistBalanced` in
   [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean).
 
 #### 11. Lemma 4.3 (`template.tex:302–329`, `arXiv:2312.14863v1`)
@@ -201,15 +201,15 @@ amended theorem proved under standard Lean axioms.
   omitting the $Gt\text{-NDB}$ condition (even though the proof appeals to it) and co-orientation
   of vertex and edge $t$-ratios.
 * **Counterexample**:
-  `Papers.«arxiv-2312.14863».not_isNicelyGenEdgeDistBalanced_boxProd_k23_k23` in
+  `Papers.arxiv_2312_14863.not_isNicelyGenEdgeDistBalanced_boxProd_k23_k23` in
   [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean): $K_{2,3}$ is finite, connected, bipartite,
   edge-nonempty, and $G2\text{-NEDB}$ ($\acute{\gamma} = 1$), so taking $A = B = K_{2,3}$ satisfies
   the scalar balance equation identically for any $\gamma$, yet $K_{2,3} \square K_{2,3}$ has
   closer-edge counts $(28, 17)$ and is not $G2\text{-NEDB}$.
-* **Amended statements**: `Papers.«arxiv-2312.14863».isNicelyGenEdgeDistBalanced_boxProd_iff`,
-  `Papers.«arxiv-2312.14863».isNicelyGenEdgeDistBalanced_boxProd_of_cooriented_nicely` (witnessed
-  on `Papers.«arxiv-2312.14863».isNicelyGenEdgeDistBalanced_boxProd_g420_g420`), and
-  `Papers.«arxiv-2312.14863».isNicelyEdgeDistBalanced_boxProd_of_nicely` in
+* **Amended statements**: `Papers.arxiv_2312_14863.isNicelyGenEdgeDistBalanced_boxProd_iff`,
+  `Papers.arxiv_2312_14863.isNicelyGenEdgeDistBalanced_boxProd_of_cooriented_nicely` (witnessed
+  on `Papers.arxiv_2312_14863.isNicelyGenEdgeDistBalanced_boxProd_g420_g420`), and
+  `Papers.arxiv_2312_14863.isNicelyEdgeDistBalanced_boxProd_of_nicely` in
   [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean).
 
 #### 12. Definition of $Gt\text{-SEDB}$, `t = 1` remark, Example 4.4, and Lemma 4.5 (`template.tex:331–363`, `arXiv:2312.14863v1`)
@@ -229,24 +229,24 @@ amended theorem proved under standard Lean axioms.
      $Gt\text{-SEDB}$, yet is not $Gt\text{-EDB}$. Conversely, $K_{2,3}$ has diameter $2$ and is
      $G2\text{-EDB}$, yet fails `IsStronglyGenEdgeDistBalanced 2`.
 * **Counterexamples** (in [`StronglyBalanced.lean`](Papers/arxiv_2312_14863/StronglyBalanced.lean)):
-  * `Papers.«arxiv-2312.14863».not_unoriented_stronglyGenEdgeDistBalanced`: impossibility of the
+  * `Papers.arxiv_2312_14863.not_unoriented_stronglyGenEdgeDistBalanced`: impossibility of the
     unoriented definition when $d \ge 2$ and $t > 1$.
-  * `Papers.«arxiv-2312.14863».c3c4Compl_stronglyGen_one_not_sedb_not_edb` on
-    `Papers.«arxiv-2312.14863».c3c4Compl` ($\overline{C_3 \sqcup C_4}$): refutes `t = 1 → SEDB`
+  * `Papers.arxiv_2312_14863.c3c4Compl_stronglyGen_one_not_sedb_not_edb` on
+    `Papers.arxiv_2312_14863.c3c4Compl` ($\overline{C_3 \sqcup C_4}$): refutes `t = 1 → SEDB`
     (and `→ EDB`) over $1 \le i \le d - 1$.
-  * `Papers.«arxiv-2312.14863».isStronglyGenEdgeDistBalanced_completeBipartiteGraph_mul`,
-    `Papers.«arxiv-2312.14863».exists_diam_two_isStronglyGenEdgeDistBalanced_not_isGenEdgeDistBalanced`,
-    and `Papers.«arxiv-2312.14863».k24_diam_two_isStronglyGenEdgeDistBalanced_not_isGenEdgeDistBalanced`
+  * `Papers.arxiv_2312_14863.isStronglyGenEdgeDistBalanced_completeBipartiteGraph_mul`,
+    `Papers.arxiv_2312_14863.exists_diam_two_isStronglyGenEdgeDistBalanced_not_isGenEdgeDistBalanced`,
+    and `Papers.arxiv_2312_14863.k24_diam_two_isStronglyGenEdgeDistBalanced_not_isGenEdgeDistBalanced`
     ($K_{2,4}$).
-  * `Papers.«arxiv-2312.14863».k23_diam_two_isGenEdgeDistBalanced_not_isStronglyGenEdgeDistBalanced`
+  * `Papers.arxiv_2312_14863.k23_diam_two_isGenEdgeDistBalanced_not_isStronglyGenEdgeDistBalanced`
     ($K_{2,3}$).
 * **Amended statements**: Replacing the shifted $+(t - 1)$ shell equation on $1 \le i \le d - 1$
   with the unshifted full-range shell ratio `IsStronglyRatioEdgeDistBalanced t` ($1 \le i \le d$)
   restores both Example 4.4
-  (`Papers.«arxiv-2312.14863».isStronglyRatioEdgeDistBalanced_completeBipartiteGraph_repaired` for
+  (`Papers.arxiv_2312_14863.isStronglyRatioEdgeDistBalanced_completeBipartiteGraph_repaired` for
   $K_{n, t(n-1)+1}$) and Lemma 4.5 for arbitrary diameter $d$
-  (`Papers.«arxiv-2312.14863».isGenEdgeDistBalanced_of_isStronglyRatioEdgeDistBalanced`, alongside
-  the $t = 1$ implication `Papers.«arxiv-2312.14863».isEdgeDistBalanced_of_isStronglyEdgeDistBalanced`).
+  (`Papers.arxiv_2312_14863.isGenEdgeDistBalanced_of_isStronglyRatioEdgeDistBalanced`, alongside
+  the $t = 1$ implication `Papers.arxiv_2312_14863.isEdgeDistBalanced_of_isStronglyEdgeDistBalanced`).
 
 ## Source & Attribution
 
@@ -272,7 +272,7 @@ carriers in `PaperLib.Combinatorics.SimpleGraph.EdgeCloseness`,
 `PaperLib.Combinatorics.SimpleGraph.LexProduct`.
 
 All paper-specific definitions, constructions, lemmas, propositions, examples, amended statements,
-and counterexamples live inside `namespace Papers.«arxiv-2312.14863»` and cover Sections 1--4 of
+and counterexamples live inside `namespace Papers.arxiv_2312_14863` and cover Sections 1--4 of
 `arXiv:2312.14863v1` (`template.tex`); see
 `## Formalization Notes` for statement discrepancies and formalization notes.
 
@@ -286,11 +286,11 @@ and counterexamples live inside `namespace Papers.«arxiv-2312.14863»` and cove
 | Section 3 (Prop. 3.1, Eq. (3)--(6), Lex distances, Prop. 3.2) | [`Products.lean`](Papers/arxiv_2312_14863/Products.lean) | Cartesian product characterization, co-orientation sufficiency proof, lexicographic vertex and edge-pair distance formulas, and edgeless-right-factor closeness formulas and counterexamples |
 | Section 4 `Gt-NEDB` (Intro remark, Lem. 4.1--4.3) | [`NicelyBalanced.lean`](Papers/arxiv_2312_14863/NicelyBalanced.lean) | Bipartite `Gt-EDB` vs `Gt-NEDB` counterexamples, equidistant edge counts, closed-form edge-Szeged index, diameter bound, and `Gt-NEDB` Cartesian products |
 | Section 1 shell notes & Section 4 `Gt-SEDB` (Ex. 4.4, Lem. 4.5) | [`StronglyBalanced.lean`](Papers/arxiv_2312_14863/StronglyBalanced.lean) | Edge-shell `(0, 0)` and disjointness witnesses, `c3c4Compl` ($\overline{C_3 \sqcup C_4}$) counterexample at `t = 1`, and shifted vs full-range ratio `Gt-SEDB` theory |
-| Paper umbrella export | [`Papers/arxiv-2312.14863.lean`](Papers/arxiv_2312_14863/) | Re-exports all paper modules under `namespace Papers.«arxiv-2312.14863»` |
+| Paper umbrella export | [`Papers/arxiv-2312.14863.lean`](Papers/arxiv_2312_14863/) | Re-exports all paper modules under `namespace Papers.arxiv_2312_14863` |
 
 ## Verification
 
 * Build: `lake build`
 * Linter: `lake exe runLinter --no-build`
-* Module system: `lake exe module-system 'Papers.«arxiv-2312.14863»'`
-* Axioms: `lake exe axioms --module 'Papers.«arxiv-2312.14863»'`
+* Module system: `lake exe module-system 'Papers.arxiv_2312_14863'`
+* Axioms: `lake exe axioms --module 'Papers.arxiv_2312_14863'`

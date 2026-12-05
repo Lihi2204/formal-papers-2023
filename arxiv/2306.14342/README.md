@@ -33,7 +33,7 @@ All file and line references below refer to the compiled source `main.tex` of `a
 
 ## Scope
 
-- **Mathematical coverage**: All definitions, constructions, and formalizable mathematical claims from Sections 1–4 of `arXiv:2306.14342v1` (`main.tex`) are formalized inside `namespace Papers.«arxiv-2306.14342»` on canonical `Mathlib`, `TauCeti`, and `PaperLib` coding-theory and cyclotomic carriers.
+- **Mathematical coverage**: All definitions, constructions, and formalizable mathematical claims from Sections 1–4 of `arXiv:2306.14342v1` (`main.tex`) are formalized inside `namespace Papers.arxiv_2306_14342` on canonical `Mathlib`, `TauCeti`, and `PaperLib` coding-theory and cyclotomic carriers.
 - **Theorem 3.2 and Theorem 3.3 refinements**: In Theorem 3.2, `theorem_3_2` proves $d({\bf C}) \ge \delta$ unconditionally for $\delta = \lfloor (q^{(m+1)/2} - q)/\mu \rfloor$, proves $d({\bf C}) \ge \delta + 1$ under the integrality condition $\mu \mid q^{(m+1)/2} - q$, and proves $d({\bf C}^\perp) \ge \delta + 2$ for $\delta \ge 2$. In Theorem 3.3, the extra $+1$ on $d({\bf C})$ fails in general (see `## Formalization Notes`); `theorem_3_3` proves the amended bound $d({\bf C}) \ge \delta$ together with $d({\bf C}^{\perp_H}) \ge \delta + 2$ for $\delta \ge 2$, which suffices for Theorem 4.2 and Corollary 4.2.
 - **Section 4 automorphism subgroups**: Theorem 4.1, Corollary 4.1, Theorem 4.2, and Corollary 4.2 prove containment of both $\mathbb{Z}_n$ and $\mathbb{Z}_2 \times \mathbb{Z}_{n/2}$ inside `permutationAut C₁` (and `plotkinProdCycleSubgroupHom` characterizes when $\mathbb{Z}_{n/2} \times \mathbb{Z}_{n/2}$ embeds via independent block shifts), while `AutomorphismErrata.lean` documents the counterexamples to the unqualified $\mathbb{Z}_{n/2} \times \mathbb{Z}_{n/2}$ claim in Section 4 (`main.tex:156`).
 
@@ -41,7 +41,7 @@ All file and line references below refer to the compiled source `main.tex` of `a
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers.«arxiv-2306.14342»`](Papers/arxiv_2306_14342/) | Top-level module re-exporting all submodules |
+| [`Papers.arxiv_2306_14342`](Papers/arxiv_2306_14342/) | Top-level module re-exporting all submodules |
 | [`Defs.lean`](Papers/arxiv_2306_14342/Defs.lean) | Section 1 dual-containing / LCD codes, $q$-power code ${\bf C}^q$, ${\bf C}^{\perp_H} = ({\bf C}^\perp)^q = ({\bf C}^q)^\perp$, and $[{\bf u} \mid {\bf u} + {\bf v}]$ Plotkin definitions, dimension, inner products, and Hamming weight bounds |
 | [`PlotkinSelfDual.lean`](Papers/arxiv_2306_14342/PlotkinSelfDual.lean) | Section 2 Plotkin minimum distance bound, Theorem 2.1 (`theorem_2_1_euclidean`, `theorem_2_1_hermitian`), and van Lint's theorem (`vanLintPerm`, `vanLint_map_plotkinCode_eq`, `vanLint_isPermutationEquivalent`) |
 | [`DefiningSet.lean`](Papers/arxiv_2306_14342/DefiningSet.lean) | Cyclotomic-closed defining sets, `genPolyOfDefiningSet`, Euclidean dual defining-set formula, and defining-set criteria for Euclidean and Hermitian dual-containing cyclic codes |

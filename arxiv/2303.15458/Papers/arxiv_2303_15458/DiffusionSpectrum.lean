@@ -23,7 +23,7 @@ Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving Time-Fraction
 Equations* (`arXiv:2303.15458`, `sections/results.tex:18-71`):
 
 1. **Block-tridiagonal 2D discrete Laplacian** $\hat{\mat{L}}$ and scaled generator
-   $\mat{A} = rac{m^2}{4\mu^2}\hat{\mat{L}}$: symmetry, negative diagonal (`HasNegDiag`),
+   $\mat{A} = \frac{m^2}{4\mu^2}\hat{\mat{L}}$: symmetry, negative diagonal (`HasNegDiag`),
    non-zero off-diagonal rows (`HasNonzeroOffDiag`), and unit-domain diagonal entry $-m^2$.
 2. **Sine eigenpairs and orthonormal spectral solution**: exact eigenpair verification,
    orthogonality of the 1D discrete sine basis, orthonormality $\mat{V}^\intercal \mat{V} = \mat{I}$

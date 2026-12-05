@@ -8,7 +8,7 @@ Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classic
 
 Source: Shahab Kalantari, *A concept for resemblance in large scale geometry*, `arXiv:2301.09092v1` (`main.tex`).
 
-All statement discrepancies documented below occur in the compiled text of `arXiv:2301.09092v1` under the paper's standing assumptions; each is accompanied by a compiling counterexample on genuine mathematical carriers inside `namespace Papers.«arxiv-2301.09092»` together with the sharp amended theorem.
+All statement discrepancies documented below occur in the compiled text of `arXiv:2301.09092v1` under the paper's standing assumptions; each is accompanied by a compiling counterexample on genuine mathematical carriers inside `namespace Papers.arxiv_2301_09092` together with the sharp amended theorem.
 
 ---
 
@@ -155,7 +155,7 @@ All statement discrepancies documented below occur in the compiled text of `arXi
 
 ## Scope
 
-This formalization covers every compiled mathematical definition, construction, example, question, lemma, proposition, theorem, and corollary in Sections 1–6 of `main.tex` (`arXiv:2301.09092v1`, lines 1–509). All declarations live inside `namespace Papers.«arxiv-2301.09092»` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, external theorem axioms, or unproved conjecture hypotheses. Cited background results from Roe (*Lectures on Coarse Geometry*, 2003), Naimpally–Warrack (*Proximity Spaces*, 1970), Kalantari–Honari (*Rocky Mountain J. Math.* 46, 2016), and Kalantari (*Arch. Math.* 110, 2018) are proved directly from canonical shared carriers (`CoarseSpace`, `CoarseSpace.IsProperCoarseSpace`, `CoarseSpace.HigsonCompactification`, `CoarseSpace.asymptoticDim`, `EfremovicProximity`, and `TopologicalSpace.IsHausdorffCompactification`).
+This formalization covers every compiled mathematical definition, construction, example, question, lemma, proposition, theorem, and corollary in Sections 1–6 of `main.tex` (`arXiv:2301.09092v1`, lines 1–509). All declarations live inside `namespace Papers.arxiv_2301_09092` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, external theorem axioms, or unproved conjecture hypotheses. Cited background results from Roe (*Lectures on Coarse Geometry*, 2003), Naimpally–Warrack (*Proximity Spaces*, 1970), Kalantari–Honari (*Rocky Mountain J. Math.* 46, 2016), and Kalantari (*Arch. Math.* 110, 2018) are proved directly from canonical shared carriers (`CoarseSpace`, `CoarseSpace.IsProperCoarseSpace`, `CoarseSpace.HigsonCompactification`, `CoarseSpace.asymptoticDim`, `EfremovicProximity`, and `TopologicalSpace.IsHausdorffCompactification`).
 
 Statement discrepancies in `arXiv:2301.09092v1` are documented with compiling counterexamples and sharp amended formulations in `## Formalization Notes`.
 

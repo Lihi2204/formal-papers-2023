@@ -79,5 +79,5 @@ Build and check the complete formalization from the repository root with:
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.«arxiv-2312.02899»'
+lake exe axioms --module 'Papers.arxiv_2312_02899'
 ```

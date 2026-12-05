@@ -4,14 +4,14 @@ Lean 4 formalization of the partial differential equation identities, critical-m
 
 ## Scope
 
-- **Namespace**: Every declaration in `Papers/arxiv-2309.13554/` resides inside `namespace Papers.«arxiv-2309.13554»` and is exported through `Papers/arxiv-2309.13554.lean`.
+- **Namespace**: Every declaration in `Papers/arxiv-2309.13554/` resides inside `namespace Papers.arxiv_2309_13554` and is exported through `Papers/arxiv-2309.13554.lean`.
 - **Surveyed External Literature & Numerical Experiments Scope**: External PDE well-posedness and propagation-of-chaos theorems surveyed as background motivation in Sections 1–2 (such as 2D subcritical global smooth existence for $M_0 < 8\pi$, Herrero–Medina–Velázquez / Souplet–Winkler 3D blowup existence, and Mischler–Mouhot / Stevens $P \to \infty$ mean-field convergence, as well as SIPF convergence left to future work in Remark 3.2) are background citations rather than proved existence theorems; instead, the formalization proves the analytical variance evolution, strict subcritical variance growth, explicit supercritical finite-time lifespan obstruction, Type-I blowup bounds, and Lagrangian/Duhamel identities stated in Sections 1–2. Likewise, Sections 4.1–4.5 include empirical GPU timings, convergence tables, and scatter/slice plots (`figures/*`), while every mathematical identity, ODE ground truth, radial PDE reduction, Fourier scaling law (Eqs. (35)–(37)), and geometric configuration (off-grid shifted center and regular-tetrahedron multi-cluster geometry) in Section 4 is formalized and proved.
 
 ## Formalization Notes
 
 Source inspected: `TDKS-JSC-Final.tex` (`arXiv:2309.13554`, staged journal-accepted source `TDKS-JSC-Final.tex`, publication/update date `2025-01-29`, *Journal of Scientific Computing*, 2025, DOI: `10.1007/s10915-025-02816-1`).
 
-Every item below corresponds to a typographic discrepancy in the compiled TeX source and is accompanied by a machine-checked counterexample theorem in `namespace Papers.«arxiv-2309.13554»` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every item below corresponds to a typographic discrepancy in the compiled TeX source and is accompanied by a machine-checked counterexample theorem in `namespace Papers.arxiv_2309_13554` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -23,8 +23,8 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
 - **Mathematical resolution**: Dividing $\varepsilon \partial_t c = (\Delta - k^2) c + \rho$ by $\varepsilon > 0$ gives $\partial_t c = \varepsilon^{-1}(\Delta - k^2) c + \varepsilon^{-1} \rho$, whose Duhamel representation is
   $$c(\cdot, t) = e^{-(k^2 / \varepsilon) t} e^{(t / \varepsilon) \Delta} c(\cdot, 0) + \frac{1}{\varepsilon} \int_0^t e^{(k^2 / \varepsilon)(s - t)} e^{((t - s) / \varepsilon) \Delta} \rho(\cdot, s)\, ds.$$
 - **Formalization & counterexample**:
-  - Amended definition and PDE theorem: `Papers.«arxiv-2309.13554».parabolicConcentrationDuhamel` and `Papers.«arxiv-2309.13554».hasDerivAt_parabolicConcentrationDuhamel` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
-  - Counterexample: `Papers.«arxiv-2309.13554».parabolic_duhamel_eps_erratum` proves that for $\varepsilon = 2, k = 1, \rho \equiv 0, c_0 \equiv 1$, the unscaled formula ($\varepsilon = 1$) gives $e^{-t}$, which fails $2 \partial_t c = \Delta c - c$, whereas `parabolicConcentrationDuhamel 2 1` gives $e^{-t/2}$ and satisfies $2 \partial_t c = \Delta c - c$.
+  - Amended definition and PDE theorem: `Papers.arxiv_2309_13554.parabolicConcentrationDuhamel` and `Papers.arxiv_2309_13554.hasDerivAt_parabolicConcentrationDuhamel` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
+  - Counterexample: `Papers.arxiv_2309_13554.parabolic_duhamel_eps_erratum` proves that for $\varepsilon = 2, k = 1, \rho \equiv 0, c_0 \equiv 1$, the unscaled formula ($\varepsilon = 1$) gives $e^{-t}$, which fails $2 \partial_t c = \Delta c - c$, whereas `parabolicConcentrationDuhamel 2 1` gives $e^{-t/2}$ and satisfies $2 \partial_t c = \Delta c - c$.
 
 ---
 
@@ -35,8 +35,8 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
   omitting the Gaussian exponential factor $\exp(-|X_t^p - X_s^q|^2 / (4(t - s)))$ (as well as the $\varepsilon$ scaling from Item 1).
 - **Mathematical resolution**: Without the exponential factor $\exp(-r^2 / (4(t - s)))$, the scalar prefactor $(4\pi(t - s))^{-d/2} (t - s)^{-1} \propto (t - s)^{-(d/2 + 1)}$ has a non-integrable singularity as $s \to t^-$ for every $d \ge 1$ and $t > 0$. Restoring the exact heat-kernel spatial gradient $\nabla_x K_\tau(x - y) = -(2\tau)^{-1} K_\tau(x - y)(x - y)$ (`gradient_heatKernel_sub`) supplies the $\exp(-\|x - y\|^2 / (4\tau))$ factor, making the memory kernel smooth and integrable on $[0, t]$ for any nonzero separation $r = \|X_t^p - X_s^q\| \neq 0$.
 - **Formalization & counterexample**:
-  - Counterexample to the unattenuated kernel: `Papers.«arxiv-2309.13554».ips_sde_full_missing_gaussian_not_integrable` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
-  - Repaired heat-kernel spatial gradient and integrability: `Papers.«arxiv-2309.13554».gradient_heatKernel_sub` and `Papers.«arxiv-2309.13554».ips_sde_full_gaussian_integrable` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
+  - Counterexample to the unattenuated kernel: `Papers.arxiv_2309_13554.ips_sde_full_missing_gaussian_not_integrable` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
+  - Repaired heat-kernel spatial gradient and integrability: `Papers.arxiv_2309_13554.gradient_heatKernel_sub` and `Papers.arxiv_2309_13554.ips_sde_full_gaussian_integrable` (`Papers/arxiv-2309.13554/SelfSimilarRadial.lean`).
 
 ---
 
@@ -46,8 +46,8 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
   $$\mathcal{H} := \{(j, m, l) \in \mathbb{N}^3 : |j|, |m|, |l| \le H / 2\}.$$
 - **Mathematical resolution**: Writing $|j|, |m|, |l| \le H / 2$ together with the Section 4.1 frequency box $[-\frac{\pi}{L}(\frac{H}{2} - 1), \frac{\pi}{L}\frac{H}{2}]^3$ (line 485) and real-valued concentration fields $c(x, t)$ requires signed integer wavevectors $(j, m, l) \in \mathbb{Z}^3$. Restricting to $\mathbb{N}^3$ omits all negative frequencies and cannot represent even real cosine modes such as $\cos(2\pi x_1 / L) = \frac{1}{2}(e^{i 2\pi x_1 / L} + e^{-i 2\pi x_1 / L})$.
 - **Formalization & counterexample**:
-  - Amended definition: `Papers.«arxiv-2309.13554».sipfFreqSet` (`\{-\lfloor H/2 \rfloor, \dots, \lfloor H/2 \rfloor\}^3 \subseteq \mathbb{Z}^3`) with cardinality `(2 * (H / 2) + 1) ^ 3` (`Papers.«arxiv-2309.13554».card_sipfFreqSet` in `Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
-  - Counterexample: `Papers.«arxiv-2309.13554».sipfFreqSet_nat_misses_cosine` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`) proves via Fourier uniqueness on `AddCircle L` that for every $L > 0$, no finite trigonometric sum indexed over $\mathbb{N}$ equals $\cos(2\pi x / L)$.
+  - Amended definition: `Papers.arxiv_2309_13554.sipfFreqSet` (`\{-\lfloor H/2 \rfloor, \dots, \lfloor H/2 \rfloor\}^3 \subseteq \mathbb{Z}^3`) with cardinality `(2 * (H / 2) + 1) ^ 3` (`Papers.arxiv_2309_13554.card_sipfFreqSet` in `Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
+  - Counterexample: `Papers.arxiv_2309_13554.sipfFreqSet_nat_misses_cosine` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`) proves via Fourier uniqueness on `AddCircle L` that for every $L > 0$, no finite trigonometric sum indexed over $\mathbb{N}$ equals $\cos(2\pi x / L)$.
 
 ---
 
@@ -58,8 +58,8 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
   However, Algorithm 1 (lines 315–317, following the unnumbered display on line 296) defines $F_{j,m,l}$ with a positive denominator $(4\pi^2(j^2+m^2+l^2)/L^2 + \beta^2)^{-1}$ (and centered-domain phase $(-1)^{j+m+l}$) and then sets $\alpha_n \gets \alpha_n - F$ instead of adding the positive source contribution.
 - **Mathematical resolution**: Because $-\mathcal{F}\mathcal{K}_{\varepsilon, \delta t}(\omega) = +(|\omega|^2 + \beta^2)^{-1}$, the source contribution has a `+` sign as written in Eq. (30) (lines 408–410). Subtracting $F$ at the zero mode $(j, m, l) = (0, 0, 0)$ when $c_{n-1} \equiv 0$ and $M > 0$ yields a strictly negative mean concentration $\alpha_{n;0,0,0} = -M / \beta^2 < 0$, contradicting positivity and the total-concentration ODE Eq. (40).
 - **Formalization & counterexample**:
-  - Exact Yukawa convolution derivation of the lines 408–410 update: `Papers.«arxiv-2309.13554».integral_cexp_neg_inner_mul_sipfConcentrationStepExact` and `Papers.«arxiv-2309.13554».sipfConcentrationStepFourier` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
-  - Counterexample: `Papers.«arxiv-2309.13554».alg1_sign_discrepancy` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
+  - Exact Yukawa convolution derivation of the lines 408–410 update: `Papers.arxiv_2309_13554.integral_cexp_neg_inner_mul_sipfConcentrationStepExact` and `Papers.arxiv_2309_13554.sipfConcentrationStepFourier` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
+  - Counterexample: `Papers.arxiv_2309_13554.alg1_sign_discrepancy` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
 
 ---
 
@@ -72,8 +72,8 @@ Every item below corresponds to a typographic discrepancy in the compiled TeX so
   inverting $L / H$ to $H / L$.
 - **Mathematical resolution**: With Eq. (28), every coordinate of $X_n^p + \bar{X}_n^p - x_{j,m,l}$ is a half-integer multiple $(m + \frac{1}{2})\frac{L}{H}$, guaranteeing $\|X_n^p + \bar{X}_n^p - x_{j,m,l}\| \ge \frac{\sqrt{3} L}{2 H} > 0$. Under the inverted ratio $H / L$ on line 371, taking $L = 4, H = 8, X_n^p = 0$ gives $X_n^p + \bar{X}_n^p = (1, 1, 1) = x_{2,2,2}$, landing directly on an active collocation grid point $(2, 2, 2) \in \{-4, \dots, 3\}^3$ where $\mathcal{K}_{\varepsilon, \delta t}$ is non-differentiable.
 - **Formalization & counterexample**:
-  - Singularity-avoidance lower bound and differentiability for Eq. (28): `Papers.«arxiv-2309.13554».norm_shifted_sub_gridPoint_ge` and `Papers.«arxiv-2309.13554».differentiableAt_sipfGreen3D_shifted` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
-  - Counterexample to line 371: `Papers.«arxiv-2309.13554».alg2_spatialShift_typo_hits_grid` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
+  - Singularity-avoidance lower bound and differentiability for Eq. (28): `Papers.arxiv_2309_13554.norm_shifted_sub_gridPoint_ge` and `Papers.arxiv_2309_13554.differentiableAt_sipfGreen3D_shifted` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
+  - Counterexample to line 371: `Papers.arxiv_2309_13554.alg2_spatialShift_typo_hits_grid` (`Papers/arxiv-2309.13554/SIPFAlgorithm.lean`).
 
 ## Source & Attribution
 

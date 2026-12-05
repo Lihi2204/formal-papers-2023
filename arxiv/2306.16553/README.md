@@ -14,7 +14,7 @@ Lean 4 formalization of the mathematical definitions, lemmas, propositions, theo
 
 ## Module Map
 
-Exported via [`Papers/arxiv-2306.16553.lean`](Papers/arxiv_2306_16553/) (all declarations reside in `namespace Papers.«arxiv-2306.16553»`):
+Exported via [`Papers/arxiv-2306.16553.lean`](Papers/arxiv_2306_16553/) (all declarations reside in `namespace Papers.arxiv_2306_16553`):
 
 | Module | Paper Coverage | Key Formalized Declarations |
 | :--- | :--- | :--- |
@@ -116,5 +116,5 @@ All line and label references below refer to the compiled LaTeX source `DHM_Vote
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.«arxiv-2306.16553»'
+lake exe axioms --module 'Papers.arxiv_2306_16553'
 ```

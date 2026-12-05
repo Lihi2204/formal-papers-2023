@@ -3,7 +3,7 @@ module
    Adapted from Agelos Georgakopoulos, Alex Wendland (https://arxiv.org/abs/2304.13317v1);
    copyright (c) 2023 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2304_13317/README.md. -/
+   README.md. -/
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Agelos Georgakopoulos and Alex Wendland, "A study of 2-ended graphs via harmonic functions",
@@ -12,7 +12,7 @@ Agelos Georgakopoulos and Alex Wendland, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2304_13317/README.md.
+README.md.
 -/
 
 public import PaperLib.Combinatorics.ElectricalNetwork.Basic

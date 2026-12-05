@@ -7,7 +7,7 @@ https://arxiv.org/abs/2307.03732. Original paper copyright (c) 2023 the author(s
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv-2307.03732/README.md.
+See README.md.
 -/
 
 public import Mathlib.Probability.Independence.InfinitePi

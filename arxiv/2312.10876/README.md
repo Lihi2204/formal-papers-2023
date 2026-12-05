@@ -11,7 +11,7 @@ while formalizing Ismael Calomino, Gustavo Pelaitay, and William Zuluaga Botero,
 *"An alternative definition of tense operators on residuated lattices"*, `arXiv:2312.10876v1`
 (`main.tex`). Each item below gives the exact compiled-source
 location, a compiling finite counterexample satisfying all standing assumptions of the paper, and
-the corresponding amended statement proved in `namespace Papers.«arxiv-2312.10876»`.
+the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876`.
 
 ---
 
@@ -27,7 +27,7 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   `x, y < 1`), the residual negation satisfies `¬0 = 1`, `¬1 = 0`, and `¬x = c` for
   `x ∈ {a, b, c}`. Hence `¬¬a = ¬c = c` and `¬¬b = ¬c = c`, whereas
   `¬¬(a ∧ b) = ¬¬0 = 0 ≠ c = ¬¬a ∧ ¬¬b`.
-- **Lean counterexample**: `Papers.«arxiv-2312.10876».FiveElemDrastic.not_neg_neg_inf`
+- **Lean counterexample**: `Papers.arxiv_2312_10876.FiveElemDrastic.not_neg_neg_inf`
   (`Papers/arxiv-2312.10876/ICRDLCounterexamples.lean`).
 - **Formalization**: In every ICRDL-algebra one has `¬¬(x ∧ y) ≤ ¬¬x ∧ ¬¬y`
   (`ICRDLAlgebra.neg_neg_inf_le`), and equality `¬¬(x ∧ y) = ¬¬x ∧ ¬¬y` holds whenever
@@ -48,7 +48,7 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   need not distribute over `∧` even when `L` itself is distributive: `TenElemNonDistribReg` is a
   10-element finite distributive residuated lattice (`{0} ⊕ Bool³ ⊕ {1}`) whose 7-element regular
   subposet `Reg(L)` contains the 5-element non-distributive diamond `M₃`.
-- **Lean counterexample**: `Papers.«arxiv-2312.10876».TenElemNonDistribReg.not_distrib_regular`
+- **Lean counterexample**: `Papers.arxiv_2312_10876.TenElemNonDistribReg.not_distrib_regular`
   (`Papers/arxiv-2312.10876/ICRDLCounterexamples.lean`).
 - **Formalization**: `Regular L` carries a canonical bounded `CommResiduatedLattice` structure with
   `1 = ⊤` (`ICRDLAlgebra.Regular.instCommResiduatedLattice`), and by Theorem 5
@@ -67,8 +67,8 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   `(P, G)` does not form a Galois connection (`P(b) = b ≤ b` whereas `b ≰ G(b) = 0`, violating
   `(T1)`), and `H(a ∨ b) = H(c) = c ≰ b = 0 ∨ b = H(a) ∨ P(b)` violates `(T5)`.
 - **Lean counterexamples**:
-  `Papers.«arxiv-2312.10876».SixElemRemark1.published_table_fails_T1` and
-  `Papers.«arxiv-2312.10876».SixElemRemark1.published_table_fails_T5`
+  `Papers.arxiv_2312_10876.SixElemRemark1.published_table_fails_T1` and
+  `Papers.arxiv_2312_10876.SixElemRemark1.published_table_fails_T5`
   (`Papers/arxiv-2312.10876/TenseICRDLCounterexamples.lean`).
 - **Formalization**: On the same 6-element Heyting lattice `SixElemRemark1`, choosing the identity
   tense operators `G = H = F = P = id` yields a valid `StrongTenseICRDLAlgebra`
@@ -95,7 +95,7 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   ensure in `(1) ⇒ (2)` is the agreement of the nuclear existential operators `F_r(x) = ¬¬F(x)` and
   `P_r(x) = ¬¬P(x)` on `Reg(L)` with the Boolean conjugates `¬G_r(¬x)` and `¬H_r(¬x)`.
 - **Lean counterexample**:
-  `Papers.«arxiv-2312.10876».ThreeChainCounterexample.regular_tenseBoolean_and_not_A1A2`
+  `Papers.arxiv_2312_10876.ThreeChainCounterexample.regular_tenseBoolean_and_not_A1A2`
   (`Papers/arxiv-2312.10876/TenseICRDLCounterexamples.lean`).
 - **Formalization**: `TenseICRDLAlgebra.isPseudocomplemented_iff_regular_tenseBooleanAlgebra` proves
   that `⟨Reg(L), G_r, H_r⟩` is a tense Boolean algebra if and only if `IsPseudocomplemented L`, and
@@ -116,7 +116,7 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   `P(x) * H(y) ≤ F(x * y)` fails in genuine tense DRL-algebras — for example on
   `KalmanAlgebra ThreeChainAsymDual`, where `G` and `H` are asymmetric tense operators on the
   3-element Gödel chain.
-- **Lean counterexample**: `Papers.«arxiv-2312.10876».kalman_threeChain_fails_literal_t8`
+- **Lean counterexample**: `Papers.arxiv_2312_10876.kalman_threeChain_fails_literal_t8`
   (`Papers/arxiv-2312.10876/Kalman.lean`).
 - **Formalization**: Replacing the typo with `P(x) * H(y) ≤ P(x * y)` yields the intended pairwise
   equivalences `(t5) ↔ (t6)`, `(t5) ↔ (t7)`, and `(t5) ↔ (t8)`, proved in
@@ -147,9 +147,9 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
   `tDRL`. Conversely, every tense Heyting algebra and every upper cone `ConeAlgebra A` of a tense
   DRL-algebra `A` automatically satisfies `G(x) ∧ F(y) ≤ F(x ∧ y)` and `H(x) ∧ P(y) ≤ P(x ∧ y)`
   (`ConeAlgebra.instStrongTenseICRDLAlgebra`).
-- **Lean counterexamples**: `Papers.«arxiv-2312.10876».sixElem_kalman_fails_t4`
+- **Lean counterexamples**: `Papers.arxiv_2312_10876.sixElem_kalman_fails_t4`
   (`Papers/arxiv-2312.10876/Kalman.lean`) and
-  `Papers.«arxiv-2312.10876».not_kalman_translation_without_T4_inf`
+  `Papers.arxiv_2312_10876.not_kalman_translation_without_T4_inf`
   (`Papers/arxiv-2312.10876/ContextualTranslation.lean`).
 - **Formalization**: `StrongTenseICRDLAlgebra` (`Papers/arxiv-2312.10876/TenseICRDL.lean`) extends
   `TenseICRDLAlgebra` with `G_inf_F_le : G x ⊓ F y ≤ F (x ⊓ y)` and
@@ -175,7 +175,7 @@ the corresponding amended statement proved in `namespace Papers.«arxiv-2312.108
 All definitions, algebraic structures, finite models and counterexamples, categorical equivalences,
 congruence and tense-filter lattice isomorphisms, free algebras, and 2-contextual equational
 translations from Sections 1–7 of `arXiv:2312.10876v1` are formalized in
-`namespace Papers.«arxiv-2312.10876»` under **standard Lean axioms** (`propext`,
+`namespace Papers.arxiv_2312_10876` under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with no external megatheorems or conditional conjecture
 hypotheses. Remark 12 (`main.tex` lines 295–297) is a one-sentence literature comparison noting
 that tense ICRDL-algebras fall under the external notion of fuzzy dynamic algebras of Chajda and

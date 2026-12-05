@@ -36,8 +36,8 @@ and a sharp amended formulation in the main modules.
   (`sandwichExSet`, with `TauCeti.IsConvexPolyhedron sandwichExPbar`) and
   $f(x) = -x_0 - 10 x_1 - 10 x_2$ at $\bar{x} = (0, 0, 0)$ (where $\bar{x}$ is not critical and
   all standing assumptions `(A1)`–`(A3)` hold), $\Psi(0; 1/2) = 1/2 < 21/2 = \frac{1/2}{1}
-  \Psi(0; 1)$ (`Papers.«arxiv-2310.17285».counterexample_sandwich_ineq`,
-  `Papers.«arxiv-2310.17285».disproof_unqualified_sandwich_ineq`).
+  \Psi(0; 1)$ (`Papers.arxiv_2310_17285.counterexample_sandwich_ineq`,
+  `Papers.arxiv_2310_17285.disproof_unqualified_sandwich_ineq`).
 - **Repair (`Optimality.lean`)**:
   - `critMeasure_sandwich_of_isEmpty`: proves the global inequality for all $\delta > 0$ and
     $\Delta \in [0, \delta]$ when $\mathcal{I} = \emptyset$.
@@ -62,8 +62,8 @@ and a sharp amended formulation in the main modules.
   \mathbb{R}$ ($\mathcal{I} = \emptyset$) and $f(x) = -x^3 + \frac{3}{2}x^2$, we have
   $f'(0) = f'(1) = 0$ (so `partialLipConst taylorExObj ∅ taylorExDomain = 0`) while
   $f(1) = 1/2 > 0 = f(0) + \langle \nabla f(0), 1 \rangle + \frac{L}{2}\|1\|_\infty^2$
-  (`Papers.«arxiv-2310.17285».counterexample_partialTaylor_nonconvex`,
-  `Papers.«arxiv-2310.17285».disproof_unqualified_partialTaylor`).
+  (`Papers.arxiv_2310_17285.counterexample_partialTaylor_nonconvex`,
+  `Papers.arxiv_2310_17285.disproof_unqualified_partialTaylor`).
 - **Repair (`PartialTaylor.lean`)**:
   - `sub_le_inner_add_partialLipConst_mul_sq`: assumes `Convex ℝ Ω` and proves the quadratic upper
     bound for all `x₁, x₂ ∈ Ω` (using `IsLinearInIntVars.gradient_eq_of_realPart_eq` along the
@@ -87,7 +87,7 @@ and a sharp amended formulation in the main modules.
 - **Counterexample (`ErrataCounterexamples.lean`)**: For $f(x) = -x_0 + x_2$ on `compSet 1` (with
   `TauCeti.IsConvexPolyhedron (compPbar 1)` and `(A1)`–`(A3)`), $(-\nabla f(\bar{x}_0))_0 = 1 > 0$,
   yet $\bar{x}_0$ is critical with radius $\Delta = 1$
-  (`Papers.«arxiv-2310.17285».counterexample_compSet_xbar0_critical`).
+  (`Papers.arxiv_2310_17285.counterexample_compSet_xbar0_critical`).
 - **Repair (`Examples.lean`)**:
   - `isCritical_compSet_xbar0_iff` and `isCritical_compSet_xbar1_iff` prove the exact necessary and
     sufficient characterizations, and `compSet_critical_iff_of_grad_two_eq_zero`,
@@ -127,9 +127,9 @@ and a sharp amended formulation in the main modules.
   infinite trajectory $x^k = (1/2 - 2^{-(k+2)}, 0) \to x^\infty$ with $\Delta_k = 2^{-(k+3)} \to 0$
   and $f(x^k) \to 0$ (whose shifts enter and remain in every relative PL-neighborhood of
   $x^\infty$). This yields explicit disproofs of both unqualified three-branch statements:
-  `Papers.«arxiv-2310.17285».counterexample_noncritical_bounded_radius_and_convergence`,
-  `Papers.«arxiv-2310.17285».disproof_unqualified_noncriticalBoundedRadius`, and
-  `Papers.«arxiv-2310.17285».disproof_unqualified_convergence_to_critical`.
+  `Papers.arxiv_2310_17285.counterexample_noncritical_bounded_radius_and_convergence`,
+  `Papers.arxiv_2310_17285.disproof_unqualified_noncriticalBoundedRadius`, and
+  `Papers.arxiv_2310_17285.disproof_unqualified_convergence_to_critical`.
 - **Repair (`BoundedRadius.lean`, `Convergence.lean`)**:
   - Under the paper's reset radius update rule (`IsResetRadiusRule`: $\Delta_{k+1} \in
     [\Delta_{\min}, \Delta_{\max}]$ in Eq. (7)), **both** Lemma
@@ -203,4 +203,4 @@ and a sharp amended formulation in the main modules.
 | [`Examples.lean`](Papers/arxiv_2310_17285/Examples.lean) | Section 2.2 (complementarity), Section 4.2 (processing network) | `compSet`, `isConvexPolyhedron_compPbar`, `isCritical_compSet_xbar0_iff`, `isBStationary_compSet_xbar0_iff`, `compSet_bStationary_not_critical_of_grad_two_lt_zero`, `binary_imp_or_iff`, `binary_xor_iff`, `linear_disjunction_bigM_iff`, `nonlinear_disjunction_bigM_penalty_iff` |
 | [`TurboExample.lean`](Papers/arxiv_2310_17285/TurboExample.lean) | Section 4.1 (turbo car) | `turboDim`, `turboPbar`, `turboSet`, `turboObj`, `isConvexPolyhedron_turboPbar`, `isC1LocLipGrad_turboObj`, `isLinearInIntVars_turboObj`, `turbo_bigM_thrust_iff`, `turbo_bigM_hysteresis_iff`, `turboSet_nonempty` |
 | [`ErrataCounterexamples.lean`](Papers/arxiv_2310_17285/ErrataCounterexamples.lean) | Section 2.2 (`manuscript.tex:386`), Lemmas 2.6, 3.2, 3.6, Theorem 3.7 | `isConvexPolyhedron_sandwichExPbar`, `counterexample_sandwich_ineq`, `disproof_unqualified_sandwich_ineq`, `counterexample_partialTaylor_nonconvex`, `disproof_unqualified_partialTaylor`, `counterexample_compSet_xbar0_critical`, `isConvexPolyhedron_noncriticalExPbar`, `counterexample_noncritical_bounded_radius_and_convergence`, `disproof_unqualified_noncriticalBoundedRadius`, `disproof_unqualified_convergence_to_critical` |
-| [`../arxiv-2310.17285.lean`](Papers/arxiv_2310_17285/) | Root module export | Imports all modules in `Papers.«arxiv-2310.17285»` |
+| [`../arxiv-2310.17285.lean`](Papers/arxiv_2310_17285/) | Root module export | Imports all modules in `Papers.arxiv_2310_17285` |

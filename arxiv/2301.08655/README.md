@@ -14,9 +14,9 @@ Lean 4 (`v4.36.0`, `module` system) formalization of *Implementations of Derivat
 
 ## Scope
 
-All compiled mathematical definitions, constructions, lemmas, propositions, theorems, and remarks in `Implem_Der_Annulus.tex` (with the 8-region decomposition illustrated in `figure1.eps.png`) are formalized in `Papers/arxiv-2301.08655/` inside `namespace Papers.«arxiv-2301.08655»`, verified with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no external axioms or megatheorems are used.
+All compiled mathematical definitions, constructions, lemmas, propositions, theorems, and remarks in `Implem_Der_Annulus.tex` (with the 8-region decomposition illustrated in `figure1.eps.png`) are formalized in `Papers/arxiv-2301.08655/` inside `namespace Papers.arxiv_2301_08655`, verified with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no external axioms or megatheorems are used.
 
-Six statement discrepancies identified in the source text are formalized in sharply repaired form (with `Papers.«arxiv-2301.08655».hasCompactParametrices_exp` and `Papers.«arxiv-2301.08655».hasCompactParametrices_perturb` capturing the main compactness and perturbation results under repaired hypotheses), paired with constructive counterexamples to the literal source statements under standard Lean axioms and a joint non-vacuity witness (`Papers.«arxiv-2301.08655».repaired_compact_inverse_nonvacuous`); see [Formalization Notes](#formalization-notes) for the complete analysis.
+Six statement discrepancies identified in the source text are formalized in sharply repaired form (with `Papers.arxiv_2301_08655.hasCompactParametrices_exp` and `Papers.arxiv_2301_08655.hasCompactParametrices_perturb` capturing the main compactness and perturbation results under repaired hypotheses), paired with constructive counterexamples to the literal source statements under standard Lean axioms and a joint non-vacuity witness (`Papers.arxiv_2301_08655.repaired_compact_inverse_nonvacuous`); see [Formalization Notes](#formalization-notes) for the complete analysis.
 
 ## Module Map
 
@@ -40,8 +40,8 @@ Run the following scoped checks from the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2301.08655»'
-lake exe axioms --module 'Papers.«arxiv-2301.08655»'
+lake exe module-system 'Papers.arxiv_2301_08655'
+lake exe axioms --module 'Papers.arxiv_2301_08655'
 ```
 
 ## Formalization Notes
@@ -59,8 +59,8 @@ This document records six statement discrepancies encountered when formalizing *
   stating that for $g \in c_{00}(\mathbb{Z})$ the sums defining $Q_n g$ are finite and the resulting sequence $(Q_n g)(l)$ is eventually constant.
 - **Discrepancy**: For $\beta(k) = k + \tfrac{1}{2}$ and the exponential choice $\mu(l) = e^{-\gamma l / 2}$ with $\gamma > 0$ used in Section 4 (`Implem_Der_Annulus.tex:461-464`), the kernel for $n \ge 0$ contains the factor $\mu(j)/\mu(l) = e^{-(\gamma/2)(j - l)}$. Applying $Q_0$ to the basis vector $g = \delta_0 \in c_{00}(\mathbb{Z})$ with $\gamma = 5$ gives $(Q_0 \delta_0)(l) = 2 e^{5l/2}$ for all $l \le 0$, which decays exponentially as $l \to -\infty$ and is therefore neither eventually constant nor in $\mathrm{dom}(D_0) = c_{00}^{++}(\mathbb{Z})$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.08655».erratum_parametrices_L413_counterexample` (sequence level: `IsEventuallyZero g ∧ ¬ IsEventuallyConst (modeQSeq betaStdC (expMu 5) 0 g)`).
-  - `Papers.«arxiv-2301.08655».erratum_parametrices_L413_modeQOp_not_mem` (operator-domain level at `(b, a, γ) = (1, 3, 5)`).
+  - `Papers.arxiv_2301_08655.erratum_parametrices_L413_counterexample` (sequence level: `IsEventuallyZero g ∧ ¬ IsEventuallyConst (modeQSeq betaStdC (expMu 5) 0 g)`).
+  - `Papers.arxiv_2301_08655.erratum_parametrices_L413_modeQOp_not_mem` (operator-domain level at `(b, a, γ) = (1, 3, 5)`).
 - **Sharp repair**: While $Q_n$ does not map $c_{00}(\mathbb{Z})$ into the unclosed core domain $\mathrm{dom}(D_n) = c_{00}^{++}(\mathbb{Z})$, left-truncation shows that $Q_n(c_{00}(\mathbb{Z})) \subseteq \mathrm{dom}(\bar D_n)$, and by closedness and density $Q_n(\ell^2_{w_b}(\mathbb{Z})) \subseteq \mathrm{dom}(\bar D_n)$ with $\bar D_n(Q_n g) = g$ and $Q_n(\bar D_n f) = f$ (`modeQOp_mem_modeD_closure`, `modeQOp_modeD_closure_right_inv`, `modeQOp_modeD_closure_left_inv` in `Parametrices.lean` and `CompactInverse.lean`).
 
 ---
@@ -71,8 +71,8 @@ This document records six statement discrepancies encountered when formalizing *
   $$q_n(l) \le 2l \binom{2n}{2l}.$$
 - **Discrepancy**: When $l = 0$ (for example $n = 1, l = 0$), the left-hand side is $q_n(0) = 1$, whereas the right-hand side is $2 \cdot 0 \cdot \binom{2n}{0} = 0$.
 - **Counterexample**:
-  - `Papers.«arxiv-2301.08655».erratum_lem1_item2_counterexample` (`n = 1, l = 0`).
-- **Sharp repair**: The bound $q_n(l) \le 2l \binom{2n}{2l}$ holds for all $1 \le l \le n$ (`Papers.«arxiv-2301.08655».qProd_le_two_mul_choose`), and the uniform estimate $q_n(l) \le \max(1, 2l)\binom{2n}{2l}$ holds for all $0 \le l \le n$ (`Papers.«arxiv-2301.08655».qProd_le_max_one_two_mul_choose` in `CombinatorialBounds.lean`).
+  - `Papers.arxiv_2301_08655.erratum_lem1_item2_counterexample` (`n = 1, l = 0`).
+- **Sharp repair**: The bound $q_n(l) \le 2l \binom{2n}{2l}$ holds for all $1 \le l \le n$ (`Papers.arxiv_2301_08655.qProd_le_two_mul_choose`), and the uniform estimate $q_n(l) \le \max(1, 2l)\binom{2n}{2l}$ holds for all $0 \le l \le n$ (`Papers.arxiv_2301_08655.qProd_le_max_one_two_mul_choose` in `CombinatorialBounds.lean`).
 
 ---
 
@@ -83,10 +83,10 @@ This document records six statement discrepancies encountered when formalizing *
   and the proof at lines 728–731 instead writes $\frac{q_n(j)}{q_n(l)} \le \binom{2l}{2j}$.
 - **Discrepancy**: At $(n, l, j) = (2, 2, 1)$, $q_2(1) = 9$ and $q_2(2) = 1$, so $q_2(1)/q_2(2) = 9$, which exceeds both $\binom{4}{4} = 1$ and $\binom{4}{2} = 6$. In line 721 of the proof, the denominator products omit a factor that matches the $(2j)$-factor in item (2).
 - **Counterexample**:
-  - `Papers.«arxiv-2301.08655».erratum_lem1_item3_counterexample` (`(n, l, j) = (2, 2, 1)`).
-- **Sharp repair**: For all $0 \le j \le l \le n$, we prove the exact ratio comparison $q_n(j)/q_n(l) \le q_l(j)$ (`Papers.«arxiv-2301.08655».qProd_div_qProd_le_qProd`), which combines with the repaired item (2) to yield
+  - `Papers.arxiv_2301_08655.erratum_lem1_item3_counterexample` (`(n, l, j) = (2, 2, 1)`).
+- **Sharp repair**: For all $0 \le j \le l \le n$, we prove the exact ratio comparison $q_n(j)/q_n(l) \le q_l(j)$ (`Papers.arxiv_2301_08655.qProd_div_qProd_le_qProd`), which combines with the repaired item (2) to yield
   $$\frac{q_n(j)}{q_n(l)} \le \max(1, 2j)\binom{2l}{2j}$$
-  (`Papers.«arxiv-2301.08655».qProd_div_qProd_le` in `CombinatorialBounds.lean`), sufficient to close all downstream $D_3$ estimates.
+  (`Papers.arxiv_2301_08655.qProd_div_qProd_le` in `CombinatorialBounds.lean`), sufficient to close all downstream $D_3$ estimates.
 
 ---
 
@@ -97,8 +97,8 @@ This document records six statement discrepancies encountered when formalizing *
   concluding that $\|Q_n\|_{\mathrm{HS}} \to 0$ as $n \to \pm\infty$.
 - **Discrepancy**: In the proof's $S_{D1}$ and $S_{D3}$ estimates (lines 630–634 and 663–671), pairing $\binom{2n}{2j}$ with $(2n+1)$ or changing variables $2j \mapsto j$, $2l \mapsto l$ replaces $e^{-(\gamma+a)/2}$ by $2 e^{-(\gamma+a)/2}$ (cf. the two equal exponential contributions in $\bigl(e^{-(\gamma+a)/2} + e^{-(a-b)/2}\bigr)^{2n}$ vs. the missing factor of $2$ in the statement). Without the factor $2$ on the second exponential, the hypothesis at line 510 does not force $\|Q_n\|_{\mathrm{HS}} \to 0$: for $(a, b, \gamma) = (101/100, 1/100, 102/100)$, we have $0 < b < a < \gamma$ and $e^{-1/2} + e^{-203/200} < 1$, yet the single kernel entry `qKernelPosEntry a b γ (2m) (-4m) (-m)^2` diverges to $+\infty$ as $m \to \infty$, forcing $\|Q_{2m}\|_{\mathrm{HS}} \to \infty$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.08655».erratum_compact_inverse_pos_counterexample` (diverging kernel square sum).
-  - `Papers.«arxiv-2301.08655».erratum_compact_inverse_pos_hsNorm_counterexample` (diverging Hilbert–Schmidt norm `hilbertSchmidtNorm`).
+  - `Papers.arxiv_2301_08655.erratum_compact_inverse_pos_counterexample` (diverging kernel square sum).
+  - `Papers.arxiv_2301_08655.erratum_compact_inverse_pos_hsNorm_counterexample` (diverging Hilbert–Schmidt norm `hilbertSchmidtNorm`).
 - **Sharp repair**: Strengthen the positive-mode convergence condition to
   $$\exp\!\left(-\frac{a - b}{2}\right) + 2\exp\!\left(-\frac{\gamma + a}{2}\right) < 1,$$
   under which $\|Q_n\|_{\mathrm{HS}} \to 0$ as $n \to +\infty$ (`tendsto_hilbertSchmidtNorm_qKernelOp_atTop` in `KernelEstimates.lean`).
@@ -110,11 +110,11 @@ This document records six statement discrepancies encountered when formalizing *
 - **Source statement**: Theorem 1 states a single inequality involving $\gamma + a$, and line 534 reduces $n < 0$ to $n \ge 0$ by substituting $j \mapsto -l$, $l \mapsto -j$, and $n \mapsto -n - 1$.
 - **Discrepancy**: In the Hilbert–Schmidt kernel `qKernelEntry` for $n = -m - 1 < 0$, the substitution $j \mapsto -l$, $l \mapsto -j$ interchanges the weight parameters $w(l) = e^{-a|l|}$ and $w'(j) = e^{-b|j|}$, turning $(a, b)$ into $(-b, -a)$ while preserving $\gamma$ (`qKernelEntry_neg_sq` in `KernelEstimates.lean`). Consequently $\gamma + a$ is replaced by $\gamma - b$ in the $n < 0$ exponential condition. At $(a, b, \gamma) = (11, 10, 111/10)$, both $0 < b < a < \gamma$ and the $n \ge 0$ condition $e^{-(a - b)/2} + 2 e^{-(\gamma + a)/2} < 1$ hold, yet the single entry `qKernelEntry a b γ (-2m - 1) m (4m)^2` diverges to $+\infty$ as $m \to \infty$, forcing $\|Q_{-2m-1}\|_{\mathrm{HS}} \to \infty$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.08655».erratum_compact_inverse_neg_counterexample`.
-  - `Papers.«arxiv-2301.08655».erratum_compact_inverse_neg_hsNorm_counterexample`.
+  - `Papers.arxiv_2301_08655.erratum_compact_inverse_neg_counterexample`.
+  - `Papers.arxiv_2301_08655.erratum_compact_inverse_neg_hsNorm_counterexample`.
 - **Sharp repair and joint non-vacuity**: Add the dual factor-2 hypothesis
   $$\exp\!\left(-\frac{a - b}{2}\right) + 2\exp\!\left(-\frac{\gamma - b}{2}\right) < 1$$
-  for $n \to -\infty$ (`tendsto_hilbertSchmidtNorm_qKernelOp_atBot` in `KernelEstimates.lean`), yielding `hasCompactParametrices_exp` (`CompactInverse.lean`). Joint satisfiability of all standing and repaired hypotheses is witnessed constructively at $(b, a, \gamma) = (1, 3, 5)$ in `Papers.«arxiv-2301.08655».repaired_compact_inverse_nonvacuous`.
+  for $n \to -\infty$ (`tendsto_hilbertSchmidtNorm_qKernelOp_atBot` in `KernelEstimates.lean`), yielding `hasCompactParametrices_exp` (`CompactInverse.lean`). Joint satisfiability of all standing and repaired hypotheses is witnessed constructively at $(b, a, \gamma) = (1, 3, 5)$ in `Papers.arxiv_2301_08655.repaired_compact_inverse_nonvacuous`.
 
 ---
 
@@ -123,7 +123,7 @@ This document records six statement discrepancies encountered when formalizing *
 - **Source statement**: The Remark at lines 678–680 asserts that by bounded perturbation invariance, if $\beta(l) = \beta_\infty l + \tilde\beta(l)$ and $\alpha(l) = e^{-\gamma/2} \beta_\infty l + \tilde\alpha(l)$ with $\beta_\infty \ne 0$ and $\tilde\alpha(l), \tilde\beta(l)$ bounded, then the corresponding operator $D$ from $H_{w_a}$ to $H_{w_b}$ has compact parametrices.
 - **Discrepancy**: In the setting of Theorem 1 we necessarily have $a > b$, so the domain Hilbert space $H_{w_a}$ carries a strictly faster-decaying weight than the codomain Hilbert space $H_{w_b}$, with norm ratio $\sqrt{w_b(l)/w_a(l)} = e^{((a - b)/2)|l|} \to \infty$ as $|l| \to \infty$. A merely bounded perturbation $\tilde\beta(l)$ or $\tilde\alpha(l)$ therefore alters $D$ by an operator scaling modes by $e^{((a - b)/2)|l|}$, which is unbounded from $H_{w_a}$ to $H_{w_b}$. Specifically, for $(b, a, \gamma) = (1, 3, 5)$ and $\beta(k) = \beta_{\mathrm{std}}(k) + \mathbf{1}_{\{0\}}(k)$, $\alpha(k) = e^{-5/2} \beta_{\mathrm{std}}(k)$, all nonvanishing, `IsConvergentSeq`, and `AlphaCondition` requirements hold and $\|\beta - \beta_{\mathrm{std}}\|_\infty \le 1$, yet the difference $D_{\beta,\alpha} - D_{\beta_{\mathrm{std}}, \alpha_{\mathrm{exp}}}$ sends unit basis vectors $e^{i n \theta} E_{-n} \in \mathcal{A} \subset H_{w_3}$ to vectors of $H_{w_1}$-norm $e^n \to \infty$.
 - **Counterexample**:
-  - `Papers.«arxiv-2301.08655».erratum_remark_L678_counterexample` (`(b, a, γ) = (1, 3, 5)`).
+  - `Papers.arxiv_2301_08655.erratum_remark_L678_counterexample` (`(b, a, γ) = (1, 3, 5)`).
 - **Sharp repair**: In `CompactInverse.lean`, `hasCompactParametrices_perturb` establishes compact parametrices for $\beta(l) = \beta_0 \beta_{\mathrm{std}}(l)$ ($\beta_0 \ne 0$) and $\alpha(l) = \beta_0 e^{-\gamma/2} \beta_{\mathrm{std}}(l) + \hat\alpha(l)$ whenever $\hat\alpha$ satisfies the weighted decay bound $\|\hat\alpha(l)\| \le C e^{-((a - b)/2)|l|}$, ensuring `perturbCLM : H_{w_a} →L[ℂ] H_{w_b}` is bounded with operator norm $\le C e^{a/2}$.
 
 ---

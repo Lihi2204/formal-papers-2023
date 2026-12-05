@@ -14,17 +14,17 @@ Lean 4 formalization of the mathematical definitions, theorems, conjectures, and
 
 ## Conditional Hypotheses
 
-- **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 4.1 (`main.tex:376-378`, asserting that there are precisely $15$ inequivalent five-dimensional reflexive polytopes giving Calabi--Yau four-folds with $h^{1,1} = 1$) is unproved in the literature and is formalized conditionally (`Papers.«arxiv-2306.06159».conjecture41_berglund_he` in `FiveDimHodge.lean`) using the named `Prop` definition `Toric.BatyrevHodge.BerglundHeH11OneConjecture` from `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, alongside the unconditional concrete witness `ex2Δ` (`ex2Δ_mem_batyrevH11One`, `ex2_polar_mem_batyrevHDual1One` in `FiveDimExample2.lean`).
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 4.1 (`main.tex:376-378`, asserting that there are precisely $15$ inequivalent five-dimensional reflexive polytopes giving Calabi--Yau four-folds with $h^{1,1} = 1$) is unproved in the literature and is formalized conditionally (`Papers.arxiv_2306_06159.conjecture41_berglund_he` in `FiveDimHodge.lean`) using the named `Prop` definition `Toric.BatyrevHodge.BerglundHeH11OneConjecture` from `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, alongside the unconditional concrete witness `ex2Δ` (`ex2Δ_mem_batyrevH11One`, `ex2_polar_mem_batyrevHDual1One` in `FiveDimExample2.lean`).
 
 ## Scope Notes
 
 - **Non-theorem Empirical Material**: Empirical genetic-algorithm run trajectories and run-time tables in Sections 3–4 (including empirical curves `Figures/4d_5v.png` and `Figures/5d_6v.png`), Monte Carlo random-sampling estimates $f_1, f_2, N$ in Table 3 (`appendices.tex:202-220`), and external database lookup comparisons against Kreuzer--Skarke / Schöller--Skarke datasets lie outside the scope of deductive mathematical claims, whereas every algebraic cardinality identity (`2^{nmν}`, Table 3 `N_{\mathrm{GL}}` formulas) and every mathematical property of the polytopes and examples is formally proved.
-- **Definitional Convention for Four-Fold $h^{2,2}$ and $\chi$ (Appendix D, Footnote 8)**: In `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, `batyrevH11`, `batyrevHDual1`, and `batyrevH12Fourfold` are defined via Batyrev--Dais combinatorial face-sum lattice-point formulas, whereas `batyrevH22Fourfold` and `batyrevEulerFourfold` are defined directly by the Footnote 8 (`appendices.tex:234-237`) closed-form linear combinations `44 + 4 h^{1,1} - 2 h^{1,2} + 4 h^{3,1}` and `48 + 6 h^{1,1} - 6 h^{1,2} + 6 h^{3,1}` rather than from an independent smooth crepant toric resolution or stringy $E$-polynomial construction. Accordingly, conjuncts 1--2 of `Papers.«arxiv-2306.06159».footnote8_fourfold_relations` (`FiveDimHodge.lean`) hold directly by definition (`batyrevH22Fourfold_def`, `batyrevEulerFourfold_def`) without using the reflexivity or rank-5 hypotheses, while conjuncts 3--5 (polar mirror symmetry exchanging `batyrevH11` and `batyrevHDual1` and preserving `batyrevH12Fourfold`) are genuine theorems proved from the combinatorial face-sum definitions and polar duality, with conjuncts 6--7 following from them.
+- **Definitional Convention for Four-Fold $h^{2,2}$ and $\chi$ (Appendix D, Footnote 8)**: In `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, `batyrevH11`, `batyrevHDual1`, and `batyrevH12Fourfold` are defined via Batyrev--Dais combinatorial face-sum lattice-point formulas, whereas `batyrevH22Fourfold` and `batyrevEulerFourfold` are defined directly by the Footnote 8 (`appendices.tex:234-237`) closed-form linear combinations `44 + 4 h^{1,1} - 2 h^{1,2} + 4 h^{3,1}` and `48 + 6 h^{1,1} - 6 h^{1,2} + 6 h^{3,1}` rather than from an independent smooth crepant toric resolution or stringy $E$-polynomial construction. Accordingly, conjuncts 1--2 of `Papers.arxiv_2306_06159.footnote8_fourfold_relations` (`FiveDimHodge.lean`) hold directly by definition (`batyrevH22Fourfold_def`, `batyrevEulerFourfold_def`) without using the reflexivity or rank-5 hypotheses, while conjuncts 3--5 (polar mirror symmetry exchanging `batyrevH11` and `batyrevHDual1` and preserving `batyrevH12Fourfold`) are genuine theorems proved from the combinatorial face-sum definitions and polar duality, with conjuncts 6--7 following from them.
 - **Source Discrepancies**: Six minor mathematical/typographical discrepancies identified in `arXiv:2306.06159v1` are documented with compiling counterexamples and repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-All declarations live in `namespace Papers.«arxiv-2306.06159»` and are re-exported by [`Papers/arxiv-2306.06159.lean`](Papers/arxiv_2306_06159/).
+All declarations live in `namespace Papers.arxiv_2306_06159` and are re-exported by [`Papers/arxiv-2306.06159.lean`](Papers/arxiv_2306_06159/).
 
 | Module | Coverage in `arXiv:2306.06159v1` | Key Declarations |
 | :--- | :--- | :--- |
@@ -50,7 +50,7 @@ All declarations live in `namespace Papers.«arxiv-2306.06159»` and are re-expo
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2306.06159»'
+lake exe axioms --module 'Papers.arxiv_2306_06159'
 ```
 
 ## Formalization Notes

@@ -10,7 +10,7 @@ Complete, `0`-`sorry`, standard Lean axioms Lean 4 (`v4.36.0`, `module` system) 
 
 *Adaptive Partitioning for Chance-Constrained Problems with Finite Support* (Marius Roland, Alexandre Forel, and Thibaut Vidal).
 
-Every repair hypothesis added during formalization corresponds to a difference from the source statement in the literal source statement and is certified below under the 4-point formalization notes, with self-contained counterexamples (under standard Lean axioms) compiled in `Papers/arxiv-2312.13180/ErrataWitnesses.lean` (`Papers.«arxiv-2312.13180».ErrataWitnesses`).
+Every repair hypothesis added during formalization corresponds to a difference from the source statement in the literal source statement and is certified below under the 4-point formalization notes, with self-contained counterexamples (under standard Lean axioms) compiled in `Papers/arxiv-2312.13180/ErrataWitnesses.lean` (`Papers.arxiv_2312_13180.ErrataWitnesses`).
 
 ---
 

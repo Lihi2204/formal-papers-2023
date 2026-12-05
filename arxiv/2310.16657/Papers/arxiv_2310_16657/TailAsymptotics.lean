@@ -8,7 +8,7 @@ arXiv:2310.16657 (v2), https://arxiv.org/abs/2310.16657. Original paper copyrigh
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2310_16657/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic

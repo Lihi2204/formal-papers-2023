@@ -17,7 +17,7 @@ Lean 4 formalization of Ahmed S. Alahmed, Guido Cavraro, Andrey Bernstein, and L
 ## Scope
 
 All formalized definitions, lemmas, theorems, witnesses, and counterexamples live in
-`namespace Papers.«arxiv-2310.07157»`, contain zero `sorry`s, and depend **only on standard
+`namespace Papers.arxiv_2310_07157`, contain zero `sorry`s, and depend **only on standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or
 conjecture hypotheses. Reusable box clamping, concave tangent inequalities, and two-threshold
 piecewise-linear tariff primitives are imported from `PaperLib.Optimization.SeparableTariff.Basic`.
@@ -103,7 +103,7 @@ Two mathematical discrepancies were identified while formalizing Ahmed S. Alahme
 Cavraro, Andrey Bernstein, and Lang Tong, *Operating-Envelopes-Aware Decentralized Welfare
 Maximization for Energy Communities* (`arXiv:2310.07157v1`). Both are repairable statement
 discrepancies: each is formally refuted as literally stated via a 0-`sorry` theorem in
-`namespace Papers.«arxiv-2310.07157»` under standard Lean axioms, paired with its sharp repair
+`namespace Papers.arxiv_2310_07157` under standard Lean axioms, paired with its sharp repair
 and complete downstream proofs.
 
 ### 1. Strict Cost-Causation Sign (Axiom 5) at Zero Export Rate (`π⁻ = 0`)
@@ -117,19 +117,19 @@ and complete downstream proofs.
   when individual members have strict net import `z_i* > 0` or strict net export `z_i* < 0`.
   Consequently, strict Axiom 5 (`z_i > 0 → P_i > 0` and `z_i < 0 → P_i < 0`) fails.
 - **Formal refutation**:
-  - `Papers.«arxiv-2310.07157».counterexample_generalizedCostCausation_piMinus_zero` and
-    `Papers.«arxiv-2310.07157».exists_counterexample_generalizedCostCausation_piMinus_zero`
+  - `Papers.arxiv_2310_07157.counterexample_generalizedCostCausation_piMinus_zero` and
+    `Papers.arxiv_2310_07157.exists_counterexample_generalizedCostCausation_piMinus_zero`
     (`Papers/arxiv-2310.07157/Counterexamples.lean`) construct a concrete `Fin 2` community
     satisfying all standing hypotheses (`0 ≤ π⁻ ≤ π⁺`, `0 ≤ b_i`, `IsFeasibleGen`) where member 0
     strictly imports (`z₀* = 2 > 0`), member 1 strictly exports (`z₁* = -3 < 0`), yet `Γ^DNEM = 0`
     refutes `GeneralizedCostCausation`.
 - **Sharp repair**:
   - Under the sharp hypothesis `0 < τ.piMinus` (or more generally `0 < dnemPrice τ m b`), all five
-    strict axioms of Definition 1 hold: `Papers.«arxiv-2310.07157».dnem_generalizedCostCausation`
-    and `Papers.«arxiv-2310.07157».dnem_generalizedCostCausation_of_price_pos`
+    strict axioms of Definition 1 hold: `Papers.arxiv_2310_07157.dnem_generalizedCostCausation`
+    and `Papers.arxiv_2310_07157.dnem_generalizedCostCausation_of_price_pos`
     (`Papers/arxiv-2310.07157/Theory.lean`).
   - Unconditionally for any `0 ≤ τ.piMinus`, Axioms 1–4 and weak Axiom 5 (`≤ 0 ≤`) hold:
-    `Papers.«arxiv-2310.07157».dnem_weakGeneralizedCostCausation`.
+    `Papers.arxiv_2310_07157.dnem_weakGeneralizedCostCausation`.
 
 ### 2. Parenthesis Placement in `eq:CentralWelfare` (`MktMech.tex:6`)
 
@@ -141,7 +141,7 @@ and complete downstream proofs.
   (`∑_{i=1}^N U_i(d_i) - P^π_N(z_N)`), `appendixAV2/EffV2.tex:19,24`, profit neutrality, and
   Theorem 2 (`thm:MktEff`).
 - **Formal refutation**:
-  - `Papers.«arxiv-2310.07157».counterexample_centralWelfare_inside_sum`
+  - `Papers.arxiv_2310_07157.counterexample_centralWelfare_inside_sum`
     (`Papers/arxiv-2310.07157/Counterexamples.lean`) defines `literalInsideSumWelfare` matching
     `MktMech.tex:6` literally and proves on a feasible `Fin 2` instance (`b = ![0, 0]`) that every
     individually feasible schedule achieves literal inside-sum welfare `≤ 0`, whereas
@@ -150,8 +150,8 @@ and complete downstream proofs.
 - **Repair**:
   - Using the intended deterministic objective `communityWelfare τ m b d = (∑ i, (m i).utility (d i)) - τ.payment (∑ i, (m i).netCons (d i) (b i))`
     from `WelfareLemV2.tex:9` and `EffV2.tex:19,24`, Lemma 3 and Theorem 2 hold unconditionally:
-    `Papers.«arxiv-2310.07157».centralOptDemand_optimal`,
-    `Papers.«arxiv-2310.07157».centralOptWelfare_eq_sSup`,
-    `Papers.«arxiv-2310.07157».aggregate_memberOptSurplus_eq_centralOptWelfare`,
-    `Papers.«arxiv-2310.07157».aggregate_memberOptSurplus_eq_sSup`, and
-    `Papers.«arxiv-2310.07157».decentralized_welfare_optimality`.
+    `Papers.arxiv_2310_07157.centralOptDemand_optimal`,
+    `Papers.arxiv_2310_07157.centralOptWelfare_eq_sSup`,
+    `Papers.arxiv_2310_07157.aggregate_memberOptSurplus_eq_centralOptWelfare`,
+    `Papers.arxiv_2310_07157.aggregate_memberOptSurplus_eq_sSup`, and
+    `Papers.arxiv_2310_07157.decentralized_welfare_optimality`.

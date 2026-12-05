@@ -7,7 +7,7 @@ proofs from:
 > *Effective Capacity Analysis of H-ARQ Assisted Cooperative Communication Systems*,  
 > `arXiv:2304.13503v1` (cs.IT / math.IT).
 
-All declarations live in `namespace Papers.«arxiv-2304.13503»` and are verified with zero `sorry`s
+All declarations live in `namespace Papers.arxiv_2304_13503` and are verified with zero `sorry`s
 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -17,7 +17,7 @@ This document logs mathematical discrepancies found in the compiled LaTeX source
 (*Effective Capacity Analysis of H-ARQ Assisted Cooperative Communication Systems*, Mokhtar
 Bouteggui, Fatiha Merazka, Gunes Karabulut Kurt) under the paper's standing assumptions
 ($\Gamma_{uv} > 0$, $\delta_{uv}^2 > 0$, $R > 0$), together with their formal counterexamples
-and repairs in `Papers.«arxiv-2304.13503»`.
+and repairs in `Papers.arxiv_2304_13503`.
 
 ---
 
@@ -30,10 +30,10 @@ and repairs in `Papers.«arxiv-2304.13503»`.
 * **Note**: For any $\Gamma_{sd} > 0$, $\delta_{sd}^2 > 0$, and $R > 0$, we have
   $\Theta_{sd} > 0$, so $1 - e^{\Theta_{sd}} < 0$, violating $0 \le Q_{sd} \le 1$.
 * **Counterexample**:
-  `Papers.«arxiv-2304.13503».erratum_ou_arq_counterexample` (`ErlangConvolution.lean`) proves that at
+  `Papers.arxiv_2304_13503.erratum_ou_arq_counterexample` (`ErlangConvolution.lean`) proves that at
   $\Gamma_{sd} = 1$, $\delta_{sd}^2 = 1$, $R = 1$, we have $1 - e^{(2^1 - 1)/(1 \cdot 1)} = 1 - e < 0$,
   whereas `rayleighOutageProb 1 1 1` lies strictly in $(0, 1)$.
-* **Formalization**: `Papers.«arxiv-2304.13503».rayleighOutageProb` defines
+* **Formalization**: `Papers.arxiv_2304_13503.rayleighOutageProb` defines
   $Q_{uv} = 1 - \exp\!\left(-\frac{2^R - 1}{\Gamma_{uv}\delta_{uv}^2}\right)$, and
   `rayleighOutageProb_eq` proves this equals $\mathbb{P}\{\log_2(1 + \Gamma_{uv} g_{uv,i}) \le R\}$.
 
@@ -49,10 +49,10 @@ and repairs in `Papers.«arxiv-2304.13503»`.
   only a small-argument first-order approximation; whenever $2^R - 1 > \Gamma\delta$, it strictly
   exceeds $1$ and is not a valid probability.
 * **Counterexample**:
-  `Papers.«arxiv-2304.13503».erratum_ou_arq_symmetric_counterexample` (`ErlangConvolution.lean`) proves
+  `Papers.arxiv_2304_13503.erratum_ou_arq_symmetric_counterexample` (`ErlangConvolution.lean`) proves
   that at $\Gamma = 1$, $\delta = 1$, $R = 2$, $\frac{2^2 - 1}{1 \cdot 1} = 3 > 1$, whereas
   `rayleighOutageProb 1 1 2` lies strictly in $(0, 1)$.
-* **Formalization**: `Papers.«arxiv-2304.13503».rayleighOutageProb_symmetric` proves that when
+* **Formalization**: `Papers.arxiv_2304_13503.rayleighOutageProb_symmetric` proves that when
   $g_{uv,i} \sim \mathrm{Exp}(1/\delta)$, the exact symmetric outage probability is
   $Q_{uv} = 1 - \exp\!\left(-\frac{2^R - 1}{\Gamma\delta}\right)$.
 
@@ -64,7 +64,7 @@ and repairs in `Papers.«arxiv-2304.13503»`.
 * **Compiled statement**: Evaluating $F_Z(\Theta)$ for $\Theta = 2^R - 1$ using Eq. (32),
   line 418 writes $\gamma(j, t\mu_i)$ with the dummy integration variable $t$ from line 415 instead
   of $\Theta$.
-* **Formalization**: `Papers.«arxiv-2304.13503».harqRRTwoLinkOutage` and
+* **Formalization**: `Papers.arxiv_2304_13503.harqRRTwoLinkOutage` and
   `harqRRTwoLinkOutage_eq_prob` evaluate the incomplete gamma terms at $(2^R - 1)\mu_i$.
 
 ---
@@ -87,11 +87,11 @@ and repairs in `Papers.«arxiv-2304.13503»`.
   Eqs. (45)–(51), lines 496–533). Using $(0, 1, \alpha_i\mu_i)$ shifts the
   incomplete gamma parameter from $1$ to $0$.
 * **Counterexample**:
-  `Papers.«arxiv-2304.13503».erratum_product_cdf_shift_param` (`HARQIROutage.lean`) proves
+  `Papers.arxiv_2304_13503.erratum_product_cdf_shift_param` (`HARQIROutage.lean`) proves
   $\Gamma(0, 1) \neq \Gamma(1, 1)$ both in $\mathbb{R}$ (`Real.upperIncompleteGamma 0 1 ≠
   Real.upperIncompleteGamma 1 1`) and in $\mathbb{C}$ (`complexUpperGamma 0 1 ≠
   complexUpperGamma 1 1`).
-* **Formalization**: `Papers.«arxiv-2304.13503».singleProductCDF`, `twoProductCDF`,
+* **Formalization**: `Papers.arxiv_2304_13503.singleProductCDF`, `twoProductCDF`,
   `corollary4_singleProduct_cdf`, `corollary4_twoProduct_cdf`, `corollary4_singleProduct_cdf_eq_prob`,
   and `corollary4_twoProduct_cdf_eq_prob` use the exact lower parameter triples
   $(1, 1, \alpha_i \mu_i)$ and prove equality with the true product cumulative distribution function
@@ -124,7 +124,7 @@ and repairs in `Papers.«arxiv-2304.13503»`.
 
 ## Source-to-Lean Correspondence
 
-| Paper Reference (`EC_HARQ_Paper_one_colum.tex`) | Lean Declaration(s) in `Papers.«arxiv-2304.13503»` |
+| Paper Reference (`EC_HARQ_Paper_one_colum.tex`) | Lean Declaration(s) in `Papers.arxiv_2304_13503` |
 |:--- |:--- |
 | Eqs. (5)–(7) (Effective capacity) | `transitionMGFMatrix`, `cumulativeMGF`, `cumulativeMGF_eq_mulVec`, `effectiveCapacity`, `finiteEffectiveCapacity` |
 | Theorem 1 (Perron–Frobenius limit) | `theorem1_effectiveCapacity_tendsto` |

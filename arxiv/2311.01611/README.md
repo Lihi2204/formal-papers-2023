@@ -57,7 +57,7 @@ All formalization modules are verified **under standard Lean axioms** (`propext`
 
 ## Module Map
 
-All declarations live strictly in `namespace Papers.«arxiv-2311.01611»`:
+All declarations live strictly in `namespace Papers.arxiv_2311_01611`:
 
 1. [`SchrodingerMap.lean`](Papers/arxiv_2311_01611/SchrodingerMap.lean) — Euclidean and Minkowski ambient geometry, $\mathrm{SO}(3)$ and $\mathrm{SO}^+(1,2)$, smooth SME/VFE, canonical carrier bridges (`VortexFilament`, `TauCeti.hyperboloid`), target conservation, and explicit smooth solutions.
 2. [`HasimotoTransform.lean`](Papers/arxiv_2311_01611/HasimotoTransform.lean) — Focusing/defocusing cubic NLS (`IsCubicNLS`), helical waves, Euclidean and Minkowski parallel-frame Hasimoto transformations, and rotating hyperbola solution.

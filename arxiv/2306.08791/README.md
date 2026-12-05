@@ -31,7 +31,7 @@ formalized proofs.
   $(\boldsymbol{x}, \boldsymbol{z}) \in \mathbb{R}^{a+d}$ whenever $\boldsymbol{X}$ has an atomless
   distribution. In that setting $P^A_k$ vanishes identically, so its conditional expectation is $0$
   rather than $p^A_k$.
-- **Machine-checked counterexample**: `Papers.«arxiv-2306.08791».appendixB_pointMass_counterexample`
+- **Machine-checked counterexample**: `Papers.arxiv_2306_08791.appendixB_pointMass_counterexample`
   in `Papers/arxiv-2306.08791/Errata.lean` constructs a single-resource model ($a = 1$, $b = c = d = 0$)
   on `CexSpace` with product uniform measure `cexMeasure`, nonnegative bounded reward
   $W_0 \sim \mathrm{Unif}[0, 1)$ (`cexW`), independent randomization variables
@@ -69,8 +69,8 @@ formalized proofs.
   $\mathcal{C}$ is convex (present in the cited reference Wei, Yu, and Neely, 2020). Without convexity
   of $\mathcal{C}$, variations $(1 - t)\boldsymbol{x}^* + t\boldsymbol{z}$ leave $\mathcal{C}$ and the
   variational inequality can fail.
-- **Machine-checked counterexample**: `Papers.«arxiv-2306.08791».pushBack_nonconvex_counterexample`
-  and `Papers.«arxiv-2306.08791».exists_pushBack_nonconvex_counterexample` in
+- **Machine-checked counterexample**: `Papers.arxiv_2306_08791.pushBack_nonconvex_counterexample`
+  and `Papers.arxiv_2306_08791.exists_pushBack_nonconvex_counterexample` in
   `Papers/arxiv-2306.08791/Errata.lean` take $\mathcal{G} = \mathbb{R}$,
   $\mathcal{C} = \{1, 3\} \subset \mathbb{R}$, $\omega(x) = x^2$ (so
   $D_\omega(x \Vert y) = (x - y)^2$ by `bregmanDivergence_sq_real`), $g(x) = 3x$, $\alpha = 1$,
@@ -99,7 +99,7 @@ formalized proofs.
   in $p_1 \in (0, 1]$, multiplying by $p_1$ yields the upper-tail integral
   $\int_{\{F_{W_1}(W_1) \geq 1 - p_1\}} W_1 \, d\mu$, which is **non-decreasing** (`MonotoneOn`) in
   $p_1 \in [0, 1]$ whenever $W_1 \geq 0$ (and strictly increasing whenever $\mathbb{E}[W_1] > 0$).
-- **Machine-checked counterexample**: `Papers.«arxiv-2306.08791».condTailMass_not_antitoneOn_cex` in
+- **Machine-checked counterexample**: `Papers.arxiv_2306_08791.condTailMass_not_antitoneOn_cex` in
   `Papers/arxiv-2306.08791/Errata.lean` verifies on `(CexSpace, cexMeasure, cexW)` with
   $W_0 \sim \mathrm{Unif}[0, 1)$ that $W_0$ has a continuous CDF (`continuous_cdf_cexW_zero`),
   `condTailMass cexMeasure cexW 0 0 = 0`, and `condTailMass cexMeasure cexW 0 1 = 1 / 2`, refuting
@@ -124,7 +124,7 @@ formalized proofs.
 ## Scope
 
 - **Formalized version**: `arXiv:2306.08791v3` (`main_v3.tex`, lines 1–1534).
-- **Coverage**: Every mathematical definition, lemma, theorem, corollary, algorithm, and proof appendix in Sections 2–4 and Appendices A–J of `arXiv:2306.08791v3` is formalized inside `namespace Papers.«arxiv-2306.08791»`. Section 5 consists purely of numerical simulation plots and contains no mathematical statements to formalize.
+- **Coverage**: Every mathematical definition, lemma, theorem, corollary, algorithm, and proof appendix in Sections 2–4 and Appendices A–J of `arXiv:2306.08791v3` is formalized inside `namespace Papers.arxiv_2306_08791`. Section 5 consists purely of numerical simulation plots and contains no mathematical statements to formalize.
 - **Statement discrepancies**: Three statement discrepancies in the preprint (the point-mass conditional strategy function in Appendices B and I under continuous reward distributions, the omitted convexity assumption on $\mathcal{C}$ in Lemma 5, and the monotonicity sign slip for $\mathbb{E}\{W_1 \mid F_{W_1}(W_1) \geq 1 - p_1\}p_1$ in Appendix H.2) are documented with compiling counterexamples in `## Formalization Notes` and `Papers/arxiv-2306.08791/Errata.lean`, alongside proofs of the paper's main theorems on general probability spaces.
 
 ## Shared Mathematical Carriers
@@ -137,7 +137,7 @@ The formalization states its definitions and theorems directly on shared library
 
 ## Module Architecture
 
-All declarations live in `namespace Papers.«arxiv-2306.08791»` and are re-exported by `Papers/arxiv-2306.08791.lean`:
+All declarations live in `namespace Papers.arxiv_2306_08791` and are re-exported by `Papers/arxiv-2306.08791.lean`:
 
 | Module | Source Coverage (`main_v3.tex`) | Key Contents |
 |:--- |:--- |:--- |

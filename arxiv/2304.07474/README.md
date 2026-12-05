@@ -4,7 +4,7 @@ Formalization in Lean 4 of Gilda Rech Bansimba, Regis Freguin Babindamana, and B
 
 ## Formalization Notes
 
-The notes below record the seven discrepancies between literal statements in Gilda Rech Bansimba, Regis Freguin Babindamana, and Basile Guy Richard Bossoto, *"A New Hyperbola based Approach to factoring Integers"* (`arXiv:2304.07474v1`, `Hyperbo_approach.tex`), and their mathematically valid formulations, together with compiling Lean 4 counterexamples and amended theorems in `Papers.«arxiv-2304.07474»`.
+The notes below record the seven discrepancies between literal statements in Gilda Rech Bansimba, Regis Freguin Babindamana, and Basile Guy Richard Bossoto, *"A New Hyperbola based Approach to factoring Integers"* (`arXiv:2304.07474v1`, `Hyperbo_approach.tex`), and their mathematically valid formulations, together with compiling Lean 4 counterexamples and amended theorems in `Papers.arxiv_2304_07474`.
 
 ---
 

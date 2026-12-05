@@ -18,7 +18,7 @@ The notes below record six statement discrepancies identified in the compiled La
 `main.tex` (`arXiv:2306.01380`, Emzar Khmaladze and Manuel Ladra,
 *$q$-crossed modules and $q$-capability of Lie algebras*). Each item cites the exact line numbers
 in `main.tex` together with a formal standard-Lean-axioms counterexample refuting the literal
-statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-2306.01380»`.
+statement and the sharp amended theorem formalized in `namespace Papers.arxiv_2306_01380`.
 
 ---
 
@@ -41,12 +41,12 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   $\mathbb{Z} \otimes^0 \mathbb{Z} \cong \mathbb{Z}$ has rank $1$ whereas
   $\mathbb{Z} \times (\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z}) \cong \mathbb{Z}^2$ has
   rank $2$.
-- **Formal disproofs (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproofs (`Papers.arxiv_2306_01380`)**:
   - `not_nonempty_qExterior_zero_equiv_abelian1_int` and
     `not_nonempty_qExterior_zero_lieEquiv_abelian1_int` (`QProductProperties.lean`)
   - `not_nonempty_qTensor_zero_equiv_abelian1_int` and
     `not_nonempty_qTensor_zero_lieEquiv_abelian1_int` (`QProductProperties.lean`)
-- **Adjusted formulations (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulations (`Papers.arxiv_2306_01380`)**:
   - For $0 < q$: `qTensorAbelianEquiv` and `qExteriorAbelianEquiv` (`QProductProperties.lean`),
     verifying both $\pi_1 \circ \sigma_1 = \mathrm{id}$, $\pi_2 \circ \sigma_2 = \mathrm{id}$ and
     $\sigma_1 \circ \pi_1 + \sigma_2 \circ \pi_2 = \mathrm{id}$.
@@ -75,13 +75,13 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   $\mathbb{Z}$ is not injective. Moreover, $|\mathfrak{g} \otimes^2 \mathfrak{g}| = 4$ while
   $|(\mathfrak{g} \wedge^2 \mathfrak{g}) \times \Gamma_{\mathbb{Z}}(\mathbb{Z}/2\mathbb{Z})|
   = 2 \cdot 4 = 8$, so no isomorphism with $\Gamma_{\mathbb{Z}}$ exists.
-- **Formal disproofs (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproofs (`Papers.arxiv_2306_01380`)**:
   - `free_qAbQuot_int_zmod_two` (establishing $\mathbb{Z}/2\mathbb{Z}$-freeness),
     `not_injective_qTensorDividedSquareMap_int_zmod_two` (`QProductProperties.lean`)
   - `not_nonempty_qTensor_equiv_prod_dividedSquare_int_zmod_two`,
     `not_nonempty_qTensor_lieEquiv_prod_dividedSquare_int_zmod_two`, and
     `not_forall_qTensor_lieEquiv_prod_dividedSquare` (`QCenters.lean`)
-- **Adjusted formulations (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulations (`Papers.arxiv_2306_01380`)**:
   - Parts (i) and (ii) of Theorem 3.4 hold verbatim for $\Gamma_{\mathsf{R}}$ and all
     $q \ge 0$ (`range_qTensorDividedSquareMap_eq_ker_qExteriorMk`,
     `exact_qTensorDividedSquareMap_qExteriorMk`, `qTensorDividedSquareLieHom`).
@@ -113,10 +113,10 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   $\pi \colon \mathrm{FreeLie}_{\mathbb{Z}/2\mathbb{Z}}(\{*\}) \twoheadrightarrow \mathfrak{g}$
   yields an element $c$ in the $2$-center of the induced $2$-central extension whose image
   $1 \notin \mathsf{Z}_2^{\wedge}(\mathfrak{g}) = 0$, giving a counterexample to literal Lemma 4.5 as well.
-- **Formal disproofs (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproofs (`Papers.arxiv_2306_01380`)**:
   - `qExteriorCenter_zmod_two_abelian_eq_bot`, `not_isQCapable_zmod_two_abelian`,
     `not_literal_theorem2_zmod_two`, and `not_literal_cor1_zmod_two` (`QCapability.lean`)
-- **Adjusted formulations (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulations (`Papers.arxiv_2306_01380`)**:
   - Under `hq : q = 0 ∨ IsQTorsionFree R q`: `mem_qCenter_inducedQCentralQuot_iff`,
     `qCenter_inducedQCentralQuot_eq_ker_iff`, and `isQCapable_iff_qExteriorCenter_eq_bot`
     (`QCapability.lean`).
@@ -136,11 +136,11 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   $\mathsf{Z}_0^{\otimes}(\mathbb{Q}) = 0$ (since $1 \otimes 1 \neq 0$ in
   $\mathbb{Q} \otimes_{\mathbb{Q}} \mathbb{Q}$) whereas $\mathsf{Z}_0^{\wedge}(\mathbb{Q}) =
   \mathbb{Q}$ (since $\mathbb{Q} \wedge_{\mathbb{Q}} \mathbb{Q} = 0$).
-- **Formal disproofs (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproofs (`Papers.arxiv_2306_01380`)**:
   - `free_qAbQuot_rat_zero`, `qTensorCenter_rat_zero_abelian_eq_bot`,
     `qExteriorCenter_rat_zero_abelian_eq_top`, `not_literal_t_e_centers_rat_zero`, and
     `not_forall_qTensorCenter_eq_qExteriorCenter` (`QCenters.lean`)
-- **Adjusted formulation (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulation (`Papers.arxiv_2306_01380`)**:
   - For $0 < q$ and `[Module.Free (QRing R q) (QAbQuot R q L)]`:
     `qTensorCenter_eq_qExteriorCenter` (`QCenters.lean`).
 
@@ -167,9 +167,9 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   $\{u\} \mapsto 2 u_{02} \pmod 4$ vanishes on $\mathrm{Im}(\mathfrak{h} \curlywedge^2
   \mathfrak{g} \to \mathfrak{g} \curlywedge^2 \mathfrak{g})$ while sending $2(x \wedge y)$
   to $2 \neq 0 \pmod 4$.
-- **Formal disproof (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproof (`Papers.arxiv_2306_01380`)**:
   - `not_exact_propE1_heisenberg_int_two` (`StrongQCapability.lean`)
-- **Adjusted formulations (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulations (`Papers.arxiv_2306_01380`)**:
   - Surjectivity for all $q \ge 0$: `qCurlywedgeQuot_surjective` (`StrongQCapability.lean`).
   - Exactness for $q = 0$: `exact_qCurlywedgeMap_qCurlywedgeQuot_zero` (`StrongQCapability.lean`).
   - Kernel characterization for all $q \ge 0$ via $\mathrm{Im}(\mathfrak{h} \wedge^q
@@ -194,7 +194,7 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
   has trivial $2$-center $\mathsf{Z}_2(\mathfrak{g}) = 0$ (hence is $2$-capable), yet has
   non-trivial $1$-dimensional center $\mathsf{Z}(\mathfrak{g}) \neq 0$ (and is therefore not
   strongly $2$-capable).
-- **Formal disproofs (`Papers.«arxiv-2306.01380»`)**:
+- **Formal disproofs (`Papers.arxiv_2306_01380`)**:
   - `heisenbergSemidirectSl2_rat_perfect_qCapable_ne_bot`,
     `not_literal_perfect_qCapable_iff_center_eq_bot`,
     `not_literal_perfect_qCapable_iff_center_eq_bot_heisenbergSemidirectSl2`, and
@@ -202,7 +202,7 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
     `derivedSeries_heisenbergSemidirectSl2_rat_one_eq_top`,
     `isQCapable_heisenbergSemidirectSl2_rat`, and `center_heisenbergSemidirectSl2_ne_bot` from
     `HeisenbergSl2.lean`)
-- **Adjusted formulation (`Papers.«arxiv-2306.01380»`)**:
+- **Adjusted formulation (`Papers.arxiv_2306_01380`)**:
   - Under `hq : q = 0 ∨ IsQTorsionFree R q` and `derivedSeries R L 1 = ⊤`:
     `isStronglyQCapable_iff_center_eq_bot_of_perfect` (`StrongQCapability.lean`), inhabited on
     `SpecialLinear.sl (Fin 2) ℚ` via `isStronglyQCapable_sl_fin_two_rat`.
@@ -219,7 +219,7 @@ statement and the sharp amended theorem formalized in `namespace Papers.«arxiv-
 
 ## Architecture & Main Declarations
 
-All paper declarations live inside `namespace Papers.«arxiv-2306.01380»` and build atop
+All paper declarations live inside `namespace Papers.arxiv_2306_01380` and build atop
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`LieAlgebra.CrossedModule`,
 `LieAlgebra.AbelianLie`, `TauCeti.heisenberg`, `SpecialLinear.sl`, and Whitehead's
 universal quadratic functor / divided square `DividedPowerAlgebra.homogeneousSubmodule`):

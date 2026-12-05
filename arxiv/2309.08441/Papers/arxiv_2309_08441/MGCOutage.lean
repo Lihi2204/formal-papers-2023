@@ -6,14 +6,13 @@ Authors: The Formal Papers contributors
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: José~David~Vega-Sánchez, Arianna Estefanía
-   López-Ramírez, Luis~Urquiza-Aguiar, Diana~Pamela~Moya~Osorio, "Novel Expressions for the
+   Adapted (AI-generated Lean 4 formalization) from: José David Vega-Sánchez, Arianna Estefanía
+   López-Ramírez, Luis Urquiza-Aguiar, and Diana Pamela Moya Osorio, "Novel Expressions for the
    Outage Probability and Diversity Gains in Fluid Antenna System", arXiv:2309.08441 (v1),
    https://arxiv.org/abs/2309.08441. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
-   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
-   Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2309_08441/README.md.
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in Lean
+   4; no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2309_08441.BranchAsymptotics

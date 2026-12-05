@@ -38,7 +38,7 @@ Two statements in `main.tex` (`arXiv:2303.16803v2`) are false as written under a
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2303.16803»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2303_16803'
 ```
 
 ## Formalization Notes

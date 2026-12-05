@@ -3,7 +3,7 @@ module
    Adapted from Xu Xu, Chao Zheng (https://arxiv.org/abs/2309.01205); copyright (c) 2023 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2309.01205/README.md. -/
+   README.md. -/
 public import PaperLib.LowDimTopology.Hyperbolic.HyperbolicHexagon
 /-!
 # Hyper-Ideal Tetrahedra, Luo–Yang Characterization, and Dihedral Angles

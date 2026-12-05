@@ -2,7 +2,7 @@
 
 ## Formalization Notes
 
-The entries below record statements, implicit standing hypotheses, and typographical formula slips in `main.tex` (`arXiv:2312.17095v1`) that require adjustment under the stated assumptions. Each such item is paired with a compiling counterexample and an amended formalization inside `namespace Papers.«arxiv-2312.17095»`.
+The entries below record statements, implicit standing hypotheses, and typographical formula slips in `main.tex` (`arXiv:2312.17095v1`) that require adjustment under the stated assumptions. Each such item is paired with a compiling counterexample and an amended formalization inside `namespace Papers.arxiv_2312_17095`.
 
 ### Section 2 (`sec: setineq`)
 
@@ -105,7 +105,7 @@ The entries below record statements, implicit standing hypotheses, and typograph
 
 ## Scope
 
-This Lean 4 formalization covers the mathematical definitions, constructions, propositions, theorems, and corollaries of the active compiled text of `main.tex` (Sections 2–12, lines 1408–4582 up to `\end{document}`, ignoring commented-out sections and post-`\end{document}` text), completely inside `namespace Papers.«arxiv-2312.17095»` and strictly under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`, zero `sorry`s, zero external axioms or conjectures).
+This Lean 4 formalization covers the mathematical definitions, constructions, propositions, theorems, and corollaries of the active compiled text of `main.tex` (Sections 2–12, lines 1408–4582 up to `\end{document}`, ignoring commented-out sections and post-`\end{document}` text), completely inside `namespace Papers.arxiv_2312_17095` and strictly under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`, zero `sorry`s, zero external axioms or conjectures).
 
 Note on constructive-logic remarks in the source paper: Lean's ambient type theory is classical (`propext`, `Classical.choice`, `Quot.sound`). We preserve the Bishop-style setoid, inequality (`Ineq`), complemented-subset (`CompSubset`), and modulus-of-openness/continuity structures explicitly rather than collapsing setoid quotients or omitting moduli, and wherever an argument in the paper explicitly depends on constructive principles without classical choice or negationless `(MIN)` avoids `False.elim` on `Ineq.irrefl`, those hypotheses and counterexamples are proved directly over the explicit carrier structures. Statements in `arXiv:2312.17095v1` that fail mathematically under the paper's standing assumptions are accompanied by compiling counterexamples and exact `iff` / hypothesis-strengthened repairs in `## Formalization Notes`.
 

@@ -1,6 +1,6 @@
 # The $S$-Relative Pólya Groups and $S$-Ostrowski Quotients of Number Fields
 
-Lean 4 (`v4.36.0`, `module` system) formalization of **arXiv:2312.09362v1** (*"The $S$-relative P\'olya groups and $S$-Ostrowski quotients of number fields"* by Ehsan Shahoseini and Abbas Maarefparvar). The Lake build target is `Papers.«arxiv-2312.09362»`, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`. All sound definitions, propositions, lemmas, theorems, corollaries, and remarks in Sections 1 and 2 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); **Corollary 2.14 is formally refuted** (`Papers.arxiv_2312_09362.corollary_2_14_false`, `Papers.arxiv_2312_09362.corollary_2_14_false_mul`; see `## Refuted Key Results` and `## Formalization Notes`), and its sharp valid kernel replacement is proved in `Applications.lean`.
+Lean 4 (`v4.36.0`, `module` system) formalization of **arXiv:2312.09362v1** (*"The $S$-relative P\'olya groups and $S$-Ostrowski quotients of number fields"* by Ehsan Shahoseini and Abbas Maarefparvar). The Lake build target is `Papers.arxiv_2312_09362`, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`. All sound definitions, propositions, lemmas, theorems, corollaries, and remarks in Sections 1 and 2 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); **Corollary 2.14 is formally refuted** (`Papers.arxiv_2312_09362.corollary_2_14_false`, `Papers.arxiv_2312_09362.corollary_2_14_false_mul`; see `## Refuted Key Results` and `## Formalization Notes`), and its sharp valid kernel replacement is proved in `Applications.lean`.
 
 ## Source & Attribution
 
@@ -81,10 +81,10 @@ Standing and local hypotheses of Section 2 are jointly witnessed in `Papers/arxi
 
 ## Build and Verification
 
-Note that `'Papers.«arxiv-2312.09362»'` is the Lake build target, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`.
+Note that `'Papers.arxiv_2312_09362'` is the Lake build target, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`.
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2312.09362»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2312_09362'
 ```

@@ -19,7 +19,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Every definition, intermediate lemma, proposition, fact, corollary, and Theorem 1.1 of the paper
 is formalized on canonical `Mathlib` and `PaperLib` carriers inside
-`namespace Papers.«arxiv-2307.06788»`. All supporting analytic and probabilistic foundations in
+`namespace Papers.arxiv_2307_06788`. All supporting analytic and probabilistic foundations in
 `PaperLib/` are proved unconditionally under standard Lean axioms:
 
 - `PaperLib.Analysis.Complex.MobiusPotential` (`ENNReal.logMinus`, `ENNReal.logPlus`,
@@ -50,12 +50,12 @@ full:
      $L = 2^{k+2} k$, and all pairwise distinct $(z_1, \dots, z_L) \in \mathbb{C}^L$,
      $\mathbb{P}(|S_n(z_j)| \le 1 \text{ for all } j \in [L]) \le C / n^2$, where "$C > 0$ depends on
      $k$ and $\mu$" (omitting dependence on $(z_1, \dots, z_L)$ as well as $k \ge 1$).
-   - **Counterexample (`Papers.«arxiv-2307.06788».not_small_ball_n2_uniform_in_points`)**: Taking
+   - **Counterexample (`Papers.arxiv_2307_06788.not_small_ball_n2_uniform_in_points`)**: Taking
      $(Z_j)_{j \ge 0}$ i.i.d. uniform on $[0, 1] \subseteq \mathbb{C}$ (continuous, hence lacking
      finite support), $k = 1$, $L = 8$, and $z_m = n + m + 2$ ($m = 0, \dots, 7$), every root lies
      at distance at least $n$ from $z_m$ almost surely, so $|S_n(z_m)| \le 1$ almost surely and
      $\mathbb{P}(|S_n(z_m)| \le 1 \text{ for all } m) = 1 > C / n^2$ once $n^2 > C$.
-   - **Repaired theorem**: `Papers.«arxiv-2307.06788».small_ball_n2` in
+   - **Repaired theorem**: `Papers.arxiv_2307_06788.small_ball_n2` in
      [`Anticoncentration.lean`](Papers/arxiv_2307_06788/Anticoncentration.lean) assumes $1 \le k$ and places $\exists C > 0$
      inside the quantifier over $(z_1, \dots, z_L)$.
 
@@ -63,12 +63,12 @@ full:
    - **Compiled source statement**: States the Costello–Tao–Vu decoupling inequality for random
      variables $(Y_1, \dots, Y_r)$ and an independent copy $(Y'_1, \dots, Y'_r)$ with the same joint
      distribution, omitting mutual independence of $(Y_1, \dots, Y_r)$.
-   - **Counterexample (`Papers.«arxiv-2307.06788».not_ctv_decoupling_without_indep`)**: Taking $r = 2$,
+   - **Counterexample (`Papers.arxiv_2307_06788.not_ctv_decoupling_without_indep`)**: Taking $r = 2$,
      $Y_0 = Y_1 \sim \mathrm{Ber}(1/2)$, an independent copy $Y'_0 = Y'_1 \sim \mathrm{Ber}(1/2)$, and
      $E = \{y : y_0 = y_1\}$, $(Y'_0, Y'_1)$ is an independent copy of $(Y_0, Y_1)$ with the same
      joint distribution, yet
      $\mathbb{P}(\forall \alpha \subseteq [2], Y^\alpha \in E)^{1/4} = (1/2)^{1/4} < 1 = \mathbb{P}(Y \in E)$.
-   - **Repaired theorem**: `Papers.«arxiv-2307.06788».ctv_decoupling` in
+   - **Repaired theorem**: `Papers.arxiv_2307_06788.ctv_decoupling` in
      [`Anticoncentration.lean`](Papers/arxiv_2307_06788/Anticoncentration.lean) (via
      `ProbabilityTheory.ctv_decoupling_prod_rpow_le`) includes mutual independence `iIndepFun Y P`.
 
@@ -76,13 +76,13 @@ full:
    - **Compiled source statement**: States the Möbius Jensen inequality for $S = Q/P$ without
      requiring $\deg Q \le \deg P$ (and omits $ad - bc \ne 0$, $\|a\| \ne \|c\|$, non-vanishing at
      $\psi^{-1}(0)$ rather than $0$, and no roots on $\psi^{-1}(C(0, 1))$).
-   - **Counterexample (`Papers.«arxiv-2307.06788».not_jensen_mobius_of_deg_gt`)**: Taking
+   - **Counterexample (`Papers.arxiv_2307_06788.not_jensen_mobius_of_deg_gt`)**: Taking
      $P(X) = X - 2$, $Q(X) = (X - 2)^2$ ($\deg Q = 2 > 1 = \deg P$), and
      $\psi(z) = z / (10 z + 1)$ satisfies $P(0) \ne 0$, $Q(0) \ne 0$, $\psi^{-1}(0) = 0$,
      $ad - bc = 1 \ne 0$, $\|a\| = 1 \ne 10 = \|c\|$, and no zeros on $\psi^{-1}(C(0, 1))$, yet
      $\sum_\rho \log_- |\psi(\rho)| - \sum_\zeta \log_- |\psi(\zeta)| = \log(21/2) > \log(19/18)
      \ge \max_{z \in \psi^{-1}(C(0, 1))} \log |S(z)| - \log |S(\psi^{-1}(0))|$.
-   - **Repaired theorem**: `Papers.«arxiv-2307.06788».jensen_mobius_ratDerivRatio_le` in
+   - **Repaired theorem**: `Papers.arxiv_2307_06788.jensen_mobius_ratDerivRatio_le` in
      [`PotentialEstimates.lean`](Papers/arxiv_2307_06788/PotentialEstimates.lean) (via `Complex.circle_max_log_ratPoly_le`)
      explicitly carries $\deg Q \le \deg P$ (which holds for $Q = P_n^{(k)}$, $P = P_n$ with $k \le n$)
      together with the Möbius and non-vanishing conditions.

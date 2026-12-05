@@ -7,7 +7,7 @@ DOI: `10.1016/j.jmaa.2025.129447`).
 
 All 18 compiled results (Theorems 1.1--1.7, Corollary 1.6, Propositions 2.1, 3.2, 5.4, and
 Lemmas 3.1, 4.1--4.4, 5.1--5.3) in `main.tex` are formalized in
-`namespace Papers.«arxiv-2304.06316»` under **standard Lean axioms** (`propext`,
+`namespace Papers.arxiv_2304_06316` under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with no external axioms or `sorry`s. All local source
 discrepancies found during formalization are accompanied by formal counterexamples and sharp
 repairs documented in [Formalization Notes](#formalization-notes).
@@ -24,7 +24,7 @@ repairs documented in [Formalization Notes](#formalization-notes).
 
 ## Statement Coverage
 
-All declarations live in `namespace Papers.«arxiv-2304.06316»` and are re-exported by
+All declarations live in `namespace Papers.arxiv_2304_06316` and are re-exported by
 `Papers/arxiv-2304.06316.lean`.
 
 | Paper Result (`main.tex`) | Lean 4 Declaration(s) | Module |
@@ -88,7 +88,7 @@ To verify locally:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2304.06316»'
+lake exe module-system 'Papers.arxiv_2304_06316'
 ```
 
 ## Formalization Notes
@@ -110,12 +110,12 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
   Because the Kloosterman sum carries the phase $e^{2\pi i(-hn + h'm)/p}$ with $-n$, the linear
   congruence in Andrews' formula (`L469`, `L476`) reduces modulo $p$ to $-24n - (-k) = -(24n - k)$,
   giving the true GCD factor $(24n - k, p)^{1/2}$.
-- **Counterexample**: `Papers.«arxiv-2304.06316».not_salieSum_literal_add_k`
+- **Counterexample**: `Papers.arxiv_2304_06316.not_salieSum_literal_add_k`
   (`SalieBounds.lean`) refutes the literal $(24n + k, p)^{1/2} p^{1/2 + \varepsilon}$ bound at
   fixed $k = 2$, $\varepsilon = 1/4$ (showing that no constant $C_1 > 0$ depending on $k, \varepsilon$
   holds across all primes $p$ and $n$).
-- **Repair**: `Papers.«arxiv-2304.06316».norm_incomplete_dedekindOmega_sum_le` and
-  `Papers.«arxiv-2304.06316».norm_incomplete_sumB_kernel_le` (`SalieBounds.lean`) prove both
+- **Repair**: `Papers.arxiv_2304_06316.norm_incomplete_dedekindOmega_sum_le` and
+  `Papers.arxiv_2304_06316.norm_incomplete_sumB_kernel_le` (`SalieBounds.lean`) prove both
   parts of Lemma 3.1 with `(Nat.gcd (24 * n - (k : ℤ)).natAbs p : ℝ)^(1/2)`, which feeds
   directly into all circle-method $O(n^\varepsilon)$ error bounds in `CircleMethodSalieBounds`
   and `CircleMethodAsympBounds`.
@@ -130,20 +130,20 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
      $\delta_0 / 4$ (so their Bessel arguments exceed $\pi \sqrt{\delta_0 (24n - k) / 6}$).
      Refuted at odd $k = 11, c = 5, a = 0, b = 1, \beta = 1$ (under all standing hypotheses of
      Lemma 4.1, including `Odd k`) in
-     `Papers.«arxiv-2304.06316».not_b_main_literal_T2` (`RankInequalities.lean`).
+     `Papers.arxiv_2304_06316.not_b_main_literal_T2` (`RankInequalities.lean`).
   2. **$\tilde{T}_0$ (`L864`)**: For composite odd moduli $c$ (e.g. $c = 9, \beta = 3$),
      $\gcd(\beta, c) > 1$ reduces the root of unity to modulus $c_1 = c / \gcd(\beta, c) < c$,
      so $p = c_1$ enters $S_\beta$ with Bessel argument $\pi \sqrt{k(24n - k)} / (6 c_1)$
      strictly larger than $\pi \sqrt{k(24n - k)} / (6 c)$. Refuted at $k = 3, c = 9, a = 0,
-     b = 1, \beta = 3, n = 33$ in `Papers.«arxiv-2304.06316».not_b_main_literal_T0_composite`
+     b = 1, \beta = 3, n = 33$ in `Papers.arxiv_2304_06316.not_b_main_literal_T0_composite`
      (`RankInequalities.lean`).
   3. **$\tilde{T}_3$ (`L875`) and `L1184`**: The bound $\tilde{T}_3$ places an extraneous
      $n^{1/2}$ factor in front of $I_{k/2}(\pi\sqrt{2\delta_0(24n - k)/3})$ (the same Bessel
      argument as the leading term $T_1$), making $T_1 \le \tilde{T}_3$ for all $n \ge 1$, so the
      literal threshold set $\{n \in \mathbb{N} \mid T_1 - \sum_j \tilde{T}_j > 0\}$ at `L1184`
      is empty. Refuted at $k = 5, c = 5, a = 0, b = 1$ in
-     `Papers.«arxiv-2304.06316».not_b_main_literal_T3_dominates` (`RankInequalities.lean`).
-- **Repair**: `Papers.«arxiv-2304.06316».repaired_b_main` (`RankUnimodality.lean`) bounds all
+     `Papers.arxiv_2304_06316.not_b_main_literal_T3_dominates` (`RankInequalities.lean`).
+- **Repair**: `Papers.arxiv_2304_06316.repaired_b_main` (`RankUnimodality.lean`) bounds all
   non-leading contributions uniformly using the sharp secondary exponent
   `deltaSec c k < deltaZero c k` (`deltaSec_lt_deltaZero`), yielding the explicit threshold
   `thresholdInequalityN` and proving Theorem 1.3 (`kCrankModCount_gt_of_lt`) verbatim.
@@ -157,9 +157,9 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
   at `L1353`), which after expanding $I_{5/2}(\mu(n)/k)$ produces prefactor
   $2 / (8n - 1)^{3/2}$ rather than $2 / (8n - 1)^{9/8}$. The literal lower bound with exponent
   $9/8$ fails at $n = 1$ ($p_3(1) = 3 < 3.88$).
-- **Counterexample**: `Papers.«arxiv-2304.06316».not_lem_bound_p3_literal`
+- **Counterexample**: `Papers.arxiv_2304_06316.not_lem_bound_p3_literal`
   (`ThreeColorPartitionBounds.lean`).
-- **Repair**: `Papers.«arxiv-2304.06316».coloredPartitionCount_three_gt_and_lt`
+- **Repair**: `Papers.arxiv_2304_06316.coloredPartitionCount_three_gt_and_lt`
   (`ThreeColorPartitionBounds.lean`) proves the exact two-sided bound with exponent $3/2$ for
   all $n \ge 1$. Propagating the true exponent $3/2$ into Section 5 increases the polynomial
   powers in `crankThreeRatioErr_le` from $n^{5/8}, n^{5/4}$ to $n^1, n^{13/8}$; applying
@@ -178,16 +178,16 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
   $\beta_1 = \beta / g$. In particular, for $c = 9$, the $\beta = 3, 6$ terms enter with
   modulus $c_1 = 3$ and Bessel argument $\mu(n) / 3 > \mu(n) / 9$, exceeding the literal $G_1$
   exponent $\mu(n)/c$ in Lemma 5.1.
-- **Counterexample**: `Papers.«arxiv-2304.06316».not_lem_bound_G1_composite`
+- **Counterexample**: `Papers.arxiv_2304_06316.not_lem_bound_G1_composite`
   (`ThreeColorPartitionBounds.lean`) refutes the literal $|G_1|$ bound of Lemma 5.1 at composite
   odd modulus $c = 9$, $a = 1$, $n = 75$ (see also `not_b_main_literal_T0_composite` above for
   the analogous composite-$c$ discrepancy in Lemma 4.1).
 - **Repair**:
-  - For Theorem 1.1, `Papers.«arxiv-2304.06316».kCrankModCount_asymp_reduced`
+  - For Theorem 1.1, `Papers.arxiv_2304_06316.kCrankModCount_asymp_reduced`
     (`MainAsymptotics.lean`) proves the exact expansion with reduced $(\beta_1, c_1)$ for all
-    odd $c$, while `Papers.«arxiv-2304.06316».kCrankModCount_asymp_prime` recovers Eq. (1.2)
+    odd $c$, while `Papers.arxiv_2304_06316.kCrankModCount_asymp_prime` recovers Eq. (1.2)
     verbatim for odd prime $c$.
-  - For Lemma 5.1, `Papers.«arxiv-2304.06316».norm_crankThreeG1_le_of_prime`
+  - For Lemma 5.1, `Papers.arxiv_2304_06316.norm_crankThreeG1_le_of_prime`
     (`ThreeColorCrankBounds.lean`) proves the literal $|G_1|$ bound for prime $c$,
     `norm_crankThreeG1Coprime_le` proves it for the coprime $\beta$-subsum for all odd $c$,
     `norm_crankThreeG2_le` proves the literal $|G_2|$ bound for all odd $c$, and

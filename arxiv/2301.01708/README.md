@@ -1,7 +1,7 @@
 # Extremal Problems for the Eccentricity Matrices of Complements of Trees (`arXiv:2301.01708v1`)
 
 Lean 4 formalization of Iswar Mahato and M. Rajesh Kannan, *Extremal problems for the eccentricity
-matrices of complements of trees* (`arXiv:2301.01708v1`), in `namespace Papers.«arxiv-2301.01708»`.
+matrices of complements of trees* (`arXiv:2301.01708v1`), in `namespace Papers.arxiv_2301_01708`.
 
 ## Formalization Notes
 
@@ -10,7 +10,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 *Extremal problems for the eccentricity matrices of complements of trees* (`arXiv:2301.01708v1`,
 submitted 4 January 2023), together with concrete counterexamples on finite trees satisfying the
 paper's standing assumptions and the amended theorems formalized in
-`namespace Papers.«arxiv-2301.01708»` under standard Lean axioms.
+`namespace Papers.arxiv_2301_01708` under standard Lean axioms.
 
 *(Standing convention note: On lines 76–77 and 247 of `24-12-22.tex`, the authors establish the
 paper-wide convention that $\mathcal{T}_n^c$ denotes the connected complements of trees on $n$
@@ -32,9 +32,9 @@ standing convention.)*
   positive real root $x$ of $x^3 + x^2 - 3 = 0$ satisfies $x < \sqrt{3/2} < \lambda_2(P_6)$ and
   $2x < \sqrt{6} < \xi_2(P_6^c)$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.01708».exists_counterexample_thm_2_6_misprinted_cubic`
+  - `Papers.arxiv_2301_01708.exists_counterexample_thm_2_6_misprinted_cubic`
     (`Papers/arxiv-2301.01708/AdjacencySecondEigenvalue.lean`)
-  - `Papers.«arxiv-2301.01708».counterexample_thm_4_3_misprinted_cubic`
+  - `Papers.arxiv_2301_01708.counterexample_thm_4_3_misprinted_cubic`
     (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
 - **Formalization**: `hofmeisterCubic s = X^3 + X^2 - C (s + 1) * X - C s` and its unique
   positive root `hofmeisterRoot s` in `HofmeisterOdd.lean`, used in
@@ -63,8 +63,8 @@ standing convention.)*
   is unaffected because Lemma 2.2 is invoked there only for trees with $\mathrm{diam}(T) \ge 4$,
   where $T_{n,4}^{0, n - 5}$ is the unique minimizer for every $n \ge 5$, including $n = 8$.)
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.01708».counterexample_lemma_2_2_treeT3_two_two`
-  - `Papers.«arxiv-2301.01708».exists_counterexample_lemma_2_2_cospectral_eight`
+  - `Papers.arxiv_2301_01708.counterexample_lemma_2_2_treeT3_two_two`
+  - `Papers.arxiv_2301_01708.exists_counterexample_lemma_2_2_cospectral_eight`
     (`Papers/arxiv-2301.01708/LowerTreeEnergyOrdering.lean`)
 - **Formalization**: `energy_endStarTree_four_le_of_not_iso_four_smallest` (weak inequality for
   all $n \ge 6$), `energy_endStarTree_four_eq_iff_of_not_iso_four_smallest` (equality iff
@@ -89,7 +89,7 @@ standing convention.)*
   $\lfloor (n - 2)/2 \rfloor, \lceil (n - 2)/2 \rceil$ where Corollary 4.2 lines 398 and 401 use
   $\lfloor (n - 4)/2 \rfloor, \lceil (n - 4)/2 \rceil$ so that $a + b = n - 4$.)*
 - **Counterexample**:
-  - `Papers.«arxiv-2301.01708».counterexample_cor_4_1_printed_factor`
+  - `Papers.arxiv_2301_01708.counterexample_cor_4_1_printed_factor`
     (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
 - **Formalization**: `eccSecondEigenvalue_compl_ge_of_diam_eq_three` and
   `eccSecondEigenvalue_compl_eq_min_diam_three_iff` (`SecondLargestComplement.lean`).
@@ -107,7 +107,7 @@ standing convention.)*
   $D_{13,5}^{s-1,s-1}$), $\xi_2(P_{13}^c) \le \sqrt{20}$ holds while
   $\xi_2(P_{13}) \ge -6 + \sqrt{157} > 5 > \sqrt{20}$.
 - **Counterexample**:
-  - `Papers.«arxiv-2301.01708».counterexample_thm_4_3_uncomplemented`
+  - `Papers.arxiv_2301_01708.counterexample_thm_4_3_uncomplemented`
     (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
 - **Formalization**: `eccSecondEigenvalue_compl_le_sqrt_two_mul`,
   `eccSecondEigenvalue_compl_eq_sqrt_two_mul_iff`, and
@@ -140,8 +140,8 @@ standing convention.)*
     all $n \ge 4$** (including $n = 5, 6$), because the larger $\mathcal{E}$-energy $E_{\mathcal{E}}(T)$
     of diameter-$\ge 4$ trees strictly outweighs the small-order deficit in $E_{\mathcal{E}}(T^c)$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2301.01708».counterexample_thm_5_2_and_5_3_order_five`
-  - `Papers.«arxiv-2301.01708».counterexample_thm_5_2_order_six`
+  - `Papers.arxiv_2301_01708.counterexample_thm_5_2_and_5_3_order_five`
+  - `Papers.arxiv_2301_01708.counterexample_thm_5_2_order_six`
     (`Papers/arxiv-2301.01708/EnergyComplement.lean`)
 - **Formalized repairs**:
   - Theorem 5.2 for $n = 4$ and $n \ge 7$: `eccEnergy_compl_ge_treeT3_zero`,
@@ -193,7 +193,7 @@ standing convention.)*
 
 ## Module Map
 
-Umbrella entry point: `Papers/arxiv-2301.01708.lean` (`Papers.«arxiv-2301.01708»`).
+Umbrella entry point: `Papers/arxiv-2301.01708.lean` (`Papers.arxiv_2301_01708`).
 
 | Module | Mathematical contents |
 |:--- |:--- |

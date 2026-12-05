@@ -13,8 +13,8 @@ paired with a Lean 4 counterexample and/or adjusted formulation under standard L
 - **Compiled source text**: Theorem `ConjClassOverview` (`main.tex:174, 176`) lists $\mathbf{[1, 6]}$ among the $18$ eigenvalue-less conjugacy classes and among the $12$ order-$57$ classes, omitting $\mathbf{[1, 5]}$ (which appears correctly in Section 1.2 at `main.tex:297` and in Theorem `order` at `main.tex:496`).
 - **Note**: Over $\mathbb{F}_7$, $X^3 - X^2 + 6X - 1$ evaluates to $3^3 - 3^2 + 6\cdot 3 - 1 \equiv 35 \equiv 0 \pmod 7$, so matrices in $\mathbf{[1, 6]}$ have eigenvalue $3 \in \mathbb{F}_7$ and need not have order $57$. Meanwhile $X^3 - X^2 + 5X - 1$ has no roots in $\mathbb{F}_7$.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».mat16Example` ($\in$ `classSet 1 6`) has eigenvalue `3` (`mat16Example_hasEigenvalue_three`), `¬ HasNoEigenvalue mat16Example` (`not_hasNoEigenvalue_mat16Example`), `orderOf mat16Example ≠ 57` (`orderOf_mat16Example_ne_57`), and `(1, 6) ∉ validPairs` while `(1, 5) ∈ validPairs` (`pair_1_6_not_mem_validPairs`, `pair_1_5_mem_validPairs`).
-  - Amended statement: `Papers.«arxiv-2303.14393».conjClassOverview` in [`ConjugacyClassification.lean`](Papers/arxiv_2303_14393/ConjugacyClassification.lean) uses `validPairs` and `order57Pairs` containing `(1, 5)`.
+  - Counterexample: `Papers.arxiv_2303_14393.mat16Example` ($\in$ `classSet 1 6`) has eigenvalue `3` (`mat16Example_hasEigenvalue_three`), `¬ HasNoEigenvalue mat16Example` (`not_hasNoEigenvalue_mat16Example`), `orderOf mat16Example ≠ 57` (`orderOf_mat16Example_ne_57`), and `(1, 6) ∉ validPairs` while `(1, 5) ∈ validPairs` (`pair_1_6_not_mem_validPairs`, `pair_1_5_mem_validPairs`).
+  - Amended statement: `Papers.arxiv_2303_14393.conjClassOverview` in [`ConjugacyClassification.lean`](Papers/arxiv_2303_14393/ConjugacyClassification.lean) uses `validPairs` and `order57Pairs` containing `(1, 5)`.
 
 ### 2. Commuting dichotomy and simultaneous conjugacy (`main.tex:195-198, 736-739`)
 
@@ -23,39 +23,39 @@ paired with a Lean 4 counterexample and/or adjusted formulation under standard L
 - **Compiled source text**: Both the Introduction theorem (`main.tex:196`) and Section 4.2 (`main.tex:737`) state that every commuting collection of matrices excluding $2I, 4I$ consists either entirely of matrices with eigenvalues or entirely of eigenvalue-less powers of some $M$.
 - **Note**: Because $I \in Z(\mathrm{SL}_3(\mathbb{F}_7))$ commutes with every matrix and has eigenvalue $1 \in \mathbb{F}_7$, the pair $\{I, M_2\}$ avoids $\{2I, 4I\}$ and commutes pairwise while mixing an eigenvalue-bearing matrix ($I$) and an eigenvalue-less matrix ($M_2$).
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».not_commuting_dichotomy_excluding_only_two_four` (via `commuting_pair_one_matM2` for `{1, matM2}`).
-  - Amended statement: `Papers.«arxiv-2303.14393».commuting_dichotomy_excluding_center` in [`RelationsAndPSL.lean`](Papers/arxiv_2303_14393/RelationsAndPSL.lean) excludes the full center `Subgroup.center SL(3, ZMod 7)` (`= {1, scalarTwo, scalarFour}`).
+  - Counterexample: `Papers.arxiv_2303_14393.not_commuting_dichotomy_excluding_only_two_four` (via `commuting_pair_one_matM2` for `{1, matM2}`).
+  - Amended statement: `Papers.arxiv_2303_14393.commuting_dichotomy_excluding_center` in [`RelationsAndPSL.lean`](Papers/arxiv_2303_14393/RelationsAndPSL.lean) excludes the full center `Subgroup.center SL(3, ZMod 7)` (`= {1, scalarTwo, scalarFour}`).
 
 #### 2(b). Requiring only equal orders instead of conjugate generators `M₁, M₂`
 
 - **Compiled source text**: `main.tex:197-198` and `main.tex:738-739` assert that two commuting eigenvalue-less collections are simultaneously conjugate iff there exist $M_1$ and $M_2$ of the same order such that both collections are matching powers of $M_1$ and $M_2$ modulo their common order.
 - **Note**: Having equal order does not imply conjugacy in $\mathrm{SL}_3(\mathbb{F}_7)$. For example, $M_2 \in \mathbf{[0, 2]}$ and $M_2^2 \in \mathbf{[3, 4]}$ both have order $19$ and no eigenvalues, and the singletons $(M_2) = (M_2^1)$ and $(M_2^2) = ((M_2^2)^1)$ agree in exponent $k = 1 \pmod{19}$, yet $\mathrm{tr}(M_2) = 0 \neq 3 = \mathrm{tr}(M_2^2)$, so they are not conjugate.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».not_simultaneous_conjugacy_of_same_order` (witnessed by `![matM2]` and `![matM2 ^ 2]` in `simultaneous_conjugacy_same_order_witness`).
-  - Amended statement: `Papers.«arxiv-2303.14393».simultaneous_conjugacy_iff_rep` and `simultaneous_conjugacy_of_mod_orderOf` in [`RelationsAndPSL.lean`](Papers/arxiv_2303_14393/RelationsAndPSL.lean) add the missing conjugacy hypothesis `IsConj M₁ M₂`.
+  - Counterexample: `Papers.arxiv_2303_14393.not_simultaneous_conjugacy_of_same_order` (witnessed by `![matM2]` and `![matM2 ^ 2]` in `simultaneous_conjugacy_same_order_witness`).
+  - Amended statement: `Papers.arxiv_2303_14393.simultaneous_conjugacy_iff_rep` and `simultaneous_conjugacy_of_mod_orderOf` in [`RelationsAndPSL.lean`](Papers/arxiv_2303_14393/RelationsAndPSL.lean) add the missing conjugacy hypothesis `IsConj M₁ M₂`.
 
 ### 3. Section 5 subgroup-size lemma and normalizer size (`main.tex:830-845`)
 
 - **Compiled source text**: In the Section 5 lemma (`main.tex:830-840`), the second list (`main.tex:834`) omits $2^5 \cdot 3^2 \cdot 7^3 \cdot 19$ (present in the table at `main.tex:821`), the third list (`main.tex:838`) reproduces the first list verbatim with a placeholder note `[next one needs to be multiplied by 9]` (`main.tex:837`) rather than the actual valid multiples of $3^2 \cdot 19$, and the proof (`main.tex:844`) writes that $|N_H(P)|$ has size $19$ or $57$ (omitting $3^2 \cdot 19 = 171$).
 - **Note**: Under the literal printed union of lists (`literalUnionList`), neither $H = \mathrm{SL}_3(\mathbb{F}_7)$ (order $5630688$) nor $H = N_{\mathrm{SL}_3(\mathbb{F}_7)}(P)$ (order $171$) appears, and $|N_H(P)| = 171 \notin \{19, 57\}$ when $H = N_{\mathrm{SL}_3(\mathbb{F}_7)}(P)$.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».not_mem_literalUnionList_top` and `Papers.«arxiv-2303.14393».not_mem_literalUnionList_normalizer`.
-  - Amended statement: `Papers.«arxiv-2303.14393».natCard_subgroup_mem_table_of_sylow19_le` and `natCard_normalizer_in_subgroup_sylow19` in [`SubgroupStructure.lean`](Papers/arxiv_2303_14393/SubgroupStructure.lean), classifying all $15$ valid entries of `subgroupSizeTable` (matching `main.tex:818-823`).
+  - Counterexample: `Papers.arxiv_2303_14393.not_mem_literalUnionList_top` and `Papers.arxiv_2303_14393.not_mem_literalUnionList_normalizer`.
+  - Amended statement: `Papers.arxiv_2303_14393.natCard_subgroup_mem_table_of_sylow19_le` and `natCard_normalizer_in_subgroup_sylow19` in [`SubgroupStructure.lean`](Papers/arxiv_2303_14393/SubgroupStructure.lean), classifying all $15$ valid entries of `subgroupSizeTable` (matching `main.tex:818-823`).
 
 ### 4. Section 1.3 representative printed for `[-1, 4]` (`main.tex:317`)
 
 - **Compiled source text**: At `main.tex:317`, the matrix printed as a representative of $\mathbf{[-1, 4]}$ is $\begin{pmatrix} 0 & 2 & 3 \\ 0 & 1 & -1 \\ 1 & 0 & 0 \end{pmatrix}$.
 - **Note**: In $\mathbb{F}_7$, this matrix has determinant $2 \neq 1$ (so it does not lie in $\mathrm{SL}_3(\mathbb{F}_7)$) and trace $1 \neq -1$.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».erratumMatMinus14_det_and_trace` confirms `.det = 2 ≠ 1` and `Matrix.trace = 1 ≠ -1`.
-  - Verified representative: `Papers.«arxiv-2303.14393».mat64` ($\begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & -4 \\ 0 & 1 & -1 \end{pmatrix}$) satisfies `mat64 ∈ classSet (-1) 4` and `orderOf mat64 = 57` (`mat64_mem_classSet`, `orderOf_mat64`).
+  - Counterexample: `Papers.arxiv_2303_14393.erratumMatMinus14_det_and_trace` confirms `.det = 2 ≠ 1` and `Matrix.trace = 1 ≠ -1`.
+  - Verified representative: `Papers.arxiv_2303_14393.mat64` ($\begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & -4 \\ 0 & 1 & -1 \end{pmatrix}$) satisfies `mat64 ∈ classSet (-1) 4` and `orderOf mat64 = 57` (`mat64_mem_classSet`, `orderOf_mat64`).
 
 ### 5. Scope of $M \mapsto M^{11}$ in Section 4.1 (`main.tex:707-711`)
 
 - **Compiled source text**: Section 4.1 (`main.tex:707-711`) states that "for all valid $i, j$", $M \mapsto M^7$ and its inverse $M \mapsto M^{11} = M^{7^2}$ give bijections $\mathbf{[i, j]} \to \mathbf{[i, j]}$.
 - **Note**: Since $7^2 = 49 \equiv 11 \pmod{19}$, this holds on the $6$ order-$19$ classes (`order19Pairs`) and in $\mathrm{PSL}_3(\mathbb{F}_7)$. However, on the $12$ order-$57$ classes, $7^2 = 49 \not\equiv 11 \pmod{57}$: scaling by $2I$ satisfies $(2I)^{11} = 4I$, so $M \mapsto M^{11}$ maps $M_1 \in \mathbf{[0, 4]}$ to $M_1^{11} \in \mathbf{[0, 1]}$ and $(M_1^7)^{11} = M_3 \neq M_1$. Across all $18$ classes (`validPairs`), the actual inverse of $M \mapsto M^7$ is $M \mapsto M^{49}$.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».matM1_pow_11_counterexample` and `not_pow_11_mapsTo_classSet_0_4`.
+  - Counterexample: `Papers.arxiv_2303_14393.matM1_pow_11_counterexample` and `not_pow_11_mapsTo_classSet_0_4`.
   - Amended statements: `pow_7_bijOn_validPairs` and `pow_49_bijOn_validPairs` hold on all $18$ classes in [`RelationsAndPSL.lean`](Papers/arxiv_2303_14393/RelationsAndPSL.lean), while `pow_bijOn_order19_id` and `pslClass_pow_cycles` establish $M \mapsto M^{11}$ as the inverse of $M \mapsto M^7$ on `order19Pairs` and `PSL(3, ZMod 7)`.
 
 ### 6. Matrix entry misprints in Table 1 (`main.tex:420`) and Table 2 (`main.tex:1965-1968`)
@@ -70,8 +70,8 @@ paired with a Lean 4 counterexample and/or adjusted formulation under standard L
   1. Section 7.13 computes the determinant-`1` condition for matrices commuting with `matM1`, which has trace `0` (as stated in `main.tex:2636`), not trace `1`.
   2. Evaluating `$a^3 + 2a^2 + 6$` over $\mathbb{F}_7$ at `0, 2, 3` gives `6, 1, 2 ≠ 0` (its unique root in $\mathbb{F}_7$ is `6`). By the general cubic rearrangement at `main.tex:2525`, row `(b = 1, d = 4)` has polynomial `$a^3 + 2a^2 + 6a$`, whose roots are `{0, 2, 3}`.
 - **Lean verification & repair**:
-  - Counterexample: `Papers.«arxiv-2303.14393».erratumRow14Poly_disproof` in [`ErrataCounterexamples.lean`](Papers/arxiv_2303_14393/ErrataCounterexamples.lean) contrasts `erratumRow14Poly` (`a^3 + 2a^2 + 6`) with `trueRow14Poly` (`a^3 + 2a^2 + 6a`).
-  - Amended statements: `Papers.«arxiv-2303.14393».matM1Cubic_sub_one_eq`, `centralizerTableSpec`, `centralizerTable_rows_spec`, and `centralizerTable_sum_eq` in [`ConjugacyPrelims.lean`](Papers/arxiv_2303_14393/ConjugacyPrelims.lean) verify all `49` rows (with `(1, 4)` repaired to `a^3 + 2a^2 + 6a`) and confirm the total solution count `57`.
+  - Counterexample: `Papers.arxiv_2303_14393.erratumRow14Poly_disproof` in [`ErrataCounterexamples.lean`](Papers/arxiv_2303_14393/ErrataCounterexamples.lean) contrasts `erratumRow14Poly` (`a^3 + 2a^2 + 6`) with `trueRow14Poly` (`a^3 + 2a^2 + 6a`).
+  - Amended statements: `Papers.arxiv_2303_14393.matM1Cubic_sub_one_eq`, `centralizerTableSpec`, `centralizerTable_rows_spec`, and `centralizerTable_sum_eq` in [`ConjugacyPrelims.lean`](Papers/arxiv_2303_14393/ConjugacyPrelims.lean) verify all `49` rows (with `(1, 4)` repaired to `a^3 + 2a^2 + 6a`) and confirm the total solution count `57`.
 
 ### 8. Conjugate intersection and order-`57` avoidance remarks in Section 5 (`main.tex:765–779`)
 

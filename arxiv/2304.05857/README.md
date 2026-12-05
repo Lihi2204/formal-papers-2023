@@ -25,7 +25,7 @@ with the repaired formalization.
   \mathbf{a}_2\|_2 \ne 1$, and breaks infinitesimal rigid-body strain-freeness. The intended
   quantity in line 191 (as in the cited formulation of Kaufmann et al.) is the unnormalized surface
   area Jacobian $\bar{J} = \|\mathbf{a}_1 \times \mathbf{a}_2\|_2$.
-- **Lean counterexample**: `Papers.«arxiv-2304.05857».erratum_line152_unitNormal_norm_counterexample`
+- **Lean counterexample**: `Papers.arxiv_2304_05857.erratum_line152_unitNormal_norm_counterexample`
   in `Papers/arxiv-2304.05857/KirchhoffShell.lean` constructs a smooth, everywhere-regular
   paraboloid mid-surface $\mathbf{a}(\theta^1, \theta^2) = (3\theta^1, \theta^2, 4\theta^1 +
   (\theta^1)^2)$ with surface Jacobian $\bar{J}(0) = 5$ and an infinitesimal rigid-body rotation
@@ -45,7 +45,7 @@ with the repaired formalization.
   denominator $\xi_{i+p+1} - \xi_i$ instead of $\xi_{i+p+1} - \xi_{i+1}$. The standard Cox–de Boor
   derivative identity is
   $$\partial_\zeta \widehat{B}_{i,p}^r(\zeta) = \frac{p}{\xi_{i+p} - \xi_i}\widehat{B}_{i,p-1}^{r-1}(\zeta) - \frac{p}{\xi_{i+p+1} - \xi_{i+1}}\widehat{B}_{i+1,p-1}^{r-1}(\zeta).$$
-- **Lean counterexample**: `Papers.«arxiv-2304.05857».erratum_eq_soline_der_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2304_05857.erratum_eq_soline_der_counterexample` in
   `Papers/arxiv-2304.05857/ScaledBoundary.lean` evaluates the degree-$1$ B-spline $\widehat{B}_{2,1}$
   (zero-based index `i = 1`) on the $1$-open clamped knot vector $(0, 0, \tfrac{1}{2}, 1, 1)$ at
   $\zeta = \tfrac{3}{4} \in (\tfrac{1}{2}, 1)$: the true derivative is `-2` (matching
@@ -71,7 +71,7 @@ with the repaired formalization.
   when $\mathbf{z}_0 = \mathbf{0}$ (indeed, in Fig. 6 where $\mathbf{z}_0 \approx (1.07, 0.63)$, the
   plotted values of $\phi_{2,sc}$ and $\phi_{3,sc}$ at $\mathbf{z}_0$ are approximately $1.07$ and
   $0.63$). Note that the three-dimensional linear span is unaffected.
-- **Lean counterexample**: `Papers.«arxiv-2304.05857».erratum_scBasis_nonzero_at_center` in
+- **Lean counterexample**: `Papers.arxiv_2304_05857.erratum_scBasis_nonzero_at_center` in
   `Papers/arxiv-2304.05857/ScalingCenterC1.lean` constructs a non-degenerate quadratic SB patch
   ($p = 2$, $N = 3$) with scaling center $\mathbf{z}_0 = (1, 1)$, proving that `scBasisParam2` and
   `scBasisParam3` evaluate to `1 ≠ 0` at $\xi = 0$, whereas the shifted coefficients

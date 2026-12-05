@@ -42,7 +42,7 @@ The following four statement discrepancies appear in `main.tex` (`arXiv:2310.162
 
 ## Scope & Results
 
-Every definition, identity, lemma, proposition, theorem, corollary, and remark in `main.tex` (`Sections 1–7`) is formalized unconditionally under standard Lean axioms inside `namespace Papers.«arxiv-2310.16254»`:
+Every definition, identity, lemma, proposition, theorem, corollary, and remark in `main.tex` (`Sections 1–7`) is formalized unconditionally under standard Lean axioms inside `namespace Papers.arxiv_2310_16254`:
 
 - **Section 1** (`Defs.lean`, `InverseAndGeneral.lean`): Moduli of convexity and smoothness of real Hilbert spaces (`(1.1)`–`(1.2)`), Gâteaux directional differentiability of the Hilbert norm on the unit sphere (`(1.3)`), best approximation and basic variational principles (`Proposition 1.1(i)–(iii)`, `(1.4)`–`(1.6)`), strong monotonicity (`Proposition 1.1(iv)`, `(1.7)`), strict nonexpansiveness dichotomy (`Proposition 1.1(v)`, `(1.8)`), and continuity of the distance function (`Proposition 1.1(vi)`).
 - **Section 2** (`Defs.lean`, `InverseAndGeneral.lean`): Decomposition of `H` into fibers `P_C⁻¹(y)` and closed convex cone structure (`Lemma 2.1`), internal and cuticle points (`Definition 2.1`), exterior projections and fibers of closed balls (`Lemma 2.2`, `Proposition 2.1`), internal/cuticle points and fibers of proper closed subspaces (`Proposition 2.2`, `Definition 2.2`, `Proposition 2.3`), and dual cones and ray translations (`Definition 2.3`, `Lemma 2.3`, `Corollary 2.1`).

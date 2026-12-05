@@ -37,13 +37,13 @@ This package formalizes **100%** of the compiled mathematical content of `arXiv:
   non-degeneracy correlation domain $\eta \in (-1, 1)$ or the threshold $\Delta \le 2 - 2|\eta|$
   (equivalently $\eta \ge 0$, where $\rho \ge \eta$ holds automatically). When $\eta < 0$ and
   $2 - 2|\eta| < \Delta \le 2 - 2\eta$ (for instance $\eta = -1/2$ and $\Delta = 7/4$, verified in
-  `Papers.«arxiv-2305.13116».theorem_gaussian_neg_corr_counterexample`), one has $|\rho| < |\eta|$
+  `Papers.arxiv_2305_13116.theorem_gaussian_neg_corr_counterexample`), one has $|\rho| < |\eta|$
   so the unguarded formula is strictly negative, whereas the zero-rate sign-flipped decoder
   $Y_t = \mathrm{sgn}(\eta) Z_t$ achieves $R_D(\Delta) = R_{E\text{-}D}(\Delta) = 0$. The sharp
-  repaired statement (`Papers.«arxiv-2305.13116».theorem_gaussian_repaired`, together with the full
-  range characterization `Papers.«arxiv-2305.13116».gaussianInfRate_eq` for all $\eta \in (-1, 1)$
+  repaired statement (`Papers.arxiv_2305_13116.theorem_gaussian_repaired`, together with the full
+  range characterization `Papers.arxiv_2305_13116.gaussianInfRate_eq` for all $\eta \in (-1, 1)$
   and $\Delta > 0$, and the nonnegative-correlation special case
-  `Papers.«arxiv-2305.13116».theorem_gaussian_nonneg_corr`) restricts the positive-rate formula
+  `Papers.arxiv_2305_13116.theorem_gaussian_nonneg_corr`) restricts the positive-rate formula
   to $\Delta \in (0, 2 - 2|\eta|]$ and characterizes $R_D(\Delta) = R_{E\text{-}D}(\Delta) = 0$
   for $\Delta \ge 2 - 2|\eta|$.
 

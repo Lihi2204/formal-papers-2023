@@ -52,15 +52,15 @@ Notes on exact correspondence:
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers.«arxiv-2304.00924».Defs` | Sec. 1.1–1.3, Sec. 3–4 | `motzkinStepWeight₃`, `motzkinPathWeight₃`, `MotzkinPathSpace`, `motzkinPathMeasure`, `motzkinForwardPath`, `motzkinReversedPath`, `motzkinShiftedReversedPath`, `motzkinReversedStep`, `motzkinPKernel`, `motzkinQKernel`, `motzkinBesselChainLaw`, `motzkinQChainLaw`, `motzkinXiPMF`, `motzkinXiSeqLaw`, `tridiagOp`, `integral_motzkinPathMeasure_split_eq` |
-| `Papers.«arxiv-2304.00924».Appendix` | App. A (`Lemma A.1`), Sec. 3 (`Lemma 3.2`) | `tendsto_integral_div_integral_of_support_subset`, `lemma_A_1_exact_support`, `tendsto_integral_div_integral_semicircleReal`, `tendsto_semicircle_ratio` |
-| `Papers.«arxiv-2304.00924».Viennot` | `Figure 1`, Sec. 2 (`Prop. 2.1`), Sec. 3 (`Lemma 3.1`) | `fig1MotzkinPath`, `motzkinPathWeight₃_fig1MotzkinPath`, `integral_orthogonal_mul_pow_eq_motzkinWeightSum₃`, `integral_orthogonal_series_mul_pow_eq_motzkinNormConst`, `intervalIntegral_chebyshev_S_mul_add_pow`, `motzkinGeneratingM`, `integral_endpoints_zpow_eq_div_motzkinGeneratingM` |
-| `Papers.«arxiv-2304.00924».MarkovMatrix` | Sec. 1.4 (`Cor. 1.8`), Sec. 3–4 | `listFoldr_tridiagOp_chebyshev_eq_integral_markovChainLaw`, `listFoldr_tridiagOp_one_eq_integral_besselChainLaw`, `prod_motzkinXi_mgf_eq_integral_motzkinXiSeqLaw`, `motzkinInitAlphaRhoNormConst_geom`, `motzkinInitAlphaRhoPMF_toMeasure_geom_eq_add_geometricMeasure` |
-| `Papers.«arxiv-2304.00924».GeometricMeasure` | Sec. 4 (`μ_ρ`, `Lemma 4.1`, `Lemma 4.2`) | `motzkinMuRho`, `isProbabilityMeasure_motzkinMuRho`, `tendsto_motzkinMuRho_ratio`, `iterate_tridiagOp_geom_eq_integral_motzkinMuRho` |
-| `Papers.«arxiv-2304.00924».TheoremUni` | Sec. 1.2 (`Thm. 1.1`, `Remark 1.2`), Sec. 3 | `isProbabilityMeasure_motzkinConstPathMeasure`, `tendstoInDistribution_motzkinBoundary_of_finiteFirstMoment`, `tendstoInDistribution_motzkinBoundary_shifted_of_finiteFirstMoment_subtype`, `tendsto_endpoint_prob_sigma_zero_even` |
-| `Papers.«arxiv-2304.00924».TheoremRho` | Sec. 1.3 (`Thm. 1.5`), Sec. 4 | `isProbabilityMeasure_motzkinPathMeasure_geom`, `tendsto_endpoint_zpow_zero_of_geom`, `tendsto_endpoint_le_real_zero_of_geom`, `tendstoInDistribution_motzkinBoundary_steps_of_geom`, `tendstoInDistribution_motzkinBoundary_walk_of_geom` |
-| `Papers.«arxiv-2304.00924».CorollaryGeom` | Sec. 1.3–1.4 (`Cor. 1.8`), non-vacuity & formalization notes | `isProbabilityMeasure_motzkinPathMeasure_twoGeom`, `tendstoInDistribution_motzkinForward_of_twoGeom`, `not_isTightMeasureSet_endpoint_of_geom`, joint witnesses, formalization notes counterexamples |
-| `Papers.«arxiv-2304.00924»` | Top-level export | Re-exports all eight submodules above |
+| `Papers.arxiv_2304_00924.Defs` | Sec. 1.1–1.3, Sec. 3–4 | `motzkinStepWeight₃`, `motzkinPathWeight₃`, `MotzkinPathSpace`, `motzkinPathMeasure`, `motzkinForwardPath`, `motzkinReversedPath`, `motzkinShiftedReversedPath`, `motzkinReversedStep`, `motzkinPKernel`, `motzkinQKernel`, `motzkinBesselChainLaw`, `motzkinQChainLaw`, `motzkinXiPMF`, `motzkinXiSeqLaw`, `tridiagOp`, `integral_motzkinPathMeasure_split_eq` |
+| `Papers.arxiv_2304_00924.Appendix` | App. A (`Lemma A.1`), Sec. 3 (`Lemma 3.2`) | `tendsto_integral_div_integral_of_support_subset`, `lemma_A_1_exact_support`, `tendsto_integral_div_integral_semicircleReal`, `tendsto_semicircle_ratio` |
+| `Papers.arxiv_2304_00924.Viennot` | `Figure 1`, Sec. 2 (`Prop. 2.1`), Sec. 3 (`Lemma 3.1`) | `fig1MotzkinPath`, `motzkinPathWeight₃_fig1MotzkinPath`, `integral_orthogonal_mul_pow_eq_motzkinWeightSum₃`, `integral_orthogonal_series_mul_pow_eq_motzkinNormConst`, `intervalIntegral_chebyshev_S_mul_add_pow`, `motzkinGeneratingM`, `integral_endpoints_zpow_eq_div_motzkinGeneratingM` |
+| `Papers.arxiv_2304_00924.MarkovMatrix` | Sec. 1.4 (`Cor. 1.8`), Sec. 3–4 | `listFoldr_tridiagOp_chebyshev_eq_integral_markovChainLaw`, `listFoldr_tridiagOp_one_eq_integral_besselChainLaw`, `prod_motzkinXi_mgf_eq_integral_motzkinXiSeqLaw`, `motzkinInitAlphaRhoNormConst_geom`, `motzkinInitAlphaRhoPMF_toMeasure_geom_eq_add_geometricMeasure` |
+| `Papers.arxiv_2304_00924.GeometricMeasure` | Sec. 4 (`μ_ρ`, `Lemma 4.1`, `Lemma 4.2`) | `motzkinMuRho`, `isProbabilityMeasure_motzkinMuRho`, `tendsto_motzkinMuRho_ratio`, `iterate_tridiagOp_geom_eq_integral_motzkinMuRho` |
+| `Papers.arxiv_2304_00924.TheoremUni` | Sec. 1.2 (`Thm. 1.1`, `Remark 1.2`), Sec. 3 | `isProbabilityMeasure_motzkinConstPathMeasure`, `tendstoInDistribution_motzkinBoundary_of_finiteFirstMoment`, `tendstoInDistribution_motzkinBoundary_shifted_of_finiteFirstMoment_subtype`, `tendsto_endpoint_prob_sigma_zero_even` |
+| `Papers.arxiv_2304_00924.TheoremRho` | Sec. 1.3 (`Thm. 1.5`), Sec. 4 | `isProbabilityMeasure_motzkinPathMeasure_geom`, `tendsto_endpoint_zpow_zero_of_geom`, `tendsto_endpoint_le_real_zero_of_geom`, `tendstoInDistribution_motzkinBoundary_steps_of_geom`, `tendstoInDistribution_motzkinBoundary_walk_of_geom` |
+| `Papers.arxiv_2304_00924.CorollaryGeom` | Sec. 1.3–1.4 (`Cor. 1.8`), non-vacuity & formalization notes | `isProbabilityMeasure_motzkinPathMeasure_twoGeom`, `tendstoInDistribution_motzkinForward_of_twoGeom`, `not_isTightMeasureSet_endpoint_of_geom`, joint witnesses, formalization notes counterexamples |
+| `Papers.arxiv_2304_00924` | Top-level export | Re-exports all eight submodules above |
 
 All formalizations are built on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 - `Combinatorics.MotzkinPath` and `Combinatorics.motzkinWeightSum` (`PaperLib.Combinatorics.LatticePath.Motzkin`)
@@ -76,6 +76,6 @@ Build, lint, module-system compliance, and axiom audits are run via:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2304.00924»'
-lake exe axioms --module 'Papers.«arxiv-2304.00924»'
+lake exe module-system 'Papers.arxiv_2304_00924'
+lake exe axioms --module 'Papers.arxiv_2304_00924'
 ```

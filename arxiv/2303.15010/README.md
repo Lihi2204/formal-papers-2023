@@ -2,7 +2,7 @@
 
 * **Authors**: Leonardo Carofiglio, Luigi De Filpo, Alessandro Gambini
 * **Source**: *Indian Journal of Pure and Applied Mathematics* (2023), `arXiv:2303.15010v1` (`10.1007/s13226-023-00387-1`)
-* **Umbrella module**: `Papers/arxiv-2303.15010.lean` (`Papers.«arxiv-2303.15010»`)
+* **Umbrella module**: `Papers/arxiv-2303.15010.lean` (`Papers.arxiv_2303_15010`)
 
 ## Source & Attribution
 
@@ -19,7 +19,7 @@
 This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2303.15010v1` in
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms,
 unproved hypotheses, or imported megatheorems. All declarations are isolated inside
-`namespace Papers.«arxiv-2303.15010»`. Every definition, lemma, proposition, theorem, corollary,
+`namespace Papers.arxiv_2303_15010`. Every definition, lemma, proposition, theorem, corollary,
 numerical valuation table, and benchmark in the compiled source is formalized directly over
 Mathlib's harmonic numbers (`harmonic : ℕ → ℚ`), Bernoulli numbers (`bernoulli : ℕ → ℚ`), and
 rational $p$-adic valuations (`padicValRat : ℕ → ℚ → ℤ`).
@@ -34,10 +34,10 @@ Sections 4.1–4.2.
 
 | Paper section (`arXiv:2303.15010v1`) | Lean module | Main formalized content |
 | :--- | :--- | :--- |
-| Section 1: Introduction and general setting | `HarmonicDescent.lean`, `ElevenAdicBenchmark.lean`, `WolstenholmeBenchmark.lean` | Eswarathasan–Levine set $J_p$ (`Papers.«arxiv-2303.15010».harmonicDivisibleSet`), harmonic primes (`Papers.«arxiv-2303.15010».IsHarmonicPrime`), $J_2 = \emptyset$, $J_3 = \{2, 7, 22\}$, $\{p - 1, p(p - 1), p^2 - 1\} \subseteq J_p$ ($p \ge 5$), $J_5 = \{4, 20, 24\}$ (`isHarmonicPrime_five`), Boyd's $(p, n) = (11, 848)$ benchmark $\nu_{11}(H(848)) = 3$, and the Wolstenholme prime benchmark $(p, n) = (16843, 16842)$ (`isWolstenholmePrime_16843`, `padicValRat_16843_harmonic_16842`) |
-| Section 2: Results (Lemma 2.1, Table 1, Definitions 2.2–2.3, Proposition 2.4, Theorems 2.5–2.6) | `PadicCongruences.lean`, `HarmonicDescent.lean`, `PowerSumFormula.lean`, `MainTheorems.lean`, `ElevenAdicBenchmark.lean`, `WolstenholmeBenchmark.lean` | Valuation descent $\nu_p(H(pn)) = \nu_p(H(n)) - 1$ for $\nu_p(H(n)) \le 2$, the $5$-adic valuation table, Bernoulli generating function, Wolstenholme primes (`Papers.«arxiv-2303.15010».IsWolstenholmePrime`) and Gardiner's characterization $p \mid \mathrm{num}(B_{p-3}) \iff p^3 \mid \mathrm{num}(H(p - 1))$, unconditional non-vacuity witnesses at $(11, 848)$ and $(16843, 16842)$, and the three-regime prime-power classifications for non-Wolstenholme and Wolstenholme primes |
-| Section 3: Setting the problem and formulas for $H(p^m n)$ (Propositions 3.1–3.2, Lemma 3.3, Corollary 3.4, Proposition 3.5, Lemmas 3.6–3.8, Theorem 3.9, Corollary 3.10, Theorem 3.11) | `PadicCongruences.lean`, `HarmonicDescent.lean`, `PowerSumFormula.lean` | Rational $p$-adic Big-$O$ relation `Papers.«arxiv-2303.15010».PadicBigO`, fraction and modular-inverse congruences, shifted modulo-$p$ congruence $H(pn + k) = H(n)/p + H(k) + O(p)$ and zero-valuation index preservation, $H(pn) = H(n)/p + O(p^2)$, $H(p^2 n) = H(n)/p^2 + O(p)$, Clausen–von Staudt theorem, and the modulo-$p$ Bernoulli expansion of $H(p^m n)$ |
-| Section 4: Proofs of Theorems 2.5 and 2.6 (Theorem 4.1) | `PadicCongruences.lean`, `PowerSumFormula.lean`, `MainTheorems.lean` | Kummer's congruence for $B_a / a$ modulo $p$, exact and lower-bound valuations of the Bernoulli double sum `Papers.«arxiv-2303.15010».harmonicPrimePowSum`, and proofs of Theorems 2.5 and 2.6 |
+| Section 1: Introduction and general setting | `HarmonicDescent.lean`, `ElevenAdicBenchmark.lean`, `WolstenholmeBenchmark.lean` | Eswarathasan–Levine set $J_p$ (`Papers.arxiv_2303_15010.harmonicDivisibleSet`), harmonic primes (`Papers.arxiv_2303_15010.IsHarmonicPrime`), $J_2 = \emptyset$, $J_3 = \{2, 7, 22\}$, $\{p - 1, p(p - 1), p^2 - 1\} \subseteq J_p$ ($p \ge 5$), $J_5 = \{4, 20, 24\}$ (`isHarmonicPrime_five`), Boyd's $(p, n) = (11, 848)$ benchmark $\nu_{11}(H(848)) = 3$, and the Wolstenholme prime benchmark $(p, n) = (16843, 16842)$ (`isWolstenholmePrime_16843`, `padicValRat_16843_harmonic_16842`) |
+| Section 2: Results (Lemma 2.1, Table 1, Definitions 2.2–2.3, Proposition 2.4, Theorems 2.5–2.6) | `PadicCongruences.lean`, `HarmonicDescent.lean`, `PowerSumFormula.lean`, `MainTheorems.lean`, `ElevenAdicBenchmark.lean`, `WolstenholmeBenchmark.lean` | Valuation descent $\nu_p(H(pn)) = \nu_p(H(n)) - 1$ for $\nu_p(H(n)) \le 2$, the $5$-adic valuation table, Bernoulli generating function, Wolstenholme primes (`Papers.arxiv_2303_15010.IsWolstenholmePrime`) and Gardiner's characterization $p \mid \mathrm{num}(B_{p-3}) \iff p^3 \mid \mathrm{num}(H(p - 1))$, unconditional non-vacuity witnesses at $(11, 848)$ and $(16843, 16842)$, and the three-regime prime-power classifications for non-Wolstenholme and Wolstenholme primes |
+| Section 3: Setting the problem and formulas for $H(p^m n)$ (Propositions 3.1–3.2, Lemma 3.3, Corollary 3.4, Proposition 3.5, Lemmas 3.6–3.8, Theorem 3.9, Corollary 3.10, Theorem 3.11) | `PadicCongruences.lean`, `HarmonicDescent.lean`, `PowerSumFormula.lean` | Rational $p$-adic Big-$O$ relation `Papers.arxiv_2303_15010.PadicBigO`, fraction and modular-inverse congruences, shifted modulo-$p$ congruence $H(pn + k) = H(n)/p + H(k) + O(p)$ and zero-valuation index preservation, $H(pn) = H(n)/p + O(p^2)$, $H(p^2 n) = H(n)/p^2 + O(p)$, Clausen–von Staudt theorem, and the modulo-$p$ Bernoulli expansion of $H(p^m n)$ |
+| Section 4: Proofs of Theorems 2.5 and 2.6 (Theorem 4.1) | `PadicCongruences.lean`, `PowerSumFormula.lean`, `MainTheorems.lean` | Kummer's congruence for $B_a / a$ modulo $p$, exact and lower-bound valuations of the Bernoulli double sum `Papers.arxiv_2303_15010.harmonicPrimePowSum`, and proofs of Theorems 2.5 and 2.6 |
 | Section 5: Conclusions and further developments | `MainTheorems.lean` | Infinitude of $J_p$ (`(harmonicDivisibleSet p).Infinite`) under case (2) of Theorem 2.5 or Theorem 2.6 |
 
 ## Formalization Notes
@@ -60,14 +60,14 @@ primes*, Indian Journal of Pure and Applied Mathematics (2023), `arXiv:2303.1501
   $-1/6 + 1/2 + 1/3 = 2/3 \notin \mathbb{Z}$, and Faulhaber's power-sum identity in equation `(2)`
   (lines 511–521) likewise uses the standard Bernoulli signs ($B_0 = 1$, $B_1 = -1/2$,
   $B_2 = 1/6$).
-* **Lean counterexample**: `Papers.«arxiv-2303.15010».negatedBernoulli_clausen_vonStaudt_counterexample` in
+* **Lean counterexample**: `Papers.arxiv_2303_15010.negatedBernoulli_clausen_vonStaudt_counterexample` in
   `Papers/arxiv-2303.15010/PadicCongruences.lean` proves that any rational sequence `bSeq`
   satisfying $\left(\sum_{k=0}^\infty \frac{b_k}{k!} X^k\right)(1 - e^X) = X$ in
   $\mathbb{Q}\llbracket X \rrbracket$ has $b_2 = -1/6$, so its Clausen–von Staudt expression at
   $2n = 2$ does not lie in $\mathbb{Z}$.
 * **Repaired statement**: All Bernoulli declarations use Mathlib's `bernoulli`, whose generating
   function $\left(\sum_{k=0}^\infty \frac{B_k}{k!} X^k\right)(e^X - 1) = X$ is verified in
-  `Papers.«arxiv-2303.15010».bernoulli_generating_function` (`Papers/arxiv-2303.15010/PadicCongruences.lean`).
+  `Papers.arxiv_2303_15010.bernoulli_generating_function` (`Papers/arxiv-2303.15010/PadicCongruences.lean`).
 
 ### 2. Piecewise Cutoff Rearrangement in Theorem 2.5(3) (Non-Wolstenholme Primes)
 
@@ -89,18 +89,18 @@ primes*, Indian Journal of Pure and Applied Mathematics (2023), `arXiv:2303.1501
 * **Lean counterexamples**:
   * **Concrete witness at $(p, n) = (11, 848)$**: Section 1 (line 136) notes Boyd's occurrence
     $\nu_{11}(H(848)) = 3$. In `Papers/arxiv-2303.15010/ElevenAdicBenchmark.lean`,
-    `Papers.«arxiv-2303.15010».nonWolstenholme_printed_threshold_counterexample` (together with
-    `Papers.«arxiv-2303.15010».nonWolstenholme_printed_threshold_counterexample_all_nat`) proves that $11 \ge 5$
+    `Papers.arxiv_2303_15010.nonWolstenholme_printed_threshold_counterexample` (together with
+    `Papers.arxiv_2303_15010.nonWolstenholme_printed_threshold_counterexample_all_nat`) proves that $11 \ge 5$
     is a non-Wolstenholme prime (`B_8 = -1/30`), $11 \nmid 848$, $\nu_{11}(H(848)) = 3$, and
     $\nu_{11}(H(11^m \cdot 848)) = 3 - m$ for every $m \in \mathbb{N}$, so $M = 3$ is the unique
     exponent with $\nu_{11}(H(11^M \cdot 848)) = 0$. At $M = 3$, the printed cutoff is
     $\frac{M}{3} + 1 = 2$, so at $m = 1$ (and $m = 2$) the printed formula asserts
     $\nu_{11}(H(11^m \cdot 848)) = 2m + 3$, contradicting $\nu_{11}(H(11 \cdot 848)) = 2 \ne 5$.
-  * **General refutation**: `Papers.«arxiv-2303.15010».not_nonWolstenholme_printed_threshold_of_hypotheses` in
+  * **General refutation**: `Papers.arxiv_2303_15010.not_nonWolstenholme_printed_threshold_of_hypotheses` in
     `Papers/arxiv-2303.15010/MainTheorems.lean` proves that no pair $(p, n)$ satisfying the
     hypotheses of Theorem 2.5(3) can satisfy the printed cutoff at $m = \lfloor M / 3 \rfloor + 1$.
-* **Repaired statement**: `Papers.«arxiv-2303.15010».exists_padicValRat_harmonic_prime_pow_mul_of_nonWolstenholme`
-  (and the $M = 3$ specialization `Papers.«arxiv-2303.15010».padicValRat_harmonic_prime_pow_mul_of_cube_eq_zero`)
+* **Repaired statement**: `Papers.arxiv_2303_15010.exists_padicValRat_harmonic_prime_pow_mul_of_nonWolstenholme`
+  (and the $M = 3$ specialization `Papers.arxiv_2303_15010.padicValRat_harmonic_prime_pow_mul_of_cube_eq_zero`)
   in `Papers/arxiv-2303.15010/MainTheorems.lean`.
 
 ### 3. Piecewise Cutoff Rearrangement in Theorem 2.6(3) (Wolstenholme Primes)
@@ -114,11 +114,11 @@ primes*, Indian Journal of Pure and Applied Mathematics (2023), `arXiv:2303.1501
   rather than the printed cutoff $m \le \frac{M + 1}{3} + 1 = \frac{M + 4}{3}$ on lines 232–233.
 * **Lean disproof**: As noted in Section 1 (line 136), Boyd conjectured that no pair $(n, p)$
   satisfies $\nu_p(H(n)) \ge 4$, and no numerical example with $\nu_p(H(n)) \ge 4$ is known.
-  `Papers.«arxiv-2303.15010».not_wolstenholme_printed_threshold_of_hypotheses` in
+  `Papers.arxiv_2303_15010.not_wolstenholme_printed_threshold_of_hypotheses` in
   `Papers/arxiv-2303.15010/MainTheorems.lean` proves unconditionally that for *every* Wolstenholme
   prime $p$ and $n \in \mathbb{N}$ satisfying $\nu_p(H(n)) \ge 4$ and $\exists m \in \mathbb{N}$
   with $\nu_p(H(p^m n)) \le 3$, evaluating at $m = \lfloor M / 3 \rfloor + 1 \ge 2$ refutes the
   printed cutoff $m \le \frac{M + 1}{3} + 1$.
 * **Repaired statement**:
-  `Papers.«arxiv-2303.15010».exists_padicValRat_harmonic_prime_pow_mul_of_isWolstenholmePrime` in
+  `Papers.arxiv_2303_15010.exists_padicValRat_harmonic_prime_pow_mul_of_isWolstenholmePrime` in
   `Papers/arxiv-2303.15010/MainTheorems.lean`.

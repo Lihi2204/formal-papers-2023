@@ -17,9 +17,9 @@ Formalization notes for Vakhtang Tsagareishvili, Giorgi Tutberidze, and Giorgi C
   > $\sum_{n=1}^\infty |C_n(g)|^{2-\varepsilon} = +\infty$."
 - **Note**:
   Re-quantifying the exponent parameter $\varepsilon'$ over all of $(0, 1)$ in the conclusion is not valid when $\varepsilon' < \varepsilon$. In the proof (lines 390–395), the Banach–Steinhaus argument produces $g \in \mathrm{Lip}_1([0, 1])$ for which $\sum_{k=1}^\infty b_k C_k(g)$ diverges; by Theorem C, this implies $(C_k(g)) \notin \ell_{p(\varepsilon)}$, i.e., $\sum_{n=0}^\infty |C_n(g)|^{2 - \varepsilon'} = +\infty$ for every $\varepsilon' \in [\varepsilon, 1)$ (where $2 - \varepsilon' \le 2 - \varepsilon = p(\varepsilon)$).
-- **Counterexample (`Papers.«arxiv-2310.02194».theorem2_unrestricted_eps_counterexample`)**:
+- **Counterexample (`Papers.arxiv_2310_02194.theorem2_unrestricted_eps_counterexample`)**:
   In `Papers/arxiv-2310.02194/OptimalityCounterexample.lean`, we construct an explicit orthonormal system $(\varphi_n)$ on $[0, 1]$ and a sequence $b \in \ell_{q(1/2)} = \ell_3$ satisfying $\limsup_{n \to \infty} M_n(b) = +\infty$ such that at $\varepsilon' = 1/10 \in (0, 1)$ (with $\varepsilon' < 1/2$), the series $\sum_{n=0}^\infty |C_n(g)|^{2 - \varepsilon'}$ converges for every $g \in \mathrm{Lip}_1([0, 1])$.
-- **Formalized statement (`Papers.«arxiv-2310.02194».theorem2`)**:
+- **Formalized statement (`Papers.arxiv_2310_02194.theorem2`)**:
   In `Papers/arxiv-2310.02194/OptimalityTheorem.lean`, Theorem 3.2 is proved for all $\varepsilon' \in [\varepsilon, 1)$, matching the exact conclusion established by the proof.
 
 ### 2. Lemma 2.2 (Proof of Lemma 2.2): Absolute Values and Non-Strict Inequality

@@ -3,7 +3,7 @@ module
    Adapted from Thomas Caleb et al. (https://arxiv.org/abs/2307.15129v1); copyright (c) 2023 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2307_15129/README.md. -/
+   README.md. -/
 public import PaperLib.Statistics.ClopperPearson.Basic
 public import Papers.arxiv_2307_15129.Classification
 public import Papers.arxiv_2307_15129.DifferentialAlgebra

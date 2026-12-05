@@ -14,7 +14,7 @@ Lean 4 formalization of *Generalized Pell graphs* by Vesna Iršič, Sandi Klavž
 
 ## Scope
 
-Every numbered proposition, theorem, and corollary in `main.tex` (`arXiv:2307.13317v2`) is formalized inside `namespace Papers.«arxiv-2307.13317»` on canonical `Mathlib` and `PaperLib` carriers (`LinearRecurrence.kFib`, `SimpleGraph.fibonacciCube`, `SimpleGraph.hypercubeGraph`, `SimpleGraph.HasHamiltonianPath`, `SimpleGraph.inducedCubeCount`, `SimpleGraph.cubePolynomial`) together with `IsMedianGraph` in `Median.lean`, and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
+Every numbered proposition, theorem, and corollary in `main.tex` (`arXiv:2307.13317v2`) is formalized inside `namespace Papers.arxiv_2307_13317` on canonical `Mathlib` and `PaperLib` carriers (`LinearRecurrence.kFib`, `SimpleGraph.fibonacciCube`, `SimpleGraph.hypercubeGraph`, `SimpleGraph.HasHamiltonianPath`, `SimpleGraph.inducedCubeCount`, `SimpleGraph.cubePolynomial`) together with `IsMedianGraph` in `Median.lean`, and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 
 - **Source discrepancy repaired**: In Corollary 5.6 (`cor:Delta-1`, `main.tex:983-986`), the literal formula in `arXiv:2307.13317v2` swaps base and exponent in both terms. Both a concrete counterexample at $(n, k) = (2, 3)$ and the sharp repaired formula are formalized in [`Degrees.lean`](Papers/arxiv_2307_13317/Degrees.lean); see [Formalization Notes](#formalization-notes).
 - **Open problems**: The three open problems stated in the Concluding remarks (`main.tex:1048-1063`) and the informal comparison remarks regarding Došlić–Podrug's $\Pi_n^k$ (`arXiv:2307.14054`) are not theorem claims and are left unproved as in the source paper.
@@ -78,7 +78,7 @@ This note documents a formula discrepancy present in Vesna Iršič, Sandi Klavž
   2. $|t|_0 = |t|_k = 0$, $|t|_{k-1} = \ell \in \{1, \dots, n\}$, and $t$ contains a single run of $k - 1$: there are $n - \ell + 1$ choices for the starting index of the run of length $\ell$, and each of the remaining $n - \ell$ positions takes a value in $\{1, \dots, k - 2\}$, giving $\sum_{\ell = 1}^{n} (n - \ell + 1) (k - 2)^{n - \ell}$ vertices.
 - **Concrete counterexample**: For $n = 2$ and $k = 3$ (which satisfy the standing hypotheses $n \ge 1$ and $k \ge 3$ and avoid any $0^0$ convention ambiguity since $k - 2 = 1$), $\Delta(\Pi_{2,3}) = 4$ and there are $5$ vertices of degree $3$ in $\Pi_{2,3}$ (namely $01, 10, 12, 21, 22$), whereas the literal formula evaluates to $2 \cdot 1^1 + (2 \cdot 1^1 + 1 \cdot 0^1) = 4$.
 - **Formalized disproof and repair** (proved under standard Lean axioms in [`Degrees.lean`](Papers/arxiv_2307_13317/Degrees.lean)):
-  - Counterexample: `Papers.«arxiv-2307.13317».cor_Delta_sub_one_counterexample` and `Papers.«arxiv-2307.13317».card_degree_eq_maxDegree_sub_one_two_three`.
-  - Negation of the literal universally quantified formula: `Papers.«arxiv-2307.13317».not_cor_Delta_sub_one_literal`.
-  - Repaired formula (for all $n \ge 1$ and $k \ge 3$): `Papers.«arxiv-2307.13317».card_degree_eq_maxDegree_sub_one`, proving that the exact count is
+  - Counterexample: `Papers.arxiv_2307_13317.cor_Delta_sub_one_counterexample` and `Papers.arxiv_2307_13317.card_degree_eq_maxDegree_sub_one_two_three`.
+  - Negation of the literal universally quantified formula: `Papers.arxiv_2307_13317.not_cor_Delta_sub_one_literal`.
+  - Repaired formula (for all $n \ge 1$ and $k \ge 3$): `Papers.arxiv_2307_13317.card_degree_eq_maxDegree_sub_one`, proving that the exact count is
     $$n (k - 2)^{n - 1} + \sum_{\ell = 1}^{n} (n - \ell + 1) (k - 2)^{n - \ell}.$$

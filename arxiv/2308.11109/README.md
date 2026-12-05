@@ -16,13 +16,13 @@ All references below are to the compiled text of `Continuous_Range.tex` (`arXiv:
   - for general locally bounded paths, $R_t(X) \le a$ when $t < \theta_X(a)$, and $\theta_X(a) \le t$ when $a < R_t(X)$;
   - for continuous sample paths at positive time $t > 0$, $\theta_X(a) < t \iff a < R_t(X)$ (while at $t = 0$, $R_0(X) = 0 < a$ holds for every $a > 0$ whereas $\theta_X(a) < 0$ is impossible in $[0,\infty)$).
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2308.11109».counterexample_firstRangeTime_linear_path` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): on the continuous deterministic path $X_s = s$, $R_1(X) = 1 < 2$ holds while $\theta_X(2) = 2 \not< 1$, and $\theta_X(1) = 1 < 2$ holds while $R_2(X) = 2 \not< 1$.
-  - `Papers.«arxiv-2308.11109».counterexample_firstRangeTime_driftedBrownian` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): for every path of drifted Brownian motion $V^\eta$ on canonical Wiener space and every $t \ge 0$, taking $a = R_t(V^\eta) + 1$ gives $R_t(V^\eta) < a$ while $\theta_{V^\eta}(a) < t$ fails.
-  - `Papers.«arxiv-2308.11109».counterexample_firstRangeTime_driftedBrownian_rev` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): for every drift $\eta \in \mathbb{R}$ and threshold $a \in \mathbb{R}$, almost surely on canonical Wiener space there exists $t > 0$ such that $\theta_{V^\eta}(a) < t$ holds while $R_t(V^\eta) < a$ fails.
+  - `Papers.arxiv_2308_11109.counterexample_firstRangeTime_linear_path` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): on the continuous deterministic path $X_s = s$, $R_1(X) = 1 < 2$ holds while $\theta_X(2) = 2 \not< 1$, and $\theta_X(1) = 1 < 2$ holds while $R_2(X) = 2 \not< 1$.
+  - `Papers.arxiv_2308_11109.counterexample_firstRangeTime_driftedBrownian` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): for every path of drifted Brownian motion $V^\eta$ on canonical Wiener space and every $t \ge 0$, taking $a = R_t(V^\eta) + 1$ gives $R_t(V^\eta) < a$ while $\theta_{V^\eta}(a) < t$ fails.
+  - `Papers.arxiv_2308_11109.counterexample_firstRangeTime_driftedBrownian_rev` (`Papers/arxiv-2308.11109/StochasticApplications.lean`): for every drift $\eta \in \mathbb{R}$ and threshold $a \in \mathbb{R}$, almost surely on canonical Wiener space there exists $t > 0$ such that $\theta_{V^\eta}(a) < t$ holds while $R_t(V^\eta) < a$ fails.
 - **Amended statements**:
-  - `Papers.«arxiv-2308.11109».lt_firstRangeTime_of_processRange_lt`: for continuous paths, $R_t(X) < a \implies t < \theta_X(a)$.
-  - `Papers.«arxiv-2308.11109».lt_processRange_of_firstRangeTime_lt_of_continuous`: for continuous paths, $\theta_X(a) < t \implies a < R_t(X)$.
-  - `Papers.«arxiv-2308.11109».firstRangeTime_lt_iff_lt_processRange_of_pos`: for continuous paths and $t > 0$, $\theta_X(a) < t \iff a < R_t(X)$.
+  - `Papers.arxiv_2308_11109.lt_firstRangeTime_of_processRange_lt`: for continuous paths, $R_t(X) < a \implies t < \theta_X(a)$.
+  - `Papers.arxiv_2308_11109.lt_processRange_of_firstRangeTime_lt_of_continuous`: for continuous paths, $\theta_X(a) < t \implies a < R_t(X)$.
+  - `Papers.arxiv_2308_11109.firstRangeTime_lt_iff_lt_processRange_of_pos`: for continuous paths and $t > 0$, $\theta_X(a) < t \iff a < R_t(X)$.
 
 ### 2. Zero-Limit Upper Bound for the Generalized Inverse (Section 2, Eq. (14), line 348)
 
@@ -32,10 +32,10 @@ All references below are to the compiled text of `Continuous_Range.tex` (`arXiv:
 - **Note**:
   When $\ell = 0$ and $\xi$ is nondecreasing on $[0,\infty)$, the limit $\xi(x)/x \to 0$ gives $\xi(x) \le \varepsilon x$ for large $x$. Inverting this inequality bounds $\xi^\dagger(y)$ from **below**, not from above: $\xi^\dagger(y) \ge y / \varepsilon$ for large $y$, which forces $\xi^\dagger(y)/y \to +\infty = 1/0$ (matching the statement of Proposition 5). The stated upper bound $\xi^\dagger(x) \le x / \varepsilon$ goes in the reversed direction whenever $\xi(x)/x \to 0$.
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2308.11109».counterexample_rightGenInv_zero_limit_sqrt` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): for the continuous nondecreasing function $\xi(x) = \sqrt{x}$ on $[0,\infty)$, $\xi(x)/x \to 0$ and $\xi^\dagger(x) = x^2$ for $x \ge 0$; for every $\varepsilon > 0$ and $T \in \mathbb{R}$ there exists $x \ge T$ with $x > 0$ and $\xi^\dagger(x) > x / \varepsilon$.
-  - `Papers.«arxiv-2308.11109».counterexample_rightGenInv_zero_limit_sqrt_two` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): explicit witness at $\varepsilon = 1, x = 2$, where $\xi^\dagger(2) = 4 > 2/1$.
+  - `Papers.arxiv_2308_11109.counterexample_rightGenInv_zero_limit_sqrt` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): for the continuous nondecreasing function $\xi(x) = \sqrt{x}$ on $[0,\infty)$, $\xi(x)/x \to 0$ and $\xi^\dagger(x) = x^2$ for $x \ge 0$; for every $\varepsilon > 0$ and $T \in \mathbb{R}$ there exists $x \ge T$ with $x > 0$ and $\xi^\dagger(x) > x / \varepsilon$.
+  - `Papers.arxiv_2308_11109.counterexample_rightGenInv_zero_limit_sqrt_two` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): explicit witness at $\varepsilon = 1, x = 2$, where $\xi^\dagger(2) = 4 > 2/1$.
 - **Amended statements**:
-  - `Papers.«arxiv-2308.11109».tendsto_rightGenInv_div_atTop_of_tendsto_zero` and `Papers.«arxiv-2308.11109».tendsto_rightGenInv_toReal_div_atTop_of_tendsto_zero` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): formalize the valid $\ell = 0$ divergence $\xi^\dagger(y)/y \to +\infty$ using the lower bound $y/\varepsilon \le \xi^\dagger(y)$.
+  - `Papers.arxiv_2308_11109.tendsto_rightGenInv_div_atTop_of_tendsto_zero` and `Papers.arxiv_2308_11109.tendsto_rightGenInv_toReal_div_atTop_of_tendsto_zero` (`Papers/arxiv-2308.11109/GeneralizedInverse.lean`): formalize the valid $\ell = 0$ divergence $\xi^\dagger(y)/y \to +\infty$ using the lower bound $y/\varepsilon \le \xi^\dagger(y)$.
 
 ### 3. Extension of the Running Supremum Ratio Limit to $\ell = 0$ (Section 2, Remark after Corollary 11, lines 561–562)
 
@@ -45,9 +45,9 @@ All references below are to the compiled text of `Continuous_Range.tex` (`arXiv:
 - **Note**:
   Proposition 10 asserts $\frac{\sup_{0 \le s \le t} f_s}{f(t)} \to 1$. When $\ell = 0$, $f(t)$ is only required to satisfy $f(t)/\psi(t) \to 0$, so $f$ need not diverge to $+\infty$ even if $f(t) > 0$ for all $t \ge 0$ (in the proof of Proposition 10, dividing $\sup_{0 \le s \le T} f_s$ by $f(t)$ uses $f(t) \to +\infty$, which fails here). In fact, $\frac{\sup_{0 \le s \le t} f_s}{f(t)}$ can diverge to $+\infty$, converge to a constant $> 1$, or fail to have a limit. What does remain valid at $\ell = 0$ is the scaled limit in Corollary 11: $\frac{\sup_{0 \le s \le t} f_s}{\psi(t)} \to 0$ and $\frac{R_t(\sup f)}{\psi(t)} \to 0$.
 - **Lean counterexample**:
-  - `Papers.«arxiv-2308.11109».exists_counterexample_runningSup_div_self_zero` (`Papers/arxiv-2308.11109/DeterministicRange.lean`): with $\psi(t) = t + 1$ and $f(t) = (t + 1)^{-1}$ (continuous and strictly positive on $[0, \infty)$), $f(t)/\psi(t) = (t + 1)^{-2} \to 0$, whereas $\sup_{0 \le s \le t} f_s = 1$ for all $t \ge 0$, so $\frac{\sup_{0 \le s \le t} f_s}{f(t)} = t + 1 \to +\infty \ne 1$.
+  - `Papers.arxiv_2308_11109.exists_counterexample_runningSup_div_self_zero` (`Papers/arxiv-2308.11109/DeterministicRange.lean`): with $\psi(t) = t + 1$ and $f(t) = (t + 1)^{-1}$ (continuous and strictly positive on $[0, \infty)$), $f(t)/\psi(t) = (t + 1)^{-2} \to 0$, whereas $\sup_{0 \le s \le t} f_s = 1$ for all $t \ge 0$, so $\frac{\sup_{0 \le s \le t} f_s}{f(t)} = t + 1 \to +\infty \ne 1$.
 - **Amended statements**:
-  - `Papers.«arxiv-2308.11109».tendsto_runningSup_div_psi_zero` and `Papers.«arxiv-2308.11109».tendsto_contRange_runningSup_div_psi_zero` (`Papers/arxiv-2308.11109/DeterministicRange.lean`): establish the valid $\ell = 0$ limits $\frac{\sup_{0 \le s \le t} f_s}{\psi(t)} \to 0$ and $\frac{R_t(\sup f)}{\psi(t)} \to 0$ without needing eventual positivity.
+  - `Papers.arxiv_2308_11109.tendsto_runningSup_div_psi_zero` and `Papers.arxiv_2308_11109.tendsto_contRange_runningSup_div_psi_zero` (`Papers/arxiv-2308.11109/DeterministicRange.lean`): establish the valid $\ell = 0$ limits $\frac{\sup_{0 \le s \le t} f_s}{\psi(t)} \to 0$ and $\frac{R_t(\sup f)}{\psi(t)} \to 0$ without needing eventual positivity.
 
 ## Source & Attribution
 
@@ -87,6 +87,6 @@ Run the scoped Lean build, linter, module-system check, and axiom check from the
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2308.11109»'
-lake exe axioms --module 'Papers.«arxiv-2308.11109»'
+lake exe module-system 'Papers.arxiv_2308_11109'
+lake exe axioms --module 'Papers.arxiv_2308_11109'
 ```

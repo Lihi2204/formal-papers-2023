@@ -31,7 +31,7 @@ All mathematical definitions, lemmas, propositions, theorems, corollaries, remar
 
 ## Module Map
 
-All paper-specific declarations reside inside `namespace Papers.«arxiv-2310.11337»` and are re-exported by [`Papers/arxiv-2310.11337.lean`](Papers/arxiv_2310_11337/):
+All paper-specific declarations reside inside `namespace Papers.arxiv_2310_11337` and are re-exported by [`Papers/arxiv-2310.11337.lean`](Papers/arxiv_2310_11337/):
 
 | Module | Contents & Key Declarations |
 | :--- | :--- |

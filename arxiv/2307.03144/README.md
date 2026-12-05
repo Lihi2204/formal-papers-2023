@@ -15,7 +15,7 @@ motivated by string theory"* (`arXiv:2307.03144`, 2023-07-06 arXiv preprint, unv
   (Fedosova–Klinger-Logan) — are defined as canonical `Prop` statements in
   `PaperLib.NumberTheory.ArithmeticFunction.ShiftedDivisorConjectures`, equipped with
   unconditional absolute summability proofs and exact equivalences with the paper's complex
-  divisor-sum formulation (`Papers.«arxiv-2307.03144».Conjectures`). Numerical Pari/GP observations
+  divisor-sum formulation (`Papers.arxiv_2307_03144.Conjectures`). Numerical Pari/GP observations
   reported in Footnote 3 are non-theorem remarks outside the formal proof scope; the algebraic
   formal-interchange derivation of Footnote 3 is formalized unconditionally.
 - Discrepancies found in `Draft3.tex` (with compiling counterexample witnesses and adjusted formulations)
@@ -44,7 +44,7 @@ motivated by string theory"* (`arXiv:2307.03144`, 2023-07-06 arXiv preprint, unv
   high-order logarithmic Taylor cancellation, unconditional absolute summability, canonical `Prop`
   definitions of the open shifted-convolution conjectures, and reduction to positive shifts $n > 0$.
 
-### Paper Modules (`Papers.«arxiv-2307.03144»`)
+### Paper Modules (`Papers.arxiv_2307_03144`)
 
 - `Papers/arxiv-2307.03144.lean`: umbrella exporting all paper modules.
 - `Papers/arxiv-2307.03144/Defs.lean`: complex integer divisor sums `intSigma`, parity/divisibility
@@ -90,11 +90,11 @@ under all standing hypotheses, and records the sharp amended theorem formalized 
   $(n, c', d) = (1, 1, 2)$), the coset $B = 1 + 2\mathbb{Z}$ has two minimal-modulus elements
   $b^* = \pm 1$, giving $u_{1, 2} \in \{\pm 1 / 2\}$. Because $d - c' = c' = 1$, no single-valued
   choice can satisfy $u_{d - c', d} = -u_{c', d}$ since $1/2 \neq -1/2$.
-- **Counterexample witness**: `Papers.«arxiv-2307.03144».shiftU_one_one_two` and
-  `Papers.«arxiv-2307.03144».shiftU_sub_self_one_one_two_ne_neg` (`Defs.lean`).
+- **Counterexample witness**: `Papers.arxiv_2307_03144.shiftU_one_one_two` and
+  `Papers.arxiv_2307_03144.shiftU_sub_self_one_one_two_ne_neg` (`Defs.lean`).
 - **Formalization**: Choosing the canonical representative in $(-L/2, L/2]$ ($L = d / \gcd(c, d)$) gives
   $u_{d - c', d} \in -u_{c', d} + \mathbb{Z}$ universally
-  (`Papers.«arxiv-2307.03144».shiftU_sub_self_add_int`), with exact negation whenever
+  (`Papers.arxiv_2307_03144.shiftU_sub_self_add_int`), with exact negation whenever
   $u_{c', d} \neq 1 / 2$ (`shiftU_sub_self_of_ne_half`). Because the bilateral sums are
   $\mathbb{Z}$-periodic in the shift, congruence modulo $1$ suffices for all pairing arguments in
   Theorems 1.1 and 1.2.
@@ -124,14 +124,14 @@ under all standing hypotheses, and records the sharp amended theorem formalized 
      fractional part $\{u\} = \mathrm{Int.fract}\,u$.
 - **Counterexample witnesses** (`Preliminaries.lean`):
   - Sign discrepancy at real $a = 1 / 2, s = 2$:
-    `Papers.«arxiv-2307.03144».tsum_int_add_half_zpow_neg_two_mul_log_ne_printed_rhs`.
+    `Papers.arxiv_2307_03144.tsum_int_add_half_zpow_neg_two_mul_log_ne_printed_rhs`.
   - Non-real shift failure at $a = 1 / 2 + i, s = 2$ (even with the corrected minus sign):
-    `Papers.«arxiv-2307.03144».tsum_int_add_zpow_neg_two_mul_log_half_add_I_ne_neg_deriv`.
+    `Papers.arxiv_2307_03144.tsum_int_add_zpow_neg_two_mul_log_half_add_I_ne_neg_deriv`.
 - **Formalization**: For real shifts $u \in \mathbb{R} \setminus \mathbb{Z}$ and integer $s \ge 2$,
   $\sum_{m \in \mathbb{Z}} (m + u)^{-s} \log |m + u| =
   -(\partial_s \zeta(s, \{u\}) + e^{\pi i s}\partial_s \zeta(s, 1 - \{u\}))$
   (`HurwitzZeta.tsum_int_add_zpow_neg_mul_log_eq_neg_deriv` on $u \in (0, 1)$ and
-  `Papers.«arxiv-2307.03144».tsum_int_add_zpow_neg_mul_log_eq_bilateralHurwitzLog` on
+  `Papers.arxiv_2307_03144.tsum_int_add_zpow_neg_mul_log_eq_bilateralHurwitzLog` on
   $\mathbb{R} \setminus \mathbb{Z}$), with holomorphic continuation `bilateralHurwitzLog` on
   $\mathbb{C} \setminus \{1\}$ satisfying reflection parity for all $s \in \mathbb{Z} \setminus \{1\}$
   (`bilateralHurwitzLog_intCast_neg`).
@@ -162,18 +162,18 @@ under all standing hypotheses, and records the sharp amended theorem formalized 
     `polyInnerSum 1 2 2 w` has punctured limit $-\pi i / 24 \neq 0$.
   - For $1 + e^{2\pi i P}$, at $P = 1$ it evaluates to $2 \neq 0 = 2\delta_{2 \mid 1}$.
 - **Counterexample witnesses**:
-  - `Papers.«arxiv-2307.03144».tendsto_bilateralHurwitz_half_nhdsNE_one`,
-    `Papers.«arxiv-2307.03144».neg_pi_mul_I_ne_neg_one_zpow_one_mul`,
-    `Papers.«arxiv-2307.03144».tendsto_bilateralHurwitz_neg_add_nhdsNE_one`,
-    `Papers.«arxiv-2307.03144».tendsto_sub_one_mul_bilateralHurwitzLog_half_nhdsNE_one`, and
-    `Papers.«arxiv-2307.03144».neg_pi_mul_I_ne_zero` (`Preliminaries.lean`).
-  - `Papers.«arxiv-2307.03144».tendsto_polyTermTwo_one_two_neg_one`,
-    `Papers.«arxiv-2307.03144».pi_mul_I_div_twelve_ne_zero`,
-    `Papers.«arxiv-2307.03144».tendsto_polyInnerSum_one_two_two_neg_one`,
-    `Papers.«arxiv-2307.03144».neg_pi_mul_I_div_twentyfour_ne_zero`,
-    `Papers.«arxiv-2307.03144».one_add_exp_two_pi_mul_I_one`,
-    `Papers.«arxiv-2307.03144».one_add_exp_two_pi_mul_I_one_ne_zero`, and
-    `Papers.«arxiv-2307.03144».one_add_exp_two_pi_mul_I_one_ne_two_mul_evenDelta`
+  - `Papers.arxiv_2307_03144.tendsto_bilateralHurwitz_half_nhdsNE_one`,
+    `Papers.arxiv_2307_03144.neg_pi_mul_I_ne_neg_one_zpow_one_mul`,
+    `Papers.arxiv_2307_03144.tendsto_bilateralHurwitz_neg_add_nhdsNE_one`,
+    `Papers.arxiv_2307_03144.tendsto_sub_one_mul_bilateralHurwitzLog_half_nhdsNE_one`, and
+    `Papers.arxiv_2307_03144.neg_pi_mul_I_ne_zero` (`Preliminaries.lean`).
+  - `Papers.arxiv_2307_03144.tendsto_polyTermTwo_one_two_neg_one`,
+    `Papers.arxiv_2307_03144.pi_mul_I_div_twelve_ne_zero`,
+    `Papers.arxiv_2307_03144.tendsto_polyInnerSum_one_two_two_neg_one`,
+    `Papers.arxiv_2307_03144.neg_pi_mul_I_div_twentyfour_ne_zero`,
+    `Papers.arxiv_2307_03144.one_add_exp_two_pi_mul_I_one`,
+    `Papers.arxiv_2307_03144.one_add_exp_two_pi_mul_I_one_ne_zero`, and
+    `Papers.arxiv_2307_03144.one_add_exp_two_pi_mul_I_one_ne_two_mul_evenDelta`
     (`PolynomialConvolution.lean`).
 - **Formalization**:
   - For $s \in \mathbb{Z} \setminus \{1\}$ (i.e. $P \neq -1$, $Q \neq -1$), the Footnote 1
@@ -201,12 +201,12 @@ under all standing hypotheses, and records the sharp amended theorem formalized 
   $-\frac{\partial}{\partial t_2}$, not $+\frac{\partial}{\partial t_2}$ (line 684 drops the
   leading minus sign).
 - **Counterexample witnesses** (`LogarithmicConvolution.lean`):
-  - `Papers.«arxiv-2307.03144».deriv_gcdDirichletSeries_right_two_neg_three_two` and
-    `Papers.«arxiv-2307.03144».deriv_gcdDirichletSeries_sub_ne_add`, showing
+  - `Papers.arxiv_2307_03144.deriv_gcdDirichletSeries_right_two_neg_three_two` and
+    `Papers.arxiv_2307_03144.deriv_gcdDirichletSeries_sub_ne_add`, showing
     $\partial_{t_2}\widetilde{\mathcal{D}}_2(-3, 2) = \frac{1}{2}\zeta(3)\log 2 \neq 0$.
-  - `Papers.«arxiv-2307.03144».tsum_pnat_cpow_mul_diophantineSum_zpow_log_ne_printed_add_sign` at
+  - `Papers.arxiv_2307_03144.tsum_pnat_cpow_mul_diophantineSum_zpow_log_ne_printed_add_sign` at
     $(n, d, r_2, Q) = (2, 2, -1, -2)$ and
-    `Papers.«arxiv-2307.03144».shiftedConv_zpow_log_ne_printed_add_sign` at
+    `Papers.arxiv_2307_03144.shiftedConv_zpow_log_ne_printed_add_sign` at
     $(n, r_1, r_2, Q) = (2, -2, -1, -2)$.
 - **Formalization**: Replacing $\partial_{t_1} + \partial_{t_2}$ with
   `gcdDirichletLogDiff` ($\partial_{t_1} - \partial_{t_2}$) makes both Lemma 3.2 and Theorem 1.2

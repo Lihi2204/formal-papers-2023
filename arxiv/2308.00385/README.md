@@ -5,11 +5,11 @@ Lean 4 formalization of:
 - **Authors**: Philipp Grohs, Lukas Liehr, Martin Rathmair
 - **Title**: *Phase retrieval in Fock space and perturbation of Liouville sets*
 - **Preprint / Publication**: `arXiv:2308.00385` (dated `2025-03-06`), *Revista Matemática Iberoamericana*, DOI: https://doi.org/10.4171/rmi/1517
-- **Umbrella Module**: `Papers/arxiv-2308.00385.lean` (`namespace Papers.«arxiv-2308.00385»`)
+- **Umbrella Module**: `Papers/arxiv-2308.00385.lean` (`namespace Papers.arxiv_2308_00385`)
 
 ## Scope
 
-Every definition, construction, lemma, proposition, theorem, corollary, and sharpness/counterexample remark of `arXiv:2308.00385` is formalized inside `namespace Papers.«arxiv-2308.00385»` on canonical `Mathlib` and `PaperLib` Bargmann–Fock, reproducing-kernel Hilbert space, Beurling-density, short-time Fourier / Gabor, and probability carriers (`Complex.BargmannFockSpace`, `Complex.MultiBargmannFockSpace`, `RKHS.IsSamplingSet`, `Complex.IsFockUniquenessSet`, `Complex.lowerBeurlingDensity`, `Complex.upperBeurlingDensity`, `Metric.IsUniformlyDiscrete`, `Gabor.stft`, `Gabor.bargmannTransformPi`, `MeasureTheory.pdf.IsUniform`, `ProbabilityTheory.iIndepFun`).
+Every definition, construction, lemma, proposition, theorem, corollary, and sharpness/counterexample remark of `arXiv:2308.00385` is formalized inside `namespace Papers.arxiv_2308_00385` on canonical `Mathlib` and `PaperLib` Bargmann–Fock, reproducing-kernel Hilbert space, Beurling-density, short-time Fourier / Gabor, and probability carriers (`Complex.BargmannFockSpace`, `Complex.MultiBargmannFockSpace`, `RKHS.IsSamplingSet`, `Complex.IsFockUniquenessSet`, `Complex.lowerBeurlingDensity`, `Complex.upperBeurlingDensity`, `Metric.IsUniformlyDiscrete`, `Gabor.stft`, `Gabor.bargmannTransformPi`, `MeasureTheory.pdf.IsUniform`, `ProbabilityTheory.iIndepFun`).
 
 All declarations depend only on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or unproved conjecture hypotheses. Figures 1–5 (`fig1.png`–`fig5.png`) in the source paper are illustrative geometric and schematic diagrams for Theorems 2.4, 2.8, and 2.12; all mathematical sets, sublattice partitions, and perturbation constructions they depict are formalized directly. Two minor source-formula discrepancies (an omitted $2^{1/4}$ prefactor in the Bargmann transform display Eq. (2) in Section 1, `main.tex:102-104`, and an un-reindexed `argmin` factor in the Seip generating product $g_\Gamma$) are documented with formal counterexamples and adjusted formulations in `## Formalization Notes`.
 
@@ -38,7 +38,7 @@ All declarations depend only on **standard Lean axioms** (`propext`, `Classical.
 
 ## Main Results Correspondence
 
-| Paper Reference (`main.tex`) | Lean Declaration(s) (`Papers.«arxiv-2308.00385»`) |
+| Paper Reference (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2308_00385`) |
 |:--- |:--- |
 | Theorem 2.4 (Section 2.2) | `isFockPhaseRetrievalSet_of_isAngleCondition`, `isFockPhaseRetrievalSet_of_areUniformlyNoncollinear` |
 | Theorem 2.5 (Section 2.3) | `stableSamplingSupersets_ssubset_liouville_ssubset_uniqueness` |
@@ -74,8 +74,8 @@ The notes below record mathematical discrepancies in the compiled source `main.t
   $$\mathcal{B}f(z) := \mathcal{G}f(\mathrm{Re}\,z, -\mathrm{Im}\,z)\cdot e^{-\pi i\,\mathrm{Re}(z)\mathrm{Im}(z) + \frac{\pi}{2}|z|^2}$$
   and states that $\mathcal{B}$ is a unitary operator from $L^2(\mathbb{R})$ onto $\mathcal{F}_\pi(\mathbb{C})$ (equipped in `main.tex:452-460` with the probability Gaussian measure $\mathrm{d}\mu_\pi(z) = e^{-\pi|z|^2}\,\mathrm{d}A(z)$), while Section 4.2 (`main.tex:671`) uses $\mathcal{B}^{-1}(1)(x) = e^{-\pi x^2}$.
 - **Mathematical discrepancy and formal counterexample**: Because $\int_{\mathbb{R}} e^{-2\pi t^2}\,\mathrm{d}t = 1/\sqrt{2}$, the unscaled operator (`literalBargmannTransform` in `Papers/arxiv-2308.00385/HardyUncertainty.lean`) satisfies $\|\mathcal{B}f\|_{\mathcal{F}_\pi(\mathbb{C})} = 2^{-1/4}\|f\|_{L^2(\mathbb{R})}$ rather than preserving norms, and maps $f_0(x) = e^{-\pi x^2}$ to the constant function $1/\sqrt{2} \neq 1$. This is verified on `Gabor.gaussianWindowLp` and $f_0(x) = e^{-\pi x^2}$ in `HardyUncertainty.lean`:
-  - `Papers.«arxiv-2308.00385».literalBargmannTransform_gaussianWindowLp_ne_unitary`
-  - `Papers.«arxiv-2308.00385».literalBargmannTransform_gaussianExp_ne_one`
+  - `Papers.arxiv_2308_00385.literalBargmannTransform_gaussianWindowLp_ne_unitary`
+  - `Papers.arxiv_2308_00385.literalBargmannTransform_gaussianExp_ne_one`
 - **Formalization**: Including the standard factor $2^{1/4}$ gives the unitary Bargmann transform `Gabor.bargmannTransformPi`, related to the paper's unnormalized `gaborTransform` by `gaborTransform_mul_bargmannEta` ($\mathcal{G}f(\mathrm{Re}\,z,-\mathrm{Im}\,z)\,\eta(z) = 2^{-1/4}\,\mathcal{B}_\pi f(z)$). Since the nonzero scalar $2^{-1/4}$ cancels from pointwise modulus equalities and boundedness estimates, Theorem 2.7 (`gabor_hardy_uncertainty`) and all Gabor phase-retrieval results hold unchanged as stated.
 
 ---
@@ -87,8 +87,8 @@ The notes below record mathematical discrepancies in the compiled source `main.t
   $$g_\Gamma(z) := (z - \gamma_{00}) \cdot \prod_{\substack{(m,n)\in\mathbb{Z}^2 \\ (m,n)\neq (0,0)}} \left(1 - \frac{z}{\gamma_{mn}}\right)\exp\!\left(\frac{z}{\gamma_{mn}} + \frac{1}{2}\frac{z^2}{\lambda_{mn}^2}\right),$$
   stating in Lemma 4.1 (Section 4.1, `main.tex:502-507`) that $|g_\Gamma'(\gamma)| \ge C e^{-c|\gamma|\log|\gamma|} e^{\frac{\beta}{2}|\gamma|^2}$ with $C > 0$ for all $\gamma \in \Gamma$.
 - **Mathematical discrepancy and formal counterexample**: When $\gamma_{00}$ occurs at an index $(m_0, n_0) \neq (0,0)$, the literal un-reindexed formula includes the factor $(1 - z/\gamma_{m_0,n_0})$ in the product over $(m,n) \neq (0,0)$ in addition to the leading factor $(z - \gamma_{00})$, while omitting $\gamma_{0,0}$ altogether. Consequently, $g_\Gamma$ has a zero of order at least $2$ at $\gamma_{00} = \gamma_{m_0,n_0}$, so $g_\Gamma'(\gamma_{m_0,n_0}) = 0$, violating the strictly positive lower bound in Lemma 4.1. Specifically, for $\beta = \pi$ ($\Lambda_\pi = \mathbb{Z} + i\mathbb{Z}$), the sequence $\gamma_{0,0} = 1$, $\gamma_{1,0} = 1/4$, and $\gamma_{mn} = m + in$ otherwise (`counterexampleSeq` in `Papers/arxiv-2308.00385/LagrangeInterpolation.lean`) is injective, $(3/4)$-separated, and $1$-uniformly close to $\Lambda_\pi$, with unique minimum-modulus index $(1,0)$ and vanishing derivative at $\gamma_{1,0} = 1/4$:
-  - `Papers.«arxiv-2308.00385».deriv_unindexedLiteralProdN_counterexample_eq_zero`
-  - `Papers.«arxiv-2308.00385».deriv_unindexedLiteralFun_counterexample_eq_zero`
+  - `Papers.arxiv_2308_00385.deriv_unindexedLiteralProdN_counterexample_eq_zero`
+  - `Papers.arxiv_2308_00385.deriv_unindexedLiteralFun_counterexample_eq_zero`
 - **Formalization**: Reindexing $\Gamma$ by transposing $(0,0)$ with `minNormArgIndex` prior to forming the Weierstrass product (`reindexedSeq` and `seipGeneratingFun` in `Papers/arxiv-2308.00385/SeipGenerating.lean`) preserves separation and uniform closeness to $\Lambda_\beta$, ensures every point of $\Gamma$ is a simple zero, and satisfies both the derivative lower bound `exists_deriv_lowerBound_seipGeneratingFun` and the Lagrange interpolation expansion `lagrange_seipGeneratingFun_eq_tsum` (Lemma 4.2, `main.tex:511-517`).
 
 ## Source & Attribution

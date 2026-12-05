@@ -17,9 +17,9 @@ downstream theorems hold rigorously.
   and therefore attains its minimum at the zero of its derivative.
 - **Lean 4 counterexample and formalization**: For $d > 1$, $f(n)$ is not convex on $[1, \infty)$. At the concrete standing
   parameters $P_f^{(\mathrm{T})} = 1/2$ and $d = 2$ (witnessed by
-  `Papers.«arxiv-2306.06393».nonconvex_witness_mem_standing_hypotheses`), Jensen's inequality fails
+  `Papers.arxiv_2306_06393.nonconvex_witness_mem_standing_hypotheses`), Jensen's inequality fails
   at $4, 100 \in [1, \infty)$ with midpoint $52$, proved in
-  `Papers.«arxiv-2306.06393».not_convexOn_continuousRequiredRU0`.
+  `Papers.arxiv_2306_06393.not_convexOn_continuousRequiredRU0`.
 - **Formalization**: Although not convex, $f(n)$ is strictly unimodal on $(0, \infty)$ for every
   $P_f^{(\mathrm{T})} \in (0, 1)$ and $d \ge 1$: it has a unique critical point
   `exactOptimalRepetitions0 pf d`, is strictly decreasing on $(0, n^*]$
@@ -37,12 +37,12 @@ downstream theorems hold rigorously.
   (and also refers to Equation (14) `eq:secondproof3` rather than Equation (16) `eq:secondproof4`).
 - **Lean 4 counterexample and formalization**: Because $a > 0$, the argument $a/e$ is strictly positive and does not lie in
   $[-1/e, 0)$; over $\mathbb{R}$, $w e^w = a/e$ has only the single solution $w = W_0(a/e)$, proved
-  in `Papers.«arxiv-2306.06393».lambertW_pos_arg_not_two_valued` (non-vacuity witness
-  `Papers.«arxiv-2306.06393».lambertW_pos_arg_witness`).
+  in `Papers.arxiv_2306_06393.lambertW_pos_arg_not_two_valued` (non-vacuity witness
+  `Papers.arxiv_2306_06393.lambertW_pos_arg_witness`).
 - **Formalization**: The intended two-valued argument is $-a/e = ((P_f^{(\mathrm{T})})^{1/n} - 1)/e \in
   (-1/e, 0)$, where the principal branch $W_0(-a/e)$ gives a negative $-n d / (W + 1)$ while the
   negative branch $W_{-1}(-a/e)$ gives a strictly positive $N_{\mathrm{RU}}$
-  (`Papers.«arxiv-2306.06393».lambertW_neg_arg_branch_signs`), matching Equation (11).
+  (`Papers.arxiv_2306_06393.lambertW_neg_arg_branch_signs`), matching Equation (11).
 
 ### 3. Non-convexity of $g(z)$ in the proof of Theorem IV.2 (`main.tex:294`)
 
@@ -50,9 +50,9 @@ downstream theorems hold rigorously.
   $g(z) = \ln(1 + e z)[W_{-1}(z) + 1]$ is a convex function on $(-1/e, 0)$ with a maximum at
   $z \approx -0.2798$.
 - **Lean 4 counterexample and formalization**: A function with a strict interior maximum cannot be convex on $(-1/e, 0)$. Using
-  the interior maximizer `optimalZ1` (witnessed by `Papers.«arxiv-2306.06393».optimalZ1_mem_Ioo`),
+  the interior maximizer `optimalZ1` (witnessed by `Papers.arxiv_2306_06393.optimalZ1_mem_Ioo`),
   Jensen's inequality fails on `optimalZ1 ± 0.01`, proved in
-  `Papers.«arxiv-2306.06393».not_convexOn_lambertDenominatorG`.
+  `Papers.arxiv_2306_06393.not_convexOn_lambertDenominatorG`.
 - **Formalization**: $g(z)$ is strictly unimodal on $(-1/e, 0)$: it is strictly increasing on
   $(-1/e, z^*]$ (`strictMonoOn_lambertDenominatorG_left`) and strictly decreasing on $[z^*, 0)$
   (`strictAntiOn_lambertDenominatorG_right`), attaining a unique global maximum at `optimalZ1`
@@ -68,14 +68,14 @@ downstream theorems hold rigorously.
   preceding Equation (11) at `main.tex:271` states that the ceiling operator is applied to the
   positive resource expression).
 - **Note**: For every real $x$, $-\lceil -x \rceil = \lfloor x \rfloor$
-  (`Papers.«arxiv-2306.06393».neg_ceil_neg_eq_floor`, `requiredRU1_eq_floor`), which is strictly
+  (`Papers.arxiv_2306_06393.neg_ceil_neg_eq_floor`, `requiredRU1_eq_floor`), which is strictly
   less than $\lceil x \rceil$ whenever $x \notin \mathbb{Z}$
-  (`Papers.«arxiv-2306.06393».neg_ceil_neg_lt_ceil`). In particular, for non-integer
+  (`Papers.arxiv_2306_06393.neg_ceil_neg_lt_ceil`). In particular, for non-integer
   `continuousRequiredRU1 pf n d`, the literal floor `requiredRU1 pf n d` strictly exceeds the
   target failure probability under the Poisson-limit model
-  (`Papers.«arxiv-2306.06393».poissonFailureProb1_requiredRU1_gt_of_not_int`), whereas the true
+  (`Papers.arxiv_2306_06393.poissonFailureProb1_requiredRU1_gt_of_not_int`), whereas the true
   ceiling `⌈continuousRequiredRU1 pf n d⌉` achieves `≤ pf`
-  (`Papers.«arxiv-2306.06393».poissonFailureProb1_ceil_continuousRequiredRU1_le`). Both the
+  (`Papers.arxiv_2306_06393.poissonFailureProb1_ceil_continuousRequiredRU1_le`). Both the
   paper's literal $-\lceil -x \rceil$ formulas (evaluating to $2875$ and $1036$ at the Section V
   benchmark parameters $P_f^{(\mathrm{T})} = 10^{-6}, d = 100$) and the true ceiling guarantee are
   formalized.

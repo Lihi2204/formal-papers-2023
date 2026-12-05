@@ -33,8 +33,8 @@ This document records mathematical discrepancies found during formalization of K
   - `ModalLogic.not_axC_mem_logicEK4` (`PaperLib/Logic/NeighborhoodModal/Canonical.lean`):
     the three-world neighborhood frame on `Fin 3` with $\bm{\Box} X = \{0\}$ iff $|X| = 1$ and
     $\varnothing$ otherwise validates $(4)$ and $(\mathrm{K})$ while giving a counterexample to $(\mathrm{C})$.
-  - `Papers.«arxiv-2305.08605».ek4_subset_emc4_and_strict` and
-    `Papers.«arxiv-2305.08605».ek4_ne_emc4`
+  - `Papers.arxiv_2305_08605.ek4_subset_emc4_and_strict` and
+    `Papers.arxiv_2305_08605.ek4_ne_emc4`
     (`Papers/arxiv-2305.08605/Completeness.lean`): proves the sharp one-way inclusion
     $\mathrm{EK4} \subsetneq \mathrm{EMC4}$ and refutes $\mathrm{EK4} = \mathrm{EMC4}$.
 
@@ -54,12 +54,12 @@ This document records mathematical discrepancies found during formalization of K
   Consequently, the final step of Lemma A.2 does not depend on Lemma A.1, and Lemma A.2 itself
   holds for all Boolean combinations $\psi$ of $\mathrm{Sub}(\varphi)$ on $M_\varphi$.
 - **Formalization**:
-  - `Papers.«arxiv-2305.08605».lewis_lemma7` and
-    `Papers.«arxiv-2305.08605».lewis_lemma7_subformulas`
+  - `Papers.arxiv_2305_08605.lewis_lemma7` and
+    `Papers.arxiv_2305_08605.lewis_lemma7_subformulas`
     (`Papers/arxiv-2305.08605/LewisAppendix.lean`): proves Lemma A.2 unconditionally for every
     Boolean combination $\psi$ of formulas in $S$ (and specifically $S = \mathrm{Sub}(\varphi)$)
     via `lewis_lemma4`, `IsClosed.re`, and `IsMCS.mem_of_mem_logic`.
-  - `Papers.«arxiv-2305.08605».not_lewis_lemma4_outside_subformula`
+  - `Papers.arxiv_2305_08605.not_lewis_lemma4_outside_subformula`
     (`Papers/arxiv-2305.08605/LewisAppendix.lean`): demonstrates the genuine scope boundary of
     the `(∀ Γ_D ∈ W_φ, γ ∈ Γ_D) ⇒ ⊢_L γ` direction using $\gamma = \Box\top \notin \mathrm{E}$.
 
@@ -75,15 +75,15 @@ This document records mathematical discrepancies found during formalization of K
 
 ## Scope & Coverage
 
-- **Zero-axiom verification**: Every declaration in `Papers.«arxiv-2305.08605»` and its supporting modules in `PaperLib.Logic.NeighborhoodModal` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, zero `megatheorem`s, and zero open-conjecture hypotheses.
+- **Zero-axiom verification**: Every declaration in `Papers.arxiv_2305_08605` and its supporting modules in `PaperLib.Logic.NeighborhoodModal` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, zero `megatheorem`s, and zero open-conjecture hypotheses.
 - **Exact source coverage**: All definitions, lemmas, propositions, theorems, and corollaries in Sections 1–5 and Appendix A of `main.tex` (`arXiv:2305.08605v1`) are formalized:
   - **Reusable neighborhood modal theory (`PaperLib.Logic.NeighborhoodModal`)**:
     - `PaperLib.Logic.NeighborhoodModal.Defs`: Scott–Montague global and local neighborhood frames (`NeighborhoodFrame`, `NeighborhoodFrame.equivLocal`), truth sets and substitution, reflexivity/regularity/monotonicity/transitivity and correspondence for axioms $\mathrm{T}, \mathrm{C}, \mathrm{M}, 4$, supplementation, intersection closure, and rm-closure with property preservation.
     - `PaperLib.Logic.NeighborhoodModal.Canonical`: classical modal logics closed under tautologies, `(MP)`, `(Sub)`, and `(RE)`, syntactic consequence `ModalLogic.Derives`, Lindenbaum's extension lemma, canonical frames, Truth Lemma, strong completeness, minimal canonical frames and their supplementations, and standard systems $\mathrm{E}, \mathrm{E4}, \mathrm{EMC4}, \mathrm{EK4}, \mathrm{S04}$.
     - `PaperLib.Logic.NeighborhoodModal.Filtration`: neighborhood filtration quotients, Filtration Theorem, $2^{|\Sigma|}$ cardinality bound, and minimal filtrations.
-  - **Paper formalization (`Papers.«arxiv-2305.08605»`)**:
+  - **Paper formalization (`Papers.arxiv_2305_08605`)**:
 
-| Module | Source section (`main.tex`) | Key Lean declarations (`Papers.«arxiv-2305.08605».*`) |
+| Module | Source section (`main.tex`) | Key Lean declarations (`Papers.arxiv_2305_08605.*`) |
 |:--- |:--- |:--- |
 | [`Completeness.lean`](Papers/arxiv_2305_08605/Completeness.lean) | Sections 1–4 (`lines 73–434`) | `exists_nontrivial_s04_emc4_frame`, `isConsistentLogic_logicE4`, `isConsistentLogic_logicEMC4`, `isConsistentLogic_logicS04`, `sound_logicE4`, `sound_logicEMC4`, `sound_logicS04`, `isCanonical_logicE4`, `isCanonical_logicEMC4`, `isCanonical_logicS04`, `stronglyComplete_logicE4`, `stronglyComplete_logicEMC4`, `stronglyComplete_logicS04`, `ek4_subset_emc4_and_strict`, `ek4_ne_emc4` |
 | [`Filtrations.lean`](Papers/arxiv_2305_08605/Filtrations.lean) | Section 5 (`lines 435–718`) | `boxImageClosure`, `transFiltration`, `isFiltration_transFiltration`, `isTransitive_transFiltration`, `isFiltration_supplement_transFiltration`, `isReflexive_transFiltration`, `isFiltration_rmClosure_transFiltration`, `hasFMP_logicE4`, `hasFMP_logicS04`, `hasFMP_logicEMC4`, `admitsFiltration_add_varFree_logicE4`, `admitsFiltration_add_varFree_logicS04`, `admitsFiltration_add_varFree_logicEMC4`, `hasFMP_add_varFree_logicE4`, `hasFMP_add_varFree_logicS04`, `hasFMP_add_varFree_logicEMC4` |
@@ -94,7 +94,7 @@ This document records mathematical discrepancies found during formalization of K
 ## Verification Commands
 
 ```bash
-lake build --no-ansi -q PaperLib.Logic.NeighborhoodModal 'Papers.«arxiv-2305.08605»'
-lake exe runLinter --no-build PaperLib.Logic.NeighborhoodModal 'Papers.«arxiv-2305.08605»'
-lake env .lake/build/bin/module-system PaperLib.Logic.NeighborhoodModal 'Papers.«arxiv-2305.08605»'
+lake build --no-ansi -q PaperLib.Logic.NeighborhoodModal 'Papers.arxiv_2305_08605'
+lake exe runLinter --no-build PaperLib.Logic.NeighborhoodModal 'Papers.arxiv_2305_08605'
+lake env .lake/build/bin/module-system PaperLib.Logic.NeighborhoodModal 'Papers.arxiv_2305_08605'
 ```

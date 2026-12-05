@@ -2,7 +2,7 @@
 
 Lean 4 formalization of the preprint *Sharp coefficients bounds for Starlike functions associated with Gregory coefficients* (`arXiv:2306.02431`, v1, 2023-06-04) by Erhan Deniz, Sercan Kazımoğlu, and Hari Mohan Srivastava.
 
-All declarations live in `namespace Papers.«arxiv-2306.02431»` and every theorem is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Every compiled definition, preliminary lemma, theorem, remark, sharpness statement, and open conjecture formulation in `Gregory1.tex` is formalized, with two intermediate algebraic coefficient typos corrected and accompanied by formal counterexamples (see [Formalization Notes](#formalization-notes)).
+All declarations live in `namespace Papers.arxiv_2306_02431` and every theorem is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Every compiled definition, preliminary lemma, theorem, remark, sharpness statement, and open conjecture formulation in `Gregory1.tex` is formalized, with two intermediate algebraic coefficient typos corrected and accompanied by formal counterexamples (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -25,7 +25,7 @@ All declarations live in `namespace Papers.«arxiv-2306.02431»` and every theor
 
 ## Paper-to-Lean Correspondence
 
-| Compiled Source Item (`Gregory1.tex`) | Primary Lean 4 Declarations (`Papers.«arxiv-2306.02431».`) |
+| Compiled Source Item (`Gregory1.tex`) | Primary Lean 4 Declarations (`Papers.arxiv_2306_02431.`) |
 | :--- | :--- |
 | Section 1 (`180–200`): $\Psi(z) = z / \ln(1+z)$, $G_0 \dots G_6$, $\mathcal{S}_G^*$, `gregory.pdf` | `gregoryKernel`, `isNormalizedCaratheodory_gregoryKernel`, `hasSum_gregoryKernel`, `gregoryCoeff_zero`..`gregoryCoeff_six`, `IsGregoryStarlike`, `IsGregoryStarlike.isSchlicht`, `IsGregoryStarlike.conj_unit` |
 | Lemma 2.1 (`206–222`, (2.1)–(2.2)) | `libera_zlotkiewicz_repr` |
@@ -51,10 +51,10 @@ All declarations live in `namespace Papers.«arxiv-2306.02431»` and every theor
 - **Intermediate formula discrepancies**: Two minor algebraic discrepancies in intermediate coefficient expansions in `Gregory1.tex` (`arXiv:2306.02431`, v1, 2023-06-04) are formally disproved under standard Lean axioms and repaired in [`GregoryCoeffs.lean`](Papers/arxiv_2306_02431/GregoryCoeffs.lean) (all main theorems in the paper remain valid as stated):
   1. **Sign typo in the $z^5$ coefficient of $\Psi(w(z))$ ((3.3), `Gregory1.tex:413`)**:
      - **Printed formula**: The $p_1 p_4$ term in the $z^5$ coefficient of `(1/46080) (...)` is printed as `+ 13440 p_1 p_4`.
-     - **Disproof under standard Lean axioms**: `Papers.«arxiv-2306.02431».not_forall_gregory_eq23_literal` refutes the literal printed identity under all standing hypotheses (`f ∈ IsGregoryStarlike`, `ω` a Schwarz map, `p ∈ IsNormalizedCaratheodory`, `p₁ ≥ 0`, and subordination), witnessed by `gregoryExtremal 1`, `ω = id`, and `p z = (1 + z) / (1 - z)` (where the true fifth Taylor coefficient of `gregoryKernel ∘ ω` is `3/160`, whereas the literal printed right-hand side evaluates to `1129/480`).
-     - **Repair**: The true coefficient is `- 13440 p_1 p_4`, formalized in `Papers.«arxiv-2306.02431».taylorCoeffZero_gregoryKernel_comp_schwarz` and consistent with the downstream formula (3.9) (`Gregory1.tex:439`), which correctly uses `- 29520 p_1 p_4`.
+     - **Disproof under standard Lean axioms**: `Papers.arxiv_2306_02431.not_forall_gregory_eq23_literal` refutes the literal printed identity under all standing hypotheses (`f ∈ IsGregoryStarlike`, `ω` a Schwarz map, `p ∈ IsNormalizedCaratheodory`, `p₁ ≥ 0`, and subordination), witnessed by `gregoryExtremal 1`, `ω = id`, and `p z = (1 + z) / (1 - z)` (where the true fifth Taylor coefficient of `gregoryKernel ∘ ω` is `3/160`, whereas the literal printed right-hand side evaluates to `1129/480`).
+     - **Repair**: The true coefficient is `- 13440 p_1 p_4`, formalized in `Papers.arxiv_2306_02431.taylorCoeffZero_gregoryKernel_comp_schwarz` and consistent with the downstream formula (3.9) (`Gregory1.tex:439`), which correctly uses `- 29520 p_1 p_4`.
   2. **Digit typo in the unfactored fourth logarithmic coefficient formula $\beta_4$ ((3.28), `Gregory1.tex:709`)**:
      - **Printed formula**: The unfactored expression for $\beta_4$ inside the proof of Theorem 3.5 reads
        $-\frac{1}{92160}(649 p_1^4 + 1680 p_2^2 + 3360 p_1 p_3 - 3060 p_1^2 p_2 - 2280 p_4)$.
-     - **Disproof under standard Lean axioms**: `Papers.«arxiv-2306.02431».gregory_ba4_literal_counterexample` and `Papers.«arxiv-2306.02431».not_forall_gregory_ba4_literal` refute the literal printed identity under all standing hypotheses, witnessed by `gregoryExtremal 4` and `p z = (1 + z^4) / (1 - z^4)` (`p₁ = p₂ = p₃ = 0`, `p₄ = 2`), where `logCoeff (gregoryExtremal 4) 4 = 1/16` while the literal printed right-hand side evaluates to `19/384`.
-     - **Repair**: The true coefficient of $p_4$ inside the parentheses is `- 2880 p_4` (matching `92160 / 32 = 2880` and the immediately following equation (3.29) at `Gregory1.tex:730`), formalized in `Papers.«arxiv-2306.02431».gregoryStarlike_logCoeffs`.
+     - **Disproof under standard Lean axioms**: `Papers.arxiv_2306_02431.gregory_ba4_literal_counterexample` and `Papers.arxiv_2306_02431.not_forall_gregory_ba4_literal` refute the literal printed identity under all standing hypotheses, witnessed by `gregoryExtremal 4` and `p z = (1 + z^4) / (1 - z^4)` (`p₁ = p₂ = p₃ = 0`, `p₄ = 2`), where `logCoeff (gregoryExtremal 4) 4 = 1/16` while the literal printed right-hand side evaluates to `19/384`.
+     - **Repair**: The true coefficient of $p_4$ inside the parentheses is `- 2880 p_4` (matching `92160 / 32 = 2880` and the immediately following equation (3.29) at `Gregory1.tex:730`), formalized in `Papers.arxiv_2306_02431.gregoryStarlike_logCoeffs`.

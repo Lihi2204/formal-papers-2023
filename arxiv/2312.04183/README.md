@@ -71,7 +71,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Module | Source Coverage | Key Declarations |
 | :--- | :--- | :--- |
-| [`Papers.«arxiv-2312.04183»`](Papers/arxiv_2312_04183/) | Umbrella export | Public re-export of all eight modules |
+| [`Papers.arxiv_2312_04183`](Papers/arxiv_2312_04183/) | Umbrella export | Public re-export of all eight modules |
 | [`SystemModel.lean`](Papers/arxiv_2312_04183/SystemModel.lean) | Sec. I Notation, Sec. II, II-A, III-A | `phiErf`, `omegaArcsin`, `oneBitQuantizeScalar`, `channelBlockCov`, `kroneckerPilot`, `pilotBussgangGain`, `quantizedPilotCovClosedForm`, `quantizedCrossCovClosedForm`, `blmmseChannelEstMat` |
 | [`ConstellationAndReceivers.lean`](Papers/arxiv_2312_04183/ConstellationAndReceivers.lean) | Sec. II-B, III-A | `qam16Constellation`, `avgEnergy_qam16Constellation`, `receivedDataVec`, `mrcReceiver`, `zfReceiver`, `mmseReceiver`, `channelNoiseLaw` |
 | [`MrcExpectation.lean`](Papers/arxiv_2312_04183/MrcExpectation.lean) | Sec. III-A (Theorem 1), App. A (Proposition 1) | `integral_sign_dotProduct_mul_sign_dotProduct_multivariateGaussian`, `integral_quantizedPilotVec_mul_star_eq_closedForm`, `expectedSoftSymbolMRC_canonical_eq_formula`, `mrcExpectation_nonvacuity_witness` |
@@ -100,7 +100,7 @@ This document records three literal statement discrepancies observed in the comp
 `Final_version.tex` (`arXiv:2312.04183v3`, submitted 2026-03-24, updated 2026-03-26) of Amin
 Radbord, Italo Atzeni, and Antti Tölli, *"Enhanced Uplink Data Detection for Massive MIMO with
 1-Bit ADCs: Analysis and Joint Detection"*, together with their formalized counterexample theorems
-and repaired counterparts inside `Papers.«arxiv-2312.04183»` under standard Lean axioms (`propext`,
+and repaired counterparts inside `Papers.arxiv_2312_04183` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 *(Note: Two typographical discrepancies present in `arXiv:2312.04183v1`—an off-diagonal index in
@@ -122,14 +122,14 @@ the formalization as regression checks.)*
   $\bar{\mathbf{n}}^{\mathrm{H}}\mathbf{C}_{\mathbf{n}}^{1/2}\mathbf{X}_k^{\mathrm{H}}\mathbf{X}_{k'}\mathbf{C}_{\mathbf{n}}^{1/2}\bar{\mathbf{n}}$,
   omitting the overall scaling factor $\rho$ (which is subsequently restored in Eq. (71)).
 - **Counterexample theorem**:
-  `Papers.«arxiv-2312.04183».bussgangExpansion_missingRho_counterexample`
+  `Papers.arxiv_2312_04183.bussgangExpansion_missingRho_counterexample`
   ([`PilotCounterexamples.lean`](Papers/arxiv_2312_04183/PilotCounterexamples.lean)) constructs $\rho = 2$, $K = M = \tau = 2$,
   $\mathbf{C}_{\mathbf{h}_k} = \mathbf{I}_2$, `witnessPilotMat`, $\bar{\mathbf{h}} = \mathbf{0}$, and
   an explicit $\bar{\mathbf{n}}$ with positive definite $\mathbf{C}_{\mathbf{n}} = (5 - 8/\pi)\mathbf{I}_2$,
   showing $q = \bar{\mathbf{n}}^{\mathrm{H}}\mathbf{C}_{\mathbf{n}}^{1/2}\mathbf{X}_0^{\mathrm{H}}\mathbf{X}_0\mathbf{C}_{\mathbf{n}}^{1/2}\bar{\mathbf{n}} \neq 0$
   and $\hat{\mathbf{h}}_0^{\mathrm{H}}\hat{\mathbf{h}}_0 = 2q \neq q$.
 - **Repaired theorem**:
-  `Papers.«arxiv-2312.04183».blmmseChannelEstInner_bussgangExpansion`
+  `Papers.arxiv_2312_04183.blmmseChannelEstInner_bussgangExpansion`
   ([`AsymptoticOrthogonality.lean`](Papers/arxiv_2312_04183/AsymptoticOrthogonality.lean)) includes the factor $\rho$ on the
   noise quadratic term, matching Eq. (71).
 
@@ -150,8 +150,8 @@ the formalization as regression checks.)*
   $\Omega(\cdot)$ transformations and therefore is generally not proportional to
   $\mathbf{P}\mathbf{P}^{\mathrm{H}}$).
 - **Counterexample theorem**:
-  `Papers.«arxiv-2312.04183».circulantGramPilot_asymptoticOrthogonality_counterexample` and
-  `Papers.«arxiv-2312.04183».pilotCorrBilin_circulantGramPilot_ne_zero`
+  `Papers.arxiv_2312_04183.circulantGramPilot_asymptoticOrthogonality_counterexample` and
+  `Papers.arxiv_2312_04183.pilotCorrBilin_circulantGramPilot_ne_zero`
   ([`PilotCounterexamples.lean`](Papers/arxiv_2312_04183/PilotCounterexamples.lean)) exhibit an explicit $3 \times 2$ pilot
   matrix `circulantGramPilot` (unitary $2 \times 2$ Hadamard rotation of two $3$-point DFT columns)
   with constant row power $\sum_k |P_{u,k}|^2 = 2$, orthogonal columns
@@ -163,11 +163,11 @@ the formalization as regression checks.)*
   unit-modulus orthogonal pilot matrix witnessing the negative part of Lemma 1 that asymptotic
   orthogonality does not hold in general.)
 - **Repaired theorems**:
-  `Papers.«arxiv-2312.04183».isCirculant_pilotQuantizedCorrMat_of_isCirculant`,
-  `Papers.«arxiv-2312.04183».pilotCorrBilin_eq_zero_of_mulVec_eq_smul`,
-  `Papers.«arxiv-2312.04183».pilotCorrBilin_eq_zero_of_isCirculant_dftPilotVec`,
-  `Papers.«arxiv-2312.04183».tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi`, and
-  `Papers.«arxiv-2312.04183».tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi_dft`
+  `Papers.arxiv_2312_04183.isCirculant_pilotQuantizedCorrMat_of_isCirculant`,
+  `Papers.arxiv_2312_04183.pilotCorrBilin_eq_zero_of_mulVec_eq_smul`,
+  `Papers.arxiv_2312_04183.pilotCorrBilin_eq_zero_of_isCirculant_dftPilotVec`,
+  `Papers.arxiv_2312_04183.tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi`, and
+  `Papers.arxiv_2312_04183.tendsto_ae_channelEst_asymptoticOrthogonality_infinitePi_dft`
   ([`AsymptoticOrthogonality.lean`](Papers/arxiv_2312_04183/AsymptoticOrthogonality.lean)) prove exact vanishing of
   $\mathbf{p}_k^{\mathrm{T}}\boldsymbol{\Phi}^{-1}\mathbf{p}_{k'}^*$ and almost-sure asymptotic
   orthogonality via `Measure.infinitePi` SLLN under the sharp hypothesis that $\mathbf{p}_{k'}^*$
@@ -191,8 +191,8 @@ the formalization as regression checks.)*
   is generally nonzero, so $\mathbb{E}_{\mathbf{z}}[\mathbf{d}\mid\mathbf{x}] = \mathbb{E}_{\mathbf{z}}[\mathbf{r}\mid\mathbf{x}] - \sqrt{\rho}\,\mathbf{G}(\mathbf{x})\mathbf{H}\mathbf{x}$
   does not vanish in general and shifts the cross-moment away from the exact minimizer.
 - **Counterexample theorems**:
-  `Papers.«arxiv-2312.04183».exists_bussgang_condDataMean_ne` and
-  `Papers.«arxiv-2312.04183».exists_lmmdCrossMoment_ne_exact_qam16`
+  `Papers.arxiv_2312_04183.exists_bussgang_condDataMean_ne` and
+  `Papers.arxiv_2312_04183.exists_lmmdCrossMoment_ne_exact_qam16`
   ([`LmmdReceiver.lean`](Papers/arxiv_2312_04183/LmmdReceiver.lean)) prove:
   1. For $M = K = 1$, $\rho = 1$, $\mathbf{H} = \mathbf{I}_1$, $\mathbf{x} = [1]$, we have
      $\mathbb{E}_{\mathbf{z}}[r_0\mid\mathbf{x}] \neq \sqrt{\rho}\,(\mathbf{G}(\mathbf{x})\mathbf{H}\mathbf{x})_0$
@@ -205,10 +205,10 @@ the formalization as regression checks.)*
      dispersion on both `lmmdDispersionObjective` and `lmmdStochasticDispersion` than
      `lmmdReceiver`.
 - **Repaired definitions and theorems**:
-  `Papers.«arxiv-2312.04183».lmmdExactCrossMoment`,
-  `Papers.«arxiv-2312.04183».lmmdReceiverExact`,
-  `Papers.«arxiv-2312.04183».lmmdExactCrossMoment_sub_lmmdCrossMoment_eq_distortion`, and
-  `Papers.«arxiv-2312.04183».lmmdStochasticDispersion_strict_min_of_posDef`
+  `Papers.arxiv_2312_04183.lmmdExactCrossMoment`,
+  `Papers.arxiv_2312_04183.lmmdReceiverExact`,
+  `Papers.arxiv_2312_04183.lmmdExactCrossMoment_sub_lmmdCrossMoment_eq_distortion`, and
+  `Papers.arxiv_2312_04183.lmmdStochasticDispersion_strict_min_of_posDef`
   ([`LmmdReceiver.lean`](Papers/arxiv_2312_04183/LmmdReceiver.lean)) preserve both the literal paper formula `lmmdReceiver`
   and the exact normal-equation minimizer `lmmdReceiverExact` using
   $\mathbb{E}_{\mathbf{z}}[\mathbf{r}\mid\mathbf{x}] = \sqrt{\frac{\rho K + 1}{2}}\Phi(\boldsymbol{\zeta})$.

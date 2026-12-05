@@ -29,10 +29,10 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   $u_1(-1) = 1/\sqrt{2} > 0$ whereas $\frac{1}{2} u_1''(-1) = -\pi^2/(8\sqrt{2}) < 0$).
 - **Lean witnesses**:
   - Counterexample at $n = 1, x = -1$:
-    `Papers.«arxiv-2303.05942».erratum_eigenFn_ode_sign_counterexample`
+    `Papers.arxiv_2303_05942.erratum_eigenFn_ode_sign_counterexample`
     (`ReflectedBrownianFold.lean`).
   - Repaired eigenvalue differential equation:
-    `Papers.«arxiv-2303.05942».iteratedDeriv_two_eigenFn` (`ReflectedBrownianFold.lean`).
+    `Papers.arxiv_2303_05942.iteratedDeriv_two_eigenFn` (`ReflectedBrownianFold.lean`).
 
 ---
 
@@ -48,12 +48,12 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   into the first modular identity `(eq:1)`.
 - **Lean witnesses**:
   - Counterexamples to the literal prefactors in `(ss1)` and `(ss2)`:
-    `Papers.«arxiv-2303.05942».erratum_ss1_counterexample` and
-    `Papers.«arxiv-2303.05942».erratum_ss2_counterexample` (`ModularViaBrownian.lean`).
+    `Papers.arxiv_2303_05942.erratum_ss1_counterexample` and
+    `Papers.arxiv_2303_05942.erratum_ss2_counterexample` (`ModularViaBrownian.lean`).
   - Repaired intermediate identities and resulting first modular identity:
-    `Papers.«arxiv-2303.05942».repaired_ss1`,
-    `Papers.«arxiv-2303.05942».repaired_ss2`, and
-    `Papers.«arxiv-2303.05942».first_modular_identity_via_KBM` (`ModularViaBrownian.lean`).
+    `Papers.arxiv_2303_05942.repaired_ss1`,
+    `Papers.arxiv_2303_05942.repaired_ss2`, and
+    `Papers.arxiv_2303_05942.first_modular_identity_via_KBM` (`ModularViaBrownian.lean`).
 
 ---
 
@@ -67,10 +67,10 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   over `Finset.range N` and absolutely after pairing consecutive $(2k, 2k+1)$ terms.
 - **Lean witnesses**:
   - Non-summability in the unconditional sense:
-    `Papers.«arxiv-2303.05942».erratum_ml4_not_summable` (`MittagLeffler.lean`).
+    `Papers.arxiv_2303_05942.erratum_ml4_not_summable` (`MittagLeffler.lean`).
   - Ordered partial-sum limit and paired unconditional `HasSum`:
-    `Papers.«arxiv-2303.05942».mittagLeffler_sech_via_KBM` and
-    `Papers.«arxiv-2303.05942».hasSum_ml4_paired` (`MittagLeffler.lean`).
+    `Papers.arxiv_2303_05942.mittagLeffler_sech_via_KBM` and
+    `Papers.arxiv_2303_05942.hasSum_ml4_paired` (`MittagLeffler.lean`).
 
 ---
 
@@ -85,11 +85,11 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   prefactors divide by zero; both identities hold for all $t > 0$.
 - **Lean witnesses**:
   - Divergence of the spectral series at $t = 0$:
-    `Papers.«arxiv-2303.05942».not_summable_mod4_lhs_zero` (`KilledExitHitting.lean`) and
-    `Papers.«arxiv-2303.05942».not_summable_bessel_CDF_lhs_zero` (`BesselExitHitting.lean`).
+    `Papers.arxiv_2303_05942.not_summable_mod4_lhs_zero` (`KilledExitHitting.lean`) and
+    `Papers.arxiv_2303_05942.not_summable_bessel_CDF_lhs_zero` (`BesselExitHitting.lean`).
   - Repaired positive-time theorems for all $t > 0$:
-    `Papers.«arxiv-2303.05942».theorem_prop51_mod4` (`KilledExitHitting.lean`) and
-    `Papers.«arxiv-2303.05942».theorem_prop52_CDF` (`BesselExitHitting.lean`).
+    `Papers.arxiv_2303_05942.theorem_prop51_mod4` (`KilledExitHitting.lean`) and
+    `Papers.arxiv_2303_05942.theorem_prop52_CDF` (`BesselExitHitting.lean`).
 
 ---
 
@@ -101,8 +101,8 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   \sqrt{r}\frac{E(k_r)}{K(k_r)}$, at $k_1 = 1/\sqrt{2}$ and Appendix Table 1 (`main.tex:1736`) both
   give $\alpha(1) = 1/2$.
 - **Lean witnesses**:
-  - `Papers.«arxiv-2303.05942».ellipticAlpha_one` ($\alpha(1) = 1/2$) and
-    `Papers.«arxiv-2303.05942».ellipticAlpha_one_ne_one` ($\alpha(1) \ne 1$)
+  - `Papers.arxiv_2303_05942.ellipticAlpha_one` ($\alpha(1) = 1/2$) and
+    `Papers.arxiv_2303_05942.ellipticAlpha_one_ne_one` ($\alpha(1) \ne 1$)
     (`DiscreteGaussianElliptic.lean`).
 
 ---
@@ -121,9 +121,9 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   and yields genuinely $\mathbb{N}$-valued independent Heine random variables.
 - **Lean witnesses**:
   - Almost-sure divergence of the unshifted $\pm 1/2$ series:
-    `Papers.«arxiv-2303.05942».heine_naive_series_ae_diverge` (`StochasticRepresentations.lean`).
+    `Papers.arxiv_2303_05942.heine_naive_series_ae_diverge` (`StochasticRepresentations.lean`).
   - Repaired Kemp--Heine difference decomposition:
-    `Papers.«arxiv-2303.05942».kemp_heine_decomposition` (`StochasticRepresentations.lean`).
+    `Papers.arxiv_2303_05942.kemp_heine_decomposition` (`StochasticRepresentations.lean`).
 
 ---
 
@@ -144,21 +144,21 @@ discrepancy where applicable, and points to the repaired theorem proved under st
      \sum_{n_1 \in \mathbb{Z}}$ at $n = 1$ while converging unconditionally on
      $\mathbb{Z} \times \mathbb{Z}$ for all $n \ge 2$.
 - **Lean witnesses**:
-  - First-cumulant sign: `Papers.«arxiv-2303.05942».cumulant_odd_theta2` and
-    `Papers.«arxiv-2303.05942».erratum_cumulant_one_theta2_counterexample`
+  - First-cumulant sign: `Papers.arxiv_2303_05942.cumulant_odd_theta2` and
+    `Papers.arxiv_2303_05942.erratum_cumulant_one_theta2_counterexample`
     (`DiscreteGaussianCumulants.lean`).
   - Remark 7.9 Eulerian cumulant formula and sign witness:
-    `Papers.«arxiv-2303.05942».repaired_remark_7_8_eulerian_cumulant` and
-    `Papers.«arxiv-2303.05942».erratum_remark_7_8_eulerian_sign_counterexample`
+    `Papers.arxiv_2303_05942.repaired_remark_7_8_eulerian_cumulant` and
+    `Papers.arxiv_2303_05942.erratum_remark_7_8_eulerian_sign_counterexample`
     (`DiscreteGaussianCumulants.lean`).
   - Eisenstein cumulants ($n \ge 1$ iterated and $n \ge 2$ unconditional $\mathbb{Z} \times \mathbb{Z}$,
     plus non-summability on $\mathbb{Z} \times \mathbb{Z}$ at $n = 1$):
-    `Papers.«arxiv-2303.05942».cumulants_theta_3_Eisenstein_iterated`,
-    `Papers.«arxiv-2303.05942».cumulants_theta_2_Eisenstein_iterated`,
-    `Papers.«arxiv-2303.05942».cumulants_theta_3_Eisenstein`,
-    `Papers.«arxiv-2303.05942».cumulants_theta_2_Eisenstein`,
-    `Papers.«arxiv-2303.05942».not_summable_theta3_eisenstein_one`, and
-    `Papers.«arxiv-2303.05942».not_summable_theta2_eisenstein_one`
+    `Papers.arxiv_2303_05942.cumulants_theta_3_Eisenstein_iterated`,
+    `Papers.arxiv_2303_05942.cumulants_theta_2_Eisenstein_iterated`,
+    `Papers.arxiv_2303_05942.cumulants_theta_3_Eisenstein`,
+    `Papers.arxiv_2303_05942.cumulants_theta_2_Eisenstein`,
+    `Papers.arxiv_2303_05942.not_summable_theta3_eisenstein_one`, and
+    `Papers.arxiv_2303_05942.not_summable_theta2_eisenstein_one`
     (`DiscreteGaussianEisenstein.lean`).
 
 ---
@@ -178,11 +178,11 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   = \frac{4}{\pi^2} K(k)\sqrt{k' K(k')}\,\big(K(k) - E(k)\big) > 0.$$
 - **Lean witnesses**:
   - Lemniscatic sign counterexample ($k = 1/\sqrt{2}$):
-    `Papers.«arxiv-2303.05942».erratum_kolmogorov_density_counterexample`
+    `Papers.arxiv_2303_05942.erratum_kolmogorov_density_counterexample`
     (`DiscreteGaussianEntropyKolmogorov.lean`).
   - Alternating second-moment identity and both sharp repaired elliptic closed forms:
-    `Papers.«arxiv-2303.05942».deriv_kolmogorovSmirnovCdf_eq_moment_theta3` and
-    `Papers.«arxiv-2303.05942».repaired_kolmogorov_density`
+    `Papers.arxiv_2303_05942.deriv_kolmogorovSmirnovCdf_eq_moment_theta3` and
+    `Papers.arxiv_2303_05942.repaired_kolmogorov_density`
     (`DiscreteGaussianEntropyKolmogorov.lean`).
 
 ---
@@ -201,15 +201,15 @@ discrepancy where applicable, and points to the repaired theorem proved under st
      of $\kappa_{2n}(\theta_3(c))$ for all $n \ge 2$.
 - **Lean witnesses**:
   - Repaired odd-cumulant addition and $n = 0$ counterexample:
-    `Papers.«arxiv-2303.05942».cumulant_odd_add_theta2_theta3` and
-    `Papers.«arxiv-2303.05942».erratum_convolution_first_cumulant_counterexample`
+    `Papers.arxiv_2303_05942.cumulant_odd_add_theta2_theta3` and
+    `Papers.arxiv_2303_05942.erratum_convolution_first_cumulant_counterexample`
     (`DiscreteGaussianConvolution.lean`).
   - Repaired 2D Eisenstein parity-splitting proof, factor-$1/2$ half-lattice identity, and
     $c = 4, n = 2$ counterexample:
-    `Papers.«arxiv-2303.05942».eisenstein_lattice_add_eq_half`,
-    `Papers.«arxiv-2303.05942».cumulant_even_add_via_eisenstein`,
-    `Papers.«arxiv-2303.05942».eisenstein_theta3_half_lattice_eq_half`, and
-    `Papers.«arxiv-2303.05942».erratum_eisenstein_half_lattice_counterexample`
+    `Papers.arxiv_2303_05942.eisenstein_lattice_add_eq_half`,
+    `Papers.arxiv_2303_05942.cumulant_even_add_via_eisenstein`,
+    `Papers.arxiv_2303_05942.eisenstein_theta3_half_lattice_eq_half`, and
+    `Papers.arxiv_2303_05942.erratum_eisenstein_half_lattice_counterexample`
     (`DiscreteGaussianConvolution.lean`).
 
 ---
@@ -232,12 +232,12 @@ discrepancy where applicable, and points to the repaired theorem proved under st
   parameter interval $(0, 1)$.
 - **Lean witnesses**:
   - Verified $(1 \pm k')/2$ formulas:
-    `Papers.«arxiv-2303.05942».theta3MixtureWeight_ellipticRatio`
+    `Papers.arxiv_2303_05942.theta3MixtureWeight_ellipticRatio`
     (`DiscreteGaussianStability.lean`).
   - Repaired $1/(1 + k(q^2))$ and $k(q^2)/(1 + k(q^2))$ formulas:
-    `Papers.«arxiv-2303.05942».repaired_pc_landen_modulus` (`DiscreteGaussianStability.lean`).
+    `Papers.arxiv_2303_05942.repaired_pc_landen_modulus` (`DiscreteGaussianStability.lean`).
   - Universal strict inequality on $(0, 1)$ refuting $1 - k(q^2)$ and $k(q^2)$:
-    `Papers.«arxiv-2303.05942».erratum_pc_landen_modulus_counterexample`
+    `Papers.arxiv_2303_05942.erratum_pc_landen_modulus_counterexample`
     (`DiscreteGaussianStability.lean`).
 
 ## Source & Attribution
@@ -307,7 +307,7 @@ Two general, paper-neutral analytical modules were extracted into `PaperLib`:
 
 ## Module and Theorem Correspondence
 
-All paper-specific declarations reside in `namespace Papers.«arxiv-2303.05942»` and are
+All paper-specific declarations reside in `namespace Papers.arxiv_2303_05942` and are
 re-exported by `Papers/arxiv-2303.05942.lean`:
 
 | Module | `main.tex` Section | Principal Lean Declarations |

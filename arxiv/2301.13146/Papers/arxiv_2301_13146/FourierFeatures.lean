@@ -6,7 +6,7 @@ Matthew J. H. Wright, "Enhancing Neural Network Differential Equation Solvers", 
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2301.13146/README.md. -/
+README.md. -/
 
 public import PaperLib.Analysis.Approximation.BarronRidge
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs

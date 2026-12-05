@@ -11,7 +11,7 @@ formalizing the compiled source `invCirclesSubmission.tex`
 (`arXiv:2306.16597v1`, David Blessing and J. D. Mireles James, *Weighted Birkhoff Averages and the
 Parameterization Method*). Each item cites the exact compiled source location in
 `arXiv:2306.16597v1`, points to a compiling counterexample on smooth intended-domain carriers in
-`namespace Papers.«arxiv-2306.16597»`, and states the corresponding amended theorem proved under
+`namespace Papers.arxiv_2306_16597`, and states the corresponding amended theorem proved under
 standard Lean axioms.
 
 ---
@@ -29,14 +29,14 @@ standard Lean axioms.
   = \min(1 - \rho, 2 - \rho) = 1 - \rho$ rather than $\rho$. Integrating over $[0, 1)$ yields
   $(1 - \rho)\rho + \rho(1 - \rho) = 2\rho(1 - \rho)$, which differs from $\rho$ whenever
   $\rho \in (0, 1) \setminus \{1/2\}$.
-- **Compiling counterexample**: `Papers.«arxiv-2306.16597».erratum_circlePosDiff_rotationNumber`
+- **Compiling counterexample**: `Papers.arxiv_2306_16597.erratum_circlePosDiff_rotationNumber`
   (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`) proves on `UnitAddCircle` that for rigid
   rotation $R_{1/4}$ starting at $0$, the Cesàro average of `paperCirclePosDiff` converges to
   $3/8 \ne 1/4$, and for the Diophantine rotation $R_{\sqrt{2}-1}$ (`Real.IsDiophantineWith (2/7) 2`),
   $2\rho(1 - \rho) = 6\sqrt{2} - 8 \ne \rho$ and neither the unweighted Birkhoff average nor the
   exponentially weighted Birkhoff average converges to $\rho$ for any initial point
   $\theta_0 \in \mathbb{R}$.
-- **Formalization**: `Papers.«arxiv-2306.16597».circleLiftDispObs`,
+- **Formalization**: `Papers.arxiv_2306_16597.circleLiftDispObs`,
   `birkhoffAverage_circleLiftDispObs_eq`, `abs_birkhoffAverage_circleLiftDispObs_sub_le`, and
   `circleLiftDispObs_add_const_eq_fract_sub` (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`)
   define the $1$-periodic degree-$1$ lift displacement observable $f_G(x \bmod 1) = G(x) - x$,
@@ -56,12 +56,12 @@ standard Lean axioms.
   ergodic (whereas lines 505–506 apply this to topological conjugacy). Right-composing an ergodic
   rotation $T = R_\rho$ with $h = R_{-\rho}$ yields the identity map, which is not ergodic with
   respect to Haar measure.
-- **Compiling counterexample**: `Papers.«arxiv-2306.16597».erratum_ergodic_comp_homeo`
+- **Compiling counterexample**: `Papers.arxiv_2306_16597.erratum_ergodic_comp_homeo`
   (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`) proves for $\rho = \sqrt{2} - 1$ that
   `circleRotation ρ` is ergodic with respect to `AddCircle.haarAddCircle` and
   `circleRotation (-ρ)` is a circle homeomorphism, while their composition `circleRotation ρ ∘ circleRotation (-ρ)`
   is not ergodic with respect to `AddCircle.haarAddCircle`.
-- **Formalization**: `Papers.«arxiv-2306.16597».ergodic_map_of_semiconj`
+- **Formalization**: `Papers.arxiv_2306_16597.ergodic_map_of_semiconj`
   (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`) proves that if $T$ is ergodic with respect to
   $\mu$ and $h$ is a measurable equivalence satisfying $h \circ T = S \circ h$, then $S$ is ergodic
   with respect to the pushforward measure `Measure.map h μ`.
@@ -79,7 +79,7 @@ standard Lean axioms.
   pushforward measure $h_* \mu$ rather than Lebesgue measure $\mu$: while the time average
   (both unweighted and exponentially weighted) converges everywhere to $\rho(T) = \int_{\mathbb{S}^1} f_G \,\mathrm{d}(h_* \mu)$,
   the Lebesgue integral $\int_0^1 (G(y) - y)\,\mathrm{d}y$ generally differs from $\rho(T)$.
-- **Compiling counterexample**: `Papers.«arxiv-2306.16597».erratum_ergodicRotationNum_lebesgue_vs_pushforward`
+- **Compiling counterexample**: `Papers.arxiv_2306_16597.erratum_ergodicRotationNum_lebesgue_vs_pushforward`
   (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`) constructs the $C^\infty$ degree-$1$
   diffeomorphism $H(x) = x + \frac{1}{4\pi}\sin(2\pi x)$ and $G = H \circ (\cdot + \rho) \circ H^{-1}$
   with $\rho = \sqrt{2} - 1$, descending to a $C^\infty$ orientation-preserving circle
@@ -87,7 +87,7 @@ standard Lean axioms.
   $f_G$ converge at every point of `UnitAddCircle` to $\rho = \int f_G \,\mathrm{d}(h_* \mu)$ (at
   rate $O_M(N^{-M})$ for `expWeightedBirkhoffAvg`), whereas
   $\int f_G \,\mathrm{d}\mu = \rho + \frac{1}{16\pi}\sin(2\pi\rho) \ne \rho$.
-- **Formalization**: `Papers.«arxiv-2306.16597».norm_expWeightedBirkhoffAvg_angularLift_sub_le` and
+- **Formalization**: `Papers.arxiv_2306_16597.norm_expWeightedBirkhoffAvg_angularLift_sub_le` and
   `norm_expWeightedBirkhoffAvg_orbitAngle_sub_le` (`Papers/arxiv-2306.16597/RotationBirkhoff.lean`),
   together with `Dynamics.norm_expWeightedBirkhoffAvg_semiconj_circleRotation_sub_integral_le`
   (`PaperLib/Dynamics/Birkhoff/WeightedAverage.lean`), establish super-polynomial $O_M(N^{-M})$
@@ -130,7 +130,7 @@ standard Lean axioms.
     $\Omega \to \Omega$ (`BijOn F Ω Ω`) with $\det DF \equiv 1$ on $\Omega$, yet
     $K(\theta) = \frac{3}{2}(\cos 2\pi\theta, \sin 2\pi\theta) \subset \Omega$ satisfies
     $A_3(K) = -\frac{11}{4}\pi \ne \frac{9}{4}\pi = A_1(K)$.
-- **Formalization**: `Papers.«arxiv-2306.16597».mappedLoopArea_eq_sq_mul_shiftedLoopArea`,
+- **Formalization**: `Papers.arxiv_2306_16597.mappedLoopArea_eq_sq_mul_shiftedLoopArea`,
   `mappedLoopArea_eq_signedLoopArea_of_starConvex` (`Papers/arxiv-2306.16597/AreaPreservingLoop.lean`),
   and `unfolding_eq_zero_of_starConvex`, `IsAreaPreserving.unfolding_eq_zero`,
   `IsAreaPreserving.unfolding_eq_zero_of_neg_one_lt`, and `IsAreaPreserving.unfolding_homeomorph_conj`
@@ -151,12 +151,12 @@ standard Lean axioms.
   gives a second fixed point
   $p_{\mathrm{hyp}}(\alpha) = \bigl(\frac{2(1 - \cos\alpha)}{\sin\alpha},\, \frac{2(1 - \cos\alpha)^2}{\sin^2\alpha}\bigr) \ne (0, 0)$
   whose Jacobian has trace $4 - 2\cos\alpha > 2$ (hyperbolic saddle).
-- **Compiling counterexample**: `Papers.«arxiv-2306.16597».erratum_henon_second_fixed_point` and
+- **Compiling counterexample**: `Papers.arxiv_2306_16597.erratum_henon_second_fixed_point` and
   `erratum_henon_second_fixed_point_paper_param` (`Papers/arxiv-2306.16597/HenonFourier.lean`) prove
   that for every $\alpha$ with $\sin\alpha \ne 0$ (and specifically $\alpha = \arccos(0.24)$),
   `henonHypFixedPt α ≠ (0, 0)` is a fixed point of `henonMap α` with Jacobian trace
   $4 - 2\cos\alpha > 2$ ($3.52$ at $\cos\alpha = 0.24$).
-- **Formalization**: `Papers.«arxiv-2306.16597».isFixedPt_henonMap_iff`
+- **Formalization**: `Papers.arxiv_2306_16597.isFixedPt_henonMap_iff`
   (`Papers/arxiv-2306.16597/HenonFourier.lean`) proves that for $\sin\alpha \ne 0$, the fixed-point
   set of `henonMap α` is `{ (0, 0), henonHypFixedPt α }`, with `(0, 0)` elliptic when
   $|\cos\alpha| < 1$ (`henonMap_origin_elliptic`).
@@ -176,12 +176,12 @@ standard Lean axioms.
      $\mathbf{C}_\alpha + 2\mathbf{C}_\alpha \mathbf{A} - (1 + \beta)\mathbf{R}_\rho$ instead of
      $\mathbf{C}_\alpha + 2\mathbf{S}_\alpha \mathbf{A} - (1 + \beta)\mathbf{R}_\rho$ (compare
      $+2\sin(\alpha)\,a * u$ in line 2135).
-- **Compiling counterexamples**: `Papers.«arxiv-2306.16597».erratum_henonFourierDeriv_missing_delta`
+- **Compiling counterexamples**: `Papers.arxiv_2306_16597.erratum_henonFourierDeriv_missing_delta`
   and `erratum_henonFourierDeriv_matrix_cos_typo` (`Papers/arxiv-2306.16597/HenonFourier.lean`)
   prove on `AddLpOneAlgebra ℤ` that omitting $\delta$ fails linearity at $0$ whenever $a \ne 0$,
   and replacing $2\sin\alpha$ by $2\cos\alpha$ in the $(2, 2)$ entry fails `HasFDerivAt` whenever
   $\sin\alpha \ne \cos\alpha$ and $a \ne 0$ (including at $\alpha = \arccos(0.24)$).
-- **Formalization**: `Papers.«arxiv-2306.16597».henonFourierDerivCLM` and
+- **Formalization**: `Papers.arxiv_2306_16597.henonFourierDerivCLM` and
   `hasFDerivAt_henonFourierOp` (`Papers/arxiv-2306.16597/HenonFourier.lean`) establish the exact
   Banach-space Fréchet derivative on $\mathbb{R} \times \ell^1(\mathbb{Z}) \times \ell^1(\mathbb{Z})$.
 
@@ -215,7 +215,7 @@ standard Lean axioms.
     $S(\theta) = \sin(K_1(\theta) - 2\pi k \theta)$, and $C(\theta) = \cos(K_1(\theta) - 2\pi k \theta)$
     vanish on the repaired 2nd, 3rd, 6th, and 7th components in both function and Fourier space while
     $(S, C) \ne (\sin \circ K_1, \cos \circ K_1)$.
-- **Formalization**: `Papers.«arxiv-2306.16597».stdMapTrigUnfolding_iff`,
+- **Formalization**: `Papers.arxiv_2306_16597.stdMapTrigUnfolding_iff`,
   `stdMapQuadraticFnOp_unfolding`, and `stdMapQuadraticFourierOp_unfolding`
   (`Papers/arxiv-2306.16597/StandardMapQuadratic.lean`) prove the exact equivalence with
   $\gamma = 0 \land (\exists k \in \mathbb{Z},\, \omega = 2\pi k)$ and establish full 7-component
@@ -232,11 +232,11 @@ standard Lean axioms.
   exponent rather than the polynomial Sobolev weight $(1 + |n|^2)^d$ (or $(1 + |n|)^{2d}$). With
   $(1 + d^2)^{|n|}$, even at $d = 1$ the weight is $2^{|n|}$, which diverges for real-analytic
   functions whose analyticity strip width satisfies $1 < \nu < \sqrt{2}$.
-- **Compiling counterexample**: `Papers.«arxiv-2306.16597».erratum_printed_sobolev_norm_analytic_blowup`
+- **Compiling counterexample**: `Papers.arxiv_2306_16597.erratum_printed_sobolev_norm_analytic_blowup`
   (`Papers/arxiv-2306.16597/StandardMapContinuation.lean`) proves that $a_n = (4/3)^{-|n|}$, $b_n = 0$
   has a finite analytic strip (`HasFiniteAnalyticStrip (5/4) a b`), yet the printed series at $d = 1$
   fails to be summable.
-- **Formalization**: `Papers.«arxiv-2306.16597».memℓp_circleSobolev_of_hasFiniteAnalyticStrip` and
+- **Formalization**: `Papers.arxiv_2306_16597.memℓp_circleSobolev_of_hasFiniteAnalyticStrip` and
   `sobolev_breakdown_witness` (`Papers/arxiv-2306.16597/StandardMapContinuation.lean`) use the
   canonical periodic Sobolev weights `TauCeti.CircleSobolev.weight d n` (`(1 + |n|)^d`), proving
   that every analytic-strip sequence lies in `TauCeti.CircleSobolev d ℂ` for all $d \in \mathbb{R}$,

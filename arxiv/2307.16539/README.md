@@ -32,5 +32,5 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2307.16539»'
+lake exe axioms --module 'Papers.arxiv_2307_16539'
 ```

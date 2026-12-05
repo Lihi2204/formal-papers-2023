@@ -8,7 +8,7 @@ module
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical definitions, theorems, and proofs translated and formalized in
    Lean 4; no endorsement by the original authors or licensors is implied. See
-   Papers/arxiv-2301.01668/README.md.
+   README.md.
 -/
 
 public import Mathlib.Algebra.MvPolynomial.CommRing

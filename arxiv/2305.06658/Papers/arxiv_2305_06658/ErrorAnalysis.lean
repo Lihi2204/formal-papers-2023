@@ -7,7 +7,7 @@ arXiv:2305.06658 (v6), https://arxiv.org/abs/2305.06658. Original paper copyrigh
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2305_06658/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2305_06658.ErrorDynamics
 

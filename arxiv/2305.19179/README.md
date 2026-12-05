@@ -23,7 +23,7 @@ All definitions, algorithms, convergence bounds, subproblem reformulations, quad
 
 ## Modules
 
-Root umbrella: [../arxiv-2305.19179.lean](Papers/arxiv_2305_19179/) (`Papers.«arxiv-2305.19179»`).
+Root umbrella: [../arxiv-2305.19179.lean](Papers/arxiv_2305_19179/) (`Papers.arxiv_2305_19179`).
 
 | Module | Contents | Key Source Labels |
 | :--- | :--- | :--- |

@@ -19,7 +19,7 @@ Under the paper's standing setup (`n ≥ 2` cells for non-degenerate games and l
 
 ## Scope
 
-This formalization (`Papers.«arxiv-2301.05633»`) translates the mathematical definitions, exact formulas, Markov-chain constructions, generating-function identities, pure-death sojourn decompositions, limiting scaled moments, error bounds, and large-$r$ asymptotics from `main.tex` (`arXiv:2301.05633v1`) into Lean 4.
+This formalization (`Papers.arxiv_2301_05633`) translates the mathematical definitions, exact formulas, Markov-chain constructions, generating-function identities, pure-death sojourn decompositions, limiting scaled moments, error bounds, and large-$r$ asymptotics from `main.tex` (`arXiv:2301.05633v1`) into Lean 4.
 
 - **Scope notes**:
   - Where the paper displays explicit closed-form rational formulas (`F_{r, r}(x)`, `F_{r, n}(x)` for `1 ≤ r ≤ 5`, `M_n(r)` for `1 ≤ r ≤ 5`) and directs readers to external Maple output files for finite tables (`r ≤ 40`, `r ≤ 20`, or moments up to order `10`), the Lean formalization establishes all general recurrences for arbitrary `r` and proves all displayed explicit cases (`1 ≤ r ≤ 5` and limiting moments up to order `6`).

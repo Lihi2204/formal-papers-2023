@@ -33,9 +33,9 @@ carriers satisfying all standing assumptions alongside the intended identity.
   subinterval coefficients $\gamma_j(\sigma_\nu, \rho_\ell)$.
 - **Formal counterexample and repair**: On the smooth well-posed scalar autonomous linear problem
   $m = 1$, $\alpha = 1 / 2$, $T = 2$, $f = \mathrm{id}$, $\rho_1 = 1$, $y(t) = E_{1/2}(t^{1/2})$
-  (verified well-posed by `Papers.«arxiv-2312.08516».isWellPosedTVPRoot_mittagLeffler_scalar`),
-  `Papers.«arxiv-2312.08516».uniform_memory_subscript_counterexample` ($N = 2$, $h = 1$, $r = 1$)
-  and `Papers.«arxiv-2312.08516».graded_memory_subscript_counterexample` ($N = 2$, $h_1 = 2 / 3$,
+  (verified well-posed by `Papers.arxiv_2312_08516.isWellPosedTVPRoot_mittagLeffler_scalar`),
+  `Papers.arxiv_2312_08516.uniform_memory_subscript_counterexample` ($N = 2$, $h = 1$, $r = 1$)
+  and `Papers.arxiv_2312_08516.graded_memory_subscript_counterexample` ($N = 2$, $h_1 = 2 / 3$,
   $r = 2 > 1$) in `Papers/arxiv-2312.08516/PiecewiseDecomposition.lean` prove that the literal
   subscript-$n$ expression `literalSubscriptMemoryTerm` does not satisfy the subinterval
   memory-term decomposition on the second subinterval, whereas `exactMemoryTerm` (evaluating
@@ -55,11 +55,11 @@ carriers satisfying all standing assumptions alongside the intended identity.
   554 and 612) scale the local fractional integral operator by $h_n^\alpha$.
 - **Formal counterexample and repair**: On the smooth scalar autonomous linear step $m = 1$,
   $k = 1$, $s = 1$, $\alpha = 3 / 10$, $h_n = 1 / 10$, $f = \mathrm{id}$, $\phi_0^\alpha \equiv 1$,
-  `Papers.«arxiv-2312.08516».unexponentiatedStageIter_counterexample` in
+  `Papers.arxiv_2312_08516.unexponentiatedStageIter_counterexample` in
   `Papers/arxiv-2312.08516/QuasiPolynomialFHBVM.lean` proves that both `IsFHBVMStageSolution` (with
   $h_n^\alpha$) and the fixed-point equation of `unexponentiatedStageIter` (with $h_n$) admit
   unique solutions and that their unique fixed points are distinct, while
-  `Papers.«arxiv-2312.08516».tendsto_iterate_fhbvmStageRHS` proves geometric convergence of the
+  `Papers.arxiv_2312_08516.tendsto_iterate_fhbvmStageRHS` proves geometric convergence of the
   $h_n^\alpha$-scaled stage map `fhbvmStageRHS` from $\bm{0}$ to the unique solution of the
   `FHBVM(k, s)` stage system.
 
@@ -75,7 +75,7 @@ carriers satisfying all standing assumptions alongside the intended identity.
 
 ## Scope
 
-All Lean declarations live inside `namespace Papers.«arxiv-2312.08516»` and are verified under
+All Lean declarations live inside `namespace Papers.arxiv_2312_08516` and are verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero
 external megatheorems, and zero open-conjecture hypotheses.
 

@@ -85,6 +85,6 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℂ 
 
 ## Verification
 
-Verified under Lean `v4.36.0` (`Papers.«arxiv-2303.08703»`) with zero `sorry`s, passing
+Verified under Lean `v4.36.0` (`Papers.arxiv_2303_08703`) with zero `sorry`s, passing
 `lake build`, `lake exe runLinter`, `lake exe module-system`, and `lake exe axioms` (recording
 only `propext`, `Classical.choice`, `Quot.sound`).

@@ -16,21 +16,21 @@ Lean 4 (`v4.36.0`) formalization of Prayaag Venkat $\square$ へ술, *"Efficient
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers.«lipics-itcs-2023-98».Defs` | Matrix discrepancy `disc(A)` (Eq. 1.1), perfect partitions, bit truncations, centrally symmetric polytopes `P_M` and `S_δ`, exact John transform (`TauCeti`), and explicit `2√n` Gram square-root transform. |
-| `Papers.«lipics-itcs-2023-98».Algorithm1` | Algorithm 1, Lemma 8 (correctness), geometric no-short-vector certification lemma, and exact `λ₁` isometry to `stackedLattice`. |
-| `Papers.«lipics-itcs-2023-98».AntiConcentration` | Lemma 10 (row anti-concentration), Lemma 9 (quantitative and asymptotic w.h.p. certification), standard Gaussian density/tail bounds, and `Unif([0, 1])` pushforward to `Fin (2 ^ b)`. |
-| `Papers.«lipics-itcs-2023-98».LLLBitBounds` | Cramer's-rule Gram–Schmidt denominator integrality and polynomial bit-size invariants for exact-rational LLL reduction. |
-| `Papers.«lipics-itcs-2023-98».PolyTimeLLL` | Executable multi-tape Turing machine polynomial-time LLL (`lllIntTable`), uniform denominator clearing (`scaleRatTable`), and deterministic `GapSVP` deciders (`lllGapSVPIntDecider`, `lllGapSVPDecider`). |
-| `Papers.«lipics-itcs-2023-98».PolyTimeLLLSpec` | Exact correctness of `lllIntTable` and Theorem 5 (`GapSVP_{2^{k/2}}` in deterministic polynomial time). |
-| `Papers.«lipics-itcs-2023-98».BanaszczykTransference` | Banaszczyk's transference theorem `λ₁(L) · λₙ(L*) ≤ 2 n` and subspace dual basis existence for `k`-dimensional lattices in `ℝ^d`. |
-| `Papers.«lipics-itcs-2023-98».LatticeCoNP` | Multi-tape polynomial-time `NP` and `coNP` verifiers (`shortVectorVerifierInt/Rat`, `dualBasisVerifierInt/Rat`) and universal soundness. |
-| `Papers.«lipics-itcs-2023-98».LatticeCoNPComplete` | Completeness with explicit degree-4 polynomial binary-certificate length (`dualCertPoly`) for `dualBasisVerifierInt` whenever `2 k r < λ₁(L)`. |
-| `Papers.«lipics-itcs-2023-98».StackedBridge` | Integer-scaled stacked lattice basis (`stackedIntBasisTable`, `stackedIntBasisVec`), exact `λ₁` scaling, master soundness/completeness lemmas, and asymptotic parameter inequalities. |
-| `Papers.«lipics-itcs-2023-98».MainTheorems` | Theorems 1–4 (multi-tape polynomial-time complexity, universal soundness, and w.h.p. certification) and concrete non-degenerate `n = 2` non-vacuity witnesses. |
+| `Papers.lipics_itcs_2023_98.Defs` | Matrix discrepancy `disc(A)` (Eq. 1.1), perfect partitions, bit truncations, centrally symmetric polytopes `P_M` and `S_δ`, exact John transform (`TauCeti`), and explicit `2√n` Gram square-root transform. |
+| `Papers.lipics_itcs_2023_98.Algorithm1` | Algorithm 1, Lemma 8 (correctness), geometric no-short-vector certification lemma, and exact `λ₁` isometry to `stackedLattice`. |
+| `Papers.lipics_itcs_2023_98.AntiConcentration` | Lemma 10 (row anti-concentration), Lemma 9 (quantitative and asymptotic w.h.p. certification), standard Gaussian density/tail bounds, and `Unif([0, 1])` pushforward to `Fin (2 ^ b)`. |
+| `Papers.lipics_itcs_2023_98.LLLBitBounds` | Cramer's-rule Gram–Schmidt denominator integrality and polynomial bit-size invariants for exact-rational LLL reduction. |
+| `Papers.lipics_itcs_2023_98.PolyTimeLLL` | Executable multi-tape Turing machine polynomial-time LLL (`lllIntTable`), uniform denominator clearing (`scaleRatTable`), and deterministic `GapSVP` deciders (`lllGapSVPIntDecider`, `lllGapSVPDecider`). |
+| `Papers.lipics_itcs_2023_98.PolyTimeLLLSpec` | Exact correctness of `lllIntTable` and Theorem 5 (`GapSVP_{2^{k/2}}` in deterministic polynomial time). |
+| `Papers.lipics_itcs_2023_98.BanaszczykTransference` | Banaszczyk's transference theorem `λ₁(L) · λₙ(L*) ≤ 2 n` and subspace dual basis existence for `k`-dimensional lattices in `ℝ^d`. |
+| `Papers.lipics_itcs_2023_98.LatticeCoNP` | Multi-tape polynomial-time `NP` and `coNP` verifiers (`shortVectorVerifierInt/Rat`, `dualBasisVerifierInt/Rat`) and universal soundness. |
+| `Papers.lipics_itcs_2023_98.LatticeCoNPComplete` | Completeness with explicit degree-4 polynomial binary-certificate length (`dualCertPoly`) for `dualBasisVerifierInt` whenever `2 k r < λ₁(L)`. |
+| `Papers.lipics_itcs_2023_98.StackedBridge` | Integer-scaled stacked lattice basis (`stackedIntBasisTable`, `stackedIntBasisVec`), exact `λ₁` scaling, master soundness/completeness lemmas, and asymptotic parameter inequalities. |
+| `Papers.lipics_itcs_2023_98.MainTheorems` | Theorems 1–4 (multi-tape polynomial-time complexity, universal soundness, and w.h.p. certification) and concrete non-degenerate `n = 2` non-vacuity witnesses. |
 
 ## Theorem Map
 
-| Source item (`paper.md`) | Lean declaration(s) in `Papers.«lipics-itcs-2023-98»` |
+| Source item (`paper.md`) | Lean declaration(s) in `Papers.lipics_itcs_2023_98` |
 | :--- | :--- |
 | Eq. (1.1) `disc(A)` (`paper.md:24`) | `matrixDiscrepancy`, `matrixDiscrepancy_nonneg`, `matrixDiscrepancy_sub_le_of_entry_dist` |
 | Integer partitioning equivalence (`paper.md:65–68`) | `HasPerfectPartition`, `hasPerfectPartition_iff_discrepancy_le`, `not_hasPerfectPartition_iff_discrepancy_gt` |

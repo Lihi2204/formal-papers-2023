@@ -12,7 +12,7 @@ This document records claims in the compiled preprint `RGB2_nolineno.tex`
 (`arXiv:2309.09999v1`, Shu-Chung Liu, *"A renewal approach to prove the Four Color Theorem unplugged,
 Part II: R/G/B Kempe chains in an extremum non-4-colorable MPG"*) that do not hold as literally stated
 under the paper's standing assumptions, together with formalized counterexamples and adjusted formulations
-inside `namespace Papers.«arxiv-2309.09999»`.
+inside `namespace Papers.arxiv_2309_09999`.
 
 ---
 
@@ -167,7 +167,7 @@ connects `v₃` and `v₅` ($K_g|_{v_3}^{v_5}$), matching `RGB2_nolineno.tex:150
 
 ## Module Map
 
-All declarations live strictly in `namespace Papers.«arxiv-2309.09999»`:
+All declarations live strictly in `namespace Papers.arxiv_2309_09999`:
 
 | Module | Sections / Topics (`RGB2_nolineno.tex`) | Key Declarations |
 |---|---|---|

@@ -58,7 +58,7 @@ This document records mathematical and typographical discrepancies identified wh
 
 ## Overview
 
-This directory contains a Lean 4 formalization of the analytical model, theorems, and closed-form block-coordinate algorithms in `NF_MIIMO.tex` (`arXiv:2312.15757v1`). All declarations live inside `namespace Papers.«arxiv-2312.15757»` and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 5 consists solely of Monte Carlo numerical simulations and plots and is outside the scope of deductive theorem statements. Mathematical and typographical discrepancies verified in `NF_MIIMO.tex` (`arXiv:2312.15757v1`) are documented with counterexamples and repairs in `## Formalization Notes`, `Papers/arxiv-2312.15757/ErrataWitnesses.lean`, `Papers/arxiv-2312.15757/PliErrataWitnesses.lean`, and `Papers/arxiv-2312.15757/PliConvergenceWitnesses.lean`.
+This directory contains a Lean 4 formalization of the analytical model, theorems, and closed-form block-coordinate algorithms in `NF_MIIMO.tex` (`arXiv:2312.15757v1`). All declarations live inside `namespace Papers.arxiv_2312_15757` and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 5 consists solely of Monte Carlo numerical simulations and plots and is outside the scope of deductive theorem statements. Mathematical and typographical discrepancies verified in `NF_MIIMO.tex` (`arXiv:2312.15757v1`) are documented with counterexamples and repairs in `## Formalization Notes`, `Papers/arxiv-2312.15757/ErrataWitnesses.lean`, `Papers/arxiv-2312.15757/PliErrataWitnesses.lean`, and `Papers/arxiv-2312.15757/PliConvergenceWitnesses.lean`.
 
 ## Module Map
 

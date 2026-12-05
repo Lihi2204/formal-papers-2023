@@ -67,7 +67,7 @@ Reusable continuous-time Fradkov speed-gradient dissipation, partial-state coupl
 ## Verification
 
 ```bash
-lake build --no-ansi -q PaperLib.Analysis.ODE.SpeedGradient 'Papers.«arxiv-2311.06955»'
-lake exe runLinter --no-build PaperLib.Analysis.ODE.SpeedGradient 'Papers.«arxiv-2311.06955»'
-lake exe axioms --module 'Papers.«arxiv-2311.06955»'
+lake build --no-ansi -q PaperLib.Analysis.ODE.SpeedGradient 'Papers.arxiv_2311_06955'
+lake exe runLinter --no-build PaperLib.Analysis.ODE.SpeedGradient 'Papers.arxiv_2311_06955'
+lake exe axioms --module 'Papers.arxiv_2311_06955'
 ```

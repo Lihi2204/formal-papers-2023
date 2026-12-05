@@ -1,10 +1,10 @@
 # On The Toric Ideals of the Coloured Graphs of Reduced Words (`arXiv:2310.17613v1`)
 
-Lean 4 formalization of Praise Adeyemo, *"On The Toric Ideals of the Coloured Graphs of Reduced Words"* (`arXiv:2310.17613v1`), inside `namespace Papers.«arxiv-2310.17613»`.
+Lean 4 formalization of Praise Adeyemo, *"On The Toric Ideals of the Coloured Graphs of Reduced Words"* (`arXiv:2310.17613v1`), inside `namespace Papers.arxiv_2310_17613`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2310.17613v1`, lines 1–843) while formalizing Praise Adeyemo, *"On The Toric Ideals of the Coloured Graphs of Reduced Words"*. For each item below, the Lean 4 modules in `namespace Papers.«arxiv-2310.17613»` include both a compiling counterexample to the printed statement on canonical carriers and a proof of the repaired mathematical statement under standard Lean axioms.
+The notes below record statement discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2310.17613v1`, lines 1–843) while formalizing Praise Adeyemo, *"On The Toric Ideals of the Coloured Graphs of Reduced Words"*. For each item below, the Lean 4 modules in `namespace Papers.arxiv_2310_17613` include both a compiling counterexample to the printed statement on canonical carriers and a proof of the repaired mathematical statement under standard Lean axioms.
 
 ---
 
@@ -126,7 +126,7 @@ All definitions, constructions, lemmas, propositions, theorems, corollaries, rem
 
 | Module | Lines | Mathematical Contents |
 |:--- | ---: |:--- |
-| `Papers/arxiv-2310.17613.lean` | 75 | Top-level umbrella re-exporting all seven modules in `namespace Papers.«arxiv-2310.17613»`. |
+| `Papers/arxiv-2310.17613.lean` | 75 | Top-level umbrella re-exporting all seven modules in `namespace Papers.arxiv_2310_17613`. |
 | `Papers/arxiv-2310.17613/StaircaseGraph.lean` | 1,123 | Triangular numbers, `IsStaircase`, `staircasePartition`, Proposition 2.1, Eq. (2.1), grid/Ferrers graphs `natGridGraph`, `ferrersGraph`, `partitionGraph`, `staircaseGraph` on `Combinatorics.Grid.gridGraphZ2`, anti-diagonal layers `diagonalLayer` (Eq. (2.3)), and `edgeMissingPoly` (Eqs. (2.4)–(2.5)). |
 | `Papers/arxiv-2310.17613/ReducedWords.lean` | 1,440 | Permutation family `zPerm` (`r ≥ 4`) on `TauCeti.permCoxeterSystem`, Coxeter length $r + 1$ (Lemma 2.2), explicit inductive reduced words `tCellWord` / `zCellWord`, and the $5$-vertex/$5$-edge graph $\mathcal{G}_{35124}$ on `CoxeterSystem.reducedWordGraph` (Figure 2). |
 | `Papers/arxiv-2310.17613/ReducedWordGraph.lean` | 1,419 | Bijection between `(TauCeti.permCoxeterSystem r).ReducedWord (zPerm r hr)` and staircase Ferrers cells (Proposition 2.3), graph isomorphism `reducedWordGraphIsoStaircaseGraph`, family bijection `staircaseFamilyEquivZIndex` with pairwise non-isomorphism (Propositions 2.4–2.5 & Figures 3–4), and exact length-three braid-move edge count $r - 2$ on `CoxeterSystem.IsBraidMoveOfLen` (Theorem 2.7). |

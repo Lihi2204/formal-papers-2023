@@ -20,7 +20,7 @@ and Peter V. Danchev, licensed under Creative Commons Attribution 4.0 Internatio
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors or
-licensors is implied. See Papers/arxiv_2307_15932/README.md.
+licensors is implied. See README.md.
 -/
 
 public import PaperLib.GroupTheory.Subgroup.InertSubgroup

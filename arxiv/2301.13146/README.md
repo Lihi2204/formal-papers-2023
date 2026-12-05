@@ -38,18 +38,18 @@ explicit quietly and are not listed below.
      independently of $\epsilon$ ($\exists \kappa > 0,\ \forall \epsilon > 0,\ \exists \mathcal{N}
      \in \mathscr{A}(\sigma),\ \mathcal{J}(\mathcal{N}) \le \kappa\epsilon$).
 - **Counterexample in Lean**:
-  `Papers.«arxiv-2301.13146».not_forall_singleLayerSet_laplacian_sub_le_grad_diff` in
+  `Papers.arxiv_2301_13146.not_forall_singleLayerSet_laplacian_sub_le_grad_diff` in
   `Papers/arxiv-2301.13146/ObjectiveMinimization.lean`.
 - **Amended statements in Lean**:
-  - `Papers.«arxiv-2301.13146».exists_kappa_forall_pos_exists_singleLayerSet_dgmObjective_le` and
-    `Papers.«arxiv-2301.13146».forall_pos_exists_singleLayerSet_dgmObjective_lt` in
+  - `Papers.arxiv_2301_13146.exists_kappa_forall_pos_exists_singleLayerSet_dgmObjective_le` and
+    `Papers.arxiv_2301_13146.forall_pos_exists_singleLayerSet_dgmObjective_lt` in
     `Papers/arxiv-2301.13146/ObjectiveMinimization.lean` prove Theorem 4 unconditionally (with
     $\exists \kappa > 0,\ \forall \epsilon > 0$ and without Equation (3)) for any compact
     $\Omega \subset \mathbb{R}^d$, finite Borel measures $\nu_1, \nu_2$, bounded nonconstant
     $\sigma \in \mathcal{C}^2(\mathbb{R})$, and $\phi \in \mathcal{C}^2(\mathbb{R}^d)$ solving
     Poisson's equation via Theorem 1 at order $m = 2$ (jointly inhabited in dimension $3$ by
-    `Papers.«arxiv-2301.13146».witness_intended_domain_poisson_ball_dim3`).
-  - `Papers.«arxiv-2301.13146».exists_kappa_forall_pos_exists_singleLayerSet_semilinearDgmObjective_le`
+    `Papers.arxiv_2301_13146.witness_intended_domain_poisson_ball_dim3`).
+  - `Papers.arxiv_2301_13146.exists_kappa_forall_pos_exists_singleLayerSet_semilinearDgmObjective_le`
     in `Papers/arxiv-2301.13146/ObjectiveMinimization.lean` also formalizes the Young–Hölder
     polynomial-growth gradient-difference estimate from lines 163–192 for semilinear operators
     $\nabla^2\phi + F(x, \nabla\phi) = f$ where $|F(x, p) - F(x, q)| \le (\|p\|^{a/2} +
@@ -79,11 +79,11 @@ explicit quietly and are not listed below.
   \to 0$ (eventually entering every neighborhood of $0$) while $\mathcal{N}_m \to +\infty$ and
   $|\mathcal{N}_m - 0| / |\mathbf{F}_0(\mathcal{N}_m)| = 1 + (m + 1)^2 \to +\infty$.
 - **Counterexample in Lean**:
-  `Papers.«arxiv-2301.13146».counterexample_global_residual_convergence` in
+  `Papers.arxiv_2301_13146.counterexample_global_residual_convergence` in
   `Papers/arxiv-2301.13146/ErrorCorrection.lean`.
 - **Amended statements in Lean**:
-  `Papers.«arxiv-2301.13146».tendsto_of_tendsto_initialDiffOp_zero_on_nhds` and
-  `Papers.«arxiv-2301.13146».tendsto_and_abs_cumulativeApprox_sub_le_errorCorrectionOp` (together
+  `Papers.arxiv_2301_13146.tendsto_of_tendsto_initialDiffOp_zero_on_nhds` and
+  `Papers.arxiv_2301_13146.tendsto_and_abs_cumulativeApprox_sub_le_errorCorrectionOp` (together
   with their $\mathbb{R}^n$ generalizations) in `Papers/arxiv-2301.13146/ErrorCorrection.lean`
   establish both local convergence on a neighborhood of $\phi^*$ (resp. $\phi_k^*$) and the
   explicit local Lipschitz and asymptotic `=O[𝓝 φ_k^*]` error bounds.
@@ -103,15 +103,15 @@ explicit quietly and are not listed below.
   At $(x, y) = (\pi/10, \pi/10) \in (-\pi, \pi)^2$, $\nabla^2(\sin(20x)\sin(20y)) = 0 \ne -800 =
   -800\sin(\pi/2)\sin(\pi/2)$.
 - **Counterexample in Lean**:
-  `Papers.«arxiv-2301.13146».not_isDirichletPoissonSolution_poisson2DOscSol_printed` in
+  `Papers.arxiv_2301_13146.not_isDirichletPoissonSolution_poisson2DOscSol_printed` in
   `Papers/arxiv-2301.13146/PoissonBenchmarks.lean`.
 - **Amended statements in Lean**:
-  `Papers.«arxiv-2301.13146».isDirichletPoissonSolution_poisson2DOscSol` and
-  `Papers.«arxiv-2301.13146».unique_isDirichletPoissonSolution_poisson2DOscSol` prove that
+  `Papers.arxiv_2301_13146.isDirichletPoissonSolution_poisson2DOscSol` and
+  `Papers.arxiv_2301_13146.unique_isDirichletPoissonSolution_poisson2DOscSol` prove that
   $\phi(x, y) = \sin(20x)\sin(20y)$ is the unique Dirichlet solution on $[-\pi, \pi]^2$ for the
   repaired right-hand side $-800\sin(20x)\sin(20y)$, while
-  `Papers.«arxiv-2301.13146».isDirichletPoissonSolution_poisson2DOscPrintedSol` and
-  `Papers.«arxiv-2301.13146».unique_isDirichletPoissonSolution_poisson2DOscPrintedSol` prove that
+  `Papers.arxiv_2301_13146.isDirichletPoissonSolution_poisson2DOscPrintedSol` and
+  `Papers.arxiv_2301_13146.unique_isDirichletPoissonSolution_poisson2DOscPrintedSol` prove that
   $16\sin(5x)\sin(5y)$ is the unique Dirichlet solution on $[-\pi, \pi]^2$ for the literal printed
   right-hand side $-800\sin(5x)\sin(5y)$.
 
@@ -141,11 +141,11 @@ are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 `sorry`s and zero custom axioms or external megatheorems:
 
 - **Universal approximation (`UniversalApprox.lean`)**: single-hidden-layer feedforward networks
-  $\mathscr{A}^n(\sigma)$ with output bias (`Papers.«arxiv-2301.13146».BiasParams`,
-  `Papers.«arxiv-2301.13146».singleLayerWidthSet`) and their arbitrary-width union
+  $\mathscr{A}^n(\sigma)$ with output bias (`Papers.arxiv_2301_13146.BiasParams`,
+  `Papers.arxiv_2301_13146.singleLayerWidthSet`) and their arbitrary-width union
   $\mathscr{A}(\sigma) = \bigcup_{n=1}^\infty \mathscr{A}^n(\sigma)$
-  (`Papers.«arxiv-2301.13146».singleLayerSet`) on `EuclideanSpace ℝ (Fin d)`, multi-index partial
-  derivatives $\partial_x^{(\alpha)}$ (`Papers.«arxiv-2301.13146».euclidPartialDeriv`), and
+  (`Papers.arxiv_2301_13146.singleLayerSet`) on `EuclideanSpace ℝ (Fin d)`, multi-index partial
+  derivatives $\partial_x^{(\alpha)}$ (`Papers.arxiv_2301_13146.euclidPartialDeriv`), and
   Hornik's uniform $C^m$ density theorem on compact domains (Theorem 1).
 - **Dirichlet Poisson uniqueness & Deep Galerkin method (`StochasticGalerkin.lean`)**: classical
   Dirichlet Poisson solutions on compact domains $\Omega \subset \mathbb{R}^d$, uniqueness via the
@@ -192,9 +192,9 @@ theorems.
 
 | Paper Section (`arXiv:2301.13146v1`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| §2.1 Universal approximation (Eq. (1), Theorem 1) | `Papers/arxiv-2301.13146/UniversalApprox.lean` | `Papers.«arxiv-2301.13146».BiasParams`, `Papers.«arxiv-2301.13146».singleLayerSet`, `Papers.«arxiv-2301.13146».euclidPartialDeriv`, `Papers.«arxiv-2301.13146».exists_mem_singleLayerSet_max_sup_euclidPartialDeriv_sub_lt` |
-| §2.2 Poisson's equation & Deep Galerkin method (Eq. (2), Lemmas 2–3) | `Papers/arxiv-2301.13146/StochasticGalerkin.lean` | `Papers.«arxiv-2301.13146».IsDirichletPoissonSolution`, `Papers.«arxiv-2301.13146».eqOn_of_isDirichletPoissonSolution`, `Papers.«arxiv-2301.13146».dgmObjective`, `Papers.«arxiv-2301.13146».condExp_gradient_dgmEmpiricalLoss_ae_eq`, `Papers.«arxiv-2301.13146».witness_condExp_gradient_dgmEmpiricalLoss_shallowEuclidNet` |
-| §2.2 Objective minimisation (Theorem 4), §3.1 $\sin$ $C^m$ density, §3.3 stage existence | `Papers/arxiv-2301.13146/ObjectiveMinimization.lean` | `Papers.«arxiv-2301.13146».not_forall_singleLayerSet_laplacian_sub_le_grad_diff`, `Papers.«arxiv-2301.13146».exists_kappa_forall_pos_exists_singleLayerSet_dgmObjective_le`, `Papers.«arxiv-2301.13146».forall_pos_exists_singleLayerSet_errorCorrection_dgmObjective_lt`, `Papers.«arxiv-2301.13146».witness_semilinear_dgmObjective_dim2` |
-| §3.1 SIREN vs. ReLU, §3.2 Random Fourier features (Eq. (4)) | `Papers/arxiv-2301.13146/FourierFeatures.lean` | `Papers.«arxiv-2301.13146».ANN.contDiff_realizeEuclidScalar_sin`, `Papers.«arxiv-2301.13146».not_exists_reluRidgeNet_laplacian_approx`, `Papers.«arxiv-2301.13146».fourierFeatureMap`, `Papers.«arxiv-2301.13146».integral_normalized_inner_fourierFeatureMap_gaussian`, `Papers.«arxiv-2301.13146».witness_gaussian_fourierFeature_kernel` |
-| §3.3 Error correction (Eq. (5), Theorem 5, Corollaries 6–7, Eq. (6), Eq. (7)), §5 Complexity | `Papers/arxiv-2301.13146/ErrorCorrection.lean` | `Papers.«arxiv-2301.13146».errorCorrectionOp`, `Papers.«arxiv-2301.13146».exists_local_inverse_contDiffOn`, `Papers.«arxiv-2301.13146».counterexample_global_residual_convergence`, `Papers.«arxiv-2301.13146».tendsto_and_abs_cumulativeApprox_sub_le_errorCorrectionOp`, `Papers.«arxiv-2301.13146».witness_errorCorrection_corollaries`, `Papers.«arxiv-2301.13146».uncachedForwardPasses_bounds` |
-| §4 Analytical 3D & 2D Poisson benchmarks (Eq. (8), Eq. (9), Eq. (10)) | `Papers/arxiv-2301.13146/PoissonBenchmarks.lean` | `Papers.«arxiv-2301.13146».discreteRelativeError`, `Papers.«arxiv-2301.13146».witness_discreteRelativeError_benchmark`, `Papers.«arxiv-2301.13146».isDirichletPoissonSolution_poisson3DSol`, `Papers.«arxiv-2301.13146».isDirichletPoissonSolution_poisson2DOscSol`, `Papers.«arxiv-2301.13146».isDirichletPoissonSolution_poisson2DWavySol` |
+| §2.1 Universal approximation (Eq. (1), Theorem 1) | `Papers/arxiv-2301.13146/UniversalApprox.lean` | `Papers.arxiv_2301_13146.BiasParams`, `Papers.arxiv_2301_13146.singleLayerSet`, `Papers.arxiv_2301_13146.euclidPartialDeriv`, `Papers.arxiv_2301_13146.exists_mem_singleLayerSet_max_sup_euclidPartialDeriv_sub_lt` |
+| §2.2 Poisson's equation & Deep Galerkin method (Eq. (2), Lemmas 2–3) | `Papers/arxiv-2301.13146/StochasticGalerkin.lean` | `Papers.arxiv_2301_13146.IsDirichletPoissonSolution`, `Papers.arxiv_2301_13146.eqOn_of_isDirichletPoissonSolution`, `Papers.arxiv_2301_13146.dgmObjective`, `Papers.arxiv_2301_13146.condExp_gradient_dgmEmpiricalLoss_ae_eq`, `Papers.arxiv_2301_13146.witness_condExp_gradient_dgmEmpiricalLoss_shallowEuclidNet` |
+| §2.2 Objective minimisation (Theorem 4), §3.1 $\sin$ $C^m$ density, §3.3 stage existence | `Papers/arxiv-2301.13146/ObjectiveMinimization.lean` | `Papers.arxiv_2301_13146.not_forall_singleLayerSet_laplacian_sub_le_grad_diff`, `Papers.arxiv_2301_13146.exists_kappa_forall_pos_exists_singleLayerSet_dgmObjective_le`, `Papers.arxiv_2301_13146.forall_pos_exists_singleLayerSet_errorCorrection_dgmObjective_lt`, `Papers.arxiv_2301_13146.witness_semilinear_dgmObjective_dim2` |
+| §3.1 SIREN vs. ReLU, §3.2 Random Fourier features (Eq. (4)) | `Papers/arxiv-2301.13146/FourierFeatures.lean` | `Papers.arxiv_2301_13146.ANN.contDiff_realizeEuclidScalar_sin`, `Papers.arxiv_2301_13146.not_exists_reluRidgeNet_laplacian_approx`, `Papers.arxiv_2301_13146.fourierFeatureMap`, `Papers.arxiv_2301_13146.integral_normalized_inner_fourierFeatureMap_gaussian`, `Papers.arxiv_2301_13146.witness_gaussian_fourierFeature_kernel` |
+| §3.3 Error correction (Eq. (5), Theorem 5, Corollaries 6–7, Eq. (6), Eq. (7)), §5 Complexity | `Papers/arxiv-2301.13146/ErrorCorrection.lean` | `Papers.arxiv_2301_13146.errorCorrectionOp`, `Papers.arxiv_2301_13146.exists_local_inverse_contDiffOn`, `Papers.arxiv_2301_13146.counterexample_global_residual_convergence`, `Papers.arxiv_2301_13146.tendsto_and_abs_cumulativeApprox_sub_le_errorCorrectionOp`, `Papers.arxiv_2301_13146.witness_errorCorrection_corollaries`, `Papers.arxiv_2301_13146.uncachedForwardPasses_bounds` |
+| §4 Analytical 3D & 2D Poisson benchmarks (Eq. (8), Eq. (9), Eq. (10)) | `Papers/arxiv-2301.13146/PoissonBenchmarks.lean` | `Papers.arxiv_2301_13146.discreteRelativeError`, `Papers.arxiv_2301_13146.witness_discreteRelativeError_benchmark`, `Papers.arxiv_2301_13146.isDirichletPoissonSolution_poisson3DSol`, `Papers.arxiv_2301_13146.isDirichletPoissonSolution_poisson2DOscSol`, `Papers.arxiv_2301_13146.isDirichletPoissonSolution_poisson2DWavySol` |

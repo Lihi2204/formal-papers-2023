@@ -55,8 +55,8 @@ Empirical data analysis, ERA5 spline and generalized additive model fits, Monte-
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2305.09239»'
-lake exe axioms --module 'Papers.«arxiv-2305.09239»'
+lake exe module-system 'Papers.arxiv_2305_09239'
+lake exe axioms --module 'Papers.arxiv_2305_09239'
 ```
 
 ## Formalization Notes

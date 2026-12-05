@@ -122,7 +122,7 @@ During the formalization of *Generalized Bernoulli Differential Equation* by Hec
 
 ## Scope
 
-- **Namespace**: Every declaration is encapsulated inside `namespace Papers.«arxiv-2307.15755»` and re-exported through [`Papers/arxiv-2307.15755.lean`](Papers/arxiv_2307_15755/).
+- **Namespace**: Every declaration is encapsulated inside `namespace Papers.arxiv_2307_15755` and re-exported through [`Papers/arxiv-2307.15755.lean`](Papers/arxiv_2307_15755/).
 - **Canonical carriers**: Built directly on `Mathlib` and `PaperLib` carriers, including [`PaperLib.Analysis.FractionalCalculus.Conformable`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/FractionalCalculus/Conformable.lean) (for comparison with `HasConformableDerivAt`) and [`PaperLib.Analysis.IntegralEquation.Compact`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/IntegralEquation/Compact.lean) (for Hilbert–Schmidt norm bounds and compactness of integral operators on $L^2([a, b])$).
 - **Statement notes**: All formalizable definitions, propositions, lemmas, theorems, corollaries, analytical examples, and finite-difference schemes in `arXiv:2307.15755v1` are proved. Seven localized statement discrepancies in the source preprint are documented in `## Formalization Notes`, accompanied by compiling Lean counterexamples and sharp amended theorems.
 

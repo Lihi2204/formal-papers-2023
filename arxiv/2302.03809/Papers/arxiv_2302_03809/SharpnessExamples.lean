@@ -5,7 +5,7 @@ module
    Adapted from Ralph Howard (https://arxiv.org/abs/2302.03809); copyright (c) 2023 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2302.03809/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2302_03809.LatticePointCounting

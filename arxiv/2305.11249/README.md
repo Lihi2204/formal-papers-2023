@@ -30,20 +30,20 @@ and Francesco Viganò, *Binomial Cayley Graphs and Applications to Dynamics on F
   (Note that the kernel-dimension and rank formulas on lines 710–716 remain valid for all
   $0 \le k \le n$, including $k = n$.)
 - **Formalized counterexample and repair** (`Papers/arxiv-2305.11249/CyclicPowerSpectrum.lean`):
-  - `Papers.«arxiv-2305.11249».cor_rank_Zm_n_kn_counterexample`: for $m = 2, n = 2, k = 2, t = 0$,
+  - `Papers.arxiv_2305_11249.cor_rank_Zm_n_kn_counterexample`: for $m = 2, n = 2, k = 2, t = 0$,
     the eigenvalue $2^{2 - 2} \binom{0}{2 - 2} = 1$ of
     $\mathbf{A}_{\mathrm{Bin}}((\mathbb{Z}_2)^2, \mathcal{Z}, 2)$ has real eigenspace dimension
     $4$, whereas $\binom{2}{0} (2 - 1)^{2 - 0} = 1 \neq 4$.
-  - `Papers.«arxiv-2305.11249».finrank_eigenspace_realRightWalkMatrix_zeroCoordWeight_of_lt`: proves
+  - `Papers.arxiv_2305_11249.finrank_eigenspace_realRightWalkMatrix_zeroCoordWeight_of_lt`: proves
     the multiplicity formula $\binom{n}{t} (m - 1)^{n - t}$ under `[NeZero m]`, $k < n$, and
     $n - k \le t$.
-  - `Papers.«arxiv-2305.11249».hasEigenvalue_realRightWalkMatrix_zeroCoordWeight_of_lt` and
-    `Papers.«arxiv-2305.11249».spectrum_realRightWalkMatrix_zeroCoordWeight_of_lt`: prove under
+  - `Papers.arxiv_2305_11249.hasEigenvalue_realRightWalkMatrix_zeroCoordWeight_of_lt` and
+    `Papers.arxiv_2305_11249.spectrum_realRightWalkMatrix_zeroCoordWeight_of_lt`: prove under
     $2 \le m$ and $k < n$ that each $m^{n - k} \binom{t}{n - k}$ ($n - k \le t \le n$) is an
     eigenvalue and that the full spectrum equals
     $\{0\} \cup \{m^{n - k} \binom{t}{n - k} \mid n - k \le t \le n\}$.
-  - `Papers.«arxiv-2305.11249».finrank_eigenspace_realRightWalkMatrix_zeroCoordWeight_self` and
-    `Papers.«arxiv-2305.11249».spectrum_realRightWalkMatrix_zeroCoordWeight_self`: prove that for
+  - `Papers.arxiv_2305_11249.finrank_eigenspace_realRightWalkMatrix_zeroCoordWeight_self` and
+    `Papers.arxiv_2305_11249.spectrum_realRightWalkMatrix_zeroCoordWeight_self`: prove that for
     $k = n$ (`[NeZero m]`), the spectrum collapses to $\{1\}$ with eigenspace dimension $m^n$.
 
 ### 2. Remark 5.4 Scaling Factor along the Kernel Direction (`accepted_arxiv.tex`, line 824)
@@ -59,12 +59,12 @@ and Francesco Viganò, *Binomial Cayley Graphs and Applications to Dynamics on F
   $(1/2, 0, 0, 1/2)$ and $(0, 1/2, 1/2, 0)$ are $\mu + v/4$ and $\mu - v/4$, corresponding to the
   parameter interval $t \in [-1/4, 1/4]$ in $\mu + t v \in \Delta$.
 - **Formalized counterexamples and repair** (`Papers/arxiv-2305.11249/ParticleBox.lean`):
-  - `Papers.«arxiv-2305.11249».rmk122Uniform_add_half_notMem_stdSimplexSet` and
-    `Papers.«arxiv-2305.11249».rmk122Uniform_sub_half_notMem_stdSimplexSet`: prove that
+  - `Papers.arxiv_2305_11249.rmk122Uniform_add_half_notMem_stdSimplexSet` and
+    `Papers.arxiv_2305_11249.rmk122Uniform_sub_half_notMem_stdSimplexSet`: prove that
     $\mu + (1/2) v \notin \Delta$ and $\mu - (1/2) v \notin \Delta$.
-  - `Papers.«arxiv-2305.11249».mem_solutionSet_two_one_uniform_iff`,
-    `Papers.«arxiv-2305.11249».rmk122Uniform_add_quarter_mem`, and
-    `Papers.«arxiv-2305.11249».rmk122Uniform_sub_quarter_mem`: characterize
+  - `Papers.arxiv_2305_11249.mem_solutionSet_two_one_uniform_iff`,
+    `Papers.arxiv_2305_11249.rmk122Uniform_add_quarter_mem`, and
+    `Papers.arxiv_2305_11249.rmk122Uniform_sub_quarter_mem`: characterize
     $(\mu + \ker M^1) \cap \Delta = \{\mu + t v \mid -1/4 \le t \le 1/4\}$ and verify the boundary
     endpoints $\mu + v/4 = (1/2, 0, 0, 1/2)$ and $\mu - v/4 = (0, 1/2, 1/2, 0)$.
 
@@ -82,7 +82,7 @@ and Francesco Viganò, *Binomial Cayley Graphs and Applications to Dynamics on F
 
 Every definition, lemma, proposition, theorem, corollary, worked example, and mathematical remark
 in `accepted_arxiv.tex` is formalized in
-`namespace Papers.«arxiv-2305.11249»` and verified under **standard Lean axioms**
+`namespace Papers.arxiv_2305_11249` and verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `megatheorem`s, and
 zero unproved conjecture or preprint hypotheses. Two minor boundary/scaling repairs in Corollary
 4.9(ii) (the $k = n$ collapse) and Remark 5.4 ($\mu \pm v/4$ versus $\mu \pm v/2$) are documented

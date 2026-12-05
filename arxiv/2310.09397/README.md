@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalization of the preprint *Identifiability of Product of
 Experts Models* by Spencer L. Gordon, Manav Kant, Eric Ma, Leonard J. Schulman, and Andrei Staicu
-(`arXiv:2310.09397v1`). All declarations reside strictly in `namespace Papers.«arxiv-2310.09397»`
+(`arXiv:2310.09397v1`). All declarations reside strictly in `namespace Papers.arxiv_2310_09397`
 and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no
 `sorry`s and no additional axioms.
 
@@ -10,7 +10,7 @@ and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.
 
 All references below are to the compiled LaTeX source `231012.tex` of
 *Identifiability of Product of Experts Models* (`arXiv:2310.09397v1`). Each item includes a
-compiling Lean 4 counterexample inside `namespace Papers.«arxiv-2310.09397»` satisfying the
+compiling Lean 4 counterexample inside `namespace Papers.arxiv_2310_09397` satisfying the
 paper's standing assumptions, together with the amended theorem proved under standard Lean axioms.
 
 ### 1. Theorem 1 (`thm:independentinfluence`, `231012.tex:153-168`)

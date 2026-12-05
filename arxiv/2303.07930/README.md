@@ -20,7 +20,7 @@ All mathematical statements, derivations, and parameter formulas in `relatemetri
 
 ## Scope
 
-All definitions, intermediate derivations, and main results across Sections I–VI of `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`) are formalized in Lean 4 inside `namespace Papers.«arxiv-2303.07930»`.
+All definitions, intermediate derivations, and main results across Sections I–VI of `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`) are formalized in Lean 4 inside `namespace Papers.arxiv_2303_07930`.
 
 ## Module Map
 

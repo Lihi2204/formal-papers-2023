@@ -27,7 +27,7 @@
 
 This formalization covers all definitions, remarks, lemmas, propositions, theorems, corollaries, and Section 4 examples of `arXiv:2304.12375` (submitted 2023-04-24) completely and unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-All declarations live inside `namespace Papers.«arxiv-2304.12375»` and are built directly on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`TopologicalSpace.NonemptyCompacts`, `Metric.hausdorffDist`, `Metric.infDist`, `eVariationOn`, `BoundedVariationOn`, `variationOnFromTo`, `TopologicalSpace.seqSetLiminf`, `TopologicalSpace.seqSetLimsup`, and Helly's selection principle `BoundedVariationOn.exists_subseq_tendsto_Icc`).
+All declarations live inside `namespace Papers.arxiv_2304_12375` and are built directly on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`TopologicalSpace.NonemptyCompacts`, `Metric.hausdorffDist`, `Metric.infDist`, `eVariationOn`, `BoundedVariationOn`, `variationOnFromTo`, `TopologicalSpace.seqSetLiminf`, `TopologicalSpace.seqSetLimsup`, and Helly's selection principle `BoundedVariationOn.exists_subseq_tendsto_Icc`).
 
 ## Paper-to-Module Map
 

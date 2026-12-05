@@ -88,4 +88,4 @@ This formalization targets the compiled mathematical content of `main.tex`:
 ## Verification
 
 - Built and linted via `lake build` and `lake exe runLinter --no-build` with zero warnings and zero `sorry`.
-- Axiom audit via `lake exe axioms --module 'Papers.«arxiv-2309.04585»'` confirms every declaration depends only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Axiom audit via `lake exe axioms --module 'Papers.arxiv_2309_04585'` confirms every declaration depends only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

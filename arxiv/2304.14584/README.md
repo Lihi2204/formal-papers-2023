@@ -19,7 +19,7 @@ lemmas, propositions, theorems, and corollaries in `main.tex`
 (`arXiv:2304.14584v1`), with explicit counterexamples and sharp repairs for two statement
 discrepancies in `eq:inertial_geostrophic_inf_time_h` (Corollary 1) and `eq:ODE_tan_v`
 (Theorem 4) documented below. All declarations reside strictly inside
-`namespace Papers.«arxiv-2304.14584»` and are proved under standard Lean axioms (`propext`,
+`namespace Papers.arxiv_2304_14584` and are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with no external axioms.
 
 - **Formalized scope**: All governing definitions (`eq:SWE_non_dimen`, `eq:idealBottomForm`,
@@ -62,12 +62,12 @@ theorems from which all downstream results are proved:
      `eq:inertial_geostrophic_inf_time_u`–`v`. Appendix C (`main.tex:1242–1251`) passes to
      $\lim_{t \to \infty} \frac{\mathrm{d}}{\mathrm{d}t}\tilde{h}_0(t)$ before integrating, omitting
      $C_\infty$.
-   - **Refutation & sharp repair**: `Papers.«arxiv-2304.14584».cor1_printed_offset_counterexample`
+   - **Refutation & sharp repair**: `Papers.arxiv_2304_14584.cor1_printed_offset_counterexample`
      sets $F = 1$, $\bar{f} = 2$, $\bar{\tau} = 1$, $\tilde{h}_x = 1$, $\tilde{h}_y = 0$ under
      Condition III ($u_0 = v_0 = 0$, $h_0(x, y) = x$) and proves that the ADM series yields a
      global `IsSWESolution` with `geoTransientOffset 1 2 1 1 0 0 0 = 3 / 25 ≠ 0` and
      $h(x, y, t) - (\alpha t + x) \to 3 / 25 \neq 0$. The repaired theorem
-     `Papers.«arxiv-2304.14584».cor1_linear_growing` (and `cor1_condI`–`cor1_condIV`) includes
+     `Papers.arxiv_2304_14584.cor1_linear_growing` (and `cor1_condI`–`cor1_condIV`) includes
      `cInf := geoTransientOffset F fBar tauBar hx hy uInit vInit` and proves all five asymptotic
      limits (`u → u_∞`, `v → v_∞`, `dt h → α`, `h - (α t + h̃₀(0) + C_∞ + h̃x x + h̃y y) → 0`,
      and `h / t → α`), alongside `cor1_growthRate_zero_fBar` for the $\bar{f} = 0$ regime
@@ -88,13 +88,13 @@ theorems from which all downstream results are proved:
      matching the symmetric $+\bar{\tau}\tilde{h}_0(t)$ term in `eq:ODE_tan_u` (`main.tex:635`) and
      the closed-form height $h(x, y, t) = \tilde{h}_0(0)\mathrm{e}^{\bar{\tau} t}\sec(\bar{f} t)$
      in Theorem 6 (`thm:anticyclonic_finite_escape_v`, `eq:case52_exact_c`, `main.tex:849`).
-   - **Refutation & sharp repair**: `Papers.«arxiv-2304.14584».thm4_printed_ode_counterexample`
+   - **Refutation & sharp repair**: `Papers.arxiv_2304_14584.thm4_printed_ode_counterexample`
      sets $F = 1$, $\bar{f} = 1$, $\bar{\tau} = 1$, $\tilde{h}_0(0) = 1$ on $T = (-\pi/2, \pi/2)$
      with $u(x, y, t) = (-x - y)\tan t$, $v(x, y, t) = -x - y$, $h(x, y, t) = \mathrm{e}^t / \cos t$,
      proving `IsSWESolutionOn` on $T$ while `HasDerivAt h̃₀ 1 0` and `-h̃₀ 0 * ũ_x 0 = 0 ≠ 1`.
-     `Papers.«arxiv-2304.14584».thm4_printed_ode_adm_counterexample` strengthens this directly to
+     `Papers.arxiv_2304_14584.thm4_printed_ode_adm_counterexample` strengthens this directly to
      the canonical `admSeq` Adomian series satisfying all hypotheses of Lemma 4 and Theorem 4.
-     `Papers.«arxiv-2304.14584».swe_iff_ode_tan_v`, `thm4_adm_order_n_tan_v_on`, and
+     `Papers.arxiv_2304_14584.swe_iff_ode_tan_v`, `thm4_adm_order_n_tan_v_on`, and
      `thm4_adm_order_n_tan_v` prove the repaired ODE system, and all downstream Theorem 6 claims
      (`thm6_anticyclonic_finite_escape_v*`, `thm6_ode_unique`, `thm6_finite_escape_blowup`) are
      proved from this repaired system.
@@ -104,13 +104,13 @@ theorems from which all downstream results are proved:
 ## Refuted Key Results
 
 - **`eq:inertial_geostrophic_inf_time_h` in Corollary 1 (`cor:linear_growing`, `main.tex:494,1250`, `arXiv:2304.14584v1`)**:
-  Refuted by `Papers.«arxiv-2304.14584».cor1_printed_offset_counterexample` (standard Lean axioms)
-  and sharply repaired in `Papers.«arxiv-2304.14584».cor1_linear_growing` (`cor1_condI`–`cor1_condIV`).
+  Refuted by `Papers.arxiv_2304_14584.cor1_printed_offset_counterexample` (standard Lean axioms)
+  and sharply repaired in `Papers.arxiv_2304_14584.cor1_linear_growing` (`cor1_condI`–`cor1_condIV`).
 - **`eq:ODE_tan_v` (fourth equation) in Theorem 4 (`thm:ADM_order_n_tan_v`, `main.tex:772`, `arXiv:2304.14584v1`)**:
-  Refuted by `Papers.«arxiv-2304.14584».thm4_printed_ode_counterexample` and
-  `Papers.«arxiv-2304.14584».thm4_printed_ode_adm_counterexample` (standard Lean axioms) and
-  sharply repaired in `Papers.«arxiv-2304.14584».swe_iff_ode_tan_v` and
-  `Papers.«arxiv-2304.14584».thm4_adm_order_n_tan_v` (used to prove all downstream Theorem 6
+  Refuted by `Papers.arxiv_2304_14584.thm4_printed_ode_counterexample` and
+  `Papers.arxiv_2304_14584.thm4_printed_ode_adm_counterexample` (standard Lean axioms) and
+  sharply repaired in `Papers.arxiv_2304_14584.swe_iff_ode_tan_v` and
+  `Papers.arxiv_2304_14584.thm4_adm_order_n_tan_v` (used to prove all downstream Theorem 6
   results; no downstream results omitted).
 
 ---
@@ -131,7 +131,7 @@ theorems from which all downstream results are proved:
 
 ## Source-to-Lean Correspondence
 
-| Compiled TeX (`main.tex`) | Lean declarations (`Papers.«arxiv-2304.14584»`) |
+| Compiled TeX (`main.tex`) | Lean declarations (`Papers.arxiv_2304_14584`) |
 | :--- | :--- |
 | Governing PDE (`eq:SWE_non_dimen`, L57) | `IsSWESolutionOn`, `IsSWESolution` |
 | Ideal topography (`eq:idealBottomForm`, L69) | `idealTopography`, `idealTopography_zero` |
@@ -158,5 +158,5 @@ theorems from which all downstream results are proved:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2304.14584»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2304_14584'
 ```

@@ -24,11 +24,11 @@ axioms.
   the adjacent identities $p_{VO} + p_{VV} = 1 - p_{VD} - p_{VC}$ and $p_{OO} = 1 - p_{OD} - p_{OC}$,
   as well as the immediately following expansion of $V^{T-1}(b^{T-1}, (ni, i))$ and definition
   $k_S = 1 - (d + 1) p_{SD} - (c + 1) p_{SC}$ on the same line).
-- **Lean counterexample**: `Papers.«arxiv-2310.15146».counterexample_row_N_sign_typo` in
+- **Lean counterexample**: `Papers.arxiv_2310_15146.counterexample_row_N_sign_typo` in
   `Papers/arxiv-2310.15146/ConditionalPlans.lean` verifies on the genuine row-stochastic degradation
   matrix `monotoneDegradationMatrix` (where $p_{NC} = 1/8 > 0$) that
   $p_{NO} + p_{NV} + p_{NN} \neq 1 - p_{ND} + p_{NC}$.
-- **Sharp amended statement**: `Papers.«arxiv-2310.15146».IsDegradationMatrix.row_N_eq` in
+- **Sharp amended statement**: `Papers.arxiv_2310_15146.IsDegradationMatrix.row_N_eq` in
   `Papers/arxiv-2310.15146/Model.lean` proves
   $p_{NN} + p_{NV} + p_{NO} = 1 - p_{ND} - p_{NC}$ for every `IsDegradationMatrix P`.
 
@@ -70,22 +70,22 @@ axioms.
   monotonicity of $(P[(dr)]^s)$, $(P[(cr)]^s)$, $(P[(cr)|(i)]^s)$, and
   $(P[(nr)]^s P[(cr)|(i)]^s)$, global antitonicity of $(P[(nr)]^s)$, and the literal unshifted rate
   inequality hold for all periods, yet at $t = 2$ (for every horizon $T \ge 4$):
-  - `Papers.«arxiv-2310.15146».counterexample_lemma_timeincAlt_literal`:
+  - `Papers.arxiv_2310_15146.counterexample_lemma_timeincAlt_literal`:
     $V^2(b^2, (i)) = -8 \ge -81/10 = V^2(b^2, (ni, i))$, whereas
     $V^3(b^3, (i)) = -162/19 < -1617/190 = V^3(b^3, (ni, i))$;
-  - `Papers.«arxiv-2310.15146».counterexample_theorem_niiAlt_literal`:
+  - `Papers.arxiv_2310_15146.counterexample_theorem_niiAlt_literal`:
     $V^2(b^2, (i)) \ge V^2(b^2, (ni, i))$, whereas
     $V^2(b^2, (ni, i)) = -81/10 < -1617/200 = V^2(b^2, (ni, ni, i))$; and
-  - `Papers.«arxiv-2310.15146».counterexample_corollary_niiAlt_literal`:
+  - `Papers.arxiv_2310_15146.counterexample_corollary_niiAlt_literal`:
     $V^2(b^2, \sigma^2_2) > V^2(b^2, (ni, i))$ at $j = 2$.
 - **Sharp amended statements**: Aligning both sides to the transition from $b^s$ to $b^{s+1}$,
   $$\alpha_d (P[(dr)]^{s+2} - P[(dr)]^{s+1}) + \alpha_c (P[(cr)]^{s+2} - P[(cr)]^{s+1})
     \ge P[(cr)|(i)]^{s+1} - P[(cr)|(i)]^s,$$
   matches line 1037 of Appendix B directly and yields the sharp amended theorems
-  `Papers.«arxiv-2310.15146».lemma_timeincAlt`, `Papers.«arxiv-2310.15146».theorem_niiAlt`, and
-  `Papers.«arxiv-2310.15146».corollary_niiAlt` in `Papers/arxiv-2310.15146/InspectionOutcomes.lean`
+  `Papers.arxiv_2310_15146.lemma_timeincAlt`, `Papers.arxiv_2310_15146.theorem_niiAlt`, and
+  `Papers.arxiv_2310_15146.corollary_niiAlt` in `Papers/arxiv-2310.15146/InspectionOutcomes.lean`
   (verified globally on the paper's benchmark matrix $P^1(ni)$ for all $s \ge 1$ and $d \ge 14$ in
-  `Papers.«arxiv-2310.15146».benchmarkP1_repaired_rate_cond`). Note also that Theorem 4 states the
+  `Papers.arxiv_2310_15146.benchmarkP1_repaired_rate_cond`). Note also that Theorem 4 states the
   upper bound $1 \le j \le T - t$, where $\sigma^t_{j+1}$ requires $j + 1 \le T - t$ (matching
   Theorem 2's $1 \le j < T - t$).
 
@@ -101,7 +101,7 @@ axioms.
 
 ## Scope
 
-All declarations live inside `namespace Papers.«arxiv-2310.15146»` and depend solely on standard
+All declarations live inside `namespace Papers.arxiv_2310_15146` and depend solely on standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorem axioms or
 open-conjecture assumptions:
 

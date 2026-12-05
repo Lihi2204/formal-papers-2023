@@ -2,14 +2,14 @@
 
 Lean 4 formalization of the mathematical definitions, derivations, stability theorems, a priori
 reconnection bounds, numerical-scheme analyses, and coherent-structure models in
-`arXiv:2305.08613v2` inside `namespace Papers.«arxiv-2305.08613»`.
+`arXiv:2305.08613v2` inside `namespace Papers.arxiv_2305_08613`.
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source of Sergei
 Iakunin and Luis Vega, *Reconnection of infinitely thin antiparallel vortices and coherent
 structures* (`arXiv:2305.08613v2`, 2023). Each entry cites the compiled source location, the
-compiling counterexample theorem in `namespace Papers.«arxiv-2305.08613»`, and the repaired
+compiling counterexample theorem in `namespace Papers.arxiv_2305_08613`, and the repaired
 statement proved in Lean under standard Lean axioms.
 
 1. **Self-induction cutoff window half-width vs total length (`derivation.tex`, Section 2, lines 82

@@ -12,7 +12,7 @@ The notes below record six typographical and statement discrepancies encountered
 Alina Chertock, Alexander Kurganov, Michael Redle, and Vladimir Zeitlin, *Divergence-Free Flux
 Globalization Based Well-Balanced Path-Conservative Central-Upwind Schemes for Rotating Shallow
 Water Magnetohydrodynamics* (`arXiv:2312.02881v1`, `main-v.tex`) in
-Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`.
+Lean 4 under standard Lean axioms inside `namespace Papers.arxiv_2312_02881`.
 
 ---
 
@@ -31,12 +31,12 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
     (h b)_t + (h a v - h b u)_x = -v[(h a)_x + (h b)_y].$$
   Under these transposed signs, $\partial_x(h a)_t + \partial_y(h b)_t$ no longer cancels the mixed
   spatial derivatives and fails to match `(3.3)`–`(3.4)`.
-- **Counterexample**: `Papers.«arxiv-2312.02881».exists_smooth_divFree_powell2D_not_printedEq31`
+- **Counterexample**: `Papers.arxiv_2312_02881.exists_smooth_divFree_powell2D_not_printedEq31`
   (`GoverningEquations.lean`) constructs a smooth positive-depth ($h \equiv 1$), divergence-free
   ($(h a)_x + (h b)_y \equiv 0$) solution of the vector Godunov–Powell system `(3.3)`–`(3.4)` that
   violates the literal induction equations printed in `(3.1)`.
-- **Formalization**: `Papers.«arxiv-2312.02881».IsPowellMRSW2DSolution` and
-  `Papers.«arxiv-2312.02881».IsPowellMRSW2DSolution.magDerivAB_evolution_and_div_transport`
+- **Formalization**: `Papers.arxiv_2312_02881.IsPowellMRSW2DSolution` and
+  `Papers.arxiv_2312_02881.IsPowellMRSW2DSolution.magDerivAB_evolution_and_div_transport`
   (`GoverningEquations.lean`) use the signs consistent with `(1.1)`, `(3.3)`–`(3.4)`, and `(3.5)`,
   proving both `(3.5)` and the divergence transport law $\sigma_t + (u\sigma)_x + (v\sigma)_y = 0$
   for $\sigma := (h a)_x + (h b)_y$.
@@ -54,12 +54,12 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   quadratures `(2.22)` (lines 581–601) and `(3.26)` (lines 1100–1114) evaluate. The compact vector
   formulas `(2.12)` and `(3.7)` print $-\bm S$ instead of $+\bm S$ inside the integrand:
   $$\bm R(\bm U) = \int_{\widehat y}^y \bigl[Q(\bm U)\bm U_\xi - \bm S(\bm U)\bigr]\,\mathrm{d}\xi.$$
-- **Counterexamples**: `Papers.«arxiv-2312.02881».exists_lakeAtRest_printedEq28_discrepancy` and
-  `Papers.«arxiv-2312.02881».exists_lakeAtRest_printedEq37_discrepancy` (`FluxGlobalization.lean`)
+- **Counterexamples**: `Papers.arxiv_2312_02881.exists_lakeAtRest_printedEq28_discrepancy` and
+  `Papers.arxiv_2312_02881.exists_lakeAtRest_printedEq37_discrepancy` (`FluxGlobalization.lean`)
   show that on a smooth positive-depth lake-at-rest equilibrium over a sloping bed $Z(y) = y$, the
   printed $-\bm S$ integral disagrees with `(2.13)`/`(3.8)` and yields
   $(\bm F - \bm R_{\mathrm{printed}})_y \neq \bm 0$.
-- **Formalization**: `Papers.«arxiv-2312.02881».globalR1D`, `globalR2DX`, `globalR2DY`, and the FTC
+- **Formalization**: `Papers.arxiv_2312_02881.globalR1D`, `globalR2DX`, `globalR2DY`, and the FTC
   factorization theorems `globalFlux1D_deriv_eq_equilMatrix`, `globalFlux2DX_deriv_eq_equilMatrix`,
   and `globalFlux2DY_deriv_eq_equilMatrix` (`FluxGlobalization.lean`) use $+\bm S$ in agreement with
   `(2.13)` and `(3.8)`.
@@ -86,7 +86,7 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   $\breve h^-_{k+1/2}$ and $\breve h^+_{k+1/2}$ can lie on opposite sides of the midpoint of the two
   positive roots, causing `solveDepthCubic` to select different branches
   $\widehat h^-_{k+1/2} \neq \widehat h^+_{k+1/2}$ and nonzero numerical diffusion.
-- **Counterexample**: `Papers.«arxiv-2312.02881».exists_superAlfvenic_eq244_branch_discrepancy`
+- **Counterexample**: `Papers.arxiv_2312_02881.exists_superAlfvenic_eq244_branch_discrepancy`
   (`Scheme1D.lean`) exhibits a single-branch ($\bar h_m > h_{\mathrm{crit}}$ for all $m \in
   \mathbb{Z}$) positive-depth discrete steady state satisfying `IsDiscreteSteady1D` ($g = 1$,
   $f \equiv 0$, $u = a = 0$, $(h v)_{\mathrm{eq}} = 9/4$, $(h b)_{\mathrm{eq}} = 3/4$,
@@ -96,12 +96,12 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   variables at interface $k = 2$ ($y_{5/2}$) while $\widehat h^-_{5/2} \neq \widehat h^+_{5/2}$ and
   `semiDiscreteRHS1D ... 2 ≠ 0`.
 - **Repairs**:
-  1. `Papers.«arxiv-2312.02881».semiDiscreteRHS1D_eq_zero_of_subAlfvenic_steady` and
+  1. `Papers.arxiv_2312_02881.semiDiscreteRHS1D_eq_zero_of_subAlfvenic_steady` and
      `semiDiscreteRHS1D_eq_zero_of_lakeAtRest` (`Scheme1D.lean`) prove unconditional 6-component
      well-balancedness whenever $(h v)_{\mathrm{eq}}^2 < (h b)_{\mathrm{eq}}^2$ and on submerged
      lake-at-rest equilibria (including Examples 1 and 2, verified concretely in
      `example1_wellBalanced` and `example2_wellBalanced`).
-  2. `Papers.«arxiv-2312.02881».semiDiscreteRHS1D_eq_zero_of_steady` (`Scheme1D.lean`) proves full
+  2. `Papers.arxiv_2312_02881.semiDiscreteRHS1D_eq_zero_of_steady` (`Scheme1D.lean`) proves full
      6-component well-balancedness across all regimes under the interface branch-consistency
      condition $\widehat h^- = \widehat h^+$ (which holds automatically when
      $Z^-_{k+1/2} = Z^+_{k+1/2}$ or when both $\breve h^\pm_{k+1/2}$ stay on the same side of the
@@ -120,7 +120,7 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   index $P^y_{1,k}$ itself a typographical slip for $P^y_{j,1}$) has the intended plus sign, whereas
   the recursive step prints a minus sign:
   $$P^y_{j,k} = P^y_{j,k-1} - \frac{\Delta y}{2}\bigl(f_{k-1} u_{j,k-1} + f_k u_{j,k}\bigr).$$
-- **Counterexample**: `Papers.«arxiv-2312.02881».printedCoriolisTrapP2DY_steady_discrepancy`
+- **Counterexample**: `Papers.arxiv_2312_02881.printedCoriolisTrapP2DY_steady_discrepancy`
   (`Scheme2D.lean`) proves on Example 5's magnetized $\beta$-plane moving-water steady state
   ($g = 1$, $y_k = -10 + (k - 1/2)/5$, $\Delta y = 1/5$, $f(y) = \frac{1}{10} y$, $f_{1/2} = -1$,
   $u \equiv 1/4$, $v = 0$, $a \equiv 3$, $b = 0$, $Z(y) = \frac{1}{2} e^{-y^2}$,
@@ -128,7 +128,7 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   that `coriolisTrapP2DY` preserves $E^y_{j,k} = 6$ for all $k \in \mathbb{Z}$, whereas the literal
   minus-sign recursion `printedCoriolisTrapP2DY` gives $E^y_{j,1} = 6$ and $E^y_{j,2} \neq 6$,
   breaking `(3.27)`.
-- **Formalization**: `Papers.«arxiv-2312.02881».coriolisTrapP2DY` and `coriolisTrapP2DY_affine`
+- **Formalization**: `Papers.arxiv_2312_02881.coriolisTrapP2DY` and `coriolisTrapP2DY_affine`
   (`Scheme2D.lean`) use the $+\frac{\Delta y}{2}$ trapezoidal increment matching `(3.11)` and
   `(2.17)`, recovering exact quadratic primitives on affine $f(y) u(y)$ profiles (including Example 5
   in `example5_semiDiscreteRHS2D_eq_zero`).
@@ -154,7 +154,7 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   $s^+_{j,k+1/2} = \sqrt{g h} > 0 > -\sqrt{g h} = s^-_{j,k+1/2}$, yielding nonzero numerical
   diffusion in the zonal momentum equation (in addition to the super-Alfvénic cubic branch
   phenomenon from Item 3 along the normal direction).
-- **Counterexample**: `Papers.«arxiv-2312.02881».exists_quadraticShear_semiDiscreteRHS2D_ne_zero`
+- **Counterexample**: `Papers.arxiv_2312_02881.exists_quadraticShear_semiDiscreteRHS2D_ne_zero`
   (`WellBalanced2D.lean`) constructs the smooth positive-depth equilibrium $h \equiv 1$,
   $u(x, y) = y^2$, $v = a = b = Z = f = 0$, $g = 1$, proving that it satisfies both the PDE
   condition `IsQuasi1DSteadyX` (`(3.12)`) and the discrete condition `IsDiscreteQuasi1DSteadyX`
@@ -162,12 +162,12 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
   $u^{\mathrm{N}}_{0,0} = 0 \neq 7/20 = u^{\mathrm{S}}_{0,1}$ and
   `semiDiscreteRHS2D ... 0 0 1 = 7/20 ≠ 0`.
 - **Repairs**:
-  1. `Papers.«arxiv-2312.02881».discreteK2D_const_of_steadyX` and `discreteK2D_const_of_steadyY`
+  1. `Papers.arxiv_2312_02881.discreteK2D_const_of_steadyX` and `discreteK2D_const_of_steadyY`
      (`WellBalanced2D.lean`) prove unconditionally that all 5 components of
      $(\bm K^x)^{\mathrm{E,W}}$ and $(\bm K^y)^{\mathrm{N,S}}$ are constant across every cell and
      interface for arbitrary transverse profiles, formalizing the exact algebraic calculation in
      lines 1140–1167.
-  2. `Papers.«arxiv-2312.02881».semiDiscreteRHS2D_eq_zero_of_quasi1DSteadyX` and
+  2. `Papers.arxiv_2312_02881.semiDiscreteRHS2D_eq_zero_of_quasi1DSteadyX` and
      `semiDiscreteRHS2D_eq_zero_of_quasi1DSteadyY` (`WellBalanced2D.lean`) prove exact 7-component
      vanishing of `semiDiscreteRHS2D` when the transverse generalized minmod reconstructions are
      continuous across tangential interfaces (which holds automatically for all constant and affine
@@ -195,18 +195,18 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
      off-axisymmetric terms vanish, so the axisymmetric magneto-cyclo-geostrophic balance `(4.7)`
      (lines 1580–1583) is unaffected.
 - **Counterexamples**:
-  - `Papers.«arxiv-2312.02881».exists_geostrophic_printedEnergyFlux1D_discrepancy`
+  - `Papers.arxiv_2312_02881.exists_geostrophic_printedEnergyFlux1D_discrepancy`
     (`PhysicsAndExamples.lean`) exhibits a smooth positive-depth geostrophic steady state of `(2.1)`
     on which $\partial_t\mathcal E + \partial_y\mathcal G_{\mathrm{printed}} \neq 0$.
-  - `Papers.«arxiv-2312.02881».printedPolarMRSW_uniform_flow_false` and
+  - `Papers.arxiv_2312_02881.printedPolarMRSW_uniform_flow_false` and
     `printedPolarMRSW_uniform_mag_false` (`PhysicsAndExamples.lean`) show that a uniform Cartesian
     velocity field and a uniform Cartesian magnetic field over a flat bed ($f = 0$, $h \equiv 1$)
     violate the literal display `(4.6)` at every radius $r > 0$.
 - **Repairs**:
-  - `Papers.«arxiv-2312.02881».IsMRSW1DSolution.energy_conservation` and
+  - `Papers.arxiv_2312_02881.IsMRSW1DSolution.energy_conservation` and
     `IsPowellMRSW1DVectorSolution.energy_conservation` (`PhysicsAndExamples.lean`) prove exact
     smooth energy conservation with `energyFlux1D` carrying $+g h v(h + Z)$.
-  - `Papers.«arxiv-2312.02881».IsPolarMRSWSolution`,
+  - `Papers.arxiv_2312_02881.IsPolarMRSWSolution`,
     `isPolarMRSWSolution_axisymmetric_iff_printed`, and
     `axisymmetric_isPolarMRSWSolution_iff_isMagnetoCycloGeostrophic` (`PhysicsAndExamples.lean`)
     formulate the geometrically exact polar MRSW system, prove its equivalence with `(4.6)` on
@@ -225,7 +225,7 @@ Lean 4 under standard Lean axioms inside `namespace Papers.«arxiv-2312.02881»`
 ## Scope
 
 - **Namespace**: All definitions, structures, lemmas, and theorems reside inside
-  `namespace Papers.«arxiv-2312.02881»`, exported via `Papers/arxiv-2312.02881.lean`.
+  `namespace Papers.arxiv_2312_02881`, exported via `Papers/arxiv-2312.02881.lean`.
 - **Formalized mathematical content vs. empirical plots**: Every continuous PDE identity, Godunov–Powell
   modification, characteristic polynomial and 5-wave ordering, flux-globalization factorization,
   generalized minmod / fifth-order WENO-Z / divergence-free $\sigma_{j,k}$-scaled reconstruction,

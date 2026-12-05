@@ -10,7 +10,7 @@ provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by or affiliation with the original authors or copyright holders is implied.
-See Papers/arxiv_2301_08180/README.md. -/
+See README.md. -/
 
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Papers.arxiv_2301_08180.IBRateEquivalence

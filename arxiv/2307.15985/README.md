@@ -21,12 +21,12 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    The inequality direction in the display is reversed relative to the proof (`draft.tex:804–828`) and the surrounding text (`draft.tex:190–194`, Corollary 18 at `draft.tex:856–857`). Because $\frac{\alpha_{n,k,i}}{\alpha_{n,k,0}} \ge \frac{\alpha_{n,k+1,i}}{\alpha_{n,k+1,0}}$ (Lemma 16) and $a_i^T(q) \ge 0$ for all $i \ge 1$ and $q \in \mathbb{R}$, the normalized two-row immanants decrease as $k$ increases: $\overline{\mathrm{TwoRow\_imm}}_k(\mathcal{L}_q^T) \le \overline{\mathrm{TwoRow\_imm}}_{k-1}(\mathcal{L}_q^T)$. On the 5-vertex star tree $S_5$ at $k = 2$ and $q = 1$, $\overline{\mathrm{TwoRow\_imm}}_1(\mathcal{L}_1(S_5)) = 6 > \frac{24}{5} = \overline{\mathrm{TwoRow\_imm}}_2(\mathcal{L}_1(S_5))$.
 
 3. **Lean counterexamples**:
-   - `Papers.«arxiv-2307.15985».erratum_thm_two_row_imm_ineqs_counterexample` ($S_5$, $k = 2$, $q = 1$)
-   - `Papers.«arxiv-2307.15985».erratum_thm_two_row_imm_ineqs_false` (universal negation of the reversed inequality for $n \ge 5$)
+   - `Papers.arxiv_2307_15985.erratum_thm_two_row_imm_ineqs_counterexample` ($S_5$, $k = 2$, $q = 1$)
+   - `Papers.arxiv_2307_15985.erratum_thm_two_row_imm_ineqs_false` (universal negation of the reversed inequality for $n \ge 5$)
    in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Amended statements**:
-   - `Papers.«arxiv-2307.15985».thm_two_row_imm_ineqs` and `Papers.«arxiv-2307.15985».thm_two_row_imm_ineqs_fin` in `Papers/arxiv-2307.15985/MainTheorems.lean` establish $\overline{\mathrm{TwoRow\_imm}}_k(\mathcal{L}_q^T) \le \overline{\mathrm{TwoRow\_imm}}_{k-1}(\mathcal{L}_q^T)$ for all trees on $n \ge 5$ vertices, $2 \le k \le \lfloor n/2 \rfloor$, and $q \in \mathbb{R}$.
+   - `Papers.arxiv_2307_15985.thm_two_row_imm_ineqs` and `Papers.arxiv_2307_15985.thm_two_row_imm_ineqs_fin` in `Papers/arxiv-2307.15985/MainTheorems.lean` establish $\overline{\mathrm{TwoRow\_imm}}_k(\mathcal{L}_q^T) \le \overline{\mathrm{TwoRow\_imm}}_{k-1}(\mathcal{L}_q^T)$ for all trees on $n \ge 5$ vertices, $2 \le k \le \lfloor n/2 \rfloor$, and $q \in \mathbb{R}$.
 
 ---
 
@@ -41,12 +41,12 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    First, the inequality sign $\ge$ is reversed relative to Lemma 14 (`TwoRow.tex:175–178`): at $r = s = 1$, $\ell = 3$, $k = 1$, the left-hand side equals $\frac{3}{9} = \frac{1}{3}$ while the right-hand side equals $\frac{2}{5}$, so $\frac{1}{3} < \frac{2}{5}$. Second, the remark omits bounds on $\ell$ and $k$: even after reversing $\ge$ to $\le$, for $r = s = 1$, $\ell = 2$, $k = 1$, we have $\frac{a_{2,2,1}-a_{2,1,1}}{a_{2,2,2}-a_{2,1,2}} = \frac{1}{2} > \frac{1}{3} = \frac{a_{2,1,1}-a_{2,0,1}}{a_{2,1,2}-a_{2,0,2}}$.
 
 3. **Lean counterexamples**:
-   - `Papers.«arxiv-2307.15985».erratum_rem_more_general_ineq_counterexample` ($r = s = 1$, $\ell = 3$, $k = 1$, $\frac{2}{5} \not\le \frac{1}{3}$)
-   - `Papers.«arxiv-2307.15985».erratum_rem_more_general_ineq_ell_two_counterexample` ($r = s = 1$, $\ell = 2$, $k = 1$, $\frac{1}{2} \not\le \frac{1}{3}$)
+   - `Papers.arxiv_2307_15985.erratum_rem_more_general_ineq_counterexample` ($r = s = 1$, $\ell = 3$, $k = 1$, $\frac{2}{5} \not\le \frac{1}{3}$)
+   - `Papers.arxiv_2307_15985.erratum_rem_more_general_ineq_ell_two_counterexample` ($r = s = 1$, $\ell = 2$, $k = 1$, $\frac{1}{2} \not\le \frac{1}{3}$)
    in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Amended statements**:
-   - Reversing $\ge$ to $\le$ and supplying the domain bounds $3 \le \ell$ and $0 \le k \le \ell - 1$, `Papers.«arxiv-2307.15985».rem_more_general_ineq` and `Papers.«arxiv-2307.15985».rem_more_general_ineq_int` (`Papers/arxiv-2307.15985/TwoRowRecurrence.lean`) prove the inequality in full generality for all $1 \le r$ and $1 \le s$, with strict denominator positivity proved in `trinomDiff_pos_of_ge_two` and `trinomDiff_pos_general`. The specialization $r = s = 1$ is Lemma 14, proved unconditionally via the differential trinomial recurrence in `Papers.«arxiv-2307.15985».lem_ank_rec_div` and `lem_ank_rec` (`Papers/arxiv-2307.15985/TrinomialRecurrence.lean`).
+   - Reversing $\ge$ to $\le$ and supplying the domain bounds $3 \le \ell$ and $0 \le k \le \ell - 1$, `Papers.arxiv_2307_15985.rem_more_general_ineq` and `Papers.arxiv_2307_15985.rem_more_general_ineq_int` (`Papers/arxiv-2307.15985/TwoRowRecurrence.lean`) prove the inequality in full generality for all $1 \le r$ and $1 \le s$, with strict denominator positivity proved in `trinomDiff_pos_of_ge_two` and `trinomDiff_pos_general`. The specialization $r = s = 1$ is Lemma 14, proved unconditionally via the differential trinomial recurrence in `Papers.arxiv_2307_15985.lem_ank_rec_div` and `lem_ank_rec` (`Papers/arxiv-2307.15985/TrinomialRecurrence.lean`).
 
 ---
 
@@ -61,12 +61,12 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    With $\mathrm{last}_{\ell-1, \ell} = 0$, the identity holds for all $0 \le k \le \ell - 1$, but fails on the diagonal $k = \ell$ for every $\ell \ge 3$ (while holding accidentally at $\ell = 2$: $\mathrm{last}_{2,2} = 1 = 0 + 0 + 1$). Indeed, by palindromicity of $(1 + x + x^2)^{\ell - 1}$, $p_{\ell - 1, \ell} = p_{\ell - 1, \ell - 2}$, so the untruncated difference at $k = \ell$ is $\mathrm{last}_{\ell, \ell} = \mathrm{last}_{\ell - 1, \ell - 2}$ whereas the truncated sum has an extra positive term $\mathrm{last}_{\ell - 1, \ell - 1}$. At $\ell = k = 3$, $\mathrm{last}_{3,3} = 1 \ne 0 + 1 + 1 = 2$. (Had $\mathrm{last}_{\ell-1, \ell}$ been untruncated equal to $p_{\ell-1, \ell} - p_{\ell-1, \ell-1} = -\mathrm{last}_{\ell-1, \ell-1}$, it would violate positivity in Part (3) and Lemma 10.)
 
 3. **Lean counterexamples**:
-   - `Papers.«arxiv-2307.15985».erratum_lem_ank_rec_1_diagonal_counterexample` ($\ell = k = 3$)
-   - `Papers.«arxiv-2307.15985».erratum_lem_ank_rec_1_diagonal_forall` (all $\ell \ge 3$)
+   - `Papers.arxiv_2307_15985.erratum_lem_ank_rec_1_diagonal_counterexample` ($\ell = k = 3$)
+   - `Papers.arxiv_2307_15985.erratum_lem_ank_rec_1_diagonal_forall` (all $\ell \ge 3$)
    in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Amended statements**:
-   - `Papers.«arxiv-2307.15985».lastTable_recurrence_lt` ($0 \le k < \ell$) and `Papers.«arxiv-2307.15985».lastTable_self` ($\mathrm{last}_{\ell,\ell} = \mathrm{last}_{\ell-1,\ell-2}$ for $\ell \ge 2$) in `Papers/arxiv-2307.15985/TrinomialRecurrence.lean`.
+   - `Papers.arxiv_2307_15985.lastTable_recurrence_lt` ($0 \le k < \ell$) and `Papers.arxiv_2307_15985.lastTable_self` ($\mathrm{last}_{\ell,\ell} = \mathrm{last}_{\ell-1,\ell-2}$ for $\ell \ge 2$) in `Papers/arxiv-2307.15985/TrinomialRecurrence.lean`.
 
 ---
 
@@ -83,10 +83,10 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    - $(\ell, k) = (6, 5)$: $\frac{\mathrm{last}_{6,6}}{\mathrm{last}_{5,5}} = \frac{15}{6} = \frac{5}{2} > \frac{12}{5} = \frac{36}{15} = \frac{\mathrm{last}_{6,5}}{\mathrm{last}_{5,4}}$.
 
 3. **Lean counterexample**:
-   - `Papers.«arxiv-2307.15985».erratum_lem_ank_rec_2_counterexamples` in `Papers/arxiv-2307.15985/Errata.lean`.
+   - `Papers.arxiv_2307_15985.erratum_lem_ank_rec_2_counterexamples` in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Amended statements**:
-   - `Papers.«arxiv-2307.15985».lem_ank_rec_2_repaired` proves the inequality for all $\ell \ge 7$ and $1 \le k \le \ell - 1$, and `lem_ank_rec_2_five` proves the $\ell = 5$ case (`Papers/arxiv-2307.15985/TrinomialRecurrence.lean`).
+   - `Papers.arxiv_2307_15985.lem_ank_rec_2_repaired` proves the inequality for all $\ell \ge 7$ and $1 \le k \le \ell - 1$, and `lem_ank_rec_2_five` proves the $\ell = 5$ case (`Papers/arxiv-2307.15985/TrinomialRecurrence.lean`).
 
 ---
 
@@ -103,11 +103,11 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    - $(\ell, k) = (6, 5)$: $\frac{\mathrm{last}_{6,6}}{\mathrm{last}_{6,5}} = \frac{5}{12} > \frac{2}{5} = \frac{\mathrm{last}_{5,5}}{\mathrm{last}_{5,4}}$.
 
 3. **Lean counterexamples**:
-   - `Papers.«arxiv-2307.15985».erratum_cor_ank_rec_counterexamples` and `Papers.«arxiv-2307.15985».erratum_cor_ank_rec_part2_counterexamples` in `Papers/arxiv-2307.15985/Errata.lean`.
+   - `Papers.arxiv_2307_15985.erratum_cor_ank_rec_counterexamples` and `Papers.arxiv_2307_15985.erratum_cor_ank_rec_part2_counterexamples` in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Amended statements and effect on Lemma 14**:
-   - `Papers.«arxiv-2307.15985».cor_ank_rec_part1_repaired` ($\ell \ge 7$), `cor_ank_rec_part1_five` ($\ell = 5$), and `cor_ank_rec_part2_repaired` ($1 \le r \le k$ and $r + 6 \le \ell$) in `Papers/arxiv-2307.15985/TrinomialRecurrence.lean`.
-   - Note that although the paper's proof of Lemma 14 (`TwoRow.tex:215–218`, where $\ell$ also appears with a typo $n - r$ for $\ell - r$) invokes Corollary 12 for all $1 \le r \le k$, the statement Lemma 14 itself remains **true for all $\ell \ge 3$ and $1 \le k \le \ell - 1$** and is proved unconditionally in `Papers.«arxiv-2307.15985».lem_ank_rec` via the differential trinomial recurrence (`trinom_deriv_rec`, `trinom_step_identity`).
+   - `Papers.arxiv_2307_15985.cor_ank_rec_part1_repaired` ($\ell \ge 7$), `cor_ank_rec_part1_five` ($\ell = 5$), and `cor_ank_rec_part2_repaired` ($1 \le r \le k$ and $r + 6 \le \ell$) in `Papers/arxiv-2307.15985/TrinomialRecurrence.lean`.
+   - Note that although the paper's proof of Lemma 14 (`TwoRow.tex:215–218`, where $\ell$ also appears with a typo $n - r$ for $\ell - r$) invokes Corollary 12 for all $1 \le r \le k$, the statement Lemma 14 itself remains **true for all $\ell \ge 3$ and $1 \le k \le \ell - 1$** and is proved unconditionally in `Papers.arxiv_2307_15985.lem_ank_rec` via the differential trinomial recurrence (`trinom_deriv_rec`, `trinom_step_identity`).
 
 ---
 
@@ -123,10 +123,10 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
    - at $(n, k, i) = (3, 2, 0)$: $\alpha_{3, 2, 0} = 0 \ne 0 + 1 = \alpha_{2, 2, 0} + \alpha_{2, 1, 0}$.
 
 3. **Lean counterexample**:
-   - `Papers.«arxiv-2307.15985».erratum_lem_murn_naka_based_recur_counterexample` in `Papers/arxiv-2307.15985/Errata.lean`.
+   - `Papers.arxiv_2307_15985.erratum_lem_murn_naka_based_recur_counterexample` in `Papers/arxiv-2307.15985/Errata.lean`.
 
 4. **Formalized statement**:
-   - `Papers.«arxiv-2307.15985».twoRowAlpha_add_one` in `Papers/arxiv-2307.15985/Defs.lean` establishes $\alpha_{m+1, k, i} = \alpha_{m, k, i} + \alpha_{m, k-1, i}$ under the natural hypothesis $2k \le m + 1$ (and $2i \le m$).
+   - `Papers.arxiv_2307_15985.twoRowAlpha_add_one` in `Papers/arxiv-2307.15985/Defs.lean` establishes $\alpha_{m+1, k, i} = \alpha_{m, k, i} + \alpha_{m, k-1, i}$ under the natural hypothesis $2k \le m + 1$ (and $2i \le m$).
 
 ## Source & Attribution
 
@@ -140,7 +140,7 @@ Formalization notes for Arbind Kumar Lal, Mukesh Kumar Nagar, and Sivaramakrishn
 
 ## Scope
 
-All formalizable compiled definitions, lemmas, propositions, theorems, corollaries, remarks, and worked numerical/diagrammatic examples of `arXiv:2307.15985` (`draft.tex` and `TwoRow.tex`) are formalized inside `namespace Papers.«arxiv-2307.15985»` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
+All formalizable compiled definitions, lemmas, propositions, theorems, corollaries, remarks, and worked numerical/diagrammatic examples of `arXiv:2307.15985` (`draft.tex` and `TwoRow.tex`) are formalized inside `namespace Papers.arxiv_2307_15985` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
 
 - **Tree $q$-Laplacian & generalized tree shift (`PaperLib.Combinatorics.SpectralGraph.*`)**: canonical $q$-Laplacian matrices `SimpleGraph.qLaplacian`, generating polynomials `qLaplacianPoly` and `qLaplacianGenPoly`, vertex-orientation / matching coefficient identities, rooted-tree dynamic programming positivity (`thm_mh-gts-nonneg`), Csikvári's generalized tree shift poset (`GenTreeShiftCovers`, `GenTreeShiftLE`), and Nagar–Sivasubramanian bivariate monotonicity along $\mathrm{GTS}_n$.
 - **Hook & two-row immanants (`Defs`, `MainTheorems`)**: normalized Specht immanants `normSpechtImmanant`, hook immanants `hookNormImm` and hook inequalities (Theorem 1, Equation (2)), two-row expansions (Lemma 3, Equation (5)), Murnaghan–Nakayama branching (Lemma 4, Remark 6), repaired two-row inequalities (Theorem 2), the $n = 4$ path/star analysis (Remark 17), $\mathrm{GTS}_n$ poset monotonicity (Corollary 18), and the $n = 6, 7, 8$ tables (Example 5).

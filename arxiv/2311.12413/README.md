@@ -19,8 +19,8 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
   $$\min\{h(\mu_1), h(\mu_2)\} \le \max\{\kappa_1 - \mu_1^2, \kappa_2 - \mu_2^2\}.$$
   Specifically, when $\frac{\kappa_2 - \kappa_1}{2(\mu_2 - \mu_1)} < \mu_1$, the clamped parameter is $\mu_{12} = \mu_1$ and $h(\mu_1) = \kappa_1 - \mu_1^2$; when $\frac{\kappa_2 - \kappa_1}{2(\mu_2 - \mu_1)} > \mu_2$, the clamped parameter is $\mu_{12} = \mu_2$ and $h(\mu_2) = \mu_2^2 - 2\mu_1\mu_2 + \kappa_1 < \kappa_2 - \mu_2^2$. Thus in both subcases $h(\mu_{12}) = \min\{h(\mu_1), h(\mu_2)\} \le \max\{\kappa_1 - \mu_1^2, \kappa_2 - \mu_2^2\}$, and the conclusion $\overline{V}(X) = \max\{\kappa_1 - \mu_1^2, \kappa_2 - \mu_2^2, h(\mu_{12})\}$ of Lemma 3.2 holds as stated.
 - **Formal Lean 4 verification** (in [`Papers/arxiv-2311.12413/Algorithm.lean`](Papers/arxiv_2311_12413/Algorithm.lean)):
-  - Counterexample: `Papers.«arxiv-2311.12413».errata_line335_counterexample`
-  - Adjusted formulation: `Papers.«arxiv-2311.12413».clamped_parabola_min_le_max_variance`
+  - Counterexample: `Papers.arxiv_2311_12413.errata_line335_counterexample`
+  - Adjusted formulation: `Papers.arxiv_2311_12413.clamped_parabola_min_le_max_variance`
 
 ## Source & Attribution
 
@@ -36,7 +36,7 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, construction, lemma, proposition, theorem, corollary, example, and remark in `variance.tex` (`arXiv:2311.12413v1`, Sections 1–4), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
-- **Formalized mathematical content**: All definitions and results from Sections 2–4 of `variance.tex` are formalized on canonical Mathlib probability/measure-theory carriers (`MeasureTheory.Measure`, `MeasureTheory.IsProbabilityMeasure`, `MeasureTheory.MemLp`, `ProbabilityTheory.variance`, `ProbabilityTheory.gaussianReal`) and the TauCeti standard simplex (`Convexity.StdSimplex ℝ (Fin K)`), with all declarations scoped inside `namespace Papers.«arxiv-2311.12413»`.
+- **Formalized mathematical content**: All definitions and results from Sections 2–4 of `variance.tex` are formalized on canonical Mathlib probability/measure-theory carriers (`MeasureTheory.Measure`, `MeasureTheory.IsProbabilityMeasure`, `MeasureTheory.MemLp`, `ProbabilityTheory.variance`, `ProbabilityTheory.gaussianReal`) and the TauCeti standard simplex (`Convexity.StdSimplex ℝ (Fin K)`), with all declarations scoped inside `namespace Papers.arxiv_2311_12413`.
 - **Non-theorem content**: The empirical financial return sample-mean and sample-variance estimation formulas in Section 3 (`variance.tex:401-406`) are an illustrative data-estimation recipe rather than a mathematical claim, and are outside the formal theorem inventory.
 
 ## Module Map

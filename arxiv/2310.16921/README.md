@@ -42,7 +42,7 @@ The notes below record two minor boundary and parameter-scaling discrepancies en
 
 ## Mathematical Scope & Verification
 
-All mathematical definitions, equations, lemmas, and theorems in `arXiv:2310.16921v2` are formalized inside `namespace Papers.«arxiv-2310.16921»` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
+All mathematical definitions, equations, lemmas, and theorems in `arXiv:2310.16921v2` are formalized inside `namespace Papers.arxiv_2310_16921` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
 
 - **Section 2.1 — POVM Measurements & Linear Measurement Operators (`Defs.lean`)**:
   - Quantum states and measurements are stated directly on canonical shared carriers (`Matrix.IsDensityMatrix`, `Matrix.IsPOVM`, `Matrix.IsEffect`, `Matrix.frobeniusInnerProductSpace`, `Convexity.StdSimplex`, `TauCeti.Probability.multinomialMeasure`, `Matrix.unitaryGroup`).

@@ -54,7 +54,7 @@ Adapted (AI-generated Lean 4 formalization) from: Javier Chico Vázquez, Andrew 
 
 ## Architecture & Canonical Upstream Carriers
 
-All formalization declarations live strictly inside `namespace Papers.«arxiv-2310.17039»` and are built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+All formalization declarations live strictly inside `namespace Papers.arxiv_2310_17039` and are built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Chebyshev polynomials & orthogonality measure**: `Polynomial.Chebyshev.T`, `Polynomial.Chebyshev.T_real_cos`, `Polynomial.Chebyshev.measureT`, `TauCeti.chebyshevMeasureT_eq_withDensity`.
 - **Equilibrium arcsine & Beta$(1/2, 1/2)$ laws & affine pushforwards**: `ProbabilityTheory.equilibriumArcsineDensity`, `ProbabilityTheory.equilibriumArcsineMeasure`, `ProbabilityTheory.equilibriumArcsineProbMeasure`, `ProbabilityTheory.equilibriumArcsineMeasure_eq_map_arcsineMeasure`, `ProbabilityTheory.betaMeasure (1 / 2) (1 / 2)`, `TauCeti.Probability.arcsineMeasure`, `TauCeti.Probability.arcsineMeasure_eq_betaMeasure`.
@@ -75,7 +75,7 @@ All formalization declarations live strictly inside `namespace Papers.«arxiv-23
 
 ## Paper-to-Lean Fidelity Table
 
-| Source Location (`main.tex`, `arXiv:2310.17039v1`) | Source Item | Lean Declaration (`Papers.«arxiv-2310.17039».*`) | Carriers | Hypotheses / Strengthening | Status | Notes |
+| Source Location (`main.tex`, `arXiv:2310.17039v1`) | Source Item | Lean Declaration (`Papers.arxiv_2310_17039.*`) | Carriers | Hypotheses / Strengthening | Status | Notes |
 |:--- |:--- |:--- |:--- |:--- |:--- |:--- |
 | Sec. 2, Eq. (2.1) (l. 64) | $T_k(x) = \cos(k \arccos(x))$ | `chebyshevT_eq_cos_arccos` | `Polynomial.Chebyshev.T`, `Real.cos`, `Real.arccos` | $x \in [-1, 1]$ | Proved | Exact identity on $[-1, 1]$ |
 | Sec. 2, Eq. (2.2) (l. 67) | Orthogonality $\int_{-1}^1 T_k(x) T_l(x) w(x)\,dx = 0$ | `chebyshevT_orthogonal` | `Polynomial.Chebyshev.T`, `Polynomial.Chebyshev.measureT` | $k \neq l$ | Proved | Bridged to `measureT` |
@@ -98,6 +98,6 @@ All declarations compile cleanly with zero `sorry`s and depend exclusively on st
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2310.17039»'
-lake exe axioms --module 'Papers.«arxiv-2310.17039»'
+lake exe module-system 'Papers.arxiv_2310_17039'
+lake exe axioms --module 'Papers.arxiv_2310_17039'
 ```

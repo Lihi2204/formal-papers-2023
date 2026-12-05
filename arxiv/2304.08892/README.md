@@ -16,14 +16,14 @@ Lean 4 (`v4.36.0`) formalization of Bernhard Haeupler, D Ellis Hershkowitz, and 
 
 This formalization builds directly on canonical Mathlib, CslibFrontier, and PaperLib declarations:
 
-- `SimpleGraph.IsMultSpanner` from `PaperLib.Combinatorics.SimpleGraph.Spanner.Basic` (recalled as `Papers.«arxiv-2304.08892».IsSpanner`).
+- `SimpleGraph.IsMultSpanner` from `PaperLib.Combinatorics.SimpleGraph.Spanner.Basic` (recalled as `Papers.arxiv_2304_08892.IsSpanner`).
 - `Matrix.not_exists_mulVec_le_iff` (Farkas' lemma) from `CslibFrontier.Foundations.LinearAlgebra.Matrix.Farkas` to prove the flow–cut routing characterization (`routing_characterization`).
 - `Cslib.Algorithms.Lean.Matroid.exists_partition_indep_const_iff` (Edmonds' matroid covering theorem) from `CslibFrontier.Algorithms.Lean.Matroid.Union` to prove Nash–Williams' arboricity theorem (`arboricity_le_iff_forall_induce_edges_le`) on the graphic matroid.
 - `Finset.all_card_le_biUnion_card_iff_existsInjective'` (Hall's marriage theorem) from `Mathlib.Combinatorics.Hall.Finite` for the matching decomposition used in `not_linked_expander_decomposition_as_stated`.
 
 ## Formalized Results
 
-All declarations live in `namespace Papers.«arxiv-2304.08892»` and are re-exported by `Papers/arxiv-2304.08892.lean`.
+All declarations live in `namespace Papers.arxiv_2304_08892` and are re-exported by `Papers/arxiv-2304.08892.lean`.
 
 | Paper item (`main.tex`) | Lean declaration(s) | Module |
 | :--- | :--- | :--- |
@@ -49,12 +49,12 @@ During formalization of Section 4.2 (`arXiv:2304.08892`, `main.tex:404-469`), tw
 
 1. **Linkedness upper bound in Theorem 3 (`thm: linked ED`, `main.tex:404-409`, `454-458`)**:
    - In the potential-function analysis at `main.tex:454`, each edge (including added self-loops) carries potential $\ln(w(e)) \cdot 4 h s n^{4/s}$, so adding $\ell \cdot |\bar C| \le \ell \cdot h s |C|$ self-loops increases the potential by at most $4 h s n^{4/s} \cdot h s |C| \cdot \ell \ln n$, whereas `main.tex:457` omits the factor $4 h s n^{4/s}$ and states the linkedness hypothesis as $\ell \le 1 / (100 \phi \log n)$.
-   - As proved in `Papers.«arxiv-2304.08892».not_linked_expander_decomposition_as_stated` (`Counterexample.lean`), the literal bound $\ell \le 1 / (100 \phi \log n)$ cannot hold for any real constant $C_{\mathrm{ED}}$ even on unit-length graphs with $h = 1$, $s \ge 100$, $0 < \phi < 1$, and positive integer $\ell \ge 1$ divisible by $h$ (satisfying all standing conventions of `main.tex:392, 407`): a layered clique-blowup cascade on high-girth regular bipartite graphs (constructed via bipartite Erdős–Sachs and Hall's marriage decomposition in `HighGirthRegular.lean`) forces every layer to be cut, yielding $|C| \ge |E(G)| / 3$ while $s \cdot n^{C_{\mathrm{ED}}/s} \log n \cdot \phi \to 0$.
-   - Restoring the factor $h s n^{O(1/s)}$ in the denominator — specifically $\ell \le 1 / (64 h s n^{32/s} \phi \log n)$ — yields the unconditionally valid theorem `Papers.«arxiv-2304.08892».exists_linked_expander_decomposition` (`ExpanderDecomp.lean`) and unit-length corollary `exists_linked_expander_decomposition_unit_const` (`RoutableSubgraph.lean`), which directly implies Lemma 1 (`lem: linked ED`) as literally stated (since Lemma 1 only requires $\ell = 2$ and $\phi = 1 / (2 t n^{C_{\mathrm{ED}}/t} \log n)$).
+   - As proved in `Papers.arxiv_2304_08892.not_linked_expander_decomposition_as_stated` (`Counterexample.lean`), the literal bound $\ell \le 1 / (100 \phi \log n)$ cannot hold for any real constant $C_{\mathrm{ED}}$ even on unit-length graphs with $h = 1$, $s \ge 100$, $0 < \phi < 1$, and positive integer $\ell \ge 1$ divisible by $h$ (satisfying all standing conventions of `main.tex:392, 407`): a layered clique-blowup cascade on high-girth regular bipartite graphs (constructed via bipartite Erdős–Sachs and Hall's marriage decomposition in `HighGirthRegular.lean`) forces every layer to be cut, yielding $|C| \ge |E(G)| / 3$ while $s \cdot n^{C_{\mathrm{ED}}/s} \log n \cdot \phi \to 0$.
+   - Restoring the factor $h s n^{O(1/s)}$ in the denominator — specifically $\ell \le 1 / (64 h s n^{32/s} \phi \log n)$ — yields the unconditionally valid theorem `Papers.arxiv_2304_08892.exists_linked_expander_decomposition` (`ExpanderDecomp.lean`) and unit-length corollary `exists_linked_expander_decomposition_unit_const` (`RoutableSubgraph.lean`), which directly implies Lemma 1 (`lem: linked ED`) as literally stated (since Lemma 1 only requires $\ell = 2$ and $\phi = 1 / (2 t n^{C_{\mathrm{ED}}/t} \log n)$).
 
 2. **Cutoff truncation in Claim 1 (`main.tex:416, 420-422`)**:
    - At `main.tex:416`, the exponential edge weight is defined with a hard cutoff $w(e, e') = 0$ for $\operatorname{dist}(e, e') > sh/2$, whereas the proof of Claim 1 at `main.tex:425` applies $w(e', e'') \ge n^{-2/s} w(e, e'')$ uniformly without accounting for edges $e''$ satisfying $\operatorname{dist}(e', e'') \le sh/2 < \operatorname{dist}(e, e'')$.
-   - As proved in `Papers.«arxiv-2304.08892».not_claim1_truncated` (`Counterexample.lean`), at $h = 1, s = 100$ on a $551$-vertex broom-clique graph (a $50$-edge path attached to $K_{500}$), the adjacent edges $e = \{v_0, v_1\}$ and $e' = \{v_1, v_2\}$ satisfy $\operatorname{dist}(e, e') = 1 \le h$ while $\sum_{e''} \min(D(e, e''), D(e', e'')) < 1/4 < 551^{-4/100}$.
+   - As proved in `Papers.arxiv_2304_08892.not_claim1_truncated` (`Counterexample.lean`), at $h = 1, s = 100$ on a $551$-vertex broom-clique graph (a $50$-edge path attached to $K_{500}$), the adjacent edges $e = \{v_0, v_1\}$ and $e' = \{v_1, v_2\}$ satisfy $\operatorname{dist}(e, e') = 1 \le h$ while $\sum_{e''} \min(D(e, e''), D(e', e'')) < 1/4 < 551^{-4/100}$.
    - Removing the hard cutoff (defining the vertex-based kernel $w(u, v) = n^{-\operatorname{dist}(u, v)/(sh/2)}$ for all finite distances) makes the triangle inequality hold uniformly; `ExpanderDecomp.lean` proves the resulting untruncated Claims 1–2 (`claim1_expProb_overlap`, `claim2_sparse_wrt_exp`) and uses a potential-drop argument accounting for the small tail beyond distance $sh/2$ to establish `exists_linked_expander_decomposition`.
 
 3. **Notational clarifications**:

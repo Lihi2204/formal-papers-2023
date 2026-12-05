@@ -13,7 +13,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4 (including statement corrections and explicit
 counterexamples documented in README.md#formalization-notes); no endorsement by the original authors
 is implied. See
-Papers/arxiv_2309_07603/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2309_07603.WarpedProductBase
 

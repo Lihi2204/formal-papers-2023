@@ -35,7 +35,7 @@ The following discrepancies in `bhavithran_DNA_Paper.tex` (`arXiv:2304.04470v1`)
 
 ## Scope & Mathematical Summary
 
-Every definition, construction, worked example, and mathematical claim in `bhavithran_DNA_Paper.tex` and Figure 1 (`DNACode.jpg`) is formalized inside `namespace Papers.«arxiv-2304.04470»` under standard Lean axioms:
+Every definition, construction, worked example, and mathematical claim in `bhavithran_DNA_Paper.tex` and Figure 1 (`DNACode.jpg`) is formalized inside `namespace Papers.arxiv_2304_04470` under standard Lean axioms:
 
 1. **DNA Alphabet, Operations & Code Constraints (`Papers/arxiv-2304.04470/Defs.lean`)**:
    - Elementary nucleotide alphabet `Nucleotide` (`{A, T, G, C}`), Watson–Crick complementation `Nucleotide.complement`, and the Section 2.1 Levenshtein edit distance calculation `d_l(GATCTG, GTCAG) = 2` (`editDist_example_GATCTG_GTCAG`).

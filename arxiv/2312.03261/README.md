@@ -16,7 +16,7 @@ formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`riemannZ
 `Complex.tricomiIncompleteGamma`, `Real.upperIncompleteGamma`, `Complex.hypergeometric1F2`,
 `Complex.meijerGKernel`, `Complex.meijerG`):
 
-| Source item (`main.tex`) | Lean declarations (`namespace Papers.«arxiv-2312.03261»`) |
+| Source item (`main.tex`) | Lean declarations (`namespace Papers.arxiv_2312_03261`) |
 | --- | --- |
 | **Theorem 1(i)** (`main.tex:229-236`) | `theorem_1_part_i_log`, `theorem_1_part_i_slitPlane`, `theorem_1_part_i` (`Kernel.lean`) |
 | **Theorem 1(ii)** (`main.tex:237-244`) | `theorem_1_part_ii_log`, `theorem_1_part_ii`, `theorem_1_part_ii_of_neg_pi_div_two_le`, `theorem_1_part_ii_zeta_log`, `theorem_1_part_ii_zeta`, `tendstoUniformlyOn_mellinKernelLog_compact`, `tendstoUniformlyOn_mellinKernelLog_one_sub_compact` (`Kernel.lean`) |
@@ -88,12 +88,12 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
   sums of $\sum_{n \ge 1} h(1 - s, \pi n^2)$ diverge like the harmonic series as $s \to 2^-$
   along the real axis, ruling out global uniform convergence on $-1 < \mathrm{Re}(s) < 2$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.03261».not_tendstoUniformlyOn_cosecHalf_openStrip`
+  `Papers.arxiv_2312_03261.not_tendstoUniformlyOn_cosecHalf_openStrip`
   (`Papers/arxiv-2312.03261/Example3.lean`).
 * **Formalization**: Uniform convergence holds on every compact subset $K \subset \{s \in \mathbb{C}:
   1 - a < \mathrm{Re}(s) < a\}$, proved in
-  `Papers.«arxiv-2312.03261».tendstoUniformlyOn_mellinKernelLog_compact` and
-  `Papers.«arxiv-2312.03261».tendstoUniformlyOn_mellinKernelLog_one_sub_compact`
+  `Papers.arxiv_2312_03261.tendstoUniformlyOn_mellinKernelLog_compact` and
+  `Papers.arxiv_2312_03261.tendstoUniformlyOn_mellinKernelLog_one_sub_compact`
   (`Papers/arxiv-2312.03261/Kernel.lean`).
   (As a separate minor typographical slip inside the proof of Theorem 1 at `main.tex:316` and
   `main.tex:323`, the second boundary term is printed as $-\tau^{(1-s)/2} g(1-s)$ whereas the
@@ -110,12 +110,12 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
   $\mathrm{Re}(z) > -\mathrm{Re}(\nu)$. At $\nu = -1$ and $z = 1/2$, the printed strip condition
   $0 < 1/2 < 2$ holds, yet the Mellin integral diverges.
 * **Counterexample**:
-  `Papers.«arxiv-2312.03261».not_mellinConvergent_exp_mul_upperIncompleteGamma_neg_one_half`
+  `Papers.arxiv_2312_03261.not_mellinConvergent_exp_mul_upperIncompleteGamma_neg_one_half`
   (`Papers/arxiv-2312.03261/IncompleteGamma/BoundsAndMellin.lean`).
 * **Formalization**: The identity holds on the sharp strip
   $\max(0, -\mathrm{Re}(\nu)) < \mathrm{Re}(z) < 1 - \mathrm{Re}(\nu)$, proved in
-  `Papers.«arxiv-2312.03261».hasMellin_exp_mul_upperIncompleteGamma` and
-  `Papers.«arxiv-2312.03261».mellin_exp_mul_upperIncompleteGamma`
+  `Papers.arxiv_2312_03261.hasMellin_exp_mul_upperIncompleteGamma` and
+  `Papers.arxiv_2312_03261.mellin_exp_mul_upperIncompleteGamma`
   (`Papers/arxiv-2312.03261/IncompleteGamma/BoundsAndMellin.lean`), which suffices for the
   identification of $h(s, x)$ in Example 3 and Corollary 1.
 
@@ -128,15 +128,15 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
   $0 < r < 2$. At $r = 2$, $g(z) = 2\pi / \sin(2\pi z)$ has poles at $z = \pm 1/2$ and cannot be
   analytic on any punctured strip $0 < |\mathrm{Re}(z)| < a$ with $a > 1/2$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.03261».not_isKuznetsovKernel_ratCosec_two`
+  `Papers.arxiv_2312_03261.not_isKuznetsovKernel_ratCosec_two`
   (`Papers/arxiv-2312.03261/Example3.lean`).
 * **Formalization**: `g(z) = \pi r / \sin(\pi r z)` satisfies `IsKuznetsovKernel (1 / r) (-2 * π * r)`
   for every $0 < r < 2$, proved in
-  `Papers.«arxiv-2312.03261».isKuznetsovKernel_ratCosec`
+  `Papers.arxiv_2312_03261.isKuznetsovKernel_ratCosec`
   (`Papers/arxiv-2312.03261/Example3.lean`), and the Example 4 double-series representation is
   proved for all $r = p/q$ with $0 < r < 2$ in
-  `Papers.«arxiv-2312.03261».example_4_mellinKernelLog_eq` and
-  `Papers.«arxiv-2312.03261».example_4_mellinKernel_eq`
+  `Papers.arxiv_2312_03261.example_4_mellinKernelLog_eq` and
+  `Papers.arxiv_2312_03261.example_4_mellinKernel_eq`
   (`Papers/arxiv-2312.03261/Example4.lean`).
 
 ### 4. Example 5 — Boundary Growth Exponent $b = \pi(m - n)$ of the Gamma-Ratio Kernel
@@ -153,18 +153,18 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
   $P = 2 > 0$), no constant $C > 0$ satisfies $|g(z)| < C e^{-\pi |\mathrm{Im}(z)|/2}$ on
   $|\mathrm{Re}(z)| < 4$, $|\mathrm{Im}(z)| > 1$.
 * **Counterexample**:
-  `Papers.«arxiv-2312.03261».not_gammaRatioKernel_bound_at_alpha_two`
+  `Papers.arxiv_2312_03261.not_gammaRatioKernel_bound_at_alpha_two`
   (`Papers/arxiv-2312.03261/MeijerG.lean`).
 * **Formalization**: The growth bound holds for every $b' > \pi(m - n)$ unconditionally (preserving the
   open sector $|\arg(\tau)| < \pi/2 - \pi(m - n)$ in Theorem 1(ii)), and holds at the exact
   boundary $b = \pi(m - n)$ whenever $P \le 0$. Proved in
-  `Papers.«arxiv-2312.03261».exists_norm_gammaRatioKernel_le_exp_of_gt`,
-  `Papers.«arxiv-2312.03261».exists_norm_gammaRatioKernel_le_exp_exact`
+  `Papers.arxiv_2312_03261.exists_norm_gammaRatioKernel_le_exp_of_gt`,
+  `Papers.arxiv_2312_03261.exists_norm_gammaRatioKernel_le_exp_exact`
   (`Papers/arxiv-2312.03261/MeijerG.lean`),
-  `Papers.«arxiv-2312.03261».isKuznetsovKernel_gammaRatioKernel_of_gt`,
-  `Papers.«arxiv-2312.03261».isKuznetsovKernel_gammaRatioKernel_exact`,
-  `Papers.«arxiv-2312.03261».example_5_expansion_log`, and
-  `Papers.«arxiv-2312.03261».example_5_expansion_log_exact`
+  `Papers.arxiv_2312_03261.isKuznetsovKernel_gammaRatioKernel_of_gt`,
+  `Papers.arxiv_2312_03261.isKuznetsovKernel_gammaRatioKernel_exact`,
+  `Papers.arxiv_2312_03261.example_5_expansion_log`, and
+  `Papers.arxiv_2312_03261.example_5_expansion_log_exact`
   (`Papers/arxiv-2312.03261/Example5.lean`).
 
 ### 5. Example 5 — Prefactor and Parameter Vectors in the Meijer $G$-Function Identity
@@ -185,24 +185,24 @@ amended statements proved under standard Lean axioms in `Papers/arxiv-2312.03261
   and each half-repaired variant disagree with the Example 3 kernel
   $\frac{1}{2} e^x \Gamma(0, x)$.
 * **Counterexamples**:
-  * `Papers.«arxiv-2312.03261».meijerGPrinted_ne_true_at_one_zero` and
-    `Papers.«arxiv-2312.03261».meijerGPrinted_ne_true_at_one_zero_meijerG` (printed formula fails),
-  * `Papers.«arxiv-2312.03261».meijerG_unhalved_ne_true_at_one_zero` and
-    `Papers.«arxiv-2312.03261».meijerG_unhalved_ne_true_at_one_zero_meijerG` (missing $1/2$ fails
+  * `Papers.arxiv_2312_03261.meijerGPrinted_ne_true_at_one_zero` and
+    `Papers.arxiv_2312_03261.meijerGPrinted_ne_true_at_one_zero_meijerG` (printed formula fails),
+  * `Papers.arxiv_2312_03261.meijerG_unhalved_ne_true_at_one_zero` and
+    `Papers.arxiv_2312_03261.meijerG_unhalved_ne_true_at_one_zero_meijerG` (missing $1/2$ fails
     even with corrected vectors),
-  * `Papers.«arxiv-2312.03261».meijerG_swapped_ab_ne_true_at_one_zero` and
-    `Papers.«arxiv-2312.03261».meijerG_swapped_ab_ne_true_at_one_zero_meijerG` (swapped $0$/$1$
+  * `Papers.arxiv_2312_03261.meijerG_swapped_ab_ne_true_at_one_zero` and
+    `Papers.arxiv_2312_03261.meijerG_swapped_ab_ne_true_at_one_zero_meijerG` (swapped $0$/$1$
     fails even with prefactor $A/2$),
   all in `Papers/arxiv-2312.03261/Example5.lean`.
 * **Formalization**: The corrected identity
   $$h(s, x) = \frac{A}{2} G_{n+m+1,\, n+m+2}^{n+2,\, n}\!\left(\begin{matrix} \mathbf{a}_{\mathrm{corr}} - s/2 \\ 0,\, \mathbf{b}_{\mathrm{corr}} - s/2 \end{matrix} \;\middle|\; x\right)$$
-  is proved in `Papers.«arxiv-2312.03261».mellinBarnes_gammaRatioKernel_eq_half_mul_meijerGLogAt`,
-  `Papers.«arxiv-2312.03261».mellinBarnes_gammaRatioKernel_eq_half_mul_meijerG`
+  is proved in `Papers.arxiv_2312_03261.mellinBarnes_gammaRatioKernel_eq_half_mul_meijerGLogAt`,
+  `Papers.arxiv_2312_03261.mellinBarnes_gammaRatioKernel_eq_half_mul_meijerG`
   (`Papers/arxiv-2312.03261/MeijerG.lean`),
-  `Papers.«arxiv-2312.03261».mellinKernelLog_gammaRatioKernel_eq`,
-  `Papers.«arxiv-2312.03261».mellinKernel_gammaRatioKernel_eq`, and the reduction at
+  `Papers.arxiv_2312_03261.mellinKernelLog_gammaRatioKernel_eq`,
+  `Papers.arxiv_2312_03261.mellinKernel_gammaRatioKernel_eq`, and the reduction at
   $n = 1, \alpha_1 = 1, m = 0$ to Example 3 in
-  `Papers.«arxiv-2312.03261».half_mul_meijerGLogAt_one_zero_eq_incompleteGamma`
+  `Papers.arxiv_2312_03261.half_mul_meijerGLogAt_one_zero_eq_incompleteGamma`
   (`Papers/arxiv-2312.03261/Example5.lean`).
 
 ## Source & Attribution

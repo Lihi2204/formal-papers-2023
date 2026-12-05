@@ -74,7 +74,7 @@ by compiling counterexamples in `Papers/arxiv_2309_08441/MGCOutage.lean`.
 ## Source & Attribution
 
 - **Title**: *Novel Expressions for the Outage Probability and Diversity Gains in Fluid Antenna System*
-- **Author(s)**: José~David~Vega-Sánchez, Arianna Estefanía López-Ramírez, Luis~Urquiza-Aguiar, Diana~Pamela~Moya~Osorio
+- **Author(s)**: José David Vega-Sánchez, Arianna Estefanía López-Ramírez, Luis Urquiza-Aguiar, and Diana Pamela Moya Osorio
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
 - **Source**: https://arxiv.org/abs/2309.08441 (`arXiv:2309.08441v1`); arXiv cs.IT (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)

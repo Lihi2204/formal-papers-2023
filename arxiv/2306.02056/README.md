@@ -1,6 +1,6 @@
 # Hyperfiniteness and Borel Asymptotic Dimension of Boundary Actions of Hyperbolic Groups (`arXiv:2306.02056`)
 
-A complete Lean 4 formalization of every mathematical definition, lemma, proposition, claim, and theorem in Petr Naryshkin and Andrea Vaccaro, *Hyperfiniteness and Borel asymptotic dimension of boundary actions of hyperbolic groups* (`arXiv:2306.02056`), inside `namespace Papers.«arxiv-2306.02056»`.
+A complete Lean 4 formalization of every mathematical definition, lemma, proposition, claim, and theorem in Petr Naryshkin and Andrea Vaccaro, *Hyperfiniteness and Borel asymptotic dimension of boundary actions of hyperbolic groups* (`arXiv:2306.02056`), inside `namespace Papers.arxiv_2306_02056`.
 
 ## Formalization Notes
 
@@ -64,5 +64,5 @@ None.
 
 - Target build: `lake build`
 - Linter: `lake exe runLinter --no-build`
-- Module-system & axioms: `lake exe module-system 'Papers.«arxiv-2306.02056»'` and `lake exe axioms --module 'Papers.«arxiv-2306.02056»'` (standard Lean axioms only).
+- Module-system & axioms: `lake exe module-system 'Papers.arxiv_2306_02056'` and `lake exe axioms --module 'Papers.arxiv_2306_02056'` (standard Lean axioms only).
 - Formalization notes: `None.` (see `## Formalization Notes`).

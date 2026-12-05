@@ -14,7 +14,7 @@ Lean 4 formalization of *Bayesian Learning for Dynamic Inference* (`arXiv:2301.0
 
 ## Mathematical Scope
 
-Every compiled definition, construction, lemma, remark, theorem, and corollary from `BL_DI_v1.tex` (Sections 2–4, Definitions 1–2, Lemmas 1–10, Remark, Theorems 1–6, Corollaries 1–2, and Appendices A–N) is formalized inside `namespace Papers.«arxiv-2301.00032»` with zero `sorry`s, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every compiled definition, construction, lemma, remark, theorem, and corollary from `BL_DI_v1.tex` (Sections 2–4, Definitions 1–2, Lemmas 1–10, Remark, Theorems 1–6, Corollaries 1–2, and Appendices A–N) is formalized inside `namespace Papers.arxiv_2301_00032` with zero `sorry`s, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Two repairable mathematical discrepancies identified in the preprint—(1) non-attainment of `\min` and `\argmin` over non-compact estimate spaces $\widehat{\mathsf{Y}}$ in Lemma 3, Theorems 2, 3, 5, and 6, Corollaries 1–2, and Section 2, and (2) non-stationary round-indexed $(K_{Y_i|X_i})_{i=1}^n$ at `BL_DI_v1.tex:172` versus the single round-independent $\bar{\ell}(x, \hat y)$ formulation of Section 2.2 (`BL_DI_v1.tex:197-229`)—are accompanied by explicit counterexamples on $\mathbb{R}$ (`Counterexamples.lean` and `KnownModelDP.lean`) and sharp verified formulations. Standard measure-theoretic regularity hypotheses (measurability, boundedness or integrability, nonemptiness, standard Borel and countably generated space assumptions, almost-everywhere conditional expectations, and nonzero-probability guards in Lemma 8) are incorporated directly into the theorem statements; see [Formalization Notes](#formalization-notes).
 
@@ -49,7 +49,7 @@ All declarations are re-exported by [Papers/arxiv-2301.00032.lean](Papers/arxiv_
 
 ## Item-to-Lean Correspondence
 
-| Paper Item (`BL_DI_v1.tex`) | Lean Declaration(s) (`Papers.«arxiv-2301.00032».*`) |
+| Paper Item (`BL_DI_v1.tex`) | Lean Declaration(s) (`Papers.arxiv_2301_00032.*`) |
 | :--- | :--- |
 | Sec. 2 (`sec:overview_di`, Eqs. 1–4, `BN_DI_1.png`) | `KnownStrategy`, `MarkovKnownStrategy`, `knownMeasure`, `knownInferenceLoss`, `knownBarEll`, `knownReducedLoss`, `knownInferenceLoss_eq_knownReducedLoss_of_bdd`, `exists_markov_knownInferenceLoss_le`, `knownOptQ`, `knownOptV`, `IsKnownBellmanOptimal`, `isLeast_knownInferenceLoss_of_bellmanOptimal`, `corollary_isLeast_knownTailLoss`, `exists_knownBellmanOptimal_of_finite`, `knownSteering_active_steering`, `knownNonstationaryMeasure`, `knownNonstationaryInferenceLoss`, `nonstationary_knownBarEll_counterexample` |
 | Def. 1 (`BL_DI_v1.tex:256-258`, `BN_LDI_1.png`) | `OfflineStrategy`, `MarkovOfflineStrategy`, `offlinePosterior`, `offlineMeasure` |
@@ -80,7 +80,7 @@ All declarations are re-exported by [Papers/arxiv-2301.00032.lean](Papers/arxiv_
 
 **Source**: Aolin Xu, Peng Guan, *Bayesian Learning for Dynamic Inference*, `arXiv:2301.00032v1` (`BL_DI_v1.tex`).
 
-Both discrepancies documented below are repairable gaps: for each item, the Lean 4 formalization supplies explicit counterexamples on $\mathbb{R}$ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the sharp verified formulations and all downstream results inside `namespace Papers.«arxiv-2301.00032»`. Standard regularity hypotheses left implicit in the manuscript (measurability, boundedness or integrability of $\ell$, nonemptiness of action/parameter spaces, $0 < n$, standard Borel and countably generated space assumptions for regular conditional distributions and Giry singleton measurability, almost-everywhere conditional-expectation equality, and nonzero-probability guards in elementary ratios $P[\cdot \mid \cdot]$) are incorporated directly into the theorem statements.
+Both discrepancies documented below are repairable gaps: for each item, the Lean 4 formalization supplies explicit counterexamples on $\mathbb{R}$ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the sharp verified formulations and all downstream results inside `namespace Papers.arxiv_2301_00032`. Standard regularity hypotheses left implicit in the manuscript (measurability, boundedness or integrability of $\ell$, nonemptiness of action/parameter spaces, $0 < n$, standard Borel and countably generated space assumptions for regular conditional distributions and Giry singleton measurability, almost-everywhere conditional-expectation equality, and nonzero-probability guards in elementary ratios $P[\cdot \mid \cdot]$) are incorporated directly into the theorem statements.
 
 ### 1. Non-Attainment of `\min` and `\argmin` over Non-Compact Action Spaces $\widehat{\mathsf{Y}}$
 

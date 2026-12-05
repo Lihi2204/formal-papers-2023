@@ -11,7 +11,7 @@ module
    domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). This Lean 4
    formalization is licensed under Apache-2.0; no endorsement by the original authors is
-   implied. See Papers/arxiv-2304.12850/README.md.
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2304_12850.Defs

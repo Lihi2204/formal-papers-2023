@@ -2,7 +2,7 @@
 
 ## Formalization Notes
 
-All notes below concern compiled text in `main.tex` (`arXiv:2303.09647v1`, 2023-03-16) and are backed by compiling proofs and counterexamples in `Papers.«arxiv-2303.09647»` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All notes below concern compiled text in `main.tex` (`arXiv:2303.09647v1`, 2023-03-16) and are backed by compiling proofs and counterexamples in `Papers.arxiv_2303_09647` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Proposition 2 and Problem 2 Boundary Domain at Positive Switching Cost (`main.tex:327, 337, 349, 368`)
 
@@ -54,7 +54,7 @@ Empirical Monte Carlo curves and MATLAB simulation code (`code/comparison.m`, Fi
 
 | Module | Contents | Source (`main.tex`) |
 |:--- |:--- |:--- |
-| [`Papers.«arxiv-2303.09647»`](Papers/arxiv_2303_09647/) | Root export module importing all seven formalization files | — |
+| [`Papers.arxiv_2303_09647`](Papers/arxiv_2303_09647/) | Root export module importing all seven formalization files | — |
 | [`Defs.lean`](Papers/arxiv_2303_09647/Defs.lean) | Prior expectations, stage LLR/stopping time/error rates, multi-stream stopping observables, `streamMixtureMeasure`, `algStep`, `costApprox`, `measureCostApprox`, `deltaUStar`, `gammaUStar` | Lines 197–382 |
 | [`StageSequential.lean`](Papers/arxiv_2303_09647/StageSequential.lean) | Stopping-time filtration/moment bounds, Radon–Nikodym product identity, SPRT inequalities (Eqs. 3–6), single-stage Wald identities and Eq. (7)–(8) remainder/error bounds, overshoot bounds | Lines 214–286, 391–400 |
 | [`MultiStreamSearch.lean`](Papers/arxiv_2303_09647/MultiStreamSearch.lean) | Mixture-law integrals, geometric stopping law of `firstTargetIdx` and `streamsVisited`, Eq. (9), stopped prefix-sum measurability/integrability | Lines 199–205, 287–290 |

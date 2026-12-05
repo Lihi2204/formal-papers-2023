@@ -6,7 +6,7 @@ https://arxiv.org/abs/2303.04514v1. Original paper copyright (c) 2023 the author
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2303_04514/README.md. -/
+README.md. -/
 
 public import PaperLib.Analysis.Complex.ExponentialType.OrderType
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn

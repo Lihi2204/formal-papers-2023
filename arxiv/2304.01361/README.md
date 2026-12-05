@@ -137,9 +137,9 @@ concrete counterexamples on `ConvexBody (EuclideanSpace ℝ (Fin 2))` under stan
    Both statements print $1 \le r \le n$, yet $K_n$ occupies the $n$-th slot of
    $V(L_i, \dots, L_i, L_{r+1}, \dots, L_{n-1}, K_n)$, leaving at most $n - 1$ slots for the $L_j$.
    When $r = n$, $K_n$ drops out of the numerator product and the inequality fails whenever $K_n$ is
-   scaled down relative to $L_n$: `Papers.«arxiv-2304.01361».counterexample_orliczLogAF_index_eq_dim`
+   scaled down relative to $L_n$: `Papers.arxiv_2304_01361.counterexample_orliczLogAF_index_eq_dim`
    shows strict failure at $n = r = 2$, $\varphi = \mathrm{id}$, $L_1 = L_2 = B$, $K_2 = \frac{1}{2} B$
-   ($\ln(1/2) < 0$). The repaired theorem `Papers.«arxiv-2304.01361».orlicz_log_aleksandrovFenchel`
+   ($\ln(1/2) < 0$). The repaired theorem `Papers.arxiv_2304_01361.orlicz_log_aleksandrovFenchel`
    proves `(1.4)` / `(4.9)` for all $2 \le n$ and $1 \le r \le n - 1$.
 
 2. **Swapped last-slot arguments $K_n$ and $L_n$ in equation `(3.2)`**
@@ -149,11 +149,11 @@ concrete counterexamples on `ConvexBody (EuclideanSpace ℝ (Fin 2))` under stan
    prints $V(K_1, \dots, K_{n-1}, L_n)$ in the outer factor and denominator and $K_n$ in the
    numerator product, whereas Jensen's inequality against $d\bar{V}(K_1, \dots, K_{n-1}, K_n)$ places
    $K_n$ in the outer factor and denominator and $L_n$ in the numerator product (consistent with
-   `(3.3)` and `(3.4)`). `Papers.«arxiv-2304.01361».counterexample_orliczAF_swapped_last_slot`
+   `(3.3)` and `(3.4)`). `Papers.arxiv_2304_01361.counterexample_orliczAF_swapped_last_slot`
    exhibits strict failure at $n = 2$, $r = 1$, $\varphi(t) = t^2$, $K_1 = K_2 = B$,
    $L_2 = \frac{1}{2} B$ ($\frac{1}{4} V(B) < 2 V(B)$). The repaired theorems
-   `Papers.«arxiv-2304.01361».orlicz_aleksandrovFenchel_le_dim` and
-   `Papers.«arxiv-2304.01361».orlicz_aleksandrovFenchel` prove `(3.2)` with consistent last-slot
+   `Papers.arxiv_2304_01361.orlicz_aleksandrovFenchel_le_dim` and
+   `Papers.arxiv_2304_01361.orlicz_aleksandrovFenchel` prove `(3.2)` with consistent last-slot
    arguments for all $1 \le r \le n$ (resp. $1 \le r \le n - 1$). The same swapped $K_n \leftrightarrow L_n$
    notation appears in the specialization remarks at `main.tex:237, 240, 251`; our definitions
    `orliczMixedQuermassintegral` and `orliczMixedVolume` follow the consistent integral formulas in
@@ -166,10 +166,10 @@ concrete counterexamples on `ConvexBody (EuclideanSpace ℝ (Fin 2))` under stan
    L_n) = \frac{1}{n}\int \varphi(h_{L_n}/h_{K_n}) h_{K_n} dS$) makes the literal denominator in
    `(1.5)` / `(4.6)` unequal to the total mass of $dv_\varphi$ (whereas `main.tex:322-323` uses the
    matching integrand $\varphi(h_{K_n}/h_{L_n}) h_{L_n}$).
-   `Papers.«arxiv-2304.01361».counterexample_normalization_slot_mismatch` witnesses that at $n = 2$,
+   `Papers.arxiv_2304_01361.counterexample_normalization_slot_mismatch` witnesses that at $n = 2$,
    $\varphi(t) = t^2$, $L_1 = L_2 = B$, $K_2 = \frac{1}{2} B$, the literal ratio of total mass to
    $V_\varphi(L_1, K_2, L_2)$ is $1/8 \neq 1$.
-   `Papers.«arxiv-2304.01361».normalizedOrliczMultipleMixedVolumeMeasure` normalizes by the true
+   `Papers.arxiv_2304_01361.normalizedOrliczMultipleMixedVolumeMeasure` normalizes by the true
    total mass `orliczMultipleMixedVolume φ C L K`.
 
 4. **Positive dilation vs. homothety in equality characterizations of `(1.2)`, `(4.16)`, and `(4.17)`**
@@ -178,17 +178,17 @@ concrete counterexamples on `ConvexBody (EuclideanSpace ℝ (Fin 2))` under stan
    $c > 0$, $x \in \mathbb{R}^n$). Because support functions are evaluated relative to the origin,
    $h_{x + c L}(u) = \langle x, u \rangle + c h_L(u)$ is proportional to $h_L(u)$ only when $x = 0$,
    i.e., when $K = c L$ is a positive dilate of $L$.
-   `Papers.«arxiv-2304.01361».counterexample_homothetic_not_dilate_strict` shows strict inequality
+   `Papers.arxiv_2304_01361.counterexample_homothetic_not_dilate_strict` shows strict inequality
    for `(1.2)` and `(4.17)` on the homothetic pair $L = B$, $K = \frac{1}{2} e_1 + B$ in
    $\mathbb{R}^2$ (both containing $0$ in their interior), and
-   `Papers.«arxiv-2304.01361».counterexample_entropy_homothetic_not_dilate_strict` witnesses strict
+   `Papers.arxiv_2304_01361.counterexample_entropy_homothetic_not_dilate_strict` witnesses strict
    inequality directly for `(4.16)`. The sharp equality characterizations are proved in
-   `Papers.«arxiv-2304.01361».orliczLogAF_entropy_bound_eq_iff_ae_const` (exact
+   `Papers.arxiv_2304_01361.orliczLogAF_entropy_bound_eq_iff_ae_const` (exact
    $S(L_1, \dots, L_{n-1}; \cdot)$-a.e. proportionality in `(4.16)`, since general polytopal mixed
    area measures need not have full support on $S^{n-1}$),
-   `Papers.«arxiv-2304.01361».orlicz_log_minkowski_quermassintegral_eq_iff_smul` (exact positive
+   `Papers.arxiv_2304_01361.orlicz_log_minkowski_quermassintegral_eq_iff_smul` (exact positive
    dilates $K = c L$ for all $1 \le n$, $i < n$), and
-   `Papers.«arxiv-2304.01361».stancu_logMinkowski_eq_iff_smul`.
+   `Papers.arxiv_2304_01361.stancu_logMinkowski_eq_iff_smul`.
 
 5. **Positive dilation vs. homothety in equality characterizations of `(3.3)` and `(3.4)`**
    (`main.tex:258-259`, `main.tex:265-266`, and `main.tex:216-217`,
@@ -198,14 +198,14 @@ concrete counterexamples on `ConvexBody (EuclideanSpace ℝ (Fin 2))` under stan
    some $c > 0$ (not for translated homothetic copies; under $0 \in L$ without nonempty interior,
    `lp_minkowski_inequality_eq_iff_or_eq_zero` captures `(∃ c, 0 < c ∧ L = c • K) ∨ L = 0` from
    `main.tex:274`).
-   `Papers.«arxiv-2304.01361».counterexample_orliczMinkowski_homothetic_not_dilate_strict` exhibits
+   `Papers.arxiv_2304_01361.counterexample_orliczMinkowski_homothetic_not_dilate_strict` exhibits
    strict inequality in `(3.3)` / `(3.4)` for $\varphi(t) = t^2$, $K = B$, $L = \frac{1}{2} e_1 + B$
    in $\mathbb{R}^2$. The sharp equality characterizations are proved in
-   `Papers.«arxiv-2304.01361».orlicz_quermassintegral_minkowski_inequality_eq_iff`,
-   `Papers.«arxiv-2304.01361».orlicz_minkowski_inequality_eq_iff`,
-   `Papers.«arxiv-2304.01361».lp_quermassintegral_minkowski_inequality_eq_iff`,
-   `Papers.«arxiv-2304.01361».lp_minkowski_inequality_eq_iff`, and
-   `Papers.«arxiv-2304.01361».lp_minkowski_inequality_eq_iff_or_eq_zero`.
+   `Papers.arxiv_2304_01361.orlicz_quermassintegral_minkowski_inequality_eq_iff`,
+   `Papers.arxiv_2304_01361.orlicz_minkowski_inequality_eq_iff`,
+   `Papers.arxiv_2304_01361.lp_quermassintegral_minkowski_inequality_eq_iff`,
+   `Papers.arxiv_2304_01361.lp_minkowski_inequality_eq_iff`, and
+   `Papers.arxiv_2304_01361.lp_minkowski_inequality_eq_iff_or_eq_zero`.
 
 6. **Minor notational adjustments**:
    - `main.tex:100` prints $\varphi : [0, \infty) \to (0, \infty)$ alongside $\varphi(0) = 0$;

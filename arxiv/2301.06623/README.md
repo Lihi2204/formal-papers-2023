@@ -18,7 +18,7 @@ fewest parallel hyperplanes* (`arXiv:2301.06623`).
 
 - Every compiled mathematical definition, lemma, proposition, theorem, and remark in
   `main.tex` (Sections 1–6) is formalized and proved inside
-  `namespace Papers.«arxiv-2301.06623»` and re-exported by `Papers.«arxiv-2301.06623»`.
+  `namespace Papers.arxiv_2301_06623` and re-exported by `Papers.arxiv_2301_06623`.
 - All proofs rely solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Canonical shared carriers are reused from `Mathlib`, `TauCeti`, and `PaperLib` (including
   `Quadrature.UnitSphere`, `Quadrature.IsSphericalDesign`, `Polynomial.sphericalGegenbauerPoly`,
@@ -29,22 +29,22 @@ fewest parallel hyperplanes* (`arXiv:2301.06623`).
 
 | Module | Contents |
 |---|---|
-| `Papers.«arxiv-2301.06623».Defs` | Admissible potentials `IsAdmissiblePotential`, sphere potential `potential`, `infPotential`, `IsMinOnSphere`, `gegenbauerWeight`, `gegenbauerZeroCoeff`, `indexSet`, `dotSet`, `dualConfig`, `IsMStiff`, Gegenbauer zeros `sphereGegenbauerZero`, Lagrange basis `lagrangeGegenbauer`, Gauss weights `sphereGaussWeight`. |
-| `Papers.«arxiv-2301.06623».GegenbauerAndDesigns` | Spherical design equivalences (Theorem 2.1), Gauss–Gegenbauer tightness (Proposition 2.3, including `m = 2`), and rationality remark on Gauss–Gegenbauer weights. |
-| `Papers.«arxiv-2301.06623».HermiteAndRolle` | Explicit Hermite interpolation polynomials and Rolle sign-pattern bounds for convex `(2m - 2)`-th derivatives and nonnegative `(2m - 2), (2m - 1), (2m)`-th derivatives. |
-| `Papers.«arxiv-2301.06623».DelsarteTheorems` | Delsarte–Yudin polarization theorems: `theorem_2m_sub_1` (Theorem 2.5) and the "skip one add two" theorem `theorem_generalth` (Theorem 2.6). |
-| `Papers.«arxiv-2301.06623».Demicube` | Inscribed cube `cubeSet`/`cubeVertex`, regular cross-polytope `crossPolytopeConfig`, $d$-demicube `demicubeConfig`, antidemicube `antidemicubeConfig`, antipodality properties, and cube/cross-polytope duality. |
-| `Papers.«arxiv-2301.06623».DemicubeTheorems` | Section 3 results on cube subsets and the $d$-demicube: `lemma_3design` (Lemma 3.1), `lemma_2stiff` (Lemma 3.2), `lemma_dual` (Lemma 3.3), strict double-dual remark, and `theorem_demicube` (Theorem 3.4). |
-| `Papers.«arxiv-2301.06623».Polytope241` | $E_8$ minimal vectors (`e8RootSet`, `omega240`) and the $2_{41}$ polytope (`polytope241Set`, `omega2160`, Types I–III) on $S^7$, cardinality proofs (`240` and `2160`), antipodality, and integer-coordinate summation bridges. |
-| `Papers.«arxiv-2301.06623».Polytope241Theorems` | Section 4 results on `omega2160`: inner-product distribution and Gegenbauer sum identity (10), `7`-design / non-`8`-design strength, Lemma 4.1 (`lemma_E8_*`), and Theorem 4.2 (`theorem_2_41p`). |
-| `Papers.«arxiv-2301.06623».HigmanSims` | Leech-lattice (`TauCeti.leechLattice`) and binary Golay (`TauCeti.BinaryGolay.code`) construction of the `100`-point Higman–Sims `3`-design (`hs100`) and its `352`-point antipodal dual subset (`hs352`) on $S^{21}$. |
-| `Papers.«arxiv-2301.06623».McLaughlin` | Leech-lattice construction of the `275`-point McLaughlin code (`mcl275`) on $S^{21}$ and the derived `162`- and `112`-point sharp `3`-designs (`mcl162`, `mcl112`, and their realizations on `\widetilde{S}^{20} = S^{21} \cap H`). |
-| `Papers.«arxiv-2301.06623».SymmetrizedCodes` | Symmetrization lemma `lemma_symm` (Lemma 5.1), symmetrized codes `hs200`, `mcl324`, `mcl224`, and Proposition 5.2 (`proposition_thsym` and `proposition_thsym_tildeS20`). |
-| `Papers.«arxiv-2301.06623».GeneralStiff` | Section 6 general properties of stiff configurations: `proposition_1stiff` (Proposition 6.1), `proposition_perp` (Proposition 6.2), `proposition_S1` (Proposition 6.3), `proposition_symm'` (Proposition 6.4), `proposition_gp` (Proposition 6.5), and `proposition_semigroup` (Proposition 6.6). |
+| `Papers.arxiv_2301_06623.Defs` | Admissible potentials `IsAdmissiblePotential`, sphere potential `potential`, `infPotential`, `IsMinOnSphere`, `gegenbauerWeight`, `gegenbauerZeroCoeff`, `indexSet`, `dotSet`, `dualConfig`, `IsMStiff`, Gegenbauer zeros `sphereGegenbauerZero`, Lagrange basis `lagrangeGegenbauer`, Gauss weights `sphereGaussWeight`. |
+| `Papers.arxiv_2301_06623.GegenbauerAndDesigns` | Spherical design equivalences (Theorem 2.1), Gauss–Gegenbauer tightness (Proposition 2.3, including `m = 2`), and rationality remark on Gauss–Gegenbauer weights. |
+| `Papers.arxiv_2301_06623.HermiteAndRolle` | Explicit Hermite interpolation polynomials and Rolle sign-pattern bounds for convex `(2m - 2)`-th derivatives and nonnegative `(2m - 2), (2m - 1), (2m)`-th derivatives. |
+| `Papers.arxiv_2301_06623.DelsarteTheorems` | Delsarte–Yudin polarization theorems: `theorem_2m_sub_1` (Theorem 2.5) and the "skip one add two" theorem `theorem_generalth` (Theorem 2.6). |
+| `Papers.arxiv_2301_06623.Demicube` | Inscribed cube `cubeSet`/`cubeVertex`, regular cross-polytope `crossPolytopeConfig`, $d$-demicube `demicubeConfig`, antidemicube `antidemicubeConfig`, antipodality properties, and cube/cross-polytope duality. |
+| `Papers.arxiv_2301_06623.DemicubeTheorems` | Section 3 results on cube subsets and the $d$-demicube: `lemma_3design` (Lemma 3.1), `lemma_2stiff` (Lemma 3.2), `lemma_dual` (Lemma 3.3), strict double-dual remark, and `theorem_demicube` (Theorem 3.4). |
+| `Papers.arxiv_2301_06623.Polytope241` | $E_8$ minimal vectors (`e8RootSet`, `omega240`) and the $2_{41}$ polytope (`polytope241Set`, `omega2160`, Types I–III) on $S^7$, cardinality proofs (`240` and `2160`), antipodality, and integer-coordinate summation bridges. |
+| `Papers.arxiv_2301_06623.Polytope241Theorems` | Section 4 results on `omega2160`: inner-product distribution and Gegenbauer sum identity (10), `7`-design / non-`8`-design strength, Lemma 4.1 (`lemma_E8_*`), and Theorem 4.2 (`theorem_2_41p`). |
+| `Papers.arxiv_2301_06623.HigmanSims` | Leech-lattice (`TauCeti.leechLattice`) and binary Golay (`TauCeti.BinaryGolay.code`) construction of the `100`-point Higman–Sims `3`-design (`hs100`) and its `352`-point antipodal dual subset (`hs352`) on $S^{21}$. |
+| `Papers.arxiv_2301_06623.McLaughlin` | Leech-lattice construction of the `275`-point McLaughlin code (`mcl275`) on $S^{21}$ and the derived `162`- and `112`-point sharp `3`-designs (`mcl162`, `mcl112`, and their realizations on `\widetilde{S}^{20} = S^{21} \cap H`). |
+| `Papers.arxiv_2301_06623.SymmetrizedCodes` | Symmetrization lemma `lemma_symm` (Lemma 5.1), symmetrized codes `hs200`, `mcl324`, `mcl224`, and Proposition 5.2 (`proposition_thsym` and `proposition_thsym_tildeS20`). |
+| `Papers.arxiv_2301_06623.GeneralStiff` | Section 6 general properties of stiff configurations: `proposition_1stiff` (Proposition 6.1), `proposition_perp` (Proposition 6.2), `proposition_S1` (Proposition 6.3), `proposition_symm'` (Proposition 6.4), `proposition_gp` (Proposition 6.5), and `proposition_semigroup` (Proposition 6.6). |
 
 ## Paper-to-Lean Correspondence
 
-| Paper item (`main.tex`) | Lean declaration (`Papers.«arxiv-2301.06623».*`) |
+| Paper item (`main.tex`) | Lean declaration (`Papers.arxiv_2301_06623.*`) |
 |---|---|
 | Theorem 2.1 (L177–189) | `theorem_cd_i_iff_ii`, `theorem_cd_i_iff_iv`, `theorem_cd_const_eq` |
 | Definition 2.2 (L200–204) | `IsMStiff`, `dualConfig` |

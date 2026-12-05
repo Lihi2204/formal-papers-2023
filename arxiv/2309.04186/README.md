@@ -40,7 +40,7 @@ term $O_\varepsilon(x^{7/8 + \varepsilon})$ (resp. $O_{p,\varepsilon}(x^{7/8 + \
    (`PaperLib.NumberTheory.Kloosterman.CompositeBound`) and simple-pole vertical Mellin contour
    shifting (`PaperLib.NumberTheory.ClassFieldHecke.HeckeAnalytic.ContourShift`).
 
-## Paper Modules (`Papers.«arxiv-2309.04186»`)
+## Paper Modules (`Papers.arxiv_2309_04186`)
 
 | Module | Contents |
 |:--- |:--- |

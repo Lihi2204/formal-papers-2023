@@ -36,9 +36,9 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
   $H - W$ every vertex of $X \setminus W = \{0, \dots, 6\}$ is isolated, so no path in $H - W$ joins
   $X \setminus W$ to $X' \setminus W$.
 - **Counterexample**:
-  `Papers.«arxiv-2301.07467».not_forall_avoidW_short_path_of_one_lt_eps`
+  `Papers.arxiv_2301_07467.not_forall_avoidW_short_path_of_one_lt_eps`
   (`Papers/arxiv-2301.07467/SublinearExpander.lean`).
-- **Formalization**: `Papers.«arxiv-2301.07467».exists_short_path_avoiding` includes the
+- **Formalization**: `Papers.arxiv_2301_07467.exists_short_path_avoiding` includes the
   hypothesis `hε₁ : ε₁ ≤ 1`, which holds throughout Section 3 ($0 < \varepsilon_1 < 1$) and at
   $\varepsilon_1 = 1 / (300 \log 3)$ in Theorems 1.1 and 1.2.
 
@@ -56,9 +56,9 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
   $c = 1 / 2$ (so $\beta n = 1$, $c n = 4$, and $(c - 3\beta) n = 1$), there is a $(1 / 8)$-graph
   with a $4$-element subset $S$ inducing only $2$ edges and hence no cycle.
 - **Counterexample**:
-  `Papers.«arxiv-2301.07467».not_forall_cycle_in_betaGraph_unbounded`
+  `Papers.arxiv_2301_07467.not_forall_cycle_in_betaGraph_unbounded`
   (`Papers/arxiv-2301.07467/BetaGraph.lean`).
-- **Formalization**: `Papers.«arxiv-2301.07467».exists_cycle_in_betaGraph_induce` adds
+- **Formalization**: `Papers.arxiv_2301_07467.exists_cycle_in_betaGraph_induce` adds
   `3 ≤ (c - 3 * β) * (Fintype.card V : ℝ)` (derived from the integer version
   `IsBetaGraph.exists_cycle_induce_of_three_mul_floor_add_three_le` under
   `3 * ⌊β * n⌋₊ + 3 ≤ #S`).
@@ -77,11 +77,11 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
   $2^{(1 / 2 - 3\beta) \cdot 3} = 2^{3 / 4} > 1$ and the floor-rounded binomial ratio is
   $\binom{3}{1} / \binom{2}{0} = 3 > 1$.
 - **Counterexample**:
-  `Papers.«arxiv-2301.07467».not_forall_betaGraph_hamiltonianSubsetCount_unbounded`
+  `Papers.arxiv_2301_07467.not_forall_betaGraph_hamiltonianSubsetCount_unbounded`
   (`Papers/arxiv-2301.07467/BetaGraph.lean`).
 - **Formalization**:
-  `Papers.«arxiv-2301.07467».betaGraph_choose_ratio_le_hamiltonianSubsetCount` and
-  `Papers.«arxiv-2301.07467».two_rpow_le_hamiltonianSubsetCount_of_isBetaGraph`
+  `Papers.arxiv_2301_07467.betaGraph_choose_ratio_le_hamiltonianSubsetCount` and
+  `Papers.arxiv_2301_07467.two_rpow_le_hamiltonianSubsetCount_of_isBetaGraph`
   (`Papers/arxiv-2301.07467/BetaGraph.lean`) add the threshold
   `3 ≤ (1 / 2 - 3 * β) * (Fintype.card V : ℝ)`. Note that Proposition 1.3 (Section 1,
   `ndLambdaGraph_choose_ratio_le_hamiltonianSubsetCount` and
@@ -106,11 +106,11 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
   with minimum degree $d$ ($d + 1$ vertices of degree $d$ and one unmatched vertex of degree $d + 1$)
   for which $h(K_{d+2} \setminus M) = 2 h(K_{d+1})$ holds identically.
 - **Lean 4 counterexample and formalization**:
-  `Papers.«arxiv-2301.07467».not_exists_isPerfectMatching_completeGraph_succ_succ_of_odd`
+  `Papers.arxiv_2301_07467.not_exists_isPerfectMatching_completeGraph_succ_succ_of_odd`
   (`Papers/arxiv-2301.07467/ConcludingRemarks.lean`).
 - **Formalization**:
-  `Papers.«arxiv-2301.07467».hamiltonianSubsetCount_top_sdiff_maxMatching_eq_two_mul` and
-  `Papers.«arxiv-2301.07467».exists_maxMatching_completeGraph_succ_succ_of_odd`
+  `Papers.arxiv_2301_07467.hamiltonianSubsetCount_top_sdiff_maxMatching_eq_two_mul` and
+  `Papers.arxiv_2301_07467.exists_maxMatching_completeGraph_succ_succ_of_odd`
   (`Papers/arxiv-2301.07467/ConcludingRemarks.lean`).
 
 ## Source & Attribution
@@ -128,7 +128,7 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
 - **Open problem representation**: Problem 6.1 in Section 6 (which asks whether every finite graph
   $G$ of odd minimum degree $d \ge 3$ not isomorphic to $K_{d + 1}$ satisfies
   $h(G) \ge 2 h(K_{d + 1})$) is formalized universe-polymorphically as the `Prop` definition
-  `Papers.«arxiv-2301.07467».KomlosOddExtensionQuestion`, accompanied by proofs of all four odd-$d$
+  `Papers.arxiv_2301_07467.KomlosOddExtensionQuestion`, accompanied by proofs of all four odd-$d$
   extremal equality constructions ($2 K_{d+1}$, $K_{d+1} \star K_{d+1}$, $K_{d+2} \setminus M$ for a
   maximum matching $M$, and $K_{3,3}$ at $d = 3$) and exact even-$d$ formulas on
   `SimpleGraph.cocktailPartyGraph`.
@@ -142,7 +142,7 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
 
 ## Module & Declaration Map
 
-All declarations live in `namespace Papers.«arxiv-2301.07467»` and are re-exported by
+All declarations live in `namespace Papers.arxiv_2301_07467` and are re-exported by
 `Papers/arxiv-2301.07467.lean`:
 
 | Module | Paper Section(s) & Labels | Key Lean Declarations |

@@ -46,23 +46,23 @@ Formalization in Lean 4 of *Trace Monomial Boolean Functions with Large High-Ord
 ## Main Theorem Correspondence
 
 - **Theorem 1** (`main.tex:357-378`):
-  `Papers.«arxiv-2309.11229».nonlinearityOrder_two_cubicSevenFunc` (with asymptotic forms
+  `Papers.arxiv_2309_11229.nonlinearityOrder_two_cubicSevenFunc` (with asymptotic forms
   `nonlinearityOrder_two_cubicSevenFunc_asymptotic_even` and
   `nonlinearityOrder_two_cubicSevenFunc_asymptotic_odd` in `CubicSeven.lean`).
 - **Theorem 2** (`main.tex:383-393`):
-  `Papers.«arxiv-2309.11229».nonlinearityOrder_two_evenNihoFunc` (with asymptotic form
+  `Papers.arxiv_2309_11229.nonlinearityOrder_two_evenNihoFunc` (with asymptotic form
   `nonlinearityOrder_two_evenNihoFunc_ge_sub_two_pow` in `EvenNiho.lean`).
 - **Theorem 3** (`main.tex:402-415`):
-  `Papers.«arxiv-2309.11229».nonlinearityOrder_three_quarticFifteenFunc` (with asymptotic forms
+  `Papers.arxiv_2309_11229.nonlinearityOrder_three_quarticFifteenFunc` (with asymptotic forms
   `nonlinearityOrder_three_quarticFifteenFunc_asymptotic_even` and
   `nonlinearityOrder_three_quarticFifteenFunc_asymptotic_odd` in `QuarticFifteenDegree.lean`).
 - **Theorem 4 / Theorem 12** (`main.tex:418-425, 1539-1544`):
-  `Papers.«arxiv-2309.11229».nonlinearityOrder_traceMersenneFunc`,
+  `Papers.arxiv_2309_11229.nonlinearityOrder_traceMersenneFunc`,
   `nonlinearityOrder_traceMersenneFunc_two_le`, and `nonlinearityOrder_traceMersenneFunc_ge_exp`
   (`HigherOrder.lean`).
 - **Theorem 5 / Theorem 13**
   (`main.tex:431-433, 1623-1626`):
-  `Papers.«arxiv-2309.11229».nonlinearityOrder_invFunc_ge` (for `r = 1 ∨ 3 ≤ r` and all $n \ge 1$,
+  `Papers.arxiv_2309_11229.nonlinearityOrder_invFunc_ge` (for `r = 1 ∨ 3 ≤ r` and all $n \ge 1$,
   with tighter $r = 1$ Kloosterman bound `nonlinearityOrder_invFunc_r_one`, Carlet's sharp $r = 2$
   bound $2^{n-1} - 2^{3n/4} - \frac{1}{2} 2^{n/4}$ in `nonlinearityOrder_invFunc_r_two`, and
   Carlet's corrected $r = 3$ bound in `nonlinearityOrder_invFunc_r_three`; see [Formalization Notes](#formalization-notes)
@@ -103,14 +103,14 @@ downstream theorems of the paper hold under these repairs.
   and $P(x, a, b) = 0$ characterizes $x \in \mathcal{E}_{g}$ for $g(x) = (D_{ab} D_a f)(ax)$
   (equivalently, $ax \in \mathcal{E}_{D_{ab} D_a f}$).
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.11229».counterexample_prop_equivalent_galoisField_two_three`
+  - `Papers.arxiv_2309_11229.counterexample_prop_equivalent_galoisField_two_three`
     (`Errata.lean`, over `GaloisField 2 3`) exhibits a quadratic function $f$ and $a \ne 0$ with
     $\mathcal{E}_f \ne \mathcal{E}_{f(ax)}$.
-  - `Papers.«arxiv-2309.11229».counterexample_lem_PQR_unscaled_galoisField_two_six`
+  - `Papers.arxiv_2309_11229.counterexample_lem_PQR_unscaled_galoisField_two_six`
     (`Errata.lean`, over `GaloisField 2 6`) exhibits $a \ne 0$ and $b \notin \{0, 1\}$ with
     $1 \in \mathcal{E}_{(D_{ab} D_a f)(a \cdot)}$ (so $P(1, a, b) = 0$) while
     $1 \notin \mathcal{E}_{D_{ab} D_a f}$.
-- **Repair**: Proved as `Papers.«arxiv-2309.11229».linearKernel_comp_mul_left` and
+- **Repair**: Proved as `Papers.arxiv_2309_11229.linearKernel_comp_mul_left` and
   `finrank_linearKernelSubmodule_comp_mul_left` (`ReedMullerDegree.lean`), and as
   `mem_linearKernel_secondDeriv_comp_mul_iff` and `mul_mem_linearKernel_secondDeriv_iff`
   (`QuarticFifteenKernel.lean`).
@@ -123,11 +123,11 @@ downstream theorems of the paper hold under these repairs.
   $(d - 1) q^{1/2}$ (the paper immediately uses $(d - 1) 2^{n/2}$ in the proof of
   Lemma 5 at `main.tex:836`).
 - **Formal counterexample**:
-  `Papers.«arxiv-2309.11229».counterexample_weil_typo_galoisField_two_two` (`Errata.lean`, over
+  `Papers.arxiv_2309_11229.counterexample_weil_typo_galoisField_two_two` (`Errata.lean`, over
   `GaloisField 2 2` with $n = 2$, $f(x) = x^3$, $d = 3$, where the character sum has norm $4 >
   (2 - 1)\sqrt{4} = 2$).
 - **Repair**: Proved with the standard factor $(d - 1) q^{1/2}$ as
-  `Papers.«arxiv-2309.11229».norm_sum_addChar_polynomial_le` and
+  `Papers.arxiv_2309_11229.norm_sum_addChar_polynomial_le` and
   `norm_sum_addChar_polynomial_le_of_coprime` (`WeilAndQuartic.lean`).
 
 ### 3. Degree and small-$n$ hypotheses in Section 4 (Theorem 10, Theorem 11 & Corollary 2)
@@ -155,11 +155,11 @@ downstream theorems of the paper hold under these repairs.
      $n \ge 8$, while $\ge 2$ and the remaining bounds in Corollary 2 and
      Theorem 3 hold for all even $n \ge 6$.
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.11229».counterexample_dim4_odd_galoisField_two_five` (`Errata.lean`, over
+  - `Papers.arxiv_2309_11229.counterexample_dim4_odd_galoisField_two_five` (`Errata.lean`, over
     `GaloisField 2 5`).
-  - `Papers.«arxiv-2309.11229».counterexample_cor_tr15_even_six_galoisField_two_six`
+  - `Papers.arxiv_2309_11229.counterexample_cor_tr15_even_six_galoisField_two_six`
     (`Errata.lean`, over `GaloisField 2 6`).
-- **Repair**: Proved as `Papers.«arxiv-2309.11229».finrank_linearKernelSubmodule_secondDeriv_odd`,
+- **Repair**: Proved as `Papers.arxiv_2309_11229.finrank_linearKernelSubmodule_secondDeriv_odd`,
   `firstNonlinearity_secondDeriv_even`, `firstNonlinearity_secondDeriv_odd`, and
   `nonlinearityOrder_three_quarticFifteenFunc` (`QuarticFifteenDegree.lean`).
 
@@ -170,7 +170,7 @@ downstream theorems of the paper hold under these repairs.
 - **Discrepancy**: While the iterated derivative formula of Lemma 12
   (`main.tex:1458-1465`) holds unconditionally for arbitrary directions $a_1, \dots, a_t \in
   \mathbb{F}_{2^n}$ (proved without distinctness or independence assumptions as
-  `Papers.«arxiv-2309.11229».iterDeriv_traceMersenneFunc` in `HigherOrderDerivs.lean`),
+  `Papers.arxiv_2309_11229.iterDeriv_traceMersenneFunc` in `HigherOrderDerivs.lean`),
   Lemma 13 assumes only that $a_1, \dots, a_{r-1} \in
   \mathbb{F}_{2^n}^*$ are pairwise distinct. When $r \ge 4$, three pairwise distinct nonzero
   directions with $a_3 = a_1 + a_2$ are $\mathbb{F}_2$-linearly dependent, which forces
@@ -181,10 +181,10 @@ downstream theorems of the paper hold under these repairs.
   directions rather than $i + 1$; the resulting sum still satisfies the bound of
   Theorem 12 and Theorem 4.
 - **Formal counterexample**:
-  `Papers.«arxiv-2309.11229».counterexample_nonlinearity_derivative_galoisField_two_nine`
+  `Papers.arxiv_2309_11229.counterexample_nonlinearity_derivative_galoisField_two_nine`
   (`Errata.lean`, over `GaloisField 2 9` at $r = 4$).
 - **Repair**: Proved with `LinearIndependent (ZMod 2) a` as
-  `Papers.«arxiv-2309.11229».firstNonlinearity_iterDeriv_traceMersenneFunc_ge`, `gapIterDeriv_le`,
+  `Papers.arxiv_2309_11229.firstNonlinearity_iterDeriv_traceMersenneFunc_ge`, `gapIterDeriv_le`,
   and `nonlinearityOrder_traceMersenneFunc` (`HigherOrder.lean`).
 
 ### 5. Range of $r$ for the explicit inverse-function bound (Proposition 6 & Theorem 5 / Theorem 13)
@@ -207,9 +207,9 @@ downstream theorems of the paper hold under these repairs.
   $2^{11/2} + 12 \approx 57.25$ (matching Table 1 at `main.tex:188`, where Carlet's sharp $r = 2$
   bound has leading error $2^{3n/4}$ rather than $2^{3n/4 - 1/2}$).
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.11229».counterexample_finv_explicit_r_one_galoisField_two_six`
+  - `Papers.arxiv_2309_11229.counterexample_finv_explicit_r_one_galoisField_two_six`
     (`Errata.lean`, over `GaloisField 2 6` at $r = 1$).
-  - `Papers.«arxiv-2309.11229».counterexample_l_r_bound_r_two` (`Errata.lean`, at $r = 2, n = 8$).
+  - `Papers.arxiv_2309_11229.counterexample_l_r_bound_r_two` (`Errata.lean`, at $r = 2, n = 8$).
 - **Repair**: Proved across all $r$ in `InverseFunction.lean`: exact Kloosterman/Carlet bounds
   for $r = 1$ (`nonlinearityOrder_invFunc_r_one`), $r = 2$ (`nonlinearityOrder_invFunc_r_two`,
   proving Carlet's bound $2^{n-1} - 2^{3n/4} - \frac{1}{2} 2^{n/4}$), and $r = 3$

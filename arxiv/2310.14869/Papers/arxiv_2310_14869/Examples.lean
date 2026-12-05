@@ -8,7 +8,7 @@ arXiv:2310.14869 (v1, arXiv:2310.14869v1, 2023-10-23; J. Math. Comput. Sci. 11 (
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2310_14869/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2310_14869.Periodicity
 

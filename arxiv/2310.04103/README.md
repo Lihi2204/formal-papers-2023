@@ -45,7 +45,7 @@ Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathli
   path-cover criterion (`hasNontrivialPathCover_iff_forall_deletedIsolatedCard_le`), and complete
   bipartite path-cover characterization.
 
-### Paper Modules (`namespace Papers.«arxiv-2310.04103»`)
+### Paper Modules (`namespace Papers.arxiv_2310_04103`)
 
 - `Papers/arxiv-2310.04103.lean`: Umbrella entry point re-exporting all eight paper modules.
 - `Papers/arxiv-2310.04103/Preliminaries.lean`: Section 2 preliminaries (Definition 2.1, Theorems
@@ -141,20 +141,20 @@ $$\gamma_{\mathrm{SMB}}(K_{1,m} \mathbin{\square} K_{1,n}) = \begin{cases} 5; & 
 ### Formal counterexamples, non-vacuity witness, and sharp repair
 
 All counterexample and repaired declarations live in `Papers/arxiv-2310.04103/CompleteBipartiteProducts.lean`
-inside `namespace Papers.«arxiv-2310.04103»` under standard Lean axioms (`propext`, `Classical.choice`,
+inside `namespace Papers.arxiv_2310_04103` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-- `Papers.«arxiv-2310.04103».smbdNumber_star_four_three_eq_six`: proves that on the genuine
+- `Papers.arxiv_2310_04103.smbdNumber_star_four_three_eq_six`: proves that on the genuine
   Cartesian product $K_{1,4} \mathbin{\square} K_{1,3}$ (non-vacuously satisfying the standing
   hypotheses $3 \le 3 \le 4$ of Theorem 4.5),
   $\gamma_{\mathrm{SMB}}(K_{1,4} \mathbin{\square} K_{1,3}) = 6$.
-- `Papers.«arxiv-2310.04103».smbdNumber_star_four_three_ne_five`: proves
+- `Papers.arxiv_2310_04103.smbdNumber_star_four_three_ne_five`: proves
   $\gamma_{\mathrm{SMB}}(K_{1,4} \mathbin{\square} K_{1,3}) \ne 5$.
-- `Papers.«arxiv-2310.04103».not_forall_smbdNumber_star_boxProd_eq_five`: proves the negation of the
+- `Papers.arxiv_2310_04103.not_forall_smbdNumber_star_boxProd_eq_five`: proves the negation of the
   universal `n = 3 ↦ 5` clause for $m \ge n \ge 3$.
-- `Papers.«arxiv-2310.04103».smbdNumber_star_boxProd`: establishes the sharp formula for all
+- `Papers.arxiv_2310_04103.smbdNumber_star_boxProd`: establishes the sharp formula for all
   $m \ge n \ge 3$:
   $$\gamma_{\mathrm{SMB}}(K_{1,m} \mathbin{\square} K_{1,n}) = \begin{cases} m + 2, & n = 3, \\ 4, & n \ge 4. \end{cases}$$
-- `Papers.«arxiv-2310.04103».smbdNumber_star_three_three` and
-  `Papers.«arxiv-2310.04103».mbdOutcome_star_boxProd`: verify that $m = n = 3$ still gives $5$ and
+- `Papers.arxiv_2310_04103.smbdNumber_star_three_three` and
+  `Papers.arxiv_2310_04103.mbdOutcome_star_boxProd`: verify that $m = n = 3$ still gives $5$ and
   that Theorem 4.3 (`mbdOutcome_star_boxProd`) holds unconditionally as stated.

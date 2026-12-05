@@ -10,7 +10,7 @@ disproofs of the refuted claims in Fridolin Melong and Mahouton Norbert Hounkonn
 > Cauchy-product identity at `main.tex:1052`, do not hold as stated under the paper's
 > standing hypotheses. Every such claim is formally refuted under standard Lean axioms with
 > explicit counterexamples (and a non-vacuity witness
-> `Papers.«arxiv-2305.18194».nonvacuity_standing_hypotheses`). Sound definitions, the
+> `Papers.arxiv_2305_18194.nonvacuity_standing_hypotheses`). Sound definitions, the
 > $\mathcal{R}(p,q)$-quantum algebra realization, and repaired `(p, q)`-hypergeometric and
 > stochastic distribution theorems are proved on canonical `PMF` and `QAnalogue` carriers; verbatim
 > un-amended statements depending on refuted claims are omitted rather than proved conditionally.

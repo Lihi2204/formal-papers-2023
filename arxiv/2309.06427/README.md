@@ -26,7 +26,7 @@ the source archive).
      nonzero);
   2. in general `\Phi_{sym}^{-1} S v_o ≠ (1 - 0) v_o = v_o` whenever `S` has nonzero off-diagonal
      blocks on `v_o`.
-- **Lean counterexample**: `Papers/arxiv-2309.06427/Errata.lean` (`Papers.«arxiv-2309.06427».thm42_zero_eigenvalue_counterexample`)
+- **Lean counterexample**: `Papers/arxiv-2309.06427/Errata.lean` (`Papers.arxiv_2309_06427.thm42_zero_eigenvalue_counterexample`)
   constructs an explicit `3 × 3` (`n = 3`, `m = 1`) symmetric positive-definite tridiagonal matrix
   `S = erratumCounterexampleS` (diagonal blocks `1`, off-diagonal blocks `1/2`) and nonzero type-1
   null eigenvector `v = (1, 0, 1)^T`, and verifies in Lean that `S.PosDef`, `IsBlockTridiagonal S`,
@@ -36,11 +36,11 @@ the source archive).
 - **Amended formalization**: `Papers/arxiv-2309.06427/SymStairSpectrum.lean` proves the corrected
   statements with the explicit assumption `\lambda \neq 0` (matching Theorem 3.4 and
   the paper's proof):
-  - `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_even_of_stairLeftIter`
-  - `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_odd_of_stairLeftIter`
-  - `Papers.«arxiv-2309.06427».IsEigenpair.symStairSplit_even_of_stairLeftIter`
-  - `Papers.«arxiv-2309.06427».IsEigenpair.symStairSplit_odd_of_stairLeftIter`
-  - `Papers.«arxiv-2309.06427».IsEigenpair.stairLeftIter_of_symStairSplit` (converse for `\lambda \neq 0`).
+  - `Papers.arxiv_2309_06427.IsEigenpair.symStairPrecondInv_mul_even_of_stairLeftIter`
+  - `Papers.arxiv_2309_06427.IsEigenpair.symStairPrecondInv_mul_odd_of_stairLeftIter`
+  - `Papers.arxiv_2309_06427.IsEigenpair.symStairSplit_even_of_stairLeftIter`
+  - `Papers.arxiv_2309_06427.IsEigenpair.symStairSplit_odd_of_stairLeftIter`
+  - `Papers.arxiv_2309_06427.IsEigenpair.stairLeftIter_of_symStairSplit` (converse for `\lambda \neq 0`).
 
 ## Source & Attribution
 

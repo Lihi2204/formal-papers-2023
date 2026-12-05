@@ -4,7 +4,7 @@ module
    Adapted from M. M. Chernyavskij et al. (https://arxiv.org/abs/2303.13142v1); copyright (c) 2023
    the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2303_13142/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ arXiv:2303.13142 (v1), https://arxiv.org/abs/2303.13142v1. Original paper copyri
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2303_13142/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2303_13142.TiedModuliCriteria

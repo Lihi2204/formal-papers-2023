@@ -16,8 +16,8 @@ All references are to the staged source `paper_Nov.tex` (dated December 8, 2020;
   Subtracting the two expectations gives $\mathbb{E} S - \mathbb{E}\hat{S} = n(\sigma^2 - \hat{\sigma}^2)$, so
   $$n^{-1}(\mathbb{E} S - \mathbb{E}\hat{S}) = \sigma^2 - \hat{\sigma}^2,$$
   whereas Eq. (22) prints the leading scaling factor as $n^{-1/2}$ instead of $n^{-1}$.
-- **Counterexample in Lean**: `Papers.«arxiv-2312.10331».exists_tournament_inv_sqrt_counterexample` in `Papers/arxiv-2312.10331/PredictionAndNature.lean` constructs explicit interior probability vectors $p, q, \hat{q} \in (0, 1)^4$ ($n = 4$) for which $4^{-1/2}(\mathbb{E} S - \mathbb{E}\hat{S}) = 2(\sigma^2 - \hat{\sigma}^2) \neq \sigma^2 - \hat{\sigma}^2$.
-- **Amended statement in Lean**: `Papers.«arxiv-2312.10331».inv_mul_tournamentExpectedScore_sub_eq` in `Papers/arxiv-2312.10331/PredictionAndNature.lean` proves that for every $n \neq 0$ and all $p, q, \hat{q} : \mathrm{Fin}\,n \to \mathbb{R}$,
+- **Counterexample in Lean**: `Papers.arxiv_2312_10331.exists_tournament_inv_sqrt_counterexample` in `Papers/arxiv-2312.10331/PredictionAndNature.lean` constructs explicit interior probability vectors $p, q, \hat{q} \in (0, 1)^4$ ($n = 4$) for which $4^{-1/2}(\mathbb{E} S - \mathbb{E}\hat{S}) = 2(\sigma^2 - \hat{\sigma}^2) \neq \sigma^2 - \hat{\sigma}^2$.
+- **Amended statement in Lean**: `Papers.arxiv_2312_10331.inv_mul_tournamentExpectedScore_sub_eq` in `Papers/arxiv-2312.10331/PredictionAndNature.lean` proves that for every $n \neq 0$ and all $p, q, \hat{q} : \mathrm{Fin}\,n \to \mathbb{R}$,
   $$n^{-1}(\mathbb{E} S - \mathbb{E}\hat{S}) = \sigma^2 - \hat{\sigma}^2.$$
 
 ## Source & Attribution
@@ -32,7 +32,7 @@ All references are to the staged source `paper_Nov.tex` (dated December 8, 2020;
 
 ## Scope & Overview
 
-The formalization covers all mathematical models and analytical results in Sections 2–8 of `paper_Nov.tex` inside `namespace Papers.«arxiv-2312.10331»`, built on `Mathlib`, `TauCeti`, and `PaperLib` probability, point-process, and scoring-rule libraries:
+The formalization covers all mathematical models and analytical results in Sections 2–8 of `paper_Nov.tex` inside `namespace Papers.arxiv_2312_10331`, built on `Mathlib`, `TauCeti`, and `PaperLib` probability, point-process, and scoring-rule libraries:
 
 1. **A gentleman's bet (Section 2)**: midpoint contract pricing, buying/selling symmetry, zero-sum antisymmetry, and expected gain $\frac{1}{4}\kappa(\mathrm{Var}[q_B] - \mathrm{Var}[q_A])$ for unbiased square-integrable (possibly dependent) perceived probabilities (`GentlemansBet.lean`).
 2. **The bookmaker's dilemma (Section 3)**: integral and closed-form mean gain under uniform gambler perceptions, optimal spread intervals for known $p_{\mathrm{true}}$ and $p_{\mathrm{gamb}}$-centered spreads, the symmetry reduction showing symmetric spreads $[p_{\mathrm{book}} - y, p_{\mathrm{book}} + y]$ dominate asymmetric spreads $[p_{\mathrm{book}} - y_1, p_{\mathrm{book}} + y_2]$, the allowance principle under symmetric $L^3$ bookmaker error $p_{\mathrm{book}} = p_{\mathrm{true}} + \xi$ (with an explicit bounded uniform error witness satisfying consistency a.s.), optimal half-width $y^*$, allowance factor $h(u)$ with $h'(0) = -1/2$, and the biased-gamblers extension $h^*(u, r)$ (`BookmakersDilemma.lean`).

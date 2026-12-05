@@ -7,7 +7,7 @@ and Jeff Shamma, licensed under CC BY 4.0 (https://creativecommons.org/licenses/
 without warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors or copyright holders is implied. See
-Papers/arxiv-2303.02185/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2303_02185.Example
 public import Papers.arxiv_2303_02185.MonomialGram

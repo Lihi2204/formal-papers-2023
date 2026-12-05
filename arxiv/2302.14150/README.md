@@ -37,5 +37,5 @@ None.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2302.14150»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2302_14150'
 ```

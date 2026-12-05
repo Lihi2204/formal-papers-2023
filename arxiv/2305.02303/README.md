@@ -4,7 +4,7 @@
 - **Title**: *Groups with finitely many Busemann points*
 - **Publication**: *Groups, Geometry, and Dynamics* (2024), DOI `10.4171/ggd/824`
 - **arXiv**: `arXiv:2305.02303v1` (`finite_Buseman_boundary-arxiv.tex`)
-- **Lean Umbrella**: `Papers.«arxiv-2305.02303»` (`Papers/arxiv-2305.02303.lean`)
+- **Lean Umbrella**: `Papers.arxiv_2305_02303` (`Papers/arxiv-2305.02303.lean`)
 
 ## Formalization Notes
 
@@ -33,14 +33,14 @@ local to an auxiliary lemma and does not affect Lemma 3.1 or Theorem 1.3.
   implies $\lvert x \rvert_S \ge 1$. When $\lvert x \rvert_S = 1$ (equivalently $x \in S \setminus \{1\}$),
   the factor $\lvert x \rvert_S - 1$ vanishes, $U = S \cup \{x, x^{-1}\} = S$, and the inequality
   $\lvert \ker(h|_K) \rvert \le \lvert \partial_b \Gamma(G, U) \rvert$ need not hold.
-- **Counterexample on genuine carriers** (`Papers.«arxiv-2305.02303».lemma35_counterexample_intProdZMod3` in
+- **Counterexample on genuine carriers** (`Papers.arxiv_2305_02303.lemma35_counterexample_intProdZMod3` in
   `Papers/arxiv-2305.02303/Lemma35Counterexample.lean`):
-  Let $G = \mathbb{Z} \times (\mathbb{Z} / 3\mathbb{Z})$ (`Papers.«arxiv-2305.02303».IntProdZMod3`, an infinite
+  Let $G = \mathbb{Z} \times (\mathbb{Z} / 3\mathbb{Z})$ (`Papers.arxiv_2305_02303.IntProdZMod3`, an infinite
   finitely generated virtually $\mathbb{Z}$ group) with finite symmetric identity-free generating
   set
   $$S = \bigl(\{-1, 0, 1\} \times (\mathbb{Z} / 3\mathbb{Z})\bigr) \setminus \{(0, 0)\}$$
-  (`Papers.«arxiv-2305.02303».intProdZMod3GenSet`). Take $K = G$, the Busemann point $h(n, c) = n$
-  (`Papers.«arxiv-2305.02303».intProdZMod3Proj`, whose stabilizer under the group action is all of $G$), and
+  (`Papers.arxiv_2305_02303.intProdZMod3GenSet`). Take $K = G$, the Busemann point $h(n, c) = n$
+  (`Papers.arxiv_2305_02303.intProdZMod3Proj`, whose stabilizer under the group action is all of $G$), and
   $x = (1, 0) \in K \setminus \{1_G\}$. Then $h$ is $1$-Lipschitz on $\Gamma(G, S)$ (since
   $d_S((n_1, c_1), (n_2, c_2)) = \max(\lvert n_1 - n_2 \rvert, 1)$ for distinct elements), $h$ is a
   homomorphism into $\mathbb{Z}$, and $h(x) = 1 = \lvert x \rvert_S$. Yet $U = S \cup \{x, x^{-1}\} = S$,
@@ -48,16 +48,16 @@ local to an auxiliary lemma and does not affect Lemma 3.1 or Theorem 1.3.
   whereas $\partial_b \Gamma(G, U) = \partial \Gamma(G, S) = \{h, -h\}$ has cardinality $2$.
 - **Adjusted formulation and unconditional downstream resolution** (`Papers/arxiv-2305.02303/FiniteBusemann.lean`):
   1. Adding the hypothesis $2 \le \lvert x \rvert_S$ (equivalently $x \notin S$ for $x \ne 1$, see
-     `Papers.«arxiv-2305.02303».two_le_wordLength_iff_notMem`) makes $\lvert x \rvert_S - 1 \ge 1$, so the proof in
+     `Papers.arxiv_2305_02303.two_le_wordLength_iff_notMem`) makes $\lvert x \rvert_S - 1 \ge 1$, so the proof in
      `arXiv:2305.02303v1` goes through verbatim
-     (`Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`).
+     (`Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`).
   2. For any $1 \ne x \in K$ with $h(x) = \lvert x \rvert_S$, Lemma 3.4 gives
      $\lvert x^2 \rvert_S = 2 \lvert x \rvert_S \ge 2$ and $h(x^2) = 2 h(x) = \lvert x^2 \rvert_S$.
      Applying the amended bound to $x^2 \in K$ yields the unconditional inequality
      $$\lvert \ker(h|_K) \rvert \le \lvert \partial_b \Gamma(G, S \cup \{x^2, x^{-2}\}) \rvert$$
-     (`Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_sq`), which suffices directly for the
-     proof of Lemma 3.1 (`Papers.«arxiv-2305.02303».isVirtuallyZ_of_forall_cayleyBusemannBoundary_finite`) and Theorem
-     1.3 (`Papers.«arxiv-2305.02303».isVirtuallyZ_tfae`) with zero added hypotheses.
+     (`Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_sq`), which suffices directly for the
+     proof of Lemma 3.1 (`Papers.arxiv_2305_02303.isVirtuallyZ_of_forall_cayleyBusemannBoundary_finite`) and Theorem
+     1.3 (`Papers.arxiv_2305_02303.isVirtuallyZ_tfae`) with zero added hypotheses.
 
 ## Source & Attribution
 
@@ -71,40 +71,40 @@ local to an auxiliary lemma and does not affect Lemma 3.1 or Theorem 1.3.
 
 ## Conditional Hypotheses
 
-- **Explicit conjecture/preprint hypotheses (not kernel axioms):** None (Conjectures 1.1, 1.2, and 1.4, and Question 2.4 are defined as `Prop` predicates in `Papers.«arxiv-2305.02303».CayleyAction` and are never assumed in any theorem).
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** None (Conjectures 1.1, 1.2, and 1.4, and Question 2.4 are defined as `Prop` predicates in `Papers.arxiv_2305_02303.CayleyAction` and are never assumed in any theorem).
 
 ## Formalization Context
 
-Every proved theorem, proposition, lemma, and example in `arXiv:2305.02303v1` is formalized inside `namespace Papers.«arxiv-2305.02303»` with zero `sorry`s. One local hypothesis discrepancy in Lemma 3.5 when $\lvert x \rvert_S = 1$ is documented in [Formalization Notes](#formalization-notes) alongside a counterexample on $\mathbb{Z} \times (\mathbb{Z} / 3\mathbb{Z})$ (`Papers.«arxiv-2305.02303».lemma35_counterexample_intProdZMod3`), the sharp amended statement under $2 \le \lvert x \rvert_S$ (`Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`), and the unconditional $x^2$ specialization (`Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_sq`) that establishes Lemma 3.1 and Theorem 1.3 in full generality without additional hypotheses.
+Every proved theorem, proposition, lemma, and example in `arXiv:2305.02303v1` is formalized inside `namespace Papers.arxiv_2305_02303` with zero `sorry`s. One local hypothesis discrepancy in Lemma 3.5 when $\lvert x \rvert_S = 1$ is documented in [Formalization Notes](#formalization-notes) alongside a counterexample on $\mathbb{Z} \times (\mathbb{Z} / 3\mathbb{Z})$ (`Papers.arxiv_2305_02303.lemma35_counterexample_intProdZMod3`), the sharp amended statement under $2 \le \lvert x \rvert_S$ (`Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`), and the unconditional $x^2$ specialization (`Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_sq`) that establishes Lemma 3.1 and Theorem 1.3 in full generality without additional hypotheses.
 
 ## Mathematical Summary
 
 For a finitely generated group $G$ with finite symmetric generating set $S$, the Cayley graph $\Gamma(G, S)$ embeds into the compact pointwise-convergence space $L(G, S)$ of basepoint-normalized $1$-Lipschitz functions $G \to \mathbb{R}$ via the Busemann functions $b_x(y) = d_S(x, y) - d_S(x, 1)$. Its boundary $\partial \Gamma(G, S) = \overline{\Gamma(G, S)} \setminus \{b_x : x \in G\}$ is the *horofunction boundary*, and the closure $\partial_b \Gamma(G, S)$ of limits of infinite geodesic rays is the *Busemann boundary*.
 
-The main theorem (`Papers.«arxiv-2305.02303».isVirtuallyZ_tfae` and `Papers.«arxiv-2305.02303».cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`) proves that for an infinite finitely generated group $G$, the following are equivalent:
+The main theorem (`Papers.arxiv_2305_02303.isVirtuallyZ_tfae` and `Papers.arxiv_2305_02303.cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`) proves that for an infinite finitely generated group $G$, the following are equivalent:
 
-1. $G$ is virtually $\mathbb{Z}$ (`Papers.«arxiv-2305.02303».IsVirtuallyZ G`);
-2. for every finite symmetric generating set $S$ of $G$, the Busemann boundary $\partial_b \Gamma(G, S)$ (`Papers.«arxiv-2305.02303».cayleyBusemannBoundary S`) is finite;
-3. for every finite symmetric generating set $S$ of $G$, the horofunction boundary $\partial \Gamma(G, S)$ (`Papers.«arxiv-2305.02303».cayleyHoroboundary S`) is finite;
+1. $G$ is virtually $\mathbb{Z}$ (`Papers.arxiv_2305_02303.IsVirtuallyZ G`);
+2. for every finite symmetric generating set $S$ of $G$, the Busemann boundary $\partial_b \Gamma(G, S)$ (`Papers.arxiv_2305_02303.cayleyBusemannBoundary S`) is finite;
+3. for every finite symmetric generating set $S$ of $G$, the horofunction boundary $\partial \Gamma(G, S)$ (`Papers.arxiv_2305_02303.cayleyHoroboundary S`) is finite;
 
-and moreover, whenever $G$ is virtually $\mathbb{Z}$, every horofunction in $\partial \Gamma(G, S)$ is a Busemann point (`Papers.«arxiv-2305.02303».cayleyHoroboundary S = Papers.«arxiv-2305.02303».cayleyBusemannPoints S`).
+and moreover, whenever $G$ is virtually $\mathbb{Z}$, every horofunction in $\partial \Gamma(G, S)$ is a Busemann point (`Papers.arxiv_2305_02303.cayleyHoroboundary S = Papers.arxiv_2305_02303.cayleyBusemannPoints S`).
 
 ## Section-to-Module Mapping
 
 | Paper Section / Result | Module | Main Lean Declarations |
 |:--- |:--- |:--- |
-| Section 1, Conjectures 1.1 & 1.2 | `CayleyAction.lean` | `Papers.«arxiv-2305.02303».PolyGrowthFiniteHoroboundaryOrbitFor`, `Papers.«arxiv-2305.02303».PolyGrowthFiniteHoroboundaryOrbitConjecture`, `Papers.«arxiv-2305.02303».WeakGapFiniteHoroboundaryOrbitFor`, `Papers.«arxiv-2305.02303».WeakGapFiniteHoroboundaryOrbitConjecture` |
-| Section 1.1, Horoboundaries, geodesics & König's lemma | `Defs.lean`, `GraphHoroboundary.lean`, `VirtuallyZ.lean`, `GeodesicLemmas.lean` | `Papers.«arxiv-2305.02303».horofunctionSpace`, `Papers.«arxiv-2305.02303».busemannFun`, `Papers.«arxiv-2305.02303».horoboundary`, `Papers.«arxiv-2305.02303».IsFiniteGeodesic`, `Papers.«arxiv-2305.02303».IsInfiniteGeodesic`, `Papers.«arxiv-2305.02303».exists_isInfiniteGeodesic_of_infinite`, `Papers.«arxiv-2305.02303».busemannPoints`, `Papers.«arxiv-2305.02303».busemannBoundary`, `Papers.«arxiv-2305.02303».IsBiInfiniteCayleyGeodesic`, `Papers.«arxiv-2305.02303».exists_isBiInfiniteCayleyGeodesic`, `Papers.«arxiv-2305.02303».two_le_encard_cayleyBusemannPoints`, `Papers.«arxiv-2305.02303».IsVirtuallyZ` |
-| Section 1.1, Theorem 1.3 | `MainTheorem.lean`, `LinearGrowth.lean` | `Papers.«arxiv-2305.02303».isVirtuallyZ_tfae`, `Papers.«arxiv-2305.02303».isVirtuallyZ_iff_forall_cayleyBusemannBoundary_finite`, `Papers.«arxiv-2305.02303».isVirtuallyZ_iff_forall_cayleyHoroboundary_finite`, `Papers.«arxiv-2305.02303».cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`, `Papers.«arxiv-2305.02303».isSymmetricGeneratingSet_dihedralGroup_zero_sr_pair` |
-| Section 1.1, Conjecture 1.4 | `CayleyAction.lean` | `Papers.«arxiv-2305.02303».ExistsFiniteBusemannBoundaryFor`, `Papers.«arxiv-2305.02303».ExistsFiniteBusemannBoundaryConjecture` |
-| Section 2, Proposition 2.1 | `Defs.lean`, `CayleyAction.lean` | `Papers.«arxiv-2305.02303».horofunctionAct`, `Papers.«arxiv-2305.02303».continuous_horofunctionAct`, `Papers.«arxiv-2305.02303».horofunctionAct_cayleyBusemannFun`, `Papers.«arxiv-2305.02303».horofunctionAct_mem_cayleyHoroboundary`, `Papers.«arxiv-2305.02303».horofunctionAct_mem_cayleyBusemannBoundary` |
-| Section 2, Proposition 2.2 | `CayleyAction.lean` | `Papers.«arxiv-2305.02303».tendsto_wordLength_atTop_of_tendsto_cayleyHoroboundary`, `Papers.«arxiv-2305.02303».exists_wordLength_eq_and_apply_eq_neg_of_tendsto_atTop`, `Papers.«arxiv-2305.02303».not_bddBelow_range_of_mem_cayleyHoroboundary` |
-| Section 2, Proposition 2.3, subgroup $F$, & Question 2.4 | `Defs.lean`, `CayleyAction.lean`, `GeodesicLemmas.lean` | `Papers.«arxiv-2305.02303».horofunctionStabilizer`, `Papers.«arxiv-2305.02303».horofunctionStabilizerIntHom`, `Papers.«arxiv-2305.02303».horofunctionStabilizerMulIntHom`, `Papers.«arxiv-2305.02303».horofunctionPointwiseStabilizer`, `Papers.«arxiv-2305.02303».horofunctionZeroSubgroup`, `Papers.«arxiv-2305.02303».exists_wordLength_le_of_subset_horofunctionZeroSubgroup`, `Papers.«arxiv-2305.02303».finite_horofunctionZeroSubgroup_of_fg`, `Papers.«arxiv-2305.02303».HoroboundaryZeroSubgroupFGQuestion`, `Papers.«arxiv-2305.02303».HoroboundaryZeroSubgroupAlwaysFGQuestion` |
-| Section 3, Lemma 3.1 | `FiniteBusemann.lean` | `Papers.«arxiv-2305.02303».isVirtuallyZ_of_forall_cayleyBusemannBoundary_finite` |
-| Section 3, Lemma 3.2 | `GraphHoroboundary.lean`, `CayleyAction.lean` | `Papers.«arxiv-2305.02303».tendsto_busemannFun_geodesicLimit`, `Papers.«arxiv-2305.02303».geodesicLimit_mem_horoboundary`, `Papers.«arxiv-2305.02303».eventually_geodesicLimit_apply_eq_neg_dist`, `Papers.«arxiv-2305.02303».geodesicLimit_apply_eq_neg_of_zero_eq`, `Papers.«arxiv-2305.02303».geodesicLimit_eq_of_infinite_inter` |
-| Section 3, Lemma 3.3 | `GeodesicLemmas.lean` | `Papers.«arxiv-2305.02303».exists_mem_cayleyBusemannPoints_and_apply_eq_neg_wordLength_of_finiteIndex`, `Papers.«arxiv-2305.02303».exists_mem_cayleyBusemannBoundary_and_apply_eq_neg_wordLength_of_finiteIndex` |
-| Section 3, Lemma 3.4 | `GeodesicLemmas.lean` | `Papers.«arxiv-2305.02303».wordLength_pow_eq_mul_of_lipschitz_hom`, `Papers.«arxiv-2305.02303».wordLength_union_pair_pow_eq`, `Papers.«arxiv-2305.02303».isInfiniteGeodesic_mul_pow_union_pair`, `Papers.«arxiv-2305.02303».exists_isInfiniteGeodesic_mul_wordLength_eq_pow` |
-| Section 3, Lemma 3.5 | `FiniteBusemann.lean`, `Lemma35Counterexample.lean` | `Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`, `Papers.«arxiv-2305.02303».encard_ker_le_encard_cayleyBusemannBoundary_sq`, `Papers.«arxiv-2305.02303».lemma35_counterexample_intProdZMod3` |
-| Section 4, Proposition 4.1 | `Defs.lean`, `LinearGrowth.lean` | `Papers.«arxiv-2305.02303».HasLinearGrowth`, `Papers.«arxiv-2305.02303».encard_busemannBoundary_le_liminf_sphere`, `Papers.«arxiv-2305.02303».finite_busemannBoundary_of_hasLinearGrowth` |
-| Section 4, Example 4.2 (`grove.pdf`) | `Defs.lean`, `GroveExample.lean` | `Papers.«arxiv-2305.02303».groveGraph`, `Papers.«arxiv-2305.02303».dist_groveGraph_of_lt`, `Papers.«arxiv-2305.02303».groveHorofunction`, `Papers.«arxiv-2305.02303».tendsto_groveGraph_spine_busemann`, `Papers.«arxiv-2305.02303».horoboundary_groveGraph_eq_singleton`, `Papers.«arxiv-2305.02303».exists_groveGraph_horoboundary_encard_eq_one_and_ball_ge` |
-| Section 4, Theorem 4.3 | `LinearGrowth.lean` | `Papers.«arxiv-2305.02303».cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`, `Papers.«arxiv-2305.02303».cayleyHoroboundary_eq_cayleyBusemannBoundary_of_isVirtuallyZ` |
+| Section 1, Conjectures 1.1 & 1.2 | `CayleyAction.lean` | `Papers.arxiv_2305_02303.PolyGrowthFiniteHoroboundaryOrbitFor`, `Papers.arxiv_2305_02303.PolyGrowthFiniteHoroboundaryOrbitConjecture`, `Papers.arxiv_2305_02303.WeakGapFiniteHoroboundaryOrbitFor`, `Papers.arxiv_2305_02303.WeakGapFiniteHoroboundaryOrbitConjecture` |
+| Section 1.1, Horoboundaries, geodesics & König's lemma | `Defs.lean`, `GraphHoroboundary.lean`, `VirtuallyZ.lean`, `GeodesicLemmas.lean` | `Papers.arxiv_2305_02303.horofunctionSpace`, `Papers.arxiv_2305_02303.busemannFun`, `Papers.arxiv_2305_02303.horoboundary`, `Papers.arxiv_2305_02303.IsFiniteGeodesic`, `Papers.arxiv_2305_02303.IsInfiniteGeodesic`, `Papers.arxiv_2305_02303.exists_isInfiniteGeodesic_of_infinite`, `Papers.arxiv_2305_02303.busemannPoints`, `Papers.arxiv_2305_02303.busemannBoundary`, `Papers.arxiv_2305_02303.IsBiInfiniteCayleyGeodesic`, `Papers.arxiv_2305_02303.exists_isBiInfiniteCayleyGeodesic`, `Papers.arxiv_2305_02303.two_le_encard_cayleyBusemannPoints`, `Papers.arxiv_2305_02303.IsVirtuallyZ` |
+| Section 1.1, Theorem 1.3 | `MainTheorem.lean`, `LinearGrowth.lean` | `Papers.arxiv_2305_02303.isVirtuallyZ_tfae`, `Papers.arxiv_2305_02303.isVirtuallyZ_iff_forall_cayleyBusemannBoundary_finite`, `Papers.arxiv_2305_02303.isVirtuallyZ_iff_forall_cayleyHoroboundary_finite`, `Papers.arxiv_2305_02303.cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`, `Papers.arxiv_2305_02303.isSymmetricGeneratingSet_dihedralGroup_zero_sr_pair` |
+| Section 1.1, Conjecture 1.4 | `CayleyAction.lean` | `Papers.arxiv_2305_02303.ExistsFiniteBusemannBoundaryFor`, `Papers.arxiv_2305_02303.ExistsFiniteBusemannBoundaryConjecture` |
+| Section 2, Proposition 2.1 | `Defs.lean`, `CayleyAction.lean` | `Papers.arxiv_2305_02303.horofunctionAct`, `Papers.arxiv_2305_02303.continuous_horofunctionAct`, `Papers.arxiv_2305_02303.horofunctionAct_cayleyBusemannFun`, `Papers.arxiv_2305_02303.horofunctionAct_mem_cayleyHoroboundary`, `Papers.arxiv_2305_02303.horofunctionAct_mem_cayleyBusemannBoundary` |
+| Section 2, Proposition 2.2 | `CayleyAction.lean` | `Papers.arxiv_2305_02303.tendsto_wordLength_atTop_of_tendsto_cayleyHoroboundary`, `Papers.arxiv_2305_02303.exists_wordLength_eq_and_apply_eq_neg_of_tendsto_atTop`, `Papers.arxiv_2305_02303.not_bddBelow_range_of_mem_cayleyHoroboundary` |
+| Section 2, Proposition 2.3, subgroup $F$, & Question 2.4 | `Defs.lean`, `CayleyAction.lean`, `GeodesicLemmas.lean` | `Papers.arxiv_2305_02303.horofunctionStabilizer`, `Papers.arxiv_2305_02303.horofunctionStabilizerIntHom`, `Papers.arxiv_2305_02303.horofunctionStabilizerMulIntHom`, `Papers.arxiv_2305_02303.horofunctionPointwiseStabilizer`, `Papers.arxiv_2305_02303.horofunctionZeroSubgroup`, `Papers.arxiv_2305_02303.exists_wordLength_le_of_subset_horofunctionZeroSubgroup`, `Papers.arxiv_2305_02303.finite_horofunctionZeroSubgroup_of_fg`, `Papers.arxiv_2305_02303.HoroboundaryZeroSubgroupFGQuestion`, `Papers.arxiv_2305_02303.HoroboundaryZeroSubgroupAlwaysFGQuestion` |
+| Section 3, Lemma 3.1 | `FiniteBusemann.lean` | `Papers.arxiv_2305_02303.isVirtuallyZ_of_forall_cayleyBusemannBoundary_finite` |
+| Section 3, Lemma 3.2 | `GraphHoroboundary.lean`, `CayleyAction.lean` | `Papers.arxiv_2305_02303.tendsto_busemannFun_geodesicLimit`, `Papers.arxiv_2305_02303.geodesicLimit_mem_horoboundary`, `Papers.arxiv_2305_02303.eventually_geodesicLimit_apply_eq_neg_dist`, `Papers.arxiv_2305_02303.geodesicLimit_apply_eq_neg_of_zero_eq`, `Papers.arxiv_2305_02303.geodesicLimit_eq_of_infinite_inter` |
+| Section 3, Lemma 3.3 | `GeodesicLemmas.lean` | `Papers.arxiv_2305_02303.exists_mem_cayleyBusemannPoints_and_apply_eq_neg_wordLength_of_finiteIndex`, `Papers.arxiv_2305_02303.exists_mem_cayleyBusemannBoundary_and_apply_eq_neg_wordLength_of_finiteIndex` |
+| Section 3, Lemma 3.4 | `GeodesicLemmas.lean` | `Papers.arxiv_2305_02303.wordLength_pow_eq_mul_of_lipschitz_hom`, `Papers.arxiv_2305_02303.wordLength_union_pair_pow_eq`, `Papers.arxiv_2305_02303.isInfiniteGeodesic_mul_pow_union_pair`, `Papers.arxiv_2305_02303.exists_isInfiniteGeodesic_mul_wordLength_eq_pow` |
+| Section 3, Lemma 3.5 | `FiniteBusemann.lean`, `Lemma35Counterexample.lean` | `Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_of_two_le_wordLength`, `Papers.arxiv_2305_02303.encard_ker_le_encard_cayleyBusemannBoundary_sq`, `Papers.arxiv_2305_02303.lemma35_counterexample_intProdZMod3` |
+| Section 4, Proposition 4.1 | `Defs.lean`, `LinearGrowth.lean` | `Papers.arxiv_2305_02303.HasLinearGrowth`, `Papers.arxiv_2305_02303.encard_busemannBoundary_le_liminf_sphere`, `Papers.arxiv_2305_02303.finite_busemannBoundary_of_hasLinearGrowth` |
+| Section 4, Example 4.2 (`grove.pdf`) | `Defs.lean`, `GroveExample.lean` | `Papers.arxiv_2305_02303.groveGraph`, `Papers.arxiv_2305_02303.dist_groveGraph_of_lt`, `Papers.arxiv_2305_02303.groveHorofunction`, `Papers.arxiv_2305_02303.tendsto_groveGraph_spine_busemann`, `Papers.arxiv_2305_02303.horoboundary_groveGraph_eq_singleton`, `Papers.arxiv_2305_02303.exists_groveGraph_horoboundary_encard_eq_one_and_ball_ge` |
+| Section 4, Theorem 4.3 | `LinearGrowth.lean` | `Papers.arxiv_2305_02303.cayleyHoroboundary_eq_cayleyBusemannPoints_of_isVirtuallyZ`, `Papers.arxiv_2305_02303.cayleyHoroboundary_eq_cayleyBusemannBoundary_of_isVirtuallyZ` |

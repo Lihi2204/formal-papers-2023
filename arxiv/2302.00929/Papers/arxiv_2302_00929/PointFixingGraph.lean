@@ -8,7 +8,7 @@ licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provide
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original author or copyright holder is implied.
-See Papers/arxiv_2302_00929/README.md.
+See README.md.
 -/
 public import PaperLib.Combinatorics.Derangements.Rencontre
 public import PaperLib.Combinatorics.SpectralGraph.CayleySpectrum

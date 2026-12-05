@@ -10,7 +10,7 @@ https://creativecommons.org/licenses/by/4.0/), provided without warranties (see 
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated, verified, and formalized in Lean 4 (with statement repairs documented in
 README.md#formalization-notes); no endorsement by the original author is implied.
-See Papers/arxiv_2308_06478/README.md.
+See README.md.
 -/
 
 public import PaperLib.Analysis.Matrix.WeightedGeometricMean

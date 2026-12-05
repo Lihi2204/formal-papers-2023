@@ -37,7 +37,7 @@ scope of mathematical theorem formalization.
 
 ## Modules
 
-- `Papers/arxiv-2311.03393.lean`: root re-export module (`Papers.«arxiv-2311.03393»`).
+- `Papers/arxiv-2311.03393.lean`: root re-export module (`Papers.arxiv_2311_03393`).
 - `Papers/arxiv-2311.03393/Defs.lean`: Definitions 1–6 (time series, subsequences, Euclidean and
   `z`-normalized distances, `1NN_dist`, single- and multi-dimensional discords, ab-join and
   self-join matrix profiles), Count-Sketch projection `sketchSeries`, two-phase sketched discord

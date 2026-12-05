@@ -55,8 +55,8 @@ in **arXiv:2303.13185v1**.
    - **Compiled source location**: `arXiv:2303.13185v1`, Section 4
      (`kolmogorov-algorithmic-statistics.tex`, lines 591–612).
    - **Divergence & mathematical analysis**: The second curve bullet displays
-     $k \mapsto k + H_k(x) - K(x)$ (`Papers.«arxiv-2303.13185».rawStructureCurve`) and immediately
-     restates it as $\min_{K(S) \le k} \delta(x \mid S)$ (`Papers.«arxiv-2303.13185».optCurve`),
+     $k \mapsto k + H_k(x) - K(x)$ (`Papers.arxiv_2303_13185.rawStructureCurve`) and immediately
+     restates it as $\min_{K(S) \le k} \delta(x \mid S)$ (`Papers.arxiv_2303_13185.optCurve`),
      followed by the boxed Main Theorem asserting pairwise $O(\log n)$-neighborhood equivalence of
      the three upper-graphs without explicitly stating the domain restriction $k \le K(x)$ on the
      first formula. Since every finite set $S \ni x$ has $|S| \ge 1$, $H_k(x) \ge 0$ everywhere, so
@@ -67,15 +67,15 @@ in **arXiv:2303.13185v1**.
      distance $\ge (n - O(\log n)) / 2$ from the upper-graph of `rawStructureCurve`.
    - **Formalized results (`Papers/arxiv-2303.13185/Equivalence.lean`)**:
      - Unrestricted refutation on $0^n$ under standard Lean axioms:
-       `Papers.«arxiv-2303.13185».exists_natAsString_rawStructureCurve_linear_gap`,
-       `Papers.«arxiv-2303.13185».not_global_stochCurve_rawStructureCurve_equiv`,
-       `Papers.«arxiv-2303.13185».not_global_resourceCurve_rawStructureCurve_equiv`, and
-       `Papers.«arxiv-2303.13185».not_global_optCurve_rawStructureCurve_equiv`.
+       `Papers.arxiv_2303_13185.exists_natAsString_rawStructureCurve_linear_gap`,
+       `Papers.arxiv_2303_13185.not_global_stochCurve_rawStructureCurve_equiv`,
+       `Papers.arxiv_2303_13185.not_global_resourceCurve_rawStructureCurve_equiv`, and
+       `Papers.arxiv_2303_13185.not_global_optCurve_rawStructureCurve_equiv`.
      - Global Main Theorem using the optimality-deficiency curve `optCurve`:
-       `Papers.«arxiv-2303.13185».main_theorem_algorithmic_statistics`.
+       `Papers.arxiv_2303_13185.main_theorem_algorithmic_statistics`.
      - Sharp restricted-domain equivalence between `optCurve` and `rawStructureCurve` on
        $k \le C(x)$ (`restrictedUpperGraph`):
-       `Papers.«arxiv-2303.13185».exists_restrictedUpperGraph_optCurve_rawStructureCurve_equiv`.
+       `Papers.arxiv_2303_13185.exists_restrictedUpperGraph_optCurve_rawStructureCurve_equiv`.
 2. **Endnote 13 coordinate shift (`(m - s, s)` vs. `(m - s, m - C(x))`)**:
    - **Compiled source location**: `arXiv:2303.13185v1`, Endnote 13
      (`kolmogorov-algorithmic-statistics.tex`, lines 611–612).
@@ -89,12 +89,12 @@ in **arXiv:2303.13185v1**.
    - **Formalized results (`Papers/arxiv-2303.13185/Curves.lean`)**:
      - Literal $(m - s, s)$ upper-graph and incompressible-string refutation against `optCurve`
        (`Papers/arxiv-2303.13185/Curves.lean`):
-       `Papers.«arxiv-2303.13185».literalEnumUpperGraph`,
-       `Papers.«arxiv-2303.13185».exists_incompressible_literalEnumUpperGraph_linear_gap`, and
-       `Papers.«arxiv-2303.13185».not_global_optCurve_literalEnumUpperGraph_equiv`.
+       `Papers.arxiv_2303_13185.literalEnumUpperGraph`,
+       `Papers.arxiv_2303_13185.exists_incompressible_literalEnumUpperGraph_linear_gap`, and
+       `Papers.arxiv_2303_13185.not_global_optCurve_literalEnumUpperGraph_equiv`.
      - Optimality-deficiency shifted curve $(m - s, m - C(x))$ and $O(\log n)$-neighborhood
-       equivalence with `optCurve`: `Papers.«arxiv-2303.13185».enumUpperGraph` and
-       `Papers.«arxiv-2303.13185».exists_enumUpperGraph_optCurve_equiv`.
+       equivalence with `optCurve`: `Papers.arxiv_2303_13185.enumUpperGraph` and
+       `Papers.arxiv_2303_13185.exists_enumUpperGraph_optCurve_equiv`.
 3. **Author-noted historical typos in quoted sources**: The survey itself notes minor typos inside
    reproduced historical abstracts and transcripts (e.g., $\Pi(p) = n$ for $\Pi(p) \le n$ in the
    1971 Blum-measure abstract at line 129, value $1$ for $0$ at line 242, $K(\Omega)$ for
@@ -103,7 +103,7 @@ in **arXiv:2303.13185v1**.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2303.13185v1`) | Lean Module | Principal Declarations (`Papers.«arxiv-2303.13185».*`) |
+| Paper Section (`arXiv:2303.13185v1`) | Lean Module | Principal Declarations (`Papers.arxiv_2303_13185.*`) |
 | :--- | :--- | :--- |
 | Preliminaries & Endnotes 2, 12 (Kolmogorov–Levin chain rule & mutual-information symmetry) | `PaperLib.Computability.KolmogorovComplexity.Symmetry` | `Computability.plainComplexityPair`, `Computability.plainMutualInfo`, `Computability.abs_plainComplexityPair_sub_add_le_log2`, `Computability.abs_sub_plainMutualInfo_le_log2` |
 | Section 1 (Part I): Time-bounded complexity & computational depth | `Papers/arxiv-2303.13185/ResourceBounded.lean` | `univPlainStep`, `plainComplexityBounded`, `exists_computable_slow_decompression`, `plainDepth`, `bennettDepth` |

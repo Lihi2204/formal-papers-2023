@@ -9,33 +9,33 @@ This log records all mathematical and typographical discrepancies identified bet
 ### 1. Proposition 1 (`prop:aux`, `main.tex:306-317`) — Missing forcing scale $C_g$
 
 - **Literal source statement**: States that every solution $w$ of $-( \alpha w' )' + \beta w = g$ on $(0, 1)$ with $w(0) = g^-$, $w(1) = g^+$ satisfies $\|w^{(n)}\|_{\infty, I} \le C(|g^-| + |g^+|)\gamma^n n!$, omitting the right-hand side bound $C_g$ where $\|g^{(n)}\|_{\infty, I} \le C_g \gamma_g^n n!$.
-- **Counterexample**: For $\alpha \equiv 1$, $\beta \equiv 0$, $g \equiv 1$ ($C_g = 1$), and $g^- = g^+ = 0$, the exact solution $w(x) = x(1 - x)/2$ satisfies $\|w\|_{\infty, I} \ge 1/8 > 0$, contradicting $C(|g^-| + |g^+|) = 0$. Formalized in `Papers.«arxiv-2311.06849».prop_aux_literal_false` and `prop_aux_literal_not_forall`.
+- **Counterexample**: For $\alpha \equiv 1$, $\beta \equiv 0$, $g \equiv 1$ ($C_g = 1$), and $g^- = g^+ = 0$, the exact solution $w(x) = x(1 - x)/2$ satisfies $\|w\|_{\infty, I} \ge 1/8 > 0$, contradicting $C(|g^-| + |g^+|) = 0$. Formalized in `Papers.arxiv_2311_06849.prop_aux_literal_false` and `prop_aux_literal_not_forall`.
 - **Formalization**: `prop_aux` and `prop_aux_uniform` in `Papers/arxiv-2311.06849/SturmLiouvilleBounds.lean` establish the sharp bound $\|w^{(n)}\|_{\infty, I} \le C (C_g + |g^-| + |g^+|) \gamma^n n!$.
 
 ### 2. Proposition 2 (`prop:MXO`, `main.tex:325-333`) — Factor $2^l$ vs. $4^l = 2^{2l}$
 
 - **Literal source statement**: Prints $(C_1 l + \tilde{\rho})^{2l} \le 2^l (C_1 l)^{2l} + 2^l \tilde{\rho}^{2l} \le \gamma^l (l^{2l} + \tilde{\rho}^{2l})$ with $\gamma = 2 \max\{1, C_1^2\}$.
-- **Counterexample**: At $C_1 = 1$, $\tilde{\rho} = 1$, and $l = 2$, $(1 \cdot 2 + 1)^4 = 81 > 68 = 2^2 \cdot 2^4 + 2^2 \cdot 1^4$. Formalized in `Papers.«arxiv-2311.06849».prop_MXO_literal_false`.
+- **Counterexample**: At $C_1 = 1$, $\tilde{\rho} = 1$, and $l = 2$, $(1 \cdot 2 + 1)^4 = 81 > 68 = 2^2 \cdot 2^4 + 2^2 \cdot 1^4$. Formalized in `Papers.arxiv_2311_06849.prop_MXO_literal_false`.
 - **Formalization**: Applying $(a + b)^{2l} \le (2 \max\{a, b\})^{2l} \le 2^{2l} (a^{2l} + b^{2l}) = 4^l (a^{2l} + b^{2l})$ yields factor $4^l$ and $\gamma = 4 \max\{1, C_1^2\}$, proved in `prop_MXO_ineq1_corrected` (`Papers/arxiv-2311.06849/Preliminaries.lean`). The second inequality of Proposition 2 holds verbatim (`prop_MXO_ineq2`).
 
 ### 3. Equation (`eq:Utj`, `main.tex:204-222`) — Cauchy-product truncation and right-layer Taylor signs
 
 - **Literal source statement**: Truncates the Cauchy-product sums in $\tilde{F}_j$ and $\hat{F}_j$ at $A_j = \lfloor j/2 \rfloor$ and $B_j = \lfloor (j-2)/2 \rfloor$, and omits $(-1)^k$ in the Taylor expansion of $\alpha(1 - \varepsilon \hat{x})$ and $\beta(1 - \varepsilon \hat{x})$ around $x = 1$.
 - **Counterexamples**:
-  - For $\alpha(x) = 1 + x^2$, $\beta \equiv 0$, $\tilde{U}_0 = 0$, $\tilde{U}_1(z) = c e^{-z}$ ($c \ne 0$), at $j = 3$ and $z = 1$ the truncated formula `paperTruncLeftRHS` ($A_3 = 1$) gives $0$ whereas the full Cauchy product `leftLayerRHS` equals $-c e^{-1} \ne 0$ (`Papers.«arxiv-2311.06849».eq_Utj_trunc_literal_false`).
-  - For $\alpha(x) = 1 + x$, the unsigned right Taylor monomial `rawRightTaylorAlpha α 1 1 = 1` disagrees with $\alpha(1 - \varepsilon\hat{x}) = 2 - \varepsilon \hat{x}$, whereas `rightTaylorAlpha` includes $(-1)^k$ (`Papers.«arxiv-2311.06849».rawRightTaylor_sign_false`).
+  - For $\alpha(x) = 1 + x^2$, $\beta \equiv 0$, $\tilde{U}_0 = 0$, $\tilde{U}_1(z) = c e^{-z}$ ($c \ne 0$), at $j = 3$ and $z = 1$ the truncated formula `paperTruncLeftRHS` ($A_3 = 1$) gives $0$ whereas the full Cauchy product `leftLayerRHS` equals $-c e^{-1} \ne 0$ (`Papers.arxiv_2311_06849.eq_Utj_trunc_literal_false`).
+  - For $\alpha(x) = 1 + x$, the unsigned right Taylor monomial `rawRightTaylorAlpha α 1 1 = 1` disagrees with $\alpha(1 - \varepsilon\hat{x}) = 2 - \varepsilon \hat{x}$, whereas `rightTaylorAlpha` includes $(-1)^k$ (`Papers.arxiv_2311_06849.rawRightTaylor_sign_false`).
 - **Formalization**: `leftLayerRHS` and `rightLayerRHS` sum over the full ranges $k \in [1, j]$ and $k \in [0, j-2]$, and `rightTaylorAlpha`/`rightTaylorBeta` include $(-1)^k$ (`Papers/arxiv-2311.06849/Defs.lean`).
 
 ### 4. Matching condition (`bc_ij`, `main.tex:236`) — Sign of $\hat{U}_{j+1}'(0)$
 
 - **Literal source statement**: Prints $\hat{U}_{j+1}'(0) = -U_j'(1)$ for the right boundary-layer matching condition.
-- **Counterexample**: Under $\frac{d}{dx} = -\varepsilon^{-1}\frac{d}{d\hat{x}}$ at $x = 1$ ($\hat{x} = 0$), canceling the $O(\varepsilon^j)$ derivative of $\varepsilon^j U_j(x) + \varepsilon^{j+1} \hat{U}_{j+1}((1-x)/\varepsilon)$ requires $U_j'(1) - \mathrm{Re}\,\hat{U}_{j+1}'(0) = 0$, i.e., $\hat{U}_{j+1}'(0) = +U_j'(1)$. With the printed minus sign on $\alpha \equiv 1$, $\beta \equiv 0$, $f \equiv 1$, $U_0(x) = x(1-x)/2$, one gets $U_0'(1) - \mathrm{Re}\,\hat{U}_1'(0) = -1 \ne 0$ (`Papers.«arxiv-2311.06849».bc_right_sign_literal_false`, `bc_right_sign_literal_witness`).
+- **Counterexample**: Under $\frac{d}{dx} = -\varepsilon^{-1}\frac{d}{d\hat{x}}$ at $x = 1$ ($\hat{x} = 0$), canceling the $O(\varepsilon^j)$ derivative of $\varepsilon^j U_j(x) + \varepsilon^{j+1} \hat{U}_{j+1}((1-x)/\varepsilon)$ requires $U_j'(1) - \mathrm{Re}\,\hat{U}_{j+1}'(0) = 0$, i.e., $\hat{U}_{j+1}'(0) = +U_j'(1)$. With the printed minus sign on $\alpha \equiv 1$, $\beta \equiv 0$, $f \equiv 1$, $U_0(x) = x(1-x)/2$, one gets $U_0'(1) - \mathrm{Re}\,\hat{U}_1'(0) = -1 \ne 0$ (`Papers.arxiv_2311_06849.bc_right_sign_literal_false`, `bc_right_sign_literal_witness`).
 - **Formalization**: `IsAsymptoticTriple` enforces $\hat{U}_j'(0) = U_{j-1}'(1)$ for $j \ge 1$.
 
 ### 5. Boundary-layer sums (`utM`–`uhM`, `main.tex:277-285`) — Upper index $M$ vs. $M + 1$
 
 - **Literal source statement**: Prints $\tilde{u}_M^{BL}(x) = \sum_{j=0}^M \varepsilon^j \tilde{U}_j(x/\varepsilon)$ and $\hat{u}_M^{BL}(x) = \sum_{j=0}^M \varepsilon^j \hat{U}_j((1-x)/\varepsilon)$ with upper limit $M$, while the remainder boundary proof (`main.tex:619`) expands up to $M + 1$.
-- **Counterexample**: At $M = 0$ with $U_0(x) = x(1-x)/2$ and $\tilde{U}_0 = 0$, summing only to $M = 0$ (`rawLeftLayerExpansion`) leaves $(u_0^S + \tilde{u}_0^{BL})'(0) = 1/2 \ne 0$, whereas summing to $M + 1$ (`leftLayerExpansion`) cancels the leading derivative at $x = 0$ (`Papers.«arxiv-2311.06849».rawLayerExpansion_deriv_zero_mismatch`, `leftLayerExpansion_deriv_zero_cancel`).
+- **Counterexample**: At $M = 0$ with $U_0(x) = x(1-x)/2$ and $\tilde{U}_0 = 0$, summing only to $M = 0$ (`rawLeftLayerExpansion`) leaves $(u_0^S + \tilde{u}_0^{BL})'(0) = 1/2 \ne 0$, whereas summing to $M + 1$ (`leftLayerExpansion`) cancels the leading derivative at $x = 0$ (`Papers.arxiv_2311_06849.rawLayerExpansion_deriv_zero_mismatch`, `leftLayerExpansion_deriv_zero_cancel`).
 - **Formalization**: `leftLayerExpansion` and `rightLayerExpansion` sum over $j \in \{0, \dots, M + 1\}$ (`Finset.range (M + 2)`), while `rawLeftLayerExpansion` and `rawRightLayerExpansion` preserve the literal upper index $M$ for counterexample verification.
 
 ### 6. Lemma 4 (`lem:V`, `main.tex:367`) — Restored $(\sqrt{\alpha_0})^n$ factor
@@ -59,7 +59,7 @@ In Section 3.3 (`main.tex:619` and surrounding remainder calculation), $-\tilde{
 
 ## Overview & Scope
 
-All theorems, definitions, and counterexamples in `Papers.«arxiv-2311.06849»` are formalized `sorry`-free under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. Local Cauchy–Kovalevskaya analyticity for the second-order Sturm-Liouville initial-value problem builds on `PaperLib.Analysis.ODE.AnalyticSystem`.
+All theorems, definitions, and counterexamples in `Papers.arxiv_2311_06849` are formalized `sorry`-free under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. Local Cauchy–Kovalevskaya analyticity for the second-order Sturm-Liouville initial-value problem builds on `PaperLib.Analysis.ODE.AnalyticSystem`.
 
 The formalization covers every mathematical result of the paper for the fourth-order reaction-diffusion boundary value problem
 $$\varepsilon^2 u^{(4)}(x) - (\alpha(x) u'(x))' + \beta(x) u(x) = f(x), \quad x \in (0, 1),$$

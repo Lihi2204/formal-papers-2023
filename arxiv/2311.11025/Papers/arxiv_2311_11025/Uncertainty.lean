@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.Dimension.Free
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2311_11025/README.md.
+   README.md.
 -/
 
 /-!

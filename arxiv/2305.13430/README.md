@@ -25,7 +25,7 @@ None.
 
 ## Module Overview
 
-### Paper Modules (`namespace Papers.«arxiv-2305.13430»`)
+### Paper Modules (`namespace Papers.arxiv_2305_13430`)
 
 - `Papers/arxiv-2305.13430.lean`: Umbrella module re-exporting all five paper modules.
 - `Papers/arxiv-2305.13430/Defs.lean`: Section 1 (`S_{16}` motivating example) and Section 2

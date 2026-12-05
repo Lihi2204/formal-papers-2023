@@ -26,7 +26,7 @@ The general, paper-independent metric and fixed-point structures used by the pap
 - `PaperLib.Topology.FixedPoint.PropertyP`: sequential and net property `(P)` (`Metric.HasSeqPropertyP`, `Metric.HasNetPropertyP`), completeness from property `(P)`, verification on proper metric spaces and closed convex subsets of reflexive Banach spaces, and counterexamples on $\ell^\infty(\mathbb{N})$ and $(0, 1]$.
 - `PaperLib.Topology.FixedPoint.OrbitLipschitz`: semigroup orbits (`Metric.actionOrbit`), adjoined-identity action (`Metric.withOneAct`), single-map iteration orbits (`Metric.iterOrbit`, `Metric.pnatAction`), Lipschitz, orbit Lipschitz, and strong-orbit Lipschitz actions (`Metric.IsLipschitzAction`, `Metric.IsOrbitLipschitzAction`, `Metric.IsStrongOrbitLipschitzAction`), encompassing criteria under $\mathcal{S}s \subseteq s\mathcal{S}$, and left-ideal preorders with tail subsemigroups (`Metric.leftIdealPreorder`, `Metric.tailSubsemigroup`).
 
-## Paper Formalization Structure (`Papers.«arxiv-2306.14303»`)
+## Paper Formalization Structure (`Papers.arxiv_2306_14303`)
 
 | Source Section (`main.tex`) | Paper Results | Lean Module |
 | :--- | :--- | :--- |
@@ -44,24 +44,24 @@ The following discrepancies were identified while formalizing `main.tex` (`arXiv
 - **Source statement**: In Example 4.7 (Section 4), the authors construct the fixed-point-free shift map $T : B_{\ell_p} \to B_{\ell_p}$ ($1 \le p < +\infty$, $T(e_n) = e_{n+1}$ and $T(x) = e_1$ off $\{e_n\}$), verify that its iteration semigroup is strong-orbit $2^{1/p}$-Lipschitzian, and conclude that $\kappa(\ell_p) \ge 2^{1/p}$ (while also writing $(\|x\|_p + 1)^{1/p}$ instead of $(\|x\|_p^p + 1)^{1/p}$).
 - **Discrepancy**: Theorem 4.1 states that every strong-orbit $k$-Lipschitzian action with a bounded orbit has a common fixed point whenever $k < \kappa(X)$. By contrapositive, exhibiting a fixed-point-free strong-orbit $2^{1/p}$-Lipschitzian map on $B_{\ell_p}$ establishes the upper bound $\kappa(B_{\ell_p}) \le 2^{1/p}$ (witnessing the sharpness of the constant $2^{1/p}$ in Theorem 4.1 on $B_{\ell_p}$, analogous to Remark 4.6 on $[0, 1]$), rather than $\kappa(\ell_p) \ge 2^{1/p}$. In fact, for $p = 1$, $\kappa(\ell_1) = 1 < 2 = 2^{1/1}$ (and more generally $\kappa(\ell_p) = 2^{1 - 1/p} < 2^{1/p}$ for $1 \le p < 2$).
 - **Repaired statement & counterexample** (`Papers/arxiv-2306.14303/LpBallExample.lean`):
-  - `Papers.«arxiv-2306.14303».tendsto_dist_lpBallBasisVec` establishes the exact limit $\lim_{n \to \infty} \|x - e_n\|_p = (\|x\|_p^p + 1)^{1/p}$.
-  - `Papers.«arxiv-2306.14303».lifschitzChar_closedBall_lp_le_rpow_two_inv` proves the upper bound $\kappa(B_{\ell_p}) \le 2^{1/p}$ for all $1 \le p < \infty$.
-  - `Papers.«arxiv-2306.14303».erratum_lifschitzChar_lp_one_lt_two` proves that at $p = 1$, both $\ell^1(\mathbb{N})$ and $B_{\ell_1}$ satisfy $\kappa(\ell^1) = \kappa(B_{\ell_1}) = 1 < 2 = 2^{1/1}$.
+  - `Papers.arxiv_2306_14303.tendsto_dist_lpBallBasisVec` establishes the exact limit $\lim_{n \to \infty} \|x - e_n\|_p = (\|x\|_p^p + 1)^{1/p}$.
+  - `Papers.arxiv_2306_14303.lifschitzChar_closedBall_lp_le_rpow_two_inv` proves the upper bound $\kappa(B_{\ell_p}) \le 2^{1/p}$ for all $1 \le p < \infty$.
+  - `Papers.arxiv_2306_14303.erratum_lifschitzChar_lp_one_lt_two` proves that at $p = 1$, both $\ell^1(\mathbb{N})$ and $B_{\ell_1}$ satisfy $\kappa(\ell^1) = \kappa(B_{\ell_1}) = 1 < 2 = 2^{1/1}$.
 
 ### 2. Left-Ideal Preorder on $((1, +\infty), +)$ (Section 5)
 
 - **Source statement**: In Section 5 (before Definition 5.1), the left-ideal preorder on a semigroup $\mathcal{S}$ is defined by $s \le t \iff t \in \mathcal{S}^1 s = \{s\} \cup \mathcal{S}s$, and $((1, +\infty), +)$ is listed alongside groups, $(\mathbb{N}, +)$, and $((1, +\infty), \cdot)$ as an example where this preorder is total.
 - **Discrepancy**: For $\mathcal{S} = ((1, +\infty), +)$, the relation $s \le t$ means $t = s$ or $t - s > 1$. This preorder is directed (for any $s, t > 1$, the sum $s + t > 1$ dominates both $s$ and $t$), but it is not total: for $s = 2$ and $t = 5/2$, neither $s = t$, nor $5/2 - 2 = 1/2 > 1$, nor $2 - 5/2 = -1/2 > 1$ holds.
 - **Formalization & counterexample** (`Papers/arxiv-2306.14303/NormalStructureActions.lean`):
-  - `Papers.«arxiv-2306.14303».leftIdealPreorder_isDirectedOrder_Ioi_one_add` (recalling `Metric.leftIdealPreorder_isDirectedOrder_Ioi_one_add` in `PaperLib/Topology/FixedPoint/OrbitLipschitz.lean`) proves that the left-ideal preorder on $((1, +\infty), +)$ is directed.
-  - `Papers.«arxiv-2306.14303».erratum_not_isTotal_leftIdealPreorder_Ioi_one_add` (recalling `Metric.not_isTotal_leftIdealPreorder_Ioi_one_add` in `PaperLib/Topology/FixedPoint/OrbitLipschitz.lean`) proves that it is not total using the incomparable pair $2, 5/2 \in (1, +\infty)$.
+  - `Papers.arxiv_2306_14303.leftIdealPreorder_isDirectedOrder_Ioi_one_add` (recalling `Metric.leftIdealPreorder_isDirectedOrder_Ioi_one_add` in `PaperLib/Topology/FixedPoint/OrbitLipschitz.lean`) proves that the left-ideal preorder on $((1, +\infty), +)$ is directed.
+  - `Papers.arxiv_2306_14303.erratum_not_isTotal_leftIdealPreorder_Ioi_one_add` (recalling `Metric.not_isTotal_leftIdealPreorder_Ioi_one_add` in `PaperLib/Topology/FixedPoint/OrbitLipschitz.lean`) proves that it is not total using the incomparable pair $2, 5/2 \in (1, +\infty)$.
 
 ### 3. Orbit Diameter Factor When $k < 1$ in Theorem 5.4 (Section 5)
 
 - **Source statement**: In the proof of Theorem 5.4, the authors bound $d(s x_j, t x_j) \le k D(x_j, o(x_j))$ for $s, t \in \mathcal{S}$ and conclude in equation (5.3) that $\delta(o(x_j)) \le k D(x_j, o(x_j))$.
 - **Discrepancy**: Since $o(x_j) = \{x_j\} \cup \{s x_j : s \in \mathcal{S}\}$, the diameter $\delta(o(x_j))$ also takes into account distances $d(x_j, s x_j)$ from the basepoint $x_j$ to orbit elements $s x_j$. Those distances satisfy $d(x_j, s x_j) \le D(x_j, o(x_j))$, which can exceed $k D(x_j, o(x_j))$ whenever $k < 1$ and $D(x_j, o(x_j)) > 0$.
 - **Counterexample & repaired statement** (`Papers/arxiv-2306.14303/NormalStructureActions.lean`):
-  - `Papers.«arxiv-2306.14303».erratum_orbitDiam_lt_one_counterexample` exhibits the strong-orbit $\frac{1}{2}$-Lipschitzian action of $T(x) = x / 2$ on $\mathbb{R}$ at $x = 1$, where the left-ideal preorder on $(\mathbb{N}_+, +)$ is total and the orbit $o(1)$ is bounded, yet $\frac{1}{2} D(1, o(1)) < \delta(o(1))$.
+  - `Papers.arxiv_2306_14303.erratum_orbitDiam_lt_one_counterexample` exhibits the strong-orbit $\frac{1}{2}$-Lipschitzian action of $T(x) = x / 2$ on $\mathbb{R}$ at $x = 1$, where the left-ideal preorder on $(\mathbb{N}_+, +)$ is total and the orbit $o(1)$ is bounded, yet $\frac{1}{2} D(1, o(1)) < \delta(o(1))$.
   - Replacing $k$ by $\max(k, 1)$ gives $\delta(o(x_j)) \le \max(k, 1) D(x_j, o(x_j))$ (`actionOrbit_diam_le_of_isTotal` in `Papers/arxiv-2306.14303/NormalStructureActions.lean`). Because $0 \le \tilde{N}(X) < c < 1$, the contraction factor $c \max(k, 1)^2$ remains strictly less than $1$ whether $k \le 1$ or $k > 1$, so the proof of `commonFixedPt_of_isStrongOrbitLipschitzAction_of_hasNetPropertyP` proceeds unchanged.
 
 ### 4. Omitted Bounded-Orbit Hypothesis in Corollaries 5.5 and 5.6 (Section 5)
@@ -69,5 +69,5 @@ The following discrepancies were identified while formalizing `main.tex` (`arXiv
 - **Source statement**: Corollaries 5.5 and 5.6 (following Theorem 5.4)—for orbit $k$-Lipschitzian actions of semigroups satisfying $\mathcal{S}s \subset s\mathcal{S}$ with total left-ideal preorder (Corollary 5.5) and for single orbit uniformly $k$-Lipschitzian self-maps (Corollary 5.6)—omit the hypothesis that at least one orbit is bounded (as well as metric completeness in Corollary 5.5, which follows from property `(P)`).
 - **Discrepancy**: On $X = \mathbb{R}$ with the usual Euclidean metric, $\tilde{N}(\mathbb{R}) = 1/2$ and both net and sequential property `(P)` hold (since $\mathbb{R}$ is proper). The translation $T(x) = x + 1$ is an isometry, hence orbit uniformly $1$-Lipschitzian with $1 < \tilde{N}(\mathbb{R})^{-1/2} = \sqrt{2}$ (and generates a commutative $(\mathbb{N}_+, +)$-action with total left-ideal preorder), yet every orbit is unbounded and $T$ has no fixed point.
 - **Counterexamples & repaired statements** (`Papers/arxiv-2306.14303/NormalStructureActions.lean`):
-  - `Papers.«arxiv-2306.14303».erratum_cor_orbitAction_unbounded_counterexample` and `Papers.«arxiv-2306.14303».erratum_cor_singleMap_unbounded_counterexample` verify that $T(x) = x + 1$ on $\mathbb{R}$ satisfies all hypotheses of the unguarded statements while having no common fixed point or fixed point.
-  - `Papers.«arxiv-2306.14303».commonFixedPt_of_isOrbitLipschitzAction_of_mul_subset` and `Papers.«arxiv-2306.14303».fixedPt_of_isOrbitUniformlyLipschitz_of_hasSeqPropertyP` state and prove both corollaries under the explicit assumption that at least one orbit is bounded.
+  - `Papers.arxiv_2306_14303.erratum_cor_orbitAction_unbounded_counterexample` and `Papers.arxiv_2306_14303.erratum_cor_singleMap_unbounded_counterexample` verify that $T(x) = x + 1$ on $\mathbb{R}$ satisfies all hypotheses of the unguarded statements while having no common fixed point or fixed point.
+  - `Papers.arxiv_2306_14303.commonFixedPt_of_isOrbitLipschitzAction_of_mul_subset` and `Papers.arxiv_2306_14303.fixedPt_of_isOrbitUniformlyLipschitz_of_hasSeqPropertyP` state and prove both corollaries under the explicit assumption that at least one orbit is bounded.

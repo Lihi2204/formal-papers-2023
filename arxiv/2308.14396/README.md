@@ -7,7 +7,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of:
 ## Source & Attribution
 
 - **Title**: *New Hindman spaces*
-- **Author(s)**: Rafa{\l} Filip\'ow, Krzysztof Kowitz, Adam Kwela, Jacek Tryba
+- **Author(s)**: Rafał Filipów, Krzysztof Kowitz, Adam Kwela, and Jacek Tryba
 - **Source**: [https://arxiv.org/abs/2308.14396v1](https://arxiv.org/abs/2308.14396v1) (version `v1`, 2023-08-28); DOI: [10.1090/proc/15720](https://doi.org/10.1090/proc/15720); Journal reference: Proc. Amer. Math. Soc. 150 (2022), 891-902
 - **Copyright**: Copyright © 2023 Rafa{\l} Filip\'ow, Krzysztof Kowitz, Adam Kwela, Jacek Tryba (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))

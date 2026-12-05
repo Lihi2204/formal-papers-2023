@@ -23,16 +23,16 @@ preprint, and points to the amended theorem proved in `Papers/arxiv-2310.14306/`
   $|\boldsymbol{\Sigma}| \neq 1$, both the literal multivariate normal formula and the resulting
   literal normal-ratio formula integrate to $|\boldsymbol{\Sigma}| \neq 1$ rather than $1$.
 - **Lean counterexamples (`Defs.lean`, `PushforwardDensity.lean`)**:
-  - `Papers.«arxiv-2310.14306».normalRatioNormConstLit_eq_det_mul_normalRatioNormConst`,
-    `Papers.«arxiv-2310.14306».integral_multivariateGaussianPDFLitReal_eq_det`, and
-    `Papers.«arxiv-2310.14306».integral_normalRatioPDFLitReal_eq_det`.
-  - `Papers.«arxiv-2310.14306».exists_normConstLit_counterexample` (exhibiting $\mu = 0$ and
+  - `Papers.arxiv_2310_14306.normalRatioNormConstLit_eq_det_mul_normalRatioNormConst`,
+    `Papers.arxiv_2310_14306.integral_multivariateGaussianPDFLitReal_eq_det`, and
+    `Papers.arxiv_2310_14306.integral_normalRatioPDFLitReal_eq_det`.
+  - `Papers.arxiv_2310_14306.exists_normConstLit_counterexample` (exhibiting $\mu = 0$ and
     $\boldsymbol{\Sigma} = 2 I_{d+1} \succ 0$, where both literal densities integrate to
     $2^{d+1} \neq 1$).
 - **Amended statements (`Defs.lean`, `PushforwardDensity.lean`)**:
-  - `Papers.«arxiv-2310.14306».normalRatioNormConst`, `Papers.«arxiv-2310.14306».normalRatioPDFReal`,
-    `Papers.«arxiv-2310.14306».normalRatioMeasure_eq_withDensity`, and
-    `Papers.«arxiv-2310.14306».integral_normalRatioPDFReal_eq_one` (proving total integral $1$ for all
+  - `Papers.arxiv_2310_14306.normalRatioNormConst`, `Papers.arxiv_2310_14306.normalRatioPDFReal`,
+    `Papers.arxiv_2310_14306.normalRatioMeasure_eq_withDensity`, and
+    `Papers.arxiv_2310_14306.integral_normalRatioPDFReal_eq_one` (proving total integral $1$ for all
     $\boldsymbol{\Sigma} \succ 0$).
 
 ---
@@ -54,22 +54,22 @@ preprint, and points to the amended theorem proved in `Papers/arxiv-2310.14306/`
      $\boldsymbol{\mu} = 0$) outside both the $b < 0$ and $b > 0$ branches, where $b^{p-1}$
      vanishes and $b^{-i}$ is singular.
 - **Lean counterexamples (`Defs.lean`, `OddAndEvenDensity.lean`)**:
-  - `Papers.«arxiv-2310.14306».normalRatioPDFEvenNegLit_lt_zero_witness` (for $p = 2$,
+  - `Papers.arxiv_2310_14306.normalRatioPDFEvenNegLit_lt_zero_witness` (for $p = 2$,
     $\boldsymbol{\Sigma} = I_2 \succ 0$, $\boldsymbol{\mu} = (-2, 0)$, and $y = (0)$, where
     $b = -2 < 0$, proving `normalRatioPDFEvenNegLit μ 1 y < 0 < normalRatioPDFReal μ 1 y`).
-  - `Papers.«arxiv-2310.14306».normalRatioPDFEvenPos_zero_witness` (for $p = 2$,
+  - `Papers.arxiv_2310_14306.normalRatioPDFEvenPos_zero_witness` (for $p = 2$,
     $\boldsymbol{\Sigma} = I_2 \succ 0$, $\boldsymbol{\mu} = (0, 0)$, and $y = (0)$, where
     $b = 0$, showing `normalRatioPDFEvenPos 0 1 0 = 0` and `normalRatioPDFEvenNegLit 0 1 0 = 0`
     while `normalRatioPDFReal 0 1 0 = normalRatioPDFEvenZero 0 1 0 = π⁻¹ > 0`).
 - **Amended statements (`Defs.lean`, `OddAndEvenDensity.lean`)**:
-  - `Papers.«arxiv-2310.14306».normalRatioPDFEvenNegRepaired` (replacing `+` with `-` in the second sum),
-    `Papers.«arxiv-2310.14306».normalRatioPDFEvenZero` (explicit $b = 0$ closed form), and
-    `Papers.«arxiv-2310.14306».normalRatioPDFEven` (unified all-$b$ formula avoiding $b^{-i}$), with
-    `Papers.«arxiv-2310.14306».normalRatioPDFReal_eq_even`,
-    `Papers.«arxiv-2310.14306».normalRatioPDFReal_eq_even_neg`,
-    `Papers.«arxiv-2310.14306».normalRatioPDFReal_eq_even_pos`,
-    `Papers.«arxiv-2310.14306».normalRatioPDFReal_eq_even_zero`, and
-    `Papers.«arxiv-2310.14306».normalRatioPDFReal_eq_even_evaluated`.
+  - `Papers.arxiv_2310_14306.normalRatioPDFEvenNegRepaired` (replacing `+` with `-` in the second sum),
+    `Papers.arxiv_2310_14306.normalRatioPDFEvenZero` (explicit $b = 0$ closed form), and
+    `Papers.arxiv_2310_14306.normalRatioPDFEven` (unified all-$b$ formula avoiding $b^{-i}$), with
+    `Papers.arxiv_2310_14306.normalRatioPDFReal_eq_even`,
+    `Papers.arxiv_2310_14306.normalRatioPDFReal_eq_even_neg`,
+    `Papers.arxiv_2310_14306.normalRatioPDFReal_eq_even_pos`,
+    `Papers.arxiv_2310_14306.normalRatioPDFReal_eq_even_zero`, and
+    `Papers.arxiv_2310_14306.normalRatioPDFReal_eq_even_evaluated`.
 
 ---
 
@@ -86,14 +86,14 @@ preprint, and points to the amended theorem proved in `Papers/arxiv-2310.14306/`
   $0.5 - 2(0.5) - 3(0.5) + 6(1) = 4$, so the transformed covariance matrix is
   $\begin{bmatrix} 3 & 4 \\ 4 & 7 \end{bmatrix}$.
 - **Lean counterexample (`Defs.lean`, `NormalApproximation.lean`)**:
-  - `Papers.«arxiv-2310.14306».exampleOutCov_zero_one` (`= 4`),
-    `Papers.«arxiv-2310.14306».exampleOutCov2_zero_one` (`= 4`),
-    `Papers.«arxiv-2310.14306».exampleOutCov2Lit_zero_one` (`= 9/2`), and
-    `Papers.«arxiv-2310.14306».exampleOutCov2_ne_exampleOutCov2Lit`
+  - `Papers.arxiv_2310_14306.exampleOutCov_zero_one` (`= 4`),
+    `Papers.arxiv_2310_14306.exampleOutCov2_zero_one` (`= 4`),
+    `Papers.arxiv_2310_14306.exampleOutCov2Lit_zero_one` (`= 9/2`), and
+    `Papers.arxiv_2310_14306.exampleOutCov2_ne_exampleOutCov2Lit`
     (`exampleOutCov2 ≠ exampleOutCov2Lit`), verified directly on `exampleCov3_posDef`.
 - **Amended statements (`NormalApproximation.lean`)**:
-  - `Papers.«arxiv-2310.14306».exampleOutCov_eq`, `Papers.«arxiv-2310.14306».map_ratioLinearDiff_example`, and
-    `Papers.«arxiv-2310.14306».abs_normalRatioMeasure_example_lt_sub_le`.
+  - `Papers.arxiv_2310_14306.exampleOutCov_eq`, `Papers.arxiv_2310_14306.map_ratioLinearDiff_example`, and
+    `Papers.arxiv_2310_14306.abs_normalRatioMeasure_example_lt_sub_le`.
 
 ---
 
@@ -132,7 +132,7 @@ preprint, and points to the amended theorem proved in `Papers/arxiv-2310.14306/`
 
 ## Scope
 
-Every declaration in `Papers.«arxiv-2310.14306»` is proved under standard Lean axioms
+Every declaration in `Papers.arxiv_2310_14306` is proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, megatheorems, or conditional
 conjecture hypotheses.
 
@@ -173,12 +173,12 @@ conjecture hypotheses.
 
 | Preprint Section (`arXiv:2310.14306`) | Lean 4 Module | Key Contents |
 |:--- |:--- |:--- |
-| Sections 1–4 | `Papers.«arxiv-2310.14306».Defs` | `ratioDirection`, `ratioTransform`, `normalRatioMap`, `normalRatioMeasure`, `jointRatioPDFReal`, `normalRatioPDFReal`, quadratic parameters (`M, K, L, b, a`) with `ratioDiscrA_pos`, odd/even density formulas, `ratioLinearDiff`, `demandLinearModel`, `elasticityPair` |
-| Sections 1–2 | `Papers.«arxiv-2310.14306».PushforwardDensity` | Fréchet derivative & Jacobian `z ^ d`, `normalRatioMeasure_eq_withDensity`, `hasPDF_normalRatioMeasure`, `integral_normalRatioPDFReal_eq_one`, Cauchy moment non-existence, normalizing-constant discrepancy witness |
-| Sections 2.1–2.2 | `Papers.«arxiv-2310.14306».OddAndEvenDensity` | Gaussian odd/even polynomial integrals, `normalRatioPDFReal_eq_odd`, reflection lemmas, `normalRatioPDFReal_eq_even`, sign-regime specializations, incomplete-Gamma evaluation, Section 2.2 counterexamples and witnesses |
-| Sections 3 & 5 | `Papers.«arxiv-2310.14306».NormalApproximation` | Orthant error bound `abs_normalRatioMeasure_lt_sub_multivariateGaussian_le`, `map_ratioLinearDiff_multivariateGaussian`, trivariate example & Chernoff bound `≤ exp (-50)`, `exampleOutCov2_ne_exampleOutCov2Lit`, Marsaglia reduction |
-| Section 4 | `Papers.«arxiv-2310.14306».Applications` | Regression partial derivatives, `hasLaw_demand_and_scaled_inputs`, `hasLaw_elasticityPair_normalRatioMeasure`, `pdf_elasticityPair_ae_eq_odd`, correlated economic witness |
-| Sections 1–5 (Umbrella) | `Papers.«arxiv-2310.14306»` | Re-exports all five submodules |
+| Sections 1–4 | `Papers.arxiv_2310_14306.Defs` | `ratioDirection`, `ratioTransform`, `normalRatioMap`, `normalRatioMeasure`, `jointRatioPDFReal`, `normalRatioPDFReal`, quadratic parameters (`M, K, L, b, a`) with `ratioDiscrA_pos`, odd/even density formulas, `ratioLinearDiff`, `demandLinearModel`, `elasticityPair` |
+| Sections 1–2 | `Papers.arxiv_2310_14306.PushforwardDensity` | Fréchet derivative & Jacobian `z ^ d`, `normalRatioMeasure_eq_withDensity`, `hasPDF_normalRatioMeasure`, `integral_normalRatioPDFReal_eq_one`, Cauchy moment non-existence, normalizing-constant discrepancy witness |
+| Sections 2.1–2.2 | `Papers.arxiv_2310_14306.OddAndEvenDensity` | Gaussian odd/even polynomial integrals, `normalRatioPDFReal_eq_odd`, reflection lemmas, `normalRatioPDFReal_eq_even`, sign-regime specializations, incomplete-Gamma evaluation, Section 2.2 counterexamples and witnesses |
+| Sections 3 & 5 | `Papers.arxiv_2310_14306.NormalApproximation` | Orthant error bound `abs_normalRatioMeasure_lt_sub_multivariateGaussian_le`, `map_ratioLinearDiff_multivariateGaussian`, trivariate example & Chernoff bound `≤ exp (-50)`, `exampleOutCov2_ne_exampleOutCov2Lit`, Marsaglia reduction |
+| Section 4 | `Papers.arxiv_2310_14306.Applications` | Regression partial derivatives, `hasLaw_demand_and_scaled_inputs`, `hasLaw_elasticityPair_normalRatioMeasure`, `pdf_elasticityPair_ae_eq_odd`, correlated economic witness |
+| Sections 1–5 (Umbrella) | `Papers.arxiv_2310_14306` | Re-exports all five submodules |
 
 See `## Formalization Notes` for details on the statement discrepancies identified
 during formalization and their repaired counterparts.
@@ -188,5 +188,5 @@ during formalization and their repaired counterparts.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2310.14306»'
+lake exe axioms --module 'Papers.arxiv_2310_14306'
 ```

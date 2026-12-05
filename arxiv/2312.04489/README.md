@@ -38,7 +38,7 @@ During the formalization of Antonio J. Pan-Collantes and José A. Álvarez-Garc�
 
 This formalization covers every compiled definition, lemma, proposition, theorem, corollary, example, and mathematical remark in `04_resubmissionMJM.tex` (`arXiv:2312.04489v4`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders and zero custom axioms or external axiomatizations.
 
-All declarations live inside `namespace Papers.«arxiv-2312.04489»`, built directly over canonical shared manifolds, differential forms, flows, Levi-Civita connections, geodesics, Jacobi fields, Riemannian matrix metrics, and Lambert-$W$ foundations from `Mathlib`, `TauCeti`, and `PaperLib`. Three clarifications/adjustments made explicit during formalization are documented in `## Formalization Notes`.
+All declarations live inside `namespace Papers.arxiv_2312_04489`, built directly over canonical shared manifolds, differential forms, flows, Levi-Civita connections, geodesics, Jacobi fields, Riemannian matrix metrics, and Lambert-$W$ foundations from `Mathlib`, `TauCeti`, and `PaperLib`. Three clarifications/adjustments made explicit during formalization are documented in `## Formalization Notes`.
 
 ## Module Map
 

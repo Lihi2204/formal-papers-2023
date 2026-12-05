@@ -34,9 +34,9 @@ Several compiled equations in `arXiv:2305.07434v1` contain typographical exponen
 - `PaperLib/Probability/Distributions/ChiSquaredSum.lean`: `scaledNoncentralChiSqMeasure`, `chiSquaredLinCombMeasure`, `chiSquaredLinCombPDFReal`, Laplace transforms, Gaussian block equivalence, and Fisher–Bingham density representation.
 - `PaperLib/Probability/Distributions/MatrixFisher.lean`: quaternion–`SU(2)`–`S³`–`SO(3)` Haar measure transport, `matrixFisherConst`, and exact reduction of `matrixFisherConst (Matrix.diagonal φ)` to `binghamConst`.
 
-### Paper Formalization (`Papers.«arxiv-2305.07434»`)
+### Paper Formalization (`Papers.arxiv_2305_07434`)
 
-All paper declarations reside strictly inside `namespace Papers.«arxiv-2305.07434»` and are re-exported by [`Papers/arxiv-2305.07434.lean`](Papers/arxiv_2305_07434/):
+All paper declarations reside strictly inside `namespace Papers.arxiv_2305_07434` and are re-exported by [`Papers/arxiv-2305.07434.lean`](Papers/arxiv_2305_07434/):
 
 - [`Defs.lean`](Papers/arxiv_2305_07434/Defs.lean): shared core definitions (`kappa`, `naiveIntegrand`, `pairInvSqrt`, `oddIndices`, `evenIndices`, `isTypeOneEven`, `isTypeTwoEven`, `branchCutSegments`, `branchCutIntegrand`, `chiSquaredDiffMeasure`, `chiSquaredDiffPDFReal`).
 - [`QuadraticFormAndSpherical.lean`](Papers/arxiv_2305_07434/QuadraticFormAndSpherical.lean): Equation `(1)` Gaussian block representations, Equation `(4)` rescale-and-shift identity, Equations `(5)–(6)` Fisher–Bingham spherical links, and the Equation `(5)` `S^{p-1}` counterexample.
@@ -59,7 +59,7 @@ All paper declarations reside strictly inside `namespace Papers.«arxiv-2305.074
 
 ## Formalization Notes
 
-All entries below document mathematical discrepancies verified in the compiled LaTeX source `Univariate_integral_reduced.tex` (`arXiv:2305.07434v1`) under the paper's standing assumptions. Inactive conditional blocks (`\if\GenExp0` and `\if\ComQuart 0`) and `%`-commented draft notes are excluded from the compiled preprint and omitted here. Every declaration mentioned below lives in `namespace Papers.«arxiv-2305.07434»` and compiles under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All entries below document mathematical discrepancies verified in the compiled LaTeX source `Univariate_integral_reduced.tex` (`arXiv:2305.07434v1`) under the paper's standing assumptions. Inactive conditional blocks (`\if\GenExp0` and `\if\ComQuart 0`) and `%`-commented draft notes are excluded from the compiled preprint and omitted here. Every declaration mentioned below lives in `namespace Papers.arxiv_2305_07434` and compiles under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

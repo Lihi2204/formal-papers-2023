@@ -14,7 +14,7 @@ Lean 4 formalization of Emanuele Viola's CCC 2023 paper *New Sampling Lower Boun
 
 ## Modules
 
-All declarations live in `namespace Papers.«lipics-ccc-2023-26»` across the following modules (re-exported by [Papers/lipics-ccc-2023-26.lean](Papers/lipics_ccc_2023_26/)):
+All declarations live in `namespace Papers.lipics_ccc_2023_26` across the following modules (re-exported by [Papers/lipics-ccc-2023-26.lean](Papers/lipics_ccc_2023_26/)):
 
 - [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) — Depth-`q` decision-tree forests, `Rank`, `Pred`, `CMPred` (`CMIn`, `CMOut`, `PiBlockChoice`, `piMatrixOfChoice`, `cmPredPMF`), `IsEpsIndep`, `IsComet`, `DataStructure`, and `SamplerProtocol` (Definitions 1, 2, 5, 6, 11, 13, 20; Examples 3, 7).
 - [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) — Sub-distribution conditioning, comet-finding, entropy chain-rule extraction, and sub-distribution splitting (Lemmas 15, 21, 22, 24).
@@ -34,33 +34,33 @@ All declarations live in `namespace Papers.«lipics-ccc-2023-26»` across the fo
 
 | Paper Reference | Formalized Declaration(s) | Module |
 |---|---|---|
-| Definition 1 | `Papers.«lipics-ccc-2023-26».DepthQForest` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Definition 2 | `Papers.«lipics-ccc-2023-26».rankMap`, `rankUniformPMF` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Example 3 | `Papers.«lipics-ccc-2023-26».example_3` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Theorem 4 | `Papers.«lipics-ccc-2023-26».theorem_4` | [RankAndProtocols.lean](Papers/lipics_ccc_2023_26/RankAndProtocols.lean) |
-| Definition 5 | `Papers.«lipics-ccc-2023-26».predMap` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Definition 6 | `Papers.«lipics-ccc-2023-26».CMIn`, `CMOut`, `cmPred`, `PiBlockChoice`, `piMatrixOfChoice`, `cmPredPMF` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Example 7 | `Papers.«lipics-ccc-2023-26».example_7` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Theorem 8 | `Papers.«lipics-ccc-2023-26».theorem_8` | [CMPredAndHierarchies.lean](Papers/lipics_ccc_2023_26/CMPredAndHierarchies.lean) |
-| Corollary 9 | `Papers.«lipics-ccc-2023-26».corollary_9` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
-| Section 1.1 (Rank DS) | `Papers.«lipics-ccc-2023-26».rank_dataStructure_lower_bound` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
-| Section 1.1 (CMPred DS) | `Papers.«lipics-ccc-2023-26».cmPred_dataStructure_lower_bound` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
-| Corollary 10 | `Papers.«lipics-ccc-2023-26».corollary_10`, `corollary_10_large_m` | [HierarchyDataStructures.lean](Papers/lipics_ccc_2023_26/HierarchyDataStructures.lean) |
-| Definition 11 | `Papers.«lipics-ccc-2023-26».SamplerProtocol` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Corollary 12 | `Papers.«lipics-ccc-2023-26».corollary_12` | [RankAndProtocols.lean](Papers/lipics_ccc_2023_26/RankAndProtocols.lean) |
-| Definition 13 | `Papers.«lipics-ccc-2023-26».IsEpsIndep` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Theorem 14 | `Papers.«lipics-ccc-2023-26».theorem_14`, `theorem_14_counterexample_unbounded_t` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
-| Lemma 15 | `Papers.«lipics-ccc-2023-26».lemma_15` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
-| Theorem 16 | `Papers.«lipics-ccc-2023-26».theorem_16`, `theorem_16_counterexample_unbounded_t` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
-| Lemma 17 | `Papers.«lipics-ccc-2023-26».lemma_17` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
-| Lemma 18 | `Papers.«lipics-ccc-2023-26».lemma_18` | [SeparatorTrees.lean](Papers/lipics_ccc_2023_26/SeparatorTrees.lean) |
-| Lemma 19 | `Papers.«lipics-ccc-2023-26».lemma_19` | [FixedSet.lean](Papers/lipics_ccc_2023_26/FixedSet.lean) |
-| Definition 20 | `Papers.«lipics-ccc-2023-26».IsComet`, `CometsDisjoint` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
-| Lemma 21 | `Papers.«lipics-ccc-2023-26».lemma_21`, `lemma_21_counterexample_small_m` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
-| Lemma 22 | `Papers.«lipics-ccc-2023-26».lemma_22` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
-| Lemma 23 | `Papers.«lipics-ccc-2023-26».lemma_23` | [RankComet.lean](Papers/lipics_ccc_2023_26/RankComet.lean) |
-| Lemma 24 | `Papers.«lipics-ccc-2023-26».lemma_24` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
-| Section 6 (`CMPred` → `Pred`) | `Papers.«lipics-ccc-2023-26».concatTensorPrefix_predMap_eq`, `iterPredReduce_recovers`, `cmPred_to_predMap_reduces`, `cmPred_depthQForest_transfer` | [CMPredToPred.lean](Papers/lipics_ccc_2023_26/CMPredToPred.lean) |
+| Definition 1 | `Papers.lipics_ccc_2023_26.DepthQForest` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Definition 2 | `Papers.lipics_ccc_2023_26.rankMap`, `rankUniformPMF` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Example 3 | `Papers.lipics_ccc_2023_26.example_3` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Theorem 4 | `Papers.lipics_ccc_2023_26.theorem_4` | [RankAndProtocols.lean](Papers/lipics_ccc_2023_26/RankAndProtocols.lean) |
+| Definition 5 | `Papers.lipics_ccc_2023_26.predMap` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Definition 6 | `Papers.lipics_ccc_2023_26.CMIn`, `CMOut`, `cmPred`, `PiBlockChoice`, `piMatrixOfChoice`, `cmPredPMF` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Example 7 | `Papers.lipics_ccc_2023_26.example_7` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Theorem 8 | `Papers.lipics_ccc_2023_26.theorem_8` | [CMPredAndHierarchies.lean](Papers/lipics_ccc_2023_26/CMPredAndHierarchies.lean) |
+| Corollary 9 | `Papers.lipics_ccc_2023_26.corollary_9` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
+| Section 1.1 (Rank DS) | `Papers.lipics_ccc_2023_26.rank_dataStructure_lower_bound` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
+| Section 1.1 (CMPred DS) | `Papers.lipics_ccc_2023_26.cmPred_dataStructure_lower_bound` | [Hierarchies.lean](Papers/lipics_ccc_2023_26/Hierarchies.lean) |
+| Corollary 10 | `Papers.lipics_ccc_2023_26.corollary_10`, `corollary_10_large_m` | [HierarchyDataStructures.lean](Papers/lipics_ccc_2023_26/HierarchyDataStructures.lean) |
+| Definition 11 | `Papers.lipics_ccc_2023_26.SamplerProtocol` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Corollary 12 | `Papers.lipics_ccc_2023_26.corollary_12` | [RankAndProtocols.lean](Papers/lipics_ccc_2023_26/RankAndProtocols.lean) |
+| Definition 13 | `Papers.lipics_ccc_2023_26.IsEpsIndep` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Theorem 14 | `Papers.lipics_ccc_2023_26.theorem_14`, `theorem_14_counterexample_unbounded_t` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
+| Lemma 15 | `Papers.lipics_ccc_2023_26.lemma_15` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
+| Theorem 16 | `Papers.lipics_ccc_2023_26.theorem_16`, `theorem_16_counterexample_unbounded_t` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
+| Lemma 17 | `Papers.lipics_ccc_2023_26.lemma_17` | [Separator.lean](Papers/lipics_ccc_2023_26/Separator.lean) |
+| Lemma 18 | `Papers.lipics_ccc_2023_26.lemma_18` | [SeparatorTrees.lean](Papers/lipics_ccc_2023_26/SeparatorTrees.lean) |
+| Lemma 19 | `Papers.lipics_ccc_2023_26.lemma_19` | [FixedSet.lean](Papers/lipics_ccc_2023_26/FixedSet.lean) |
+| Definition 20 | `Papers.lipics_ccc_2023_26.IsComet`, `CometsDisjoint` | [Defs.lean](Papers/lipics_ccc_2023_26/Defs.lean) |
+| Lemma 21 | `Papers.lipics_ccc_2023_26.lemma_21`, `lemma_21_counterexample_small_m` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
+| Lemma 22 | `Papers.lipics_ccc_2023_26.lemma_22` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
+| Lemma 23 | `Papers.lipics_ccc_2023_26.lemma_23` | [RankComet.lean](Papers/lipics_ccc_2023_26/RankComet.lean) |
+| Lemma 24 | `Papers.lipics_ccc_2023_26.lemma_24` | [EntropyAndComets.lean](Papers/lipics_ccc_2023_26/EntropyAndComets.lean) |
+| Section 6 (`CMPred` → `Pred`) | `Papers.lipics_ccc_2023_26.concatTensorPrefix_predMap_eq`, `iterPredReduce_recovers`, `cmPred_to_predMap_reduces`, `cmPred_depthQForest_transfer` | [CMPredToPred.lean](Papers/lipics_ccc_2023_26/CMPredToPred.lean) |
 
 ## Formalization Notes
 

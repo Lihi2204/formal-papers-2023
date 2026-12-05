@@ -14,7 +14,7 @@ Lean 4 formalization of Alberto Domínguez Corella and Gerd Wachsmuth, *"Stabili
 
 ## Scope
 
-All formalized definitions, lemmas, propositions, theorems, corollaries, repairs, and counterexamples reside in `namespace Papers.«arxiv-2307.05418»`, compile without `sorry`, and depend solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+All formalized definitions, lemmas, propositions, theorems, corollaries, repairs, and counterexamples reside in `namespace Papers.arxiv_2307_05418`, compile without `sorry`, and depend solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Formalized sections**: All numbered definitions, assumptions, lemmas, propositions, theorems, and corollaries of **Section 2** (abstract model, weak compactness, bang-bang characterization, growth modulus), **Section 3** (dentability, Radon–Nikodým property, Tikhonov well-posedness, Stegall's variational principle, genericity of bang-bang strict global minimizers), **Section 4** (localized/local/global solution mappings, upper/lower hemicontinuity characterization, local and global stability under linear perturbations), **Section 5** (first-order optimality, strong metric subregularity of the optimality mapping, $L^p$-Tikhonov regularization), **Section 6.1** (affine ODE optimal control example and verification of the standing assumption, plus an explicit 1D joint non-vacuity witness), and **Appendix A.1–A.2** (equi-integrability, measurable normal-cone frames, Visintin's extremal Schur property, extreme-point characterization of $L^p$ selections, and the weak clustering principle).
 - **Repaired source statements**: Three statements in the source manuscript require side conditions for literal validity (Lemma `exissequ` in Appendix A.2, Proposition `imbang` in Section 4.2, and Theorem `regloc` in Section 5.3). For each, both a standard-Lean-axioms counterexample to the literal statement and a sharp repaired theorem are formalized; all downstream results in the paper remain unaffected and are proved in full. See [Formalization Notes](#formalization-notes) for details.
@@ -97,8 +97,8 @@ All formalized definitions, lemmas, propositions, theorems, corollaries, repairs
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2307.05418»'
-lake exe axioms --module 'Papers.«arxiv-2307.05418»'
+lake exe module-system 'Papers.arxiv_2307_05418'
+lake exe axioms --module 'Papers.arxiv_2307_05418'
 ```
 
 ## Formalization Notes
@@ -115,10 +115,10 @@ Lemma `exissequ` (`stability_bang_bang.tex:1295–1306`, `arXiv:2307.05418v2`) a
 ### Discrepancy and Counterexample
 Over a non-finite $\sigma$-finite measure space, compact-convex-valued measurable multifunctions $F$ need not admit an $L^p$-integrable upper bound, so $\mathcal S^p_{\mathrm{ext}\,F}$ can be empty even when $\mathcal S^p_F$ is nonempty (note that the cited reference `[Anhand, Proposition 6.4.27]` includes an $L^p$-integrably bounded assumption).
 
-- **Formalized counterexample**: `Papers.«arxiv-2307.05418».exissequ_counterexample_unbounded` in [`Errata.lean`](Papers/arxiv_2307_05418/Errata.lean) constructs $(X, \mu) = (\mathbb R, \mathrm{volume})$, $m = 1$, $p = 1$, $F(x) = \{v \in \mathbb R^1 : v_0 \in [-1, 1]\}$, and $f = 0 \in \mathcal S^1_F$. Every a.e. selection of $\mathrm{ext}\,F(x) = \{-1, 1\}$ has norm $1$ a.e. and therefore fails to be $L^1$-integrable on $\mathbb R$, so $\mathcal S^1_{\mathrm{ext}\,F} = \emptyset$.
+- **Formalized counterexample**: `Papers.arxiv_2307_05418.exissequ_counterexample_unbounded` in [`Errata.lean`](Papers/arxiv_2307_05418/Errata.lean) constructs $(X, \mu) = (\mathbb R, \mathrm{volume})$, $m = 1$, $p = 1$, $F(x) = \{v \in \mathbb R^1 : v_0 \in [-1, 1]\}$, and $f = 0 \in \mathcal S^1_F$. Every a.e. selection of $\mathrm{ext}\,F(x) = \{-1, 1\}$ has norm $1$ a.e. and therefore fails to be $L^1$-integrable on $\mathbb R$, so $\mathcal S^1_{\mathrm{ext}\,F} = \emptyset$.
 
 ### Repair and Downstream Impact
-- **Repaired theorem**: `Papers.«arxiv-2307.05418».exists_seq_extremePoints_tendsto_toWeakSpace` in [`Clustering.lean`](Papers/arxiv_2307_05418/Clustering.lean) adds the missing $L^p$-integrable domination assumption (`∃ g : X → ℝ, MemLp g p μ ∧ ∀ᵐ x ∂μ, ∀ v ∈ F x, ‖v‖ ≤ g x`).
+- **Repaired theorem**: `Papers.arxiv_2307_05418.exists_seq_extremePoints_tendsto_toWeakSpace` in [`Clustering.lean`](Papers/arxiv_2307_05418/Clustering.lean) adds the missing $L^p$-integrable domination assumption (`∃ g : X → ℝ, MemLp g p μ ∧ ∀ᵐ x ∂μ, ∀ v ∈ F x, ‖v‖ ≤ g x`).
 - **Downstream results**: Theorem `Clustering` (`stability_bang_bang.tex:1310–1336`) applies Lemma `exissequ` only to $G(x) = [\alpha(x), \beta(x)]$ for $\alpha, \beta \in L^1(X)^m$, which is automatically dominated by $|\alpha| + |\beta| \in L^1(X)$. Hence Theorem `Clustering` and all main sections (which work under finite measure and compact $U$) hold without additional hypotheses.
 
 ---
@@ -131,12 +131,12 @@ Proposition `imbang` (`stability_bang_bang.tex:570–607`, `arXiv:2307.05418v2`)
 ### Discrepancy and Counterexample
 When $\gamma \ge \bar r_{u^*}$ (where $\bar r_{u^*}$ is the minimality radius of $u^*$), $u^*$ need not be a global minimizer on the $\gamma$-ball $\{u \in \mathcal U : \|u - u^*\|_{L^1} \le \gamma\}$, so $\mathcal S_{u^*,\gamma}(0)$ need not equal $\{u^*\}$ (indeed $u^*$ may fail to belong to $\mathcal S_{u^*,\gamma}(0)$, contrary to line 586 of the source proof).
 
-- **Formalized counterexample**: `Papers.«arxiv-2307.05418».imbang_counterexample` in [`Hemicontinuity.lean`](Papers/arxiv_2307_05418/Hemicontinuity.lean) takes $X = [0, 1]$ with Lebesgue measure, $m = 1$, $U = [-1, 1]$,
+- **Formalized counterexample**: `Papers.arxiv_2307_05418.imbang_counterexample` in [`Hemicontinuity.lean`](Papers/arxiv_2307_05418/Hemicontinuity.lean) takes $X = [0, 1]$ with Lebesgue measure, $m = 1$, $U = [-1, 1]$,
   $$\mathcal J(u) = \Bigl(\int_0^1 u(t)\,dt\Bigr)^2 \Bigl(1 - 2\int_0^1 u(t)\,dt\Bigr) + \int_0^1 \Bigl(\int_0^x u(t)\,dt - x\int_0^1 u(t)\,dt\Bigr)^2\,dx,$$
   $u^* \equiv 0$, and $\gamma = 2$. Then $u^*$ is a non-bang-bang strict local minimizer ($\mathcal J(u) > 0$ for $0 < \|u\|_{L^1} \le 1/4$), while on $\{u \in \mathcal U : \|u - u^*\|_{L^1} \le 2\}$ the linear objective $\mathcal J(u) - \langle \xi, u \rangle$ attains its unique minimum at $\tilde u \equiv 1$ for every $\|\xi\|_{L^\infty} < 7/8$. Thus $\mathcal S_{u^*,2}$ is constantly $\{\tilde u\}$ near $0$ and is lower hemicontinuous at $0$, yet $u^*$ is not bang-bang.
 
 ### Repair and Downstream Impact
-- **Repaired theorems**: `Papers.«arxiv-2307.05418».isBangBang_of_lowerHemicontinuousAt_localizedSolMap` (assuming $u^* \in \mathcal S_{u^*,\gamma}(0)$) and `Papers.«arxiv-2307.05418».isBangBang_of_lowerHemicontinuousAt_localizedSolMap_of_lt_strictMinimalityRadius` (assuming $0 < \gamma < \hat r_{u^*}$) in [`Hemicontinuity.lean`](Papers/arxiv_2307_05418/Hemicontinuity.lean).
+- **Repaired theorems**: `Papers.arxiv_2307_05418.isBangBang_of_lowerHemicontinuousAt_localizedSolMap` (assuming $u^* \in \mathcal S_{u^*,\gamma}(0)$) and `Papers.arxiv_2307_05418.isBangBang_of_lowerHemicontinuousAt_localizedSolMap_of_lt_strictMinimalityRadius` (assuming $0 < \gamma < \hat r_{u^*}$) in [`Hemicontinuity.lean`](Papers/arxiv_2307_05418/Hemicontinuity.lean).
 - **Downstream results**: Theorem `thmhemi` (`stability_bang_bang.tex:658–673`), Corollary `corgbl`, and Theorem `lclystable` assume $\gamma \in (0, \hat r_{u^*})$ (or $\gamma < \hat\gamma_{u^*} \le \hat r_{u^*}$) and hold verbatim.
 
 ---
@@ -149,9 +149,9 @@ Theorem `regloc` (`stability_bang_bang.tex:915–931`, `arXiv:2307.05418v2`) sta
 ### Discrepancy and Counterexample
 By definition of $\hat\kappa_{u^*}$, strong metric subregularity furnishes a uniform $(\varepsilon, \delta_\varepsilon)$-modulus on each smaller closed ball $\{u \in \mathcal U : \|u - u^*\|_{L^1} \le \kappa\}$ with $0 < \kappa < \hat\kappa_{u^*}$, rather than uniformly across the full open ball $\|u - u^*\|_{L^1} < \hat\kappa_{u^*}$. As a result, sequences of local minimizers $u_\eta$ inside the open $\hat\kappa_{u^*}$-ball can fail to converge to $u^*$ (e.g., if critical points approach the boundary of the $\hat\kappa_{u^*}$-ball or cluster near a boundary degenerate critical point).
 
-- **Formalized counterexample**: `Papers.«arxiv-2307.05418».regloc_counterexample_open_ball` in [`Errata.lean`](Papers/arxiv_2307_05418/Errata.lean) uses $X = [0, 1]$ with Lebesgue measure, $m = 1$, $U = [-1, 1]$, $p = 2$, $\mathcal J(u) = \varphi(\int_0^1 u(t)\,dt)$ with the $C^1$ potential
+- **Formalized counterexample**: `Papers.arxiv_2307_05418.regloc_counterexample_open_ball` in [`Errata.lean`](Papers/arxiv_2307_05418/Errata.lean) uses $X = [0, 1]$ with Lebesgue measure, $m = 1$, $U = [-1, 1]$, $p = 2$, $\mathcal J(u) = \varphi(\int_0^1 u(t)\,dt)$ with the $C^1$ potential
   $$\varphi(x) = \begin{cases} x^3 + \frac{1}{2} x^4 \sin(1/x), & x < 0, \\ x^3, & x \ge 0, \end{cases}$$
   and $u^* \equiv -1$. Then $u^*$ is a bang-bang local minimizer with $\Phi$ strongly subregular at $u^*$ and $\hat\kappa_{u^*} = 1$, yet for arbitrarily small $\eta_k \to 0^+$ the regularized functional $\mathcal P_2(\eta_k)$ has local minimizers $u_{\eta_k}$ satisfying $1/2 \le \|u_{\eta_k} - u^*\|_{L^1} < 1 = \hat\kappa_{u^*}$.
 
 ### Repair and Downstream Impact
-- **Repaired theorem**: `Papers.«arxiv-2307.05418».tendsto_zero_of_isLocalMinimizer_pRegObjective` in [`Subregularity.lean`](Papers/arxiv_2307_05418/Subregularity.lean) restricts $u_\eta$ to any smaller closed ball $\|u_\eta - u^*\|_{L^1} \le \kappa$ with $0 < \kappa < \hat\kappa_{u^*}$. Theorem `regloc` is the final result of Section 5 and has no downstream theorems in the paper depending on it.
+- **Repaired theorem**: `Papers.arxiv_2307_05418.tendsto_zero_of_isLocalMinimizer_pRegObjective` in [`Subregularity.lean`](Papers/arxiv_2307_05418/Subregularity.lean) restricts $u_\eta$ to any smaller closed ball $\|u_\eta - u^*\|_{L^1} \le \kappa$ with $0 < \kappa < \hat\kappa_{u^*}$. Theorem `regloc` is the final result of Section 5 and has no downstream theorems in the paper depending on it.

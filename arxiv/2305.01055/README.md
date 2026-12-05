@@ -15,7 +15,7 @@ All citations refer to `main.tex` (`arXiv:2305.01055v2`). The items below docume
 - **Discrepancy under standing assumptions**: Whenever $\bar{M}^{t+1} \ne \bar{M}^t$ and $z_t \ne 0$, replacing $\bar{M}^{t+1}$ by $\bar{M}^t$ in the linear coupling term alters both:
   1. the Augmented Lagrangian difference identity $(\mathcal{L}_{\beta_t}(x_{t+1}, y_{t+1}, z_t; \bar{M}^{t+1}) + D_\phi(x_{t+1}, x_t)) - (\mathcal{L}_{\beta_t}(x_t, y_{t+1}, z_t; \bar{M}^{t+1}) + D_\phi(x_t, x_t)) = g^{t+1}(x_{t+1}) - g^{t+1}(x_t)$ (used in Section 7, Theorem 5, Milestone 3), which differs by $\langle z_t, (\bar{M}^{t+1} - \bar{M}^t)(x_{t+1} - x_t)\rangle$, and
   2. the primal stationarity identity $\nabla h(x_{t+1}) - (\bar{M}^{t+1})^T z_{t+1} = -\nabla \phi(x_{t+1}) + \nabla \phi(x_t)$ in Lemma 7.1 part 2.
-- **Lean counterexample**: `Papers.«arxiv-2305.01055».staleXSubproblemObj` and `Papers.«arxiv-2305.01055».erratum_stale_matrix_counterexample` (`Counterexamples.lean`), constructing an explicit 2D bounded-Hessian instance (`witnessH`, `witnessP`) along a sample path of `witnessMSeq` under `samplingSchedule true 1 1` with $\bar{M}^1 = \frac{1}{2} I_2 \ne \frac{5}{4} I_2 = \bar{M}^2$, $x_0 = 0$, $y_1 = 0$, $z_0 = e_0$, $\beta_0 = 1$, where $y_1$ minimizes the $y$-subproblem and $x_1 = \frac{8}{41} e_0$ is the unique global minimizer and critical point of `staleXSubproblemObj`, yet both identities fail.
+- **Lean counterexample**: `Papers.arxiv_2305_01055.staleXSubproblemObj` and `Papers.arxiv_2305_01055.erratum_stale_matrix_counterexample` (`Counterexamples.lean`), constructing an explicit 2D bounded-Hessian instance (`witnessH`, `witnessP`) along a sample path of `witnessMSeq` under `samplingSchedule true 1 1` with $\bar{M}^1 = \frac{1}{2} I_2 \ne \frac{5}{4} I_2 = \bar{M}^2$, $x_0 = 0$, $y_1 = 0$, $z_0 = e_0$, $\beta_0 = 1$, where $y_1$ minimizes the $y$-subproblem and $x_1 = \frac{8}{41} e_0$ is the unique global minimizer and critical point of `staleXSubproblemObj`, yet both identities fail.
 - **Formalization**: `xSubproblemObj` (`Algorithms.lean`) uses $\bar{M}^{t+1}$ and $\beta_t$ uniformly, restoring `augLagrangianSmoothPart_sub_add_bregman_eq_xSubproblemObj_sub`, the closed-form solution `mem_criticalSetReal_xSubproblemObj_boundedHessianPhi_iff_eq` (`BoundedHessian.lean`), and `IsMetaISADStep.step_optimality` (`Convergence.lean`).
 
 ---
@@ -28,7 +28,7 @@ All citations refer to `main.tex` (`arXiv:2305.01055v2`). The items below docume
   2. *Milestone 3 summability inference*: Infers $\sum_{t=1}^\infty e_t < \infty$ solely from a one-sided bound $e_{t+1} \le O(t^{-(1 + 0.25\epsilon)})$, which fails for signed sequences (e.g., $e_t \equiv -1$ satisfies $e_{t+1} \le t^{-(1+0.25\epsilon)}$ for all $\epsilon > 0, t \ge 1$ yet diverges to $-\infty$).
   3. *Milestone 4 telescoping bound*: Multiplies $\sum d_{t+1}$ by an extra factor `1/2` (and writes $\sum_{t=p}^q d_{t+1}$ instead of $\sum_{t=p}^{q-1} d_{t+1}$). Whenever $\sum d_{t+1} > 0$, halving the positive error sum means the upper bound need not hold (e.g., $L_1(2) - L_1(1) = 7 > 4 = \frac{1}{2} d_2 = \frac{1}{2}(d_2 + d_3)$ on a valid bounded `IsMetaISADRun` with strongly convex quadratic $h$, proper l.s.c. $P$, $\bar{M}^t \to A$, and `IsAdaptivePenaltySeq`, whereas the amended bound $7 \le 8$ holds).
   4. *(Typo note)* Milestone 2 writes $\|\delta_{t+1}^T x_{t+1}\| + \|\delta_t^T x_t\|$ where the preceding line gives $\|\delta_{t+1} x_{t+1}\| + \|\delta_t x_t\|$.
-- **Lean counterexample**: `Papers.«arxiv-2305.01055».erratum_milestone3_and_4_counterexamples` (`ErrataCounterexamples.lean`).
+- **Lean counterexample**: `Papers.arxiv_2305_01055.erratum_milestone3_and_4_counterexamples` (`ErrataCounterexamples.lean`).
 - **Formalization**: [`Convergence.lean`](Papers/arxiv_2305_01055/Convergence.lean) proves `abs_augLagrangianErrorSeq_succ_le` with $(2\bar{\beta} + 1)$, unscaled $\|\delta_{t+1}\|^2 + \|\delta_t\|^2$, and absolute summability `Summable (fun t ↦ |d (t + 1)|)`, proves `milestone4_augLagrangian_telescope_bound` with exact sum `∑ i ∈ Finset.Ico (K_stable + 1) t, d (i + 1)` without `1/2`, and establishes finiteness of `augLagrangian` directly from `P (y (K_stable + 1)) ≠ ⊤` (`isMetaISADRun_y_ne_top`).
 
 ---
@@ -61,7 +61,7 @@ $$\min_{x \in \mathbb{R}^n} h(x) + P(\mathbb{E}[M]x)$$
 
 and the Iterative Sampling Alternating Directions (`Meta-ISAD`, `ISAD - Bounded Hessian`, and `ISAD - General Case`) framework from `main.tex` (`arXiv:2305.01055v2`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2305.01055»` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero non-standard axioms:
+All declarations live strictly inside `namespace Papers.arxiv_2305_01055` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero non-standard axioms:
 
 - **Full deductive coverage**: Every assumption, definition, cited probability/concentration theorem (Vershynin Proposition 2.5.2, General Hoeffding, Bounded Hoeffding, Borel–Cantelli, Strong Law of Large Numbers, uniform-sphere subspace nullity), algorithm (`Meta-ISAD`, `ISAD - Bounded Hessian`, `ISAD - General Case`, `APO_B`, `General APO`), lemma, theorem, and Appendix A proof in the compiled `v2` paper is formalized directly in Lean 4 on canonical `Mathlib`, `TauCeti`, and `PaperLib` types (with the sharp `C^1` / `1`-Lipschitz-gradient theorem from `[B17]` Example 5.5 proved in [`BoundedHessian.lean`](Papers/arxiv_2305_01055/BoundedHessian.lean)).
 - **Discrepancy repairs**: The remaining `v2` statement/proof discrepancies (stale $\bar{M}^t$ / $\beta_{t+1}$ in eq. (8) and Lemma 5.1 part 3, and Milestone 3–4 bound/index slips in Theorem 5) are documented and disproved with compiling Lean counterexamples in `## Formalization Notes`, [`Counterexamples.lean`](Papers/arxiv_2305_01055/Counterexamples.lean), and [`ErrataCounterexamples.lean`](Papers/arxiv_2305_01055/ErrataCounterexamples.lean), while the main convergence theorems use the mathematically amended conditions.
@@ -79,7 +79,7 @@ The formalization builds directly on canonical shared types and theorems:
 
 | Module | Source sections & items | Key formalized declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv-2305.01055.lean`](Papers/arxiv_2305_01055/) | Root export umbrella (`arXiv:2305.01055v2`) | Re-exports all 10 modules in `Papers.«arxiv-2305.01055»` |
+| [`Papers/arxiv-2305.01055.lean`](Papers/arxiv_2305_01055/) | Root export umbrella (`arXiv:2305.01055v2`) | Re-exports all 10 modules in `Papers.arxiv_2305_01055` |
 | [`Defs.lean`](Papers/arxiv_2305_01055/Defs.lean) | Sec. 1–4.1: Problem (P), eqs. (6)–(10), Assumptions 2, 3, 4, 7, Definitions 2.3, 2.5 | `compositeObj`, `augLagrangian`, `criticalSet`, `expected_augLagrangian_sub_eq`, `eEmpiricalLipschitz`, `empiricalLipschitz`, `HasSurjectiveBoundedVar`, `HasFullRankExpectation`, `IsBoundedTrajectory`, `IsSubgaussianRV`, `HasSubgaussianEntries`, `HasBoundedHessian` |
 | [`Algorithms.lean`](Papers/arxiv_2305_01055/Algorithms.lean) | Sec. 3–6: Algorithms 2–4, eqs. (8), (13), Definitions 2.4, 3.1 | `sampleMeanMatrix`, `batchMeanMatrix`, `samplingSchedule`, `xSubproblemObj`, `IsMetaISADStep`, `IsMetaISADRun`, `IsAdaptivePenaltySeq`, `boundedHessianPhi`, `apoBounded`, `IsBoundedHessianISADRun`, `generalAPO`, `IsGeneralISADRun` |
 | [`LinearExtension.lean`](Papers/arxiv_2305_01055/LinearExtension.lean) | Sec. 2.1–2.3: Lemma 2.1, Assumption 3, Lemma 2.3 | `surjective_toEuclideanLin_iff_rank_eq`, `uniformSphereMeasure_submodule_eq_zero`, `extendMatrixSquare`, `expectedMatrix_extendMatrixSquare_fullRank_ae`, `criticalSet_compositeObj_extendMatrixSquare_eq`, `eEmpiricalLipschitz_le_eGlobalLipschitz` |
@@ -98,6 +98,6 @@ Run the scoped verification suite from the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2305.01055»'
-lake exe axioms --module 'Papers.«arxiv-2305.01055»'
+lake exe module-system 'Papers.arxiv_2305_01055'
+lake exe axioms --module 'Papers.arxiv_2305_01055'
 ```

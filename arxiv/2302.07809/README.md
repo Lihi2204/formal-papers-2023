@@ -24,7 +24,7 @@ Lean 4 formalization of Constantin Bacuta, Daniel Hayes, and Tyler O'Grady, *Not
 
 - `PaperLib/NumericalAnalysis/FiniteElement/SaddlePoint/LeastSquares.lean`: General Hilbert-space compatible inf–sup well-posedness (`existsUnique_of_compatible_infSup`, `compatibleSolution`), saddle-point equivalence (`compatible_eq_saddlePoint_iff`), Petrov–Galerkin kernel compatibility (`existsUnique_pg_of_discreteInfSup_of_ker_subset`), Saddle Point Least Squares (SPLS) unique solvability and sharp error bounds (`existsUnique_spls`, `spls_error_bounds`, `spls_error_bounds_with_form`), and non-degenerate witnesses.
 
-### Paper Modules (`namespace Papers.«arxiv-2302.07809»`)
+### Paper Modules (`namespace Papers.arxiv_2302_07809`)
 
 - `Papers/arxiv-2302.07809.lean`: Root export module importing all ten paper modules.
 - `Papers/arxiv-2302.07809/Defs.lean`: Continuous Sobolev space `H01` (`TauCeti.D1p0 volume ⟨Ioo 0 1, isOpen_Ioo⟩ 2`), continuous representative `h01Rep`, bilinear forms (`h01InnerForm`, `convectionForm`, `convDiffForm`), `L^2` forcing `l2Forcing`, and PDE/variational predicates (`IsVariational1D`, `IsSimplified1D`, `IsReducedIVP1D`, `IsReducedFinalIVP1D`, `IsClassicalSolution1D`, `IsMultiDimRDWeak`).
@@ -42,7 +42,7 @@ Lean 4 formalization of Constantin Bacuta, Daniel Hayes, and Tyler O'Grady, *Not
 
 **Source**: Constantin Bacuta, Daniel Hayes, Tyler O'Grady, *Notes on Finite Element Discretization for a Model Convection-Diffusion Problem*, `arXiv:2302.07809v2` (`NotesArxivFE4CD-V2.tex`).
 
-All counterexamples, repairs, and non-vacuity witnesses below are formalized in Lean 4 inside `namespace Papers.«arxiv-2302.07809»` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All counterexamples, repairs, and non-vacuity witnesses below are formalized in Lean 4 inside `namespace Papers.arxiv_2302_07809` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Discrete Petrov–Galerkin Matrix Coefficient (`Eq. (4.22)`, `NotesArxivFE4CD-V2.tex:931–933`)
 
@@ -50,9 +50,9 @@ All counterexamples, repairs, and non-vacuity witnesses below are formalized in 
   $$\left(\left(\frac{\varepsilon}{h} + \frac{2h}{3}\right) S + C\right) U = F_{PG}.$$
 - **Statement discrepancy**: In the preceding reduced variational identity Eq. (4.20) (`NotesArxivFE4CD-V2.tex:911–913`), the diffusion–bubble bilinear term is $(\varepsilon + 2h/3)(u'_h, w'_h) + (u'_h, w_h)$. Expressing $(u'_h, w'_h) = \frac{1}{h} V^T S U$ via the scaled stiffness matrix $S$ divides $\varepsilon + 2h/3$ by $h$, yielding $\frac{\varepsilon}{h} + \frac{2}{3}$ rather than $\frac{\varepsilon}{h} + \frac{2h}{3}$.
 - **Counterexamples & sharp repair** (`Papers/arxiv-2302.07809/PetrovGalerkin1D.lean`):
-  - `Papers.«arxiv-2302.07809».exists_counterexample_paper_1d_PG_ls`: explicit counterexample at `n = 2`, `ε = 1`, `f = constOneL2`, and `U = fun _ ↦ 3 / 32`, where `∑ i, U i • hatBasisH01 n i` solves Eq. (4.15) (`IsDiscretePG1D`) while `((ε / meshStep n + 2 * meshStep n / 3) • stiffnessMatrixS n + convectionMatrixC n) *ᵥ U ≠ pgLoadVec n f`.
-  - `Papers.«arxiv-2302.07809».not_paper_1d_PG_ls`: universal refutation of the Eq. (4.22) equivalence with the `2h / 3` term.
-  - `Papers.«arxiv-2302.07809».isDiscretePG1D_sum_iff_matrixEq`, `Papers.«arxiv-2302.07809».isDiscretePG1D_iff_matrixEq`, `Papers.«arxiv-2302.07809».bijective_mulVec_pgMatrix`, and `Papers.«arxiv-2302.07809».isUnit_det_pgMatrix`: prove the repaired matrix equivalence `((ε / meshStep n + 2 / 3) • stiffnessMatrixS n + convectionMatrixC n) *ᵥ U = pgLoadVec n f` and its invertibility whenever `0 < ε + 2 * meshStep n / 3`.
+  - `Papers.arxiv_2302_07809.exists_counterexample_paper_1d_PG_ls`: explicit counterexample at `n = 2`, `ε = 1`, `f = constOneL2`, and `U = fun _ ↦ 3 / 32`, where `∑ i, U i • hatBasisH01 n i` solves Eq. (4.15) (`IsDiscretePG1D`) while `((ε / meshStep n + 2 * meshStep n / 3) • stiffnessMatrixS n + convectionMatrixC n) *ᵥ U ≠ pgLoadVec n f`.
+  - `Papers.arxiv_2302_07809.not_paper_1d_PG_ls`: universal refutation of the Eq. (4.22) equivalence with the `2h / 3` term.
+  - `Papers.arxiv_2302_07809.isDiscretePG1D_sum_iff_matrixEq`, `Papers.arxiv_2302_07809.isDiscretePG1D_iff_matrixEq`, `Papers.arxiv_2302_07809.bijective_mulVec_pgMatrix`, and `Papers.arxiv_2302_07809.isUnit_det_pgMatrix`: prove the repaired matrix equivalence `((ε / meshStep n + 2 / 3) • stiffnessMatrixS n + convectionMatrixC n) *ᵥ U = pgLoadVec n f` and its invertibility whenever `0 < ε + 2 * meshStep n / 3`.
 
 ### 2. Intermediate Bubble Energy Identity (`NotesArxivFE4CD-V2.tex:922`)
 
@@ -60,8 +60,8 @@ All counterexamples, repairs, and non-vacuity witnesses below are formalized in 
   $$(w'_h, w'_h) + \frac{16}{3} \sum_{i=1}^n \left(\int_{x_{i-1}}^{x_i} (w'_h)^2 \right)^2 = (w'_h, w'_h) + \frac{16}{3} (w'_h, w'_h).$$
 - **Statement discrepancy**: From line 921 (`(w'_h, w'_h) + (16h / 3) \sum_{i=1}^n ((\beta_i - \beta_{i-1}) / h)^2`) and $\int_{x_{i-1}}^{x_i} (w'_h)^2\,dx = h ((\beta_i - \beta_{i-1}) / h)^2$, substituting the cell integral cancels the factor of $h$ without squaring $\int_{x_{i-1}}^{x_i} (w'_h)^2$. Thus the middle sum should omit the outer exponent `2`. The resulting final identity Eq. (4.21) (`|v_h|^2 = (19 / 3) |w_h|^2`) holds as stated.
 - **Counterexample & proved downstream identity** (`Papers/arxiv-2302.07809/PetrovGalerkin1D.lean`):
-  - `Papers.«arxiv-2302.07809».not_sum_sq_cellIntegral_eq_norm_sq`: refutes `\sum_{i=1}^n (\int_{x_{i-1}}^{x_i} (w'_h)^2)^2 = |w_h|^2` at `n = 2`, `w_h = hatBasisH01 2 0` (LHS `= 8 ≠ 4 =` RHS).
-  - `Papers.«arxiv-2302.07809».norm_pgBubblePart_sq` and `Papers.«arxiv-2302.07809».norm_add_pgBubblePart_sq`: prove `‖pgBubblePart n w_h‖ ^ 2 = (16 / 3) * ‖w_h‖ ^ 2` and Eq. (4.21) (`‖w_h + pgBubblePart n w_h‖ ^ 2 = (19 / 3) * ‖w_h‖ ^ 2`).
+  - `Papers.arxiv_2302_07809.not_sum_sq_cellIntegral_eq_norm_sq`: refutes `\sum_{i=1}^n (\int_{x_{i-1}}^{x_i} (w'_h)^2)^2 = |w_h|^2` at `n = 2`, `w_h = hatBasisH01 2 0` (LHS `= 8 ≠ 4 =` RHS).
+  - `Papers.arxiv_2302_07809.norm_pgBubblePart_sq` and `Papers.arxiv_2302_07809.norm_add_pgBubblePart_sq`: prove `‖pgBubblePart n w_h‖ ^ 2 = (16 / 3) * ‖w_h‖ ^ 2` and Eq. (4.21) (`‖w_h + pgBubblePart n w_h‖ ^ 2 = (19 / 3) * ‖w_h‖ ^ 2`).
 
 ### 3. Step-Size Regime for Streamline-Diffusion `O(h^{3/2})` Estimate (`Eq. (4.26)`, `NotesArxivFE4CD-V2.tex:997–999`)
 
@@ -69,16 +69,16 @@ All counterexamples, repairs, and non-vacuity witnesses below are formalized in 
   $$\|u - u_h\|_{sd} \leq c_{sd}\, h^{3/2} \|u''\|.$$
 - **Statement discrepancy**: In the diffusion-resolved regime where $\varepsilon > 0$ is fixed and $h \to 0$, best-approximation in the $H^1$ seminorm scales like $O(h)$ rather than $O(h^{3/2})$, so $\|u - u_h\|_{sd} = \sqrt{\varepsilon + 2h/3} |u - u_h|_{H^1}$ is bounded below by a positive multiple of $\sqrt{\varepsilon}\, h \|u''\|$ and cannot satisfy a universal $c_{sd} h^{3/2} \|u''\|$ bound independent of $\varepsilon$ and $n$. Adding the convection-dominated regime hypothesis $\varepsilon \leq C_0 h$ yields the $O(h^{3/2})$ rate with an explicit constant depending only on $C_0$.
 - **Counterexample, unconditional bound, repair & non-vacuity** (`Papers/arxiv-2302.07809/StreamlineDiffusion1D.lean`):
-  - `Papers.«arxiv-2302.07809».not_universal_sd_error_bound_without_eps_le_h`: proves no constant `c_sd` exists independent of `n ≥ 2` and `ε > 0` satisfying Eq. (4.26) (constructed on `u(x) = x(1 - x)` with `ε = 1` as `n → ∞`).
-  - `Papers.«arxiv-2302.07809».sdNorm_sub_le_unconditional`: sharp unconditional bound holding for all `1 ≤ n` and `0 ≤ ε`, giving explicit `√(ε + d)(h/π) + ε√d + (h^2/π)/√(ε + d)` dependence.
-  - `Papers.«arxiv-2302.07809».sdNorm_sub_le_of_eps_le`: repaired `O(h^{3/2})` error estimate under `ε ≤ C₀ * meshStep n`.
-  - `Papers.«arxiv-2302.07809».exists_sd1d_nonvacuity_witness`: verifies that all hypotheses of `sdNorm_sub_le_of_eps_le` hold jointly on a non-degenerate `W^{2,2}(0, 1)` quadratic solution with `u_h01 ≠ u_h` and `‖u''‖ > 0` for all `2 ≤ n`.
+  - `Papers.arxiv_2302_07809.not_universal_sd_error_bound_without_eps_le_h`: proves no constant `c_sd` exists independent of `n ≥ 2` and `ε > 0` satisfying Eq. (4.26) (constructed on `u(x) = x(1 - x)` with `ε = 1` as `n → ∞`).
+  - `Papers.arxiv_2302_07809.sdNorm_sub_le_unconditional`: sharp unconditional bound holding for all `1 ≤ n` and `0 ≤ ε`, giving explicit `√(ε + d)(h/π) + ε√d + (h^2/π)/√(ε + d)` dependence.
+  - `Papers.arxiv_2302_07809.sdNorm_sub_le_of_eps_le`: repaired `O(h^{3/2})` error estimate under `ε ≤ C₀ * meshStep n`.
+  - `Papers.arxiv_2302_07809.exists_sd1d_nonvacuity_witness`: verifies that all hypotheses of `sdNorm_sub_le_of_eps_le` hold jointly on a non-degenerate `W^{2,2}(0, 1)` quadratic solution with `u_h01 ≠ u_h` and `‖u''‖ > 0` for all `2 ≤ n`.
 
 ### 4. Streamline-Diffusion Load Vector `F_{SD}` Last Basis Index (`NotesArxivFE4CD-V2.tex:1005–1008`)
 
 - **Compiled statement**: In comparing load vectors, the second column vector in $F_{SD} \in \mathbb{R}^{n-1}$ is displayed as $[(f, \varphi'_1), (f, \varphi'_2), \dots, (f, \varphi'_n)]^T$.
 - **Statement discrepancy**: The trial and test space $V_h = \mathrm{span}\{\varphi_1, \dots, \varphi_{n-1}\} \subset H_0^1(0, 1)$ has dimension $n - 1$, and its entries pair $f$ with the interior hat basis functions $\varphi_1, \dots, \varphi_{n-1}$; the boundary hat function $\varphi_n$ satisfies $\varphi_n(1) = 1 \neq 0$ and does not belong to $V_h$. Thus the final entry of the derivative vector is $(f, \varphi'_{n-1})$.
 - **Formalized declarations** (`Papers/arxiv-2302.07809/MeshDefs.lean` & `Papers/arxiv-2302.07809/StreamlineDiffusion1D.lean`):
-  - `Papers.«arxiv-2302.07809».sdLoadVec` indexes interior basis elements via `i : Fin (n - 1)` (`hatBasisH01 n i`).
-  - `Papers.«arxiv-2302.07809».hatFun_right_boundary_eq_one`: proves `hatFun n n 1 = 1` (`1 ≤ n`).
-  - `Papers.«arxiv-2302.07809».sdLoadVec_const_one`: proves `sdLoadVec n constOneL2 i = meshStep n` for every interior index `i : Fin (n - 1)`.
+  - `Papers.arxiv_2302_07809.sdLoadVec` indexes interior basis elements via `i : Fin (n - 1)` (`hatBasisH01 n i`).
+  - `Papers.arxiv_2302_07809.hatFun_right_boundary_eq_one`: proves `hatFun n n 1 = 1` (`1 ≤ n`).
+  - `Papers.arxiv_2302_07809.sdLoadVec_const_one`: proves `sdLoadVec n constOneL2 i = meshStep n` for every interior index `i : Fin (n - 1)`.

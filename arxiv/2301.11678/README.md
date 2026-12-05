@@ -1,10 +1,10 @@
 # Approximating Higher-Order Derivative Tensors Using Secant Updates (`arXiv:2301.11678v2`)
 
-Formalization in Lean 4 (`v4.36.0`) of Karl Welzel and Raphael A. Hauser, *Approximating Higher-Order Derivative Tensors Using Secant Updates* (`arXiv:2301.11678v2`, *SIAM Journal on Optimization*, 2024). All definitions and theorems live inside `namespace Papers.«arxiv-2301.11678»` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization in Lean 4 (`v4.36.0`) of Karl Welzel and Raphael A. Hauser, *Approximating Higher-Order Derivative Tensors Using Secant Updates* (`arXiv:2301.11678v2`, *SIAM Journal on Optimization*, 2024). All definitions and theorems live inside `namespace Papers.arxiv_2301_11678` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record verified discrepancies, clarified hypotheses, and minor typographical notes identified in the compiled LaTeX source of Karl Welzel and Raphael A. Hauser, *Approximating Higher-Order Derivative Tensors Using Secant Updates* (`arXiv:2301.11678v2`, `work.tex`), together with the corresponding Lean 4 theorems in `Papers.«arxiv-2301.11678»`.
+The notes below record verified discrepancies, clarified hypotheses, and minor typographical notes identified in the compiled LaTeX source of Karl Welzel and Raphael A. Hauser, *Approximating Higher-Order Derivative Tensors Using Secant Updates* (`arXiv:2301.11678v2`, `work.tex`), together with the corresponding Lean 4 theorems in `Papers.arxiv_2301_11678`.
 
 ### 1. Arithmetic Discrepancies Verified with Counterexamples
 

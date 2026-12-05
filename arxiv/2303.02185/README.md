@@ -52,7 +52,7 @@ The notes below record mathematical discrepancies identified in `main.tex`
 ## Scope & Mathematical Content
 
 Every mathematical definition, proposition, proof construction, and worked example in
-`main.tex` is formalized inside `namespace Papers.«arxiv-2303.02185»`:
+`main.tex` is formalized inside `namespace Papers.arxiv_2303_02185`:
 
 1. **Homogeneous Systems and Linear Preliminaries (Section 2, Eqs. (1) and (2), Definition 1)**:
    Positively homogeneous (`IsPosHomogeneousField`, real degree $\nu \in \mathbb{R}$) and

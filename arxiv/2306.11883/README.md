@@ -6,7 +6,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of:
 > `arXiv:2306.11883v3` (*Journal of Algebraic Combinatorics* 61:3 (2025), 32).
 > Source: `DOR-PR-E.TEX`.
 
-**Status summary:** All declarations live strictly in `namespace Papers.«arxiv-2306.11883»` under
+**Status summary:** All declarations live strictly in `namespace Papers.arxiv_2306_11883` under
 standard Lean axioms only (zero megatheorems, zero `sorry`s). The main Section 2 theorem on edge
 representativeness and non-edge-costliness of tadpole graphs (`DOR-PR-E.TEX`, lines 330–343),
 Theorem KL (lines 83–99), Corollary KL `(v)`/`(e)` (lines 221–246), and the `k = 1` `100`-cycle
@@ -15,7 +15,7 @@ Sections 1, 3, and 4 of `arXiv:2306.11883v3` (the `k`-multiple conclusion at lin
 lines 542–615, the `k = 2` `100`-cycle example at lines 143–146, the weighted-representative
 conclusion and missing uniform boundedness at lines 180–215 / §4 lines 619–716, and the
 10-vertex star student-council example at lines 151–178) do not hold as literally stated; each is
-disproved by a compiling standard-Lean-axioms theorem in `Papers.«arxiv-2306.11883»` and paired
+disproved by a compiling standard-Lean-axioms theorem in `Papers.arxiv_2306_11883` and paired
 with the sharp repaired theorem established by the paper's proofs (which suffices unconditionally
 for the main Section 2 theorem). See [`## Formalization Notes`](#formalization-notes) below.
 
@@ -33,10 +33,10 @@ for the main Section 2 theorem). See [`## Formalization Notes`](#formalization-n
 
 ### Literal Claims Refuted and Repaired
 
-- **Theorem S3 ("Theorem on symmetrisation of systems of multiple representatives")** (`DOR-PR-E.TEX:110`, lines 110–141, §3 lines 542–615, `arXiv:2306.11883v3`): `Papers.«arxiv-2306.11883».not_isMultipleRepSystem_symmetrizeMultiRep_two`, `Papers.«arxiv-2306.11883».counterexample_exists_symmetrizeMultiRep_k_multiple` (sharp repairs: `Papers.«arxiv-2306.11883».symmetrizeMultiRep_spec`, `Papers.«arxiv-2306.11883».symmetrizeMultiRep_spec_maxCard`, `Papers.«arxiv-2306.11883».exists_symmetrizeMultiRep`, `Papers.«arxiv-2306.11883».exists_k_multiple_invariant_rep`). The downstream literal claims depending on Theorem S3 (the `k = 2` `100`-cycle claim and the literal `IsWeightedRepSystem` bound in Section 4) are likewise disproved by compiling counterexamples and sharp-repaired directly below.
-- **`k = 2` `100`-cycle example** (`DOR-PR-E.TEX:143`, lines 143–146, `arXiv:2306.11883v3`): `Papers.«arxiv-2306.11883».counterexample_hundredCycle_two_multiple` on `SimpleGraph.wheelGraph 198` (sharp repair: `Papers.«arxiv-2306.11883».hundredCycle_two_multiple_repaired`).
-- **Theorem S4 ("Theorem on symmetrisation of systems of weighted representatives")** (`DOR-PR-E.TEX:180`, lines 180–215, §4 lines 619–716, `arXiv:2306.11883v3`): `Papers.«arxiv-2306.11883».not_bddAbove_weightedRep`, `Papers.«arxiv-2306.11883».counterexample_weightedRep_bounded_sum_ge_one` (sharp repairs: `Papers.«arxiv-2306.11883».symmetrizeWeightedRep_spec`, `Papers.«arxiv-2306.11883».symmetrizeWeightedRep_spec_maxTotalWeight`, `Papers.«arxiv-2306.11883».exists_symmetrizeWeightedRep`). The downstream literal claim depending on Theorem S4 (the literal `∑_{y ∈ Y} F(y) ≥ 1` student-council claim) is likewise disproved and sharp-repaired directly below; the main Section 2 tadpole theorem (`DOR-PR-E.TEX:330`, lines 330–343) relies only on `IsSupportHittingRepSystem` and holds unconditionally as stated.
-- **Student-council `10`-vertex star weighted example** (`DOR-PR-E.TEX:151`, lines 151–178, `arXiv:2306.11883v3`): `Papers.«arxiv-2306.11883».counterexample_studentCouncil_weighted` on `Fin 2 ⊕ ZMod 266` with `Papers.«arxiv-2306.11883».studentDigraphAdj` (sharp repair: `Papers.«arxiv-2306.11883».studentCouncil_supportHitting_repaired`).
+- **Theorem S3 ("Theorem on symmetrisation of systems of multiple representatives")** (`DOR-PR-E.TEX:110`, lines 110–141, §3 lines 542–615, `arXiv:2306.11883v3`): `Papers.arxiv_2306_11883.not_isMultipleRepSystem_symmetrizeMultiRep_two`, `Papers.arxiv_2306_11883.counterexample_exists_symmetrizeMultiRep_k_multiple` (sharp repairs: `Papers.arxiv_2306_11883.symmetrizeMultiRep_spec`, `Papers.arxiv_2306_11883.symmetrizeMultiRep_spec_maxCard`, `Papers.arxiv_2306_11883.exists_symmetrizeMultiRep`, `Papers.arxiv_2306_11883.exists_k_multiple_invariant_rep`). The downstream literal claims depending on Theorem S3 (the `k = 2` `100`-cycle claim and the literal `IsWeightedRepSystem` bound in Section 4) are likewise disproved by compiling counterexamples and sharp-repaired directly below.
+- **`k = 2` `100`-cycle example** (`DOR-PR-E.TEX:143`, lines 143–146, `arXiv:2306.11883v3`): `Papers.arxiv_2306_11883.counterexample_hundredCycle_two_multiple` on `SimpleGraph.wheelGraph 198` (sharp repair: `Papers.arxiv_2306_11883.hundredCycle_two_multiple_repaired`).
+- **Theorem S4 ("Theorem on symmetrisation of systems of weighted representatives")** (`DOR-PR-E.TEX:180`, lines 180–215, §4 lines 619–716, `arXiv:2306.11883v3`): `Papers.arxiv_2306_11883.not_bddAbove_weightedRep`, `Papers.arxiv_2306_11883.counterexample_weightedRep_bounded_sum_ge_one` (sharp repairs: `Papers.arxiv_2306_11883.symmetrizeWeightedRep_spec`, `Papers.arxiv_2306_11883.symmetrizeWeightedRep_spec_maxTotalWeight`, `Papers.arxiv_2306_11883.exists_symmetrizeWeightedRep`). The downstream literal claim depending on Theorem S4 (the literal `∑_{y ∈ Y} F(y) ≥ 1` student-council claim) is likewise disproved and sharp-repaired directly below; the main Section 2 tadpole theorem (`DOR-PR-E.TEX:330`, lines 330–343) relies only on `IsSupportHittingRepSystem` and holds unconditionally as stated.
+- **Student-council `10`-vertex star weighted example** (`DOR-PR-E.TEX:151`, lines 151–178, `arXiv:2306.11883v3`): `Papers.arxiv_2306_11883.counterexample_studentCouncil_weighted` on `Fin 2 ⊕ ZMod 266` with `Papers.arxiv_2306_11883.studentDigraphAdj` (sharp repair: `Papers.arxiv_2306_11883.studentCouncil_supportHitting_repaired`).
 - **Downstream results omitted**: None (every downstream claim in Sections 1–4 depending on the literal Section 1/3/4 statements is formalized via its sharp repaired version alongside the disproof, and the main Section 2 theorem holds unconditionally as stated).
 
 ### Detailed Counterexample Notes
@@ -45,7 +45,7 @@ for the main Section 2 theorem). See [`## Formalization Notes`](#formalization-n
   `DOR-PR-E.TEX`). In `v3`, lines 110–215 and Sections 3–4 retain
   the four statements listed in `### Literal Claims Refuted and Repaired` above, while line 519
   clarifies that the Step 2 transversal `Y''` is symmetric (matching
-  `Papers.«arxiv-2306.11883».tadpole_step2`, which proves `IsAutInvariantEdges Γ Y''`).
+  `Papers.arxiv_2306_11883.tadpole_step2`, which proves `IsAutInvariantEdges Γ Y''`).
 - **Symmetrization of multiple representatives** (`DOR-PR-E.TEX:110`, lines 110–141, §3 lines 542–615):
   - *Counterexamples at `k = 2`*: For `G = Multiplicative (ZMod 2)` acting on `Fin 3` by swapping
     `0 ↔ 1` and fixing `2`, `ℱ = {Set.univ}`, `X = {0, 2}`, and `m = 3`, the explicit set
@@ -55,11 +55,11 @@ for the main Section 2 theorem). See [`## Formalization Notes`](#formalization-n
     `X = {inl 0, inl 2, inl 4, inl 6, inl 8, inr ()}` (`|X| = 6`), every `G`-invariant
     `2`-multiple representative system `Y` must contain all `10` elements of `ZMod 10`, so
     `2 * |Y| ≥ 20 > 18 = 6 * 3`.
-  - *Boundary domain guard (`k = 0`)*: `Papers.«arxiv-2306.11883».symmetrizeMultiRep_spec` assumes
+  - *Boundary domain guard (`k = 0`)*: `Papers.arxiv_2306_11883.symmetrizeMultiRep_spec` assumes
     `0 < k` (reflecting the implicit positivity of `k` in `k`-multiple systems;
-    `Papers.«arxiv-2306.11883».not_finite_symmetrizeMultiRep_zero` checks why the raw orbit-union
+    `Papers.arxiv_2306_11883.not_finite_symmetrizeMultiRep_zero` checks why the raw orbit-union
     formula at `k = 0` gives `Set.univ` on `ℕ`, while
-    `Papers.«arxiv-2306.11883».exists_symmetrizeMultiRep` handles `k = 0` via `Y = ∅`).
+    `Papers.arxiv_2306_11883.exists_symmetrizeMultiRep` handles `k = 0` via `Y = ∅`).
 - **`k = 2` `100`-cycle example** (`DOR-PR-E.TEX:143`, lines 143–146):
   On `Γ = SimpleGraph.wheelGraph 198` (`199` vertices), `X = {none, some 0, some 99}` (`|X| = 3`)
   meets every `100`-cycle in `≥ 2` vertices (every `100`-cycle contains `none` and at least one of

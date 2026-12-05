@@ -6,7 +6,7 @@ Sanjeev Kumar, Jitender Singh, "On a factorization result of Stefanescu--II", ar
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2308.03046/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2308_03046.MainTheorems
 public import Papers.arxiv_2308_03046.ZLocalDVR

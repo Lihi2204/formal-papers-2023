@@ -2,7 +2,7 @@
 
 Lean 4 formalization of Jia Zhao, Senrong Xu, and Yu Qiao, *"Post Lie-Yamaguti algebras, relative Rota-Baxter operators of nonzero weights, and their deformations"* (`arXiv:2304.06324v1`, math.RA).
 
-Every compiled definition, example, remark, lemma, proposition, theorem, and corollary in `main.tex` is formalized on canonical algebraic and differential-geometric carriers from `Mathlib`, `TauCeti`, and `PaperLib` inside `namespace Papers.«arxiv-2304.06324»`, together with concrete non-degenerate witnesses and formal counterexamples and repairs for seven localized source discrepancies documented in [`## Formalization Notes`](#formalization-notes).
+Every compiled definition, example, remark, lemma, proposition, theorem, and corollary in `main.tex` is formalized on canonical algebraic and differential-geometric carriers from `Mathlib`, `TauCeti`, and `PaperLib` inside `namespace Papers.arxiv_2304_06324`, together with concrete non-degenerate witnesses and formal counterexamples and repairs for seven localized source discrepancies documented in [`## Formalization Notes`](#formalization-notes).
 
 ## Source & Attribution
 
@@ -16,7 +16,7 @@ Every compiled definition, example, remark, lemma, proposition, theorem, and cor
 
 ## Module Structure
 
-### Paper modules (`Papers.«arxiv-2304.06324»`)
+### Paper modules (`Papers.arxiv_2304_06324`)
 
 - `Papers/arxiv-2304.06324.lean`: Top-level re-export umbrella for the paper.
 - `Papers/arxiv-2304.06324/Basic.lean`: Lie–Yamaguti algebras, Lie-algebra and Lie-triple-system bridges, representations, Yamaguti cohomology, actions, relative Rota–Baxter operators of weight `1`, semidirect products, graph characterizations, Nijenhuis lifts, and projections onto abelian subalgebras including the 4-dimensional non-Lie example (Sections 2–3).
@@ -42,7 +42,7 @@ General, paper-independent algebraic infrastructure added under `PaperLib/Algebr
 
 ## Source Correspondence
 
-| Source item (`main.tex`) | Lean declaration(s) in `Papers.«arxiv-2304.06324»` |
+| Source item (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2304_06324` |
 |---|---|
 | Sec. 2: Def. 2.1 (`L425`), Ex. 2.2 (`L436`), Rem. 2.4 (`L455`) | `ly1_cyclic`–`ly4_fundamental`, `lieNestedYamaguti_satisfies_axioms` (`Basic.lean`) |
 | Sec. 2: Ex. 2.3 (`L445`, Nomizu affine connection) | `nomizuLieYamaguti`, `nomizuVectorField_lieYamagutiAlgebra`, `sphereNomizuLieYamaguti_triple_ne_zero` (`Nomizu.lean`) |
@@ -63,36 +63,36 @@ During formalization of `arXiv:2304.06324v1` (`main.tex`), seven localized discr
 
 1. **Nomizu affine-connection example (`main.tex:445–453`, Example 2.3)**:
    The source states that `[X, Y] = -T(X, Y)` and `{X, Y, Z} = -R(X, Y) Z` define a Lie–Yamaguti algebra on vector fields of a closed manifold with an affine connection, omitting Nomizu's hypotheses of parallel torsion (`∇T = 0`) and parallel curvature (`∇R = 0`).
-   - *Counterexample*: `Papers.«arxiv-2304.06324».erratum_nomizu_closed_manifold_not_ly_one` constructs a smooth affine connection on the compact boundaryless `3`-sphere `S³` whose Nomizu brackets fail `(LY1)`.
-   - *Repair*: `Papers.«arxiv-2304.06324».nomizuLieYamaguti` and `Papers.«arxiv-2304.06324».nomizuVectorField_lieYamagutiAlgebra` prove the Lie–Yamaguti structure under `HasParallelTorsion` and `HasParallelCurvature`, with a non-degenerate closed-manifold witness on `S²` (`sphereNomizuLieYamaguti_triple_ne_zero`).
+   - *Counterexample*: `Papers.arxiv_2304_06324.erratum_nomizu_closed_manifold_not_ly_one` constructs a smooth affine connection on the compact boundaryless `3`-sphere `S³` whose Nomizu brackets fail `(LY1)`.
+   - *Repair*: `Papers.arxiv_2304_06324.nomizuLieYamaguti` and `Papers.arxiv_2304_06324.nomizuVectorField_lieYamagutiAlgebra` prove the Lie–Yamaguti structure under `HasParallelTorsion` and `HasParallelCurvature`, with a non-degenerate closed-manifold witness on `S²` (`sphereNomizuLieYamaguti_triple_ne_zero`).
 
 2. **Center definition (`main.tex:592`, Section 3)**:
    Line 592 defines the center `C(g)` with a union (`∪`) between the binary/first-slot condition and the third-slot ternary condition instead of an intersection (`∩`).
-   - *Counterexample*: `Papers.«arxiv-2304.06324».erratum_center_union_not_central_and_semidirect_not_ly_two` exhibits a 4-dimensional Lie triple system over `ℚ` where the union set contains a non-central element and a representation landing in it breaks `(LY2)` on the semidirect product (`main.tex:666–673`).
-   - *Repair*: `LieYamaguti.Algebra.center` and `Papers.«arxiv-2304.06324».center_mem_iff` use the intersection of all binary and ternary annihilation conditions.
+   - *Counterexample*: `Papers.arxiv_2304_06324.erratum_center_union_not_central_and_semidirect_not_ly_two` exhibits a 4-dimensional Lie triple system over `ℚ` where the union set contains a non-central element and a representation landing in it breaks `(LY2)` on the semidirect product (`main.tex:666–673`).
+   - *Repair*: `LieYamaguti.Algebra.center` and `Papers.arxiv_2304_06324.center_mem_iff` use the intersection of all binary and ternary annihilation conditions.
 
 3. **Derived ideal, projection onto an abelian subalgebra, and 4-dimensional example (`main.tex:593, 749–782`, Proposition 3.10 & Example 3.11)**:
-   - Line 593 writes `g^1 = [g, g] ∩ {g, g, g}` instead of `[g, g] + {g, g, g}`: `Papers.«arxiv-2304.06324».erratum_derived_intersection_eq_bot_of_heisenberg` shows the intersection vanishes on the non-abelian 3-dimensional Heisenberg Lie algebra over `ℚ`.
-   - Proposition 3.10 (`main.tex:749–751`) states that if `g = t ⊕ s` with `s` an abelian subalgebra and `g^1 ∩ s = {0}`, then projection onto `s` along `t` is a weight-`1` relative Rota–Baxter operator, omitting the inclusion `g^1 ⊆ t`: `Papers.«arxiv-2304.06324».erratum_projection_not_rbo_without_derived_le_complement` constructs a skewed complement `t` on `LieYamaguti.FourDimNonLie ℚ` satisfying `g^1 ∩ s = ⊥` whose projection fails the relative Rota–Baxter identity.
-   - Example 3.11 (`main.tex:769–782`) takes `s = span {e₁, e₂}` on the 4-dimensional non-Lie Lie–Yamaguti algebra: `Papers.«arxiv-2304.06324».erratum_example_four_dim_span_e1_e2_not_abelian_not_rbo` shows `span {e₁, e₂}` is neither abelian nor closed under `[·, ·]` (`[e₁, e₂] = e₄`), and coordinate projection onto it is not a relative Rota–Baxter operator.
-   - *Repair*: `LieYamaguti.Algebra.derived` uses `[g, g] ⊔ {g, g, g}`; `Papers.«arxiv-2304.06324».isRelativeRotaBaxterOp_projection_of_isCompl` adds `LY.derived.toSubmodule ≤ T_sub`; and `fourDimProjectionRBO_isRelativeRotaBaxterOp` / `fourDimAltProjectionRBO_isRelativeRotaBaxterOp` establish the repaired 4-dimensional projections onto the abelian subalgebras `span {e₁, e₃}` and `span {e₂, e₃}`.
+   - Line 593 writes `g^1 = [g, g] ∩ {g, g, g}` instead of `[g, g] + {g, g, g}`: `Papers.arxiv_2304_06324.erratum_derived_intersection_eq_bot_of_heisenberg` shows the intersection vanishes on the non-abelian 3-dimensional Heisenberg Lie algebra over `ℚ`.
+   - Proposition 3.10 (`main.tex:749–751`) states that if `g = t ⊕ s` with `s` an abelian subalgebra and `g^1 ∩ s = {0}`, then projection onto `s` along `t` is a weight-`1` relative Rota–Baxter operator, omitting the inclusion `g^1 ⊆ t`: `Papers.arxiv_2304_06324.erratum_projection_not_rbo_without_derived_le_complement` constructs a skewed complement `t` on `LieYamaguti.FourDimNonLie ℚ` satisfying `g^1 ∩ s = ⊥` whose projection fails the relative Rota–Baxter identity.
+   - Example 3.11 (`main.tex:769–782`) takes `s = span {e₁, e₂}` on the 4-dimensional non-Lie Lie–Yamaguti algebra: `Papers.arxiv_2304_06324.erratum_example_four_dim_span_e1_e2_not_abelian_not_rbo` shows `span {e₁, e₂}` is neither abelian nor closed under `[·, ·]` (`[e₁, e₂] = e₄`), and coordinate projection onto it is not a relative Rota–Baxter operator.
+   - *Repair*: `LieYamaguti.Algebra.derived` uses `[g, g] ⊔ {g, g, g}`; `Papers.arxiv_2304_06324.isRelativeRotaBaxterOp_projection_of_isCompl` adds `LY.derived.toSubmodule ≤ T_sub`; and `fourDimProjectionRBO_isRelativeRotaBaxterOp` / `fourDimAltProjectionRBO_isRelativeRotaBaxterOp` establish the repaired 4-dimensional projections onto the abelian subalgebras `span {e₁, e₃}` and `span {e₂, e₃}`.
 
 4. **Block-matrix Nijenhuis lift sign (`main.tex:710–747`, Proposition 3.9)**:
    Proposition 3.9 writes the lifted operator on `g ⋉ h` as `[[Id, T], [0, 0]]`, dropping a minus sign on `-T [u, v]_h` in line 725 when `h` is non-abelian.
-   - *Counterexample*: `Papers.«arxiv-2304.06324».erratum_positive_nijenhuis_lift_not_nijenhuis` shows that for the trivial action on `aff(1, ℚ)` with `T = id`, the positive lift `[[Id, T], [0, 0]]` fails the Nijenhuis binary bracket identity.
-   - *Repair*: `Papers.«arxiv-2304.06324».isRelativeRotaBaxterOp_one_iff_isNijenhuisOp_repairedLift` proves the exact equivalence for the signed lift `[[-Id, T], [0, 0]]` in full generality, and `isRelativeRotaBaxterOp_one_iff_isNijenhuisOp_positiveLift_of_isAbelian` recovers `[[Id, T], [0, 0]]` when `h` is abelian.
+   - *Counterexample*: `Papers.arxiv_2304_06324.erratum_positive_nijenhuis_lift_not_nijenhuis` shows that for the trivial action on `aff(1, ℚ)` with `T = id`, the positive lift `[[Id, T], [0, 0]]` fails the Nijenhuis binary bracket identity.
+   - *Repair*: `Papers.arxiv_2304_06324.isRelativeRotaBaxterOp_one_iff_isNijenhuisOp_repairedLift` proves the exact equivalence for the signed lift `[[-Id, T], [0, 0]]` in full generality, and `isRelativeRotaBaxterOp_one_iff_isNijenhuisOp_positiveLift_of_isAbelian` recovers `[[Id, T], [0, 0]]` when `h` is abelian.
 
 5. **Post-Lie–Yamaguti axioms and Proposition 5.6 display (`main.tex:793–795, 1095`)**:
    - In Definition 4.1 (`main.tex:793–795`), the literal right-hand side of `(PLY4)` writes `{{x, w, z}, w, t}` instead of `{{x, y, z}, w, t}`, `(PLY5)` omits the subscript `D` on the left-hand side, and `(PLY6)` states centrality in `C(A)` only for `x * y`, omitting `{x, y, z} ∈ C(A)` (which is needed for Theorem 4.4).
-   - *Counterexamples*: `Papers.«arxiv-2304.06324».erratum_rbo_post_lie_yamaguti_not_literal_ply4` refutes literal `(PLY4)` on a weight-`1` relative Rota–Baxter post-Lie–Yamaguti algebra over `ℚ`, and `Papers.«arxiv-2304.06324».erratum_missing_postTriple_central_breaks_subadjacent_and_action` shows that omitting `{x, y, z} ∈ C(A)` breaks both the induced action and `(LY3)` on the sub-adjacent algebra.
+   - *Counterexamples*: `Papers.arxiv_2304_06324.erratum_rbo_post_lie_yamaguti_not_literal_ply4` refutes literal `(PLY4)` on a weight-`1` relative Rota–Baxter post-Lie–Yamaguti algebra over `ℚ`, and `Papers.arxiv_2304_06324.erratum_missing_postTriple_central_breaks_subadjacent_and_action` shows that omitting `{x, y, z} ∈ C(A)` breaks both the induced action and `(LY3)` on the sub-adjacent algebra.
    - *Repair*: `LieYamaguti.PostAlgebra` and `Papers/arxiv-2304.06324/PostLieYamaguti.lean` use the repaired axioms `(PLY1)`–`(PLY8)`, and `Papers/arxiv-2304.06324/CohomologyFunctor.lean` uses `μ_T` in place of the display typo `ρ_T` at `main.tex:1095` (matching lines 1100 and 1124).
 
 6. **Cohomology degree for linear deformations (`main.tex:1190, 1225–1227`, Theorem 5.10)**:
    Lines 1190 and 1226 refer to `𝔗` as a `2`-cocycle and state that equivalent linear deformations represent the same class in `H_T^2(h, g)`, whereas `𝔗 ∈ Hom(h, g) ≃ ℭ_T^1(h, g)` and Eq. (57) places `𝔗₂ - 𝔗₁` in the image of `∂^0`.
-   - *Counterexample*: `Papers.«arxiv-2304.06324».erratum_linear_deformations_inequivalent_with_zero_second_cohomology` exhibits `H_T^2 = 0` (`Subsingleton`) on the 1-dimensional abelian Lie–Yamaguti algebra over `ℚ` while `0` and `id` generate inequivalent linear deformations with distinct classes in `H_T^1`.
-   - *Repair*: `Papers.«arxiv-2304.06324».generatesLinearDeformation_mem_cocycles`, `linearDeformationEquiv_cohomology_eq`, and `isTrivialLinearDeformation_cohomology_eq_zero` formalize Section 5.2.1 in degree `1` (`H_T^1`).
+   - *Counterexample*: `Papers.arxiv_2304_06324.erratum_linear_deformations_inequivalent_with_zero_second_cohomology` exhibits `H_T^2 = 0` (`Subsingleton`) on the 1-dimensional abelian Lie–Yamaguti algebra over `ℚ` while `0` and `id` generate inequivalent linear deformations with distinct classes in `H_T^1`.
+   - *Repair*: `Papers.arxiv_2304_06324.generatesLinearDeformation_mem_cocycles`, `linearDeformationEquiv_cohomology_eq`, and `isTrivialLinearDeformation_cohomology_eq_zero` formalize Section 5.2.1 in degree `1` (`H_T^1`).
 
 7. **Higher-order obstruction ternary summation range (`main.tex:1250–1257`, Theorem 5.14)**:
    Line 1254 writes the ternary obstruction `Ob_II^T` with `i, j, k ≥ 1` and `i + j + k = n + 1`, which drops terms with a zero index (including all terms when `n = 1`).
-   - *Counterexample*: `Papers.«arxiv-2304.06324».erratum_literal_obstruction_vanishes_on_unextendable_order_one` constructs an order-`1` deformation over `ℚ` that admits no order-`2` extension yet has zero literal obstruction `(Ob_I^T, Ob_II^T) = (0, 0)`.
-   - *Repair*: `Papers.«arxiv-2304.06324».obstructionTernary`, `obstructionCochain_mem_cocycles`, and `isExtendableOrderNDeformation_iff_obstructionClass_eq_zero` sum over `0 ≤ i, j, k ≤ n` with `i + j + k = n + 1` and recover Theorem 5.14 and Corollary 5.16 in full generality.
+   - *Counterexample*: `Papers.arxiv_2304_06324.erratum_literal_obstruction_vanishes_on_unextendable_order_one` constructs an order-`1` deformation over `ℚ` that admits no order-`2` extension yet has zero literal obstruction `(Ob_I^T, Ob_II^T) = (0, 0)`.
+   - *Repair*: `Papers.arxiv_2304_06324.obstructionTernary`, `obstructionCochain_mem_cocycles`, and `isExtendableOrderNDeformation_iff_obstructionClass_eq_zero` sum over `0 ≤ i, j, k ≤ n` with `i + j + k = n + 1` and recover Theorem 5.14 and Corollary 5.16 in full generality.

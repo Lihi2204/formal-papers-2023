@@ -112,7 +112,7 @@ All references below are to the compiled LaTeX source
   $n \ge 1$, since on `Fin 0` a singleton domain makes `StrictConcaveOn` and `PosDef` hold
   vacuously).
 - **Umbrella module**: [`Papers/arxiv-2308.01360.lean`](Papers/arxiv_2308_01360/)
-  (`'Papers.«arxiv-2308.01360»'`, namespace `Papers.arxiv_2308_01360`).
+  (`'Papers.arxiv_2308_01360'`, namespace `Papers.arxiv_2308_01360`).
 - **Formalization notes**: Three minor statement/formula discrepancies in the preprint are documented with
   compiling Lean counterexamples and amended theorems in `## Formalization Notes`.
 
@@ -143,5 +143,5 @@ All references below are to the compiled LaTeX source
 lake build
 lake exe runLinter --no-build
 lake exe module-system PaperLib Papers
-lake exe axioms --module 'Papers.«arxiv-2308.01360»'
+lake exe axioms --module 'Papers.arxiv_2308_01360'
 ```

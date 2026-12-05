@@ -6,8 +6,8 @@
 
 - **Source location (`arXiv:2312.03295`)**: Lemma 4.2 (`Elliptical_Domain.tex:99-101`) and Lemma 6.3 (`Appendix.tex:177-179`), citing `(6.12)` (`Appendix.tex:117`, with proof at `Appendix.tex:180-252`).
 - **Note**: Both compiled statements assert that if `q ≤ 1` or the compatibility conditions `(6.12)` hold for `2 + 3n ≥ q - 2 ≥ 0`, then `a_{0,q}(τ)` is bounded for `τ ∈ [π, 2π]`. However, equation `(6.12)` (`Appendix.tex:117`, matching `(4.11)` at `Elliptical_Domain.tex:89`) fixes compatibility order `2` (`0 ≤ 2p_1 + p_2 ≤ 2`) rather than the `n`-th order compatibility condition `0 ≤ 2p_1 + p_2 ≤ 2 + 3n` used in the proof (`Appendix.tex:220, 228`, where vanishing up to weighted order `q - 2` is invoked).
-- **Counterexample under literal fixed order-`2` reading**: For any ellipse semi-axes `A > 0` and `B > 0`, the smooth forcing `f(x, y) = y⁴` (`ContDiff ℝ ⊤ f`) satisfies fixed order-`2` compatibility `(6.12)` at `(±A, 0)` (`SatisfiesCompatibility A 2 f`). Taking `q = 6` and `n = 1` (so `2 + 3n = 5 ≥ q - 2 = 4 ≥ 0`), the coefficient `a(τ) = (sin τ)⁻⁶ v⁰(τ) = (2 / 5) B⁵ / sin τ` belongs to `a_{0,6}` (`IsCorrectorCoeff (boundaryTrace A B f) 6 a`) yet is unbounded on `(π, 2π)`. This counterexample is formalized as `Papers.«arxiv-2312.03295».isCorrectorCoeff_unbounded_of_order_two_compat` in `Papers/arxiv-2312.03295/Compatibility.lean`.
-- **Formalization**: `Papers.«arxiv-2312.03295».isCorrectorCoeff_bddOn_Ioo` assumes order-`M` compatibility (`SatisfiesCompatibility A M f`) with `q - 2 ≤ M`, and its corollary `Papers.«arxiv-2312.03295».isCorrectorCoeff_bddOn_Ioo_of_compat_three` states the sharp order-`(2 + 3n)` hypothesis `SatisfiesCompatibility A (2 + 3 * n) f` for `2 + 3n ≥ q - 2 ≥ 0`. Because the main convergence theorems (`Theorem 3.1`, `Theorem 4.1`, and `Theorem 6.1`) only apply the lemma for `q ≤ 4` (where `q - 2 ≤ 2`), their fixed order-`2` compatibility hypotheses are unaffected.
+- **Counterexample under literal fixed order-`2` reading**: For any ellipse semi-axes `A > 0` and `B > 0`, the smooth forcing `f(x, y) = y⁴` (`ContDiff ℝ ⊤ f`) satisfies fixed order-`2` compatibility `(6.12)` at `(±A, 0)` (`SatisfiesCompatibility A 2 f`). Taking `q = 6` and `n = 1` (so `2 + 3n = 5 ≥ q - 2 = 4 ≥ 0`), the coefficient `a(τ) = (sin τ)⁻⁶ v⁰(τ) = (2 / 5) B⁵ / sin τ` belongs to `a_{0,6}` (`IsCorrectorCoeff (boundaryTrace A B f) 6 a`) yet is unbounded on `(π, 2π)`. This counterexample is formalized as `Papers.arxiv_2312_03295.isCorrectorCoeff_unbounded_of_order_two_compat` in `Papers/arxiv-2312.03295/Compatibility.lean`.
+- **Formalization**: `Papers.arxiv_2312_03295.isCorrectorCoeff_bddOn_Ioo` assumes order-`M` compatibility (`SatisfiesCompatibility A M f`) with `q - 2 ≤ M`, and its corollary `Papers.arxiv_2312_03295.isCorrectorCoeff_bddOn_Ioo_of_compat_three` states the sharp order-`(2 + 3n)` hypothesis `SatisfiesCompatibility A (2 + 3 * n) f` for `2 + 3n ≥ q - 2 ≥ 0`. Because the main convergence theorems (`Theorem 3.1`, `Theorem 4.1`, and `Theorem 6.1`) only apply the lemma for `q ≤ 4` (where `q - 2 ≤ 2`), their fixed order-`2` compatibility hypotheses are unaffected.
 
 ## Source & Attribution
 
@@ -68,19 +68,19 @@ expanded SL-PINN residual-loss algebra formulas, heuristic Monte Carlo `L¹`-los
 
 | Module | Contents | Source correspondence |
 |:--- |:--- |:--- |
-| `Papers.«arxiv-2312.03295».Defs` | 2D Euclidean helpers, partial derivatives, `L_ε`, weak `H¹₀(Ω)` formulation, domains, `u⁰`, `v⁰`, compatibility conditions, cut-offs, `φ⁰`/`φ̄⁰`, `IsCorrectorCoeff`, transformed operators | (1.1), (2.1), (3.1), (4.1), `Appendix.tex` |
-| `Papers.«arxiv-2312.03295».EnergyMethod` | Weighted integration by parts in `H¹₀(Ω)`, Lax--Milgram existence/uniqueness, master weighted energy estimate | Energy framework for Sections 3--4 & `Appendix.tex` |
-| `Papers.«arxiv-2312.03295».ChannelSpace` | Periodic-in-`x` channel space `H¹_{per,0}((0, 1)²)`, Poincaré inequality, integration by parts, Lax--Milgram, weighted energy lower bound | Section 2 (`Channel_Domain.tex:18-66`) |
-| `Papers.«arxiv-2312.03295».ChannelDomain` | `channelLimitSol`, `channelCorrector`, `conver_thm_channel`, `SatisfiesChannelCompat`, `channelSLPINN`, `channelSLPINN_residual_eq`, `channelTestForcing_converges` | Theorem 2.1, (2.8), (2.10), Figure 2.1 |
-| `Papers.«arxiv-2312.03295».PolarCoordinates` | Polar boundary-fitted map, Jacobian, `L²` change of variables, `convectionDiffOp_polarMap`, smooth inverse coordinates outside `{0}` | `Circular_Domain.tex:29-43` |
-| `Papers.«arxiv-2312.03295».EllipticCoordinates` | Elliptic boundary-fitted map, Jacobian bounds, `L²` change of variables, `convectionDiffOp_ellipticMap`, smooth inverse coordinates outside the focal segment | `Elliptical_Domain.tex:24-37`, `Appendix.tex:31-48` |
-| `Papers.«arxiv-2312.03295».Compatibility` | Taylor vanishing lemmas, `compatibility_lemma`, smooth `(cos τ, sin τ)` extension of `v⁰`, `isCorrectorCoeff_bddOn_Ioo`, `isCorrectorCoeff_bddOn_Ioo_of_compat_three`, `isCorrectorCoeff_unbounded_of_order_two_compat` | Lemma 6.1 (`Appendix.tex:102-112`), Lemma 4.2 (`Elliptical_Domain.tex:99-101`), Lemma 6.3 (`Appendix.tex:177-252`; `## Formalization Notes`) |
-| `Papers.«arxiv-2312.03295».LimitSolRegularity` | Continuity on `Ω̄`, `C²` interior regularity, boundary traces, `-u⁰_y = f`, uniform and `L²(Ω)` bounds on `∇u⁰` and `Δu⁰` | Outer limit equation & solution (`Appendix.tex:18-30, 96-101`) |
-| `Papers.«arxiv-2312.03295».CorrectorEstimates` | `exists_isCutoff`, closure of `IsCorrectorCoeff`, inductive derivative formula, `exp_layer_integral_le`, `corrector_estimate`, `corrector_estimate_sSup`, `corrector_estimate_of_compat` | Lemma 4.1 (`Elliptical_Domain.tex:91-98`), Lemma 6.2 (`Appendix.tex:120-171`) |
-| `Papers.«arxiv-2312.03295».CorrectorResidual` | `corrector_cosh_diff_partialEta_L2`, `corrector_partialTau_L2`, `corrector_diff_ellipticOp_L2`, `cutoffCorrector_ellipticOp_L2`, `cutoffCorrector_polarOp_L2` | Lemma 6.4 (`Appendix.tex:255-325`) |
-| `Papers.«arxiv-2312.03295».CorrectorGluing` | `C²` half-plane gluing across `{y = 0}`, order-2 vanishing transfer, `L²` gradient/Laplacian bounds, `convectionDiffOp_add` | Gluing and regularity bridge for `CircularDomain` and `EllipticalDomain` |
-| `Papers.«arxiv-2312.03295».CircularDomain` | `circleCutoffCorrector`, `circleApprox_residual_bound`, `conver_thm_circle`, `circleRegularizer`, `circleSLPINN`, `circleSLPINN_bdry`, `circleTestForcing_converges` | Theorem 3.1, (3.9), (3.11), Figure 3.1 |
-| `Papers.«arxiv-2312.03295».EllipticalDomain` | `ellipseCutoffCorrector`, `ellipseApprox_residual_bound`, `conver_thm_ellipse`, `ellipseRegularizer`, `ellipseSLPINN`, `ellipseSLPINN_bdry`, `ellipseFig6_params_converges` | Theorem 4.1, Theorem 6.1 (`Appendix.tex:327-380`), (4.13), Figure 4.1 |
+| `Papers.arxiv_2312_03295.Defs` | 2D Euclidean helpers, partial derivatives, `L_ε`, weak `H¹₀(Ω)` formulation, domains, `u⁰`, `v⁰`, compatibility conditions, cut-offs, `φ⁰`/`φ̄⁰`, `IsCorrectorCoeff`, transformed operators | (1.1), (2.1), (3.1), (4.1), `Appendix.tex` |
+| `Papers.arxiv_2312_03295.EnergyMethod` | Weighted integration by parts in `H¹₀(Ω)`, Lax--Milgram existence/uniqueness, master weighted energy estimate | Energy framework for Sections 3--4 & `Appendix.tex` |
+| `Papers.arxiv_2312_03295.ChannelSpace` | Periodic-in-`x` channel space `H¹_{per,0}((0, 1)²)`, Poincaré inequality, integration by parts, Lax--Milgram, weighted energy lower bound | Section 2 (`Channel_Domain.tex:18-66`) |
+| `Papers.arxiv_2312_03295.ChannelDomain` | `channelLimitSol`, `channelCorrector`, `conver_thm_channel`, `SatisfiesChannelCompat`, `channelSLPINN`, `channelSLPINN_residual_eq`, `channelTestForcing_converges` | Theorem 2.1, (2.8), (2.10), Figure 2.1 |
+| `Papers.arxiv_2312_03295.PolarCoordinates` | Polar boundary-fitted map, Jacobian, `L²` change of variables, `convectionDiffOp_polarMap`, smooth inverse coordinates outside `{0}` | `Circular_Domain.tex:29-43` |
+| `Papers.arxiv_2312_03295.EllipticCoordinates` | Elliptic boundary-fitted map, Jacobian bounds, `L²` change of variables, `convectionDiffOp_ellipticMap`, smooth inverse coordinates outside the focal segment | `Elliptical_Domain.tex:24-37`, `Appendix.tex:31-48` |
+| `Papers.arxiv_2312_03295.Compatibility` | Taylor vanishing lemmas, `compatibility_lemma`, smooth `(cos τ, sin τ)` extension of `v⁰`, `isCorrectorCoeff_bddOn_Ioo`, `isCorrectorCoeff_bddOn_Ioo_of_compat_three`, `isCorrectorCoeff_unbounded_of_order_two_compat` | Lemma 6.1 (`Appendix.tex:102-112`), Lemma 4.2 (`Elliptical_Domain.tex:99-101`), Lemma 6.3 (`Appendix.tex:177-252`; `## Formalization Notes`) |
+| `Papers.arxiv_2312_03295.LimitSolRegularity` | Continuity on `Ω̄`, `C²` interior regularity, boundary traces, `-u⁰_y = f`, uniform and `L²(Ω)` bounds on `∇u⁰` and `Δu⁰` | Outer limit equation & solution (`Appendix.tex:18-30, 96-101`) |
+| `Papers.arxiv_2312_03295.CorrectorEstimates` | `exists_isCutoff`, closure of `IsCorrectorCoeff`, inductive derivative formula, `exp_layer_integral_le`, `corrector_estimate`, `corrector_estimate_sSup`, `corrector_estimate_of_compat` | Lemma 4.1 (`Elliptical_Domain.tex:91-98`), Lemma 6.2 (`Appendix.tex:120-171`) |
+| `Papers.arxiv_2312_03295.CorrectorResidual` | `corrector_cosh_diff_partialEta_L2`, `corrector_partialTau_L2`, `corrector_diff_ellipticOp_L2`, `cutoffCorrector_ellipticOp_L2`, `cutoffCorrector_polarOp_L2` | Lemma 6.4 (`Appendix.tex:255-325`) |
+| `Papers.arxiv_2312_03295.CorrectorGluing` | `C²` half-plane gluing across `{y = 0}`, order-2 vanishing transfer, `L²` gradient/Laplacian bounds, `convectionDiffOp_add` | Gluing and regularity bridge for `CircularDomain` and `EllipticalDomain` |
+| `Papers.arxiv_2312_03295.CircularDomain` | `circleCutoffCorrector`, `circleApprox_residual_bound`, `conver_thm_circle`, `circleRegularizer`, `circleSLPINN`, `circleSLPINN_bdry`, `circleTestForcing_converges` | Theorem 3.1, (3.9), (3.11), Figure 3.1 |
+| `Papers.arxiv_2312_03295.EllipticalDomain` | `ellipseCutoffCorrector`, `ellipseApprox_residual_bound`, `conver_thm_ellipse`, `ellipseRegularizer`, `ellipseSLPINN`, `ellipseSLPINN_bdry`, `ellipseFig6_params_converges` | Theorem 4.1, Theorem 6.1 (`Appendix.tex:327-380`), (4.13), Figure 4.1 |
 
 ## Verification
 
@@ -89,6 +89,6 @@ Build and audit under standard Lean axioms via:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2312.03295»'
-lake exe axioms --module 'Papers.«arxiv-2312.03295»'
+lake exe module-system 'Papers.arxiv_2312_03295'
+lake exe axioms --module 'Papers.arxiv_2312_03295'
 ```

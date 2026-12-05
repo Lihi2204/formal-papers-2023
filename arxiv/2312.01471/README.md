@@ -31,12 +31,12 @@ With the paper's benchmark parameters $(A, B, C, D) = (0.16, 1, 1, 0.1)$, $\alph
 
 In [`Examples.lean`](Papers/arxiv_2312_01471/Examples.lean), these facts are verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-- `Papers.«arxiv-2312.01471».cubicTestTauLTypo_lt_tauL_witness`
-- `Papers.«arxiv-2312.01471».cubicTestTauLTypo_not_preserves`
+- `Papers.arxiv_2312_01471.cubicTestTauLTypo_lt_tauL_witness`
+- `Papers.arxiv_2312_01471.cubicTestTauLTypo_not_preserves`
 
 #### Formalization
 
-Replacing `(-C y_1^4 - D y_2^4)^2` with `(-C y_1 - D y_2^3)^2` restores exact agreement with Theorem 2.1 (Eq. (2.6)), formalized in `Papers.«arxiv-2312.01471».tauL_cubicTestField_eq`, and all downstream Section 3 results (`preservesDiscreteLyapunov_nsfd_cubicTestField`, `nsfd_discreteGAS_cubicTestField`, and `nsfd_cubicTestField_benchmark`) hold unconditionally for all step sizes $\Delta t > 0$.
+Replacing `(-C y_1^4 - D y_2^4)^2` with `(-C y_1 - D y_2^3)^2` restores exact agreement with Theorem 2.1 (Eq. (2.6)), formalized in `Papers.arxiv_2312_01471.tauL_cubicTestField_eq`, and all downstream Section 3 results (`preservesDiscreteLyapunov_nsfd_cubicTestField`, `nsfd_discreteGAS_cubicTestField`, and `nsfd_cubicTestField_benchmark`) hold unconditionally for all step sizes $\Delta t > 0$.
 
 ## Source & Attribution
 
@@ -53,12 +53,12 @@ Replacing `(-C y_1^4 - D y_2^4)^2` with `(-C y_1 - D y_2^3)^2` restores exact ag
 All mathematical theorems, algebraic identities, stability and dynamic-consistency criteria, convergence bounds, positivity characterizations, benchmark comparisons, and joint witnesses in Sections 1–4 of `arXiv:2312.01471v1` are formalized and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`.
 
 - **Section 3 numerical figures**: The `.eps` trajectory plots (`fig1a.eps`–`fig9.eps`, $0 \le t \le 1000$) referenced in Section 3 are not included in the source tarball. Their mathematical claims are captured via universal all-step-size Lyapunov preservation and discrete global asymptotic stability theorems (`nsfd_cubicTestField_benchmark`, covering $\Delta t \in \{1, 0.8, 0.001\}$ and all $\Delta t > 0$), exact rational step-0 counterexamples showing that Forward Euler (`forwardEulerStep_cubicTestField_not_preserves`) and explicit trapezoidal RK2 (`heunStep_cubicTestField_not_preserves`) fail to preserve the quadratic Lyapunov function at $(A, B, C, D) = (0.16, 1, 1, 0.1)$, $y_0 = (0.5, 0.01)$, $\Delta t = 0.8$, and formal ODE global asymptotic stability (`isGloballyAsymptoticallyStable_cubicTestField`).
-- **Minor source discrepancy repaired**: An exponent typo in the Section 3 display for $\tau_L(y)$ (`HoangMT_NSFD_LyapunovFunctions.tex:327`) is documented in `## Formalization Notes`, refuted by `Papers.«arxiv-2312.01471».cubicTestTauLTypo_lt_tauL_witness` and `Papers.«arxiv-2312.01471».cubicTestTauLTypo_not_preserves`, and repaired in `Papers.«arxiv-2312.01471».tauL_cubicTestField_eq`.
+- **Minor source discrepancy repaired**: An exponent typo in the Section 3 display for $\tau_L(y)$ (`HoangMT_NSFD_LyapunovFunctions.tex:327`) is documented in `## Formalization Notes`, refuted by `Papers.arxiv_2312_01471.cubicTestTauLTypo_lt_tauL_witness` and `Papers.arxiv_2312_01471.cubicTestTauLTypo_not_preserves`, and repaired in `Papers.arxiv_2312_01471.tauL_cubicTestField_eq`.
 - **Section 5**: Lists open problems (Volterra-type Lyapunov functions, higher-order Lyapunov-preserving NSFD schemes, and fractional-order systems) rather than claimed theorems.
 
 ## Module Map
 
-### Paper Modules (`namespace Papers.«arxiv-2312.01471»`)
+### Paper Modules (`namespace Papers.arxiv_2312_01471`)
 
 | Module | Contents | Source Correspondence |
 |:--- |:--- |:--- |
@@ -78,6 +78,6 @@ All mathematical theorems, algebraic identities, stability and dynamic-consisten
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2312.01471»'
-lake exe axioms --module 'Papers.«arxiv-2312.01471»'
+lake exe module-system 'Papers.arxiv_2312_01471'
+lake exe axioms --module 'Papers.arxiv_2312_01471'
 ```

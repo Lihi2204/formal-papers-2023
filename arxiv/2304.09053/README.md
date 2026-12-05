@@ -18,7 +18,7 @@ Every mathematical definition, lemma, theorem, corollary, and worked example in 
 
 ## Module Map
 
-### Paper Modules (`Papers.«arxiv-2304.09053»`)
+### Paper Modules (`Papers.arxiv_2304_09053`)
 
 - [../arxiv-2304.09053.lean](Papers/arxiv_2304_09053/): Top-level umbrella module exporting all paper modules.
 - [Defs.lean](Papers/arxiv_2304_09053/Defs.lean) *(Sections 2.2, 3, 4)*: Bayes' rule density and `BayesHilbertSpace` representation (`bayesPosterior`, `postBHS`, `postBHS_represents_bayesPosterior`), Bayesian coreset posteriors (`coresetPosterior`, `coresetBHS`, `coresetBHS_represents_coresetPosterior`), exact recovery at unit weights (`coresetPosterior_ones`, `coresetBHS_ones`), centered log-ratio expansions (`clrEquiv_postBHS_ae`, `clrEquiv_coresetBHS_ae`), norm/inner-product identities, centered log-likelihood feature map (`phiMu`, `phiMuLp`), and the logistic regression model (`logisticLikelihood`, `logisticPosterior`, `logisticBayesTheoremExample`).

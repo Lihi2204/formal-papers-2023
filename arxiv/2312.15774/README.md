@@ -18,11 +18,11 @@ results.
    - *Discrepancy*: Since spins lie in $\{-S, \dots, S\}$, overlaps scale as $S^2$ and squared
      overlaps scale as $S^4$, so the $S^2$ factor in the $R_{1,2}$ bound fails for large $S$
      (matching the $16 S^4 / N$ scaling in [AC21, Proposition 2]).
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_prop_ac21_S_sq`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_prop_ac21_S_sq`
      (`ErrataBasis.lean`) exhibits $S = 5, N = 2, D = 10, h = 0$ where every neighborhood
      $(0, \tilde{\beta})$ contains $\beta > 0$ with
      $\nu((R_{0,1} - q)^2) > 16 \cdot 5^2 / 2$ for every $q \in \mathbb{R}$.
-   - *Repair*: Formalized as `Papers.«arxiv-2312.15774».prop_ac21` (`Concentration.lean`) with
+   - *Repair*: Formalized as `Papers.arxiv_2312_15774.prop_ac21` (`Concentration.lean`) with
      bound $16 S^4 / N$ for both $R_{1,2}$ and $R_{1,1}$.
 
 2. **Definition 1.2 (`main.tex:187-190`, `arXiv:2312.15774v1`) — diagonal vs
@@ -31,11 +31,11 @@ results.
      the convention of Proposition 1.1 (`main.tex:170`) and the rest of the paper (where $p$ is the
      self-overlap limit $R_{k,k} \to p$ and $q$ is the distinct-replica overlap limit
      $R_{k,l} \to q$).
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_def_q_swapped`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_def_q_swapped`
      (`ErrataBasis.lean`) shows at $S = 1, D = 0, h = 0$ and every $\beta \in (0, \tilde{\beta}(1))$
      that $q = 0 < 2/3 < p$ and $\nu(R_{0,0} - Q^{\mathrm{lit}}_{0,0}) \ge 2/3$ for all $N \ge 1$,
      so $N^{1/2} \nu(R_{0,0} - Q^{\mathrm{lit}}_{0,0})$ diverges rather than being $O(N^{-1/2})$.
-   - *Repair*: `Papers.«arxiv-2312.15774».targetOverlap` (`FixedPoint.lean`) sets
+   - *Repair*: `Papers.arxiv_2312_15774.targetOverlap` (`FixedPoint.lean`) sets
      $Q_{k,l} = p$ when $k = l$ and $Q_{k,l} = q$ when $k \neq l$.
 
 3. **Definition 2.1 (`main.tex:313-318`, `arXiv:2312.15774v1`) — scalar
@@ -46,11 +46,11 @@ results.
      $\langle \sigma_i \rangle_g$ and $\langle \sigma_i^2 \rangle_g$ depend on site $i$, so using
      site $1$'s mean across all sites breaks quenched centering (whereas later computations, e.g.,
      `main.tex:913`, use site-wise $b_i, \tilde{b}_i$).
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_def_basis_scalar_site`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_def_basis_scalar_site`
      (`ErrataBasis.lean`) constructs at $S = 1, N = 3, D = 0, h = 0$ and every
      $\beta \in (0, \tilde{\beta}(1))$ a disorder array $g$ with
      $\langle S_1^{\mathrm{lit}} \rangle_g \neq 0$.
-   - *Repair*: `Papers.«arxiv-2312.15774».basisTkl`, `basisTk`, `basisSl`, `basisTGen`,
+   - *Repair*: `Papers.arxiv_2312_15774.basisTkl`, `basisTk`, `basisSl`, `basisTGen`,
      `basisSGen` (`Basis.lean`) use site-wise `quenchedSiteMean` and `quenchedSiteSqMean`.
 
 4. **Lemma 2.2 (`main.tex:330-334`, `arXiv:2312.15774v1`) — converse
@@ -61,23 +61,23 @@ results.
      $\langle \sigma_i \rangle_g = 0$ for all $g$, making $T_k \equiv 0$ and $T \equiv -q$
      constant, so $\operatorname{Cov}(S_k, T_k) = 0$ and $\operatorname{Cov}(S, T) = 0$ even
      though $\{S_k, T_k\}$ and $\{S, T\}$ are correlated-type pairs.
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_lem_independence_converse`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_lem_independence_converse`
      (`ErrataBasis.lean`) proves vanishing covariance of $(S_0, T_0)$ and $(S, T)$ at
      $S = 1, N = 2, n = 2, D = 0, h = 0$ for every $\beta \in (0, \tilde{\beta}(1))$.
    - *Repair*: The sound forward implication (zero quenched/annealed covariance for every pair
      outside $\{S_k, T_k\}$ and $\{S, T\}$) is proved in
-     `Papers.«arxiv-2312.15774».lem_independence_quenched` and `lem_independence_cov` (`Basis.lean`).
+     `Papers.arxiv_2312_15774.lem_independence_quenched` and `lem_independence_cov` (`Basis.lean`).
 
 5. **Eq. (3.4) (`main.tex:580-589`, `arXiv:2312.15774v1`) — set-brace
    parity and `+ R_{n, f}` sign**:
    - *Source text*: Writes the replica-pair sign as $(-1)^{|\{a, b\} \cap [n]|}$ (using set braces,
      which collapses diagonal pairs $a = b \le n$ to cardinality $1$, giving $-1$ instead of $+1$)
      and adds $+R_{n,f}$ instead of subtracting $-R_{n,f}$ in the second display (`main.tex:585`).
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_derivative_two_set_sign`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_derivative_two_set_sign`
      (`ErrataBasis.lean`) shows at $S = 1, N = 2, n = 1, D = 0, h = 0$ and every
      $\beta \in (0, \tilde{\beta}(1))$ that `literalSetSign 1 0 0 = -1 ≠ replicaSign 1 0 0` and
      that $\frac{d}{dt} \nu_t(\epsilon_{0,0})$ differs from the literal RHS at some $t \in (0, 1)$.
-   - *Repair*: `Papers.«arxiv-2312.15774».replicaSign` and `derivative_two_gen` / `derivative_two`
+   - *Repair*: `Papers.arxiv_2312_15774.replicaSign` and `derivative_two_gen` / `derivative_two`
      (`CavityDeriv.lean`, `Concentration.lean`) use the multiset parity sign
      `(-1)^{1_{a < n} + 1_{b < n}}` (positive on diagonal pairs $a = b$) and the correct minus sign
      on the remainder term.
@@ -89,10 +89,10 @@ results.
    - *Discrepancy*: For any fixed $\beta \in [0, \tilde{\beta})$, the $2k$-th centered overlap
      moment grows like $(2k - 1)!! / N^k = \Theta((k / N)^k)$, so no $k$-independent $C' > 0$
      exists uniformly over all $k \ge 1$ and $N \ge 1$.
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_cor_moment_bound_no_k`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_cor_moment_bound_no_k`
      (`ErrataMoments.lean`) proves at $S = 1, \beta = 0, D = 0, h = 0$ that no $C' > 0$ satisfies
      the uniform bound across all $k, N \ge 1$.
-   - *Repair*: `Papers.«arxiv-2312.15774».cor_moment_bound` (`Concentration.lean`) gives the sharp
+   - *Repair*: `Papers.arxiv_2312_15774.cor_moment_bound` (`Concentration.lean`) gives the sharp
      $k$-dependent bound $(C' \cdot k / N)^k$ (yielding the exact `O_N(2k)` scaling used throughout
      Sections 3–4).
 
@@ -101,12 +101,12 @@ results.
    - *Source text*: In the closed formula for $C_0$, writes
      $(M_2 I_5 / 2 + \beta^2 E K_4) B_1^2$, omitting the factor $1/2$ on $\beta^2 E K_4 B_1^2$
      produced by eliminating $B_0^2$ from the coupled system in Lemma 4.15.
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_covC0_missing_half`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_covC0_missing_half`
      (`ErrataMoments.lean`) exhibits at $S = 1, N = 1, D = 0, h = 1$ an inverse temperature
      $\beta \in (0, \beta'(1))$ where the literal formula disagrees with both the true limiting
      covariance `scaledCovC0` and the coupled-recursion consistency value
      $(\alpha_1 + \alpha_0 \beta_2) / (1 - \alpha_0 \beta_0)$.
-   - *Repair*: `Papers.«arxiv-2312.15774».covC0` / `scaledCovC0` (`Constants.lean`) include the
+   - *Repair*: `Papers.arxiv_2312_15774.covC0` / `scaledCovC0` (`Constants.lean`) include the
      exact $1/2$ factor on both terms, satisfying `st_consistency` (`Constants.lean`) and
      `thm_var_ST` (`MomentsST.lean`).
 
@@ -116,11 +116,11 @@ results.
      Theorem 4.12, whereas Theorem 4.18 (`main.tex:1959`) defines
      $\nu(ST) = C_0 + O_N(3)$ without a square (matching the fact that a covariance can be negative
      or strictly in $(0, 1)$, so $C_0^2 \neq C_0$).
-   - *Formal counterexample*: `Papers.«arxiv-2312.15774».counterexample_covC0_sq_mismatch`
+   - *Formal counterexample*: `Papers.arxiv_2312_15774.counterexample_covC0_sq_mismatch`
      (`ErrataMoments.lean`) exhibits at $S = 1, D = 0, h = 1$ an inverse temperature
      $\beta \in (0, \beta'(1))$ with $0 < C_0 < 1$, so $C_0^2 \neq C_0$ (and
      $(C_0 / N)^2 \neq C_0 / N$ for every $N \ge 1$).
-   - *Repair*: `Papers.«arxiv-2312.15774».sigma0Matrix`, `basisCovMatrix`, and `overlapCovMatrix`
+   - *Repair*: `Papers.arxiv_2312_15774.sigma0Matrix`, `basisCovMatrix`, and `overlapCovMatrix`
      (`CovMatrices.lean`), together with `thm_ST_moments` (`MomentsST.lean`), `lem_general_formal`,
      `lem_general`, `thm_main`, and `thm_main_clt` (`MainTheorem.lean`), use the unsquared signed
      covariance `covC0`.
@@ -130,7 +130,7 @@ results.
    - *Source text*: States "There exist $\beta' \in (0, \beta]$ ... s.t. for $0 \le \beta' \le \beta$",
      which swaps the threshold parameter $\beta'$ and the inverse temperature $\beta$ (making the
      threshold depend on $\beta$).
-   - *Repair*: `Papers.«arxiv-2312.15774».lem_general` and `lem_general_exists` (`MainTheorem.lean`)
+   - *Repair*: `Papers.arxiv_2312_15774.lem_general` and `lem_general_exists` (`MainTheorem.lean`)
      state the intended uniform high-temperature regime $0 \le \beta < \beta'(S) \le \tilde{\beta}(S)$.
 
 10. **Lemma 4.10, Lemma 4.11, Lemma 5.3, and Lemma 5.4 (`main.tex:1660-1695`, Appendix A.2,
@@ -138,7 +138,7 @@ results.
     - *Source text*: Writes $\nu(\epsilon(1) \prod U_v)$ on the left-hand side of the cavity
       derivative displays (and omits an outer $\beta^2 / 2$ factor in the intermediate Appendix A.2
       proofs of Lemmas 5.3 and 5.4).
-    - *Repair*: `Papers.«arxiv-2312.15774».lem_derivative_Tk` and `lem_derivative_Sk`
+    - *Repair*: `Papers.arxiv_2312_15774.lem_derivative_Tk` and `lem_derivative_Sk`
       (`PeelOffTkSkDeriv.lean`) formalize the intended cavity derivative
       $\nu'_0(\epsilon(1) \prod U^-_v)$ on the left-hand side with the exact $\beta^2 / 2$ factor.
 
@@ -146,7 +146,7 @@ results.
     `T_b Y_b X` vs `T_b X Y_b` display typos**:
     - *Source text*: In the intersection decompositions of Appendix A.3, writes $(S_a, S)$ in place
       of $(S_a, T)$ in both lemmas and $T_b Y_b X$ in place of $T_b X Y_b$ in Lemma 5.5.
-    - *Repair*: `Papers.«arxiv-2312.15774».lem_T_terms_intersections` and
+    - *Repair*: `Papers.arxiv_2312_15774.lem_T_terms_intersections` and
       `lem_S_term_intersections` (`IntersectionST.lean`) formalize the exact intersection
       trichotomy and dichotomy using $(S_a, T)$ and $T_b X Y_b$.
 
@@ -167,9 +167,9 @@ overlap and self-overlap array of the mean-field Ghatak–Sherrington spin-glass
 high-temperature regime $0 \le \beta < \beta'(S)$, proved in Yueqi Sheng and Qiang Wu
 (`arXiv:2312.15774v1`).
 
-- **Axioms**: Every declaration in `Papers.«arxiv-2312.15774»` is proved unconditionally under
+- **Axioms**: Every declaration in `Papers.arxiv_2312_15774` is proved unconditionally under
   standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
-- **Namespace**: All declarations live inside `namespace Papers.«arxiv-2312.15774»` and are exported
+- **Namespace**: All declarations live inside `namespace Papers.arxiv_2312_15774` and are exported
   by `Papers/arxiv-2312.15774.lean`.
 - **Source Repairs**: Minor repairable discrepancies in `arXiv:2312.15774v1` (such as the
   $S^4$ exponent in Proposition 1.1, the $p/q$ swap in Definition 1.2, site-wise quenched means in

@@ -1,10 +1,10 @@
 # Non-Asymptotic Statistical Test of the Diffusion Coefficient of Stochastic Differential Equations (`arXiv:2307.10888v1`)
 
-Lean 4 formalization of `arXiv:2307.10888v1` inside `namespace Papers.«arxiv-2307.10888»`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of `arXiv:2307.10888v1` inside `namespace Papers.arxiv_2307_10888`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing `arXiv:2307.10888v1` (`main_arxiv.tex`) in `namespace Papers.«arxiv-2307.10888»`. Each item below cites the exact compiled `.tex` location in `arXiv:2307.10888v1` and pairs the formalized positive statement (where applicable) with a compiling counterexample under the paper's standing assumptions.
+The notes below record mathematical statement discrepancies identified while formalizing `arXiv:2307.10888v1` (`main_arxiv.tex`) in `namespace Papers.arxiv_2307_10888`. Each item below cites the exact compiled `.tex` location in `arXiv:2307.10888v1` and pairs the formalized positive statement (where applicable) with a compiling counterexample under the paper's standing assumptions.
 
 ---
 
@@ -16,8 +16,8 @@ The notes below record mathematical statement discrepancies identified while for
   1. For odd sample size $n = 2r_0 + 1$ (e.g. $n = 1$, $m = 1/2$, $u = v = 1/4 > 0$), the literal half-integer Bessel series $\exp(-(u^2 + v^2)/2) \sum_{r=0}^{\infty} (u/v)^{r + 1 - 1/2} I_{r + 1 - 1/2}(uv)$ does not equal the noncentral chi-squared upper tail $1 - F_{\chi^2_1(u^2)}(v^2)$; the Bessel series representation requires even degrees of freedom $n = 2m$.
   2. At zero noncentrality ($u = 0$, e.g. zero drift $b = 0$) with even $n = 2m \ge 4$ and $v > 0$, each negative-order summand $k = -d < 0$ is an indeterminate product $(u/v)^{-d} I_{-d}(uv)$ whose $u \to 0^+$ limit is $(v^2/2)^d / d! > 0$, so direct evaluation at $u = 0$ (where $I_{-d}(0) = 0$) omits the $1 \le d \le m - 1$ Poisson–Gamma terms and requires $u > 0$ (or taking a $u \to 0^+$ limit).
 - **Lean declarations**:
-  - **Amended theorems (`n = 2m`, `m ≥ 1`, `u > 0`, `v > 0`)**: `Papers.«arxiv-2307.10888».one_sub_cdf_noncentralChiSquaredMeasure_even_eq_marcumQ` and `Papers.«arxiv-2307.10888».measureReal_statNoncentered1D_le_marcumQ` (`OneDimNoncentered.lean`).
-  - **Counterexamples**: `Papers.«arxiv-2307.10888».marcumQ_series_ne_at_zero_noncentrality` ($n = 4, m = 2, u = 0, v = 1$) and `Papers.«arxiv-2307.10888».marcumQ_series_ne_odd_degree` ($n = 1, m = 1/2, u = 1/4, v = 1/4$) (`OneDimNoncentered.lean`).
+  - **Amended theorems (`n = 2m`, `m ≥ 1`, `u > 0`, `v > 0`)**: `Papers.arxiv_2307_10888.one_sub_cdf_noncentralChiSquaredMeasure_even_eq_marcumQ` and `Papers.arxiv_2307_10888.measureReal_statNoncentered1D_le_marcumQ` (`OneDimNoncentered.lean`).
+  - **Counterexamples**: `Papers.arxiv_2307_10888.marcumQ_series_ne_at_zero_noncentrality` ($n = 4, m = 2, u = 0, v = 1$) and `Papers.arxiv_2307_10888.marcumQ_series_ne_odd_degree` ($n = 1, m = 1/2, u = 1/4, v = 1/4$) (`OneDimNoncentered.lean`).
 
 ---
 
@@ -28,8 +28,8 @@ The notes below record mathematical statement discrepancies identified while for
   1. If $C \in \mathbb{R}^{n \times (n-1)}$ is formed from the $n - 1$ non-zero singular columns, $C^T C$ (and $(C^T C)^+$) has dimension $(n - 1) \times (n - 1)$, whereas $I - H$ has dimension $n \times n$.
   2. Even among square matrices $C \in \mathbb{R}^{n \times n}$ ($n = 2, \Delta = 1, \sigma = 1, f = \mathbf{1}_{[0, 1]}$, so $Z = (1, 0)^T \ne 0$), the matrix $C = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ satisfies $(C^T C)^+ = I - H$ (`LinearMap.IsMoorePenroseInverse`), yet $C^T \hat{\xi} = 0$ identically so $\|C^T \hat{\xi}\|^2 / \sigma^2$ has law $\delta_0 \ne \chi^2_1(0)$. For $n \ge 2$ and $Z \ne 0$, the intended isometric factorization is $C \in \mathbb{R}^{n \times (n-1)}$ with $C^T C = I_{n-1}$ and $C C^T = I_n - H$.
 - **Lean declarations**:
-  - **Amended theorems**: `Papers.«arxiv-2307.10888».exists_orthonormal_factor_one_sub_estProjMatrix1D`, `Papers.«arxiv-2307.10888».hasLaw_statEst1D`, `Papers.«arxiv-2307.10888».prop_centeredstat_driftunknown_typeI`, and `Papers.«arxiv-2307.10888».prop_centeredstat_driftunknown_typeII` (`OneDimUnknownDrift.lean`).
-  - **Counterexample**: `Papers.«arxiv-2307.10888».moorePenrose_literal_condition_counterexample` ($n = 2, \Delta = 1, \sigma = 1, f = \mathbf{1}_{[0, 1]}, C = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$) (`OneDimUnknownDrift.lean`).
+  - **Amended theorems**: `Papers.arxiv_2307_10888.exists_orthonormal_factor_one_sub_estProjMatrix1D`, `Papers.arxiv_2307_10888.hasLaw_statEst1D`, `Papers.arxiv_2307_10888.prop_centeredstat_driftunknown_typeI`, and `Papers.arxiv_2307_10888.prop_centeredstat_driftunknown_typeII` (`OneDimUnknownDrift.lean`).
+  - **Counterexample**: `Papers.arxiv_2307_10888.moorePenrose_literal_condition_counterexample` ($n = 2, \Delta = 1, \sigma = 1, f = \mathbf{1}_{[0, 1]}, C = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$) (`OneDimUnknownDrift.lean`).
 
 ---
 
@@ -40,8 +40,8 @@ The notes below record mathematical statement discrepancies identified while for
   1. The literal difference of squared products $\dot{\xi}_{i11}^2 \dot{\xi}_{i22}^2 - \dot{\xi}_{i12}^2 \dot{\xi}_{i21}^2$ is symmetric about $0$, so $\mathbb{E}[\dot{s}_i] = 0$ and $\mathbb{P}(\dot{s}_i \le 0) = 1/2$. As shown by the Appendix proof of Proposition `prop:law_of_determinant` (`L988–1011`, invoking Girko 1990 Theorem 4.1.1 for $\dot{s}_i \sim \sigma_1^2 \sigma_2^2 \chi^2_{i,1} \chi^2_{i,2}$), the intended statistic is the squared $2 \times 2$ determinant $\dot{s}_i = (\dot{\xi}_{i11}\dot{\xi}_{i22} - \dot{\xi}_{i12}\dot{\xi}_{i21})^2$.
   2. Since $\dot{s}_i \ge 0$, the CDF formula $1 - \exp(-\sqrt{x / \det(\Sigma\Sigma^T)})$ holds for $x \ge 0$, while $\mathbb{P}(\dot{s}_i \le x) = 0$ for $x < 0$.
 - **Lean declarations**:
-  - **Amended theorems (`pairDetSq2D`)**: `Papers.«arxiv-2307.10888».measureReal_pairDetSq2D_le` ($x \ge 0$), `Papers.«arxiv-2307.10888».measureReal_pairDetSq2D_le_of_neg` ($x < 0$), `Papers.«arxiv-2307.10888».integral_pairDetSq2D`, `Papers.«arxiv-2307.10888».variance_pairDetSq2D`, and `Papers.«arxiv-2307.10888».pdf_pairDetSq2D` (`TwoDimKnownDrift.lean`).
-  - **Counterexamples (`literalPairDiffSq2D`)**: `Papers.«arxiv-2307.10888».integral_and_prob_nonpos_literalPairDiffSq2D` and `Papers.«arxiv-2307.10888».exists_literalPairDiffSq2D_counterexample` (`TwoDimKnownDrift.lean`).
+  - **Amended theorems (`pairDetSq2D`)**: `Papers.arxiv_2307_10888.measureReal_pairDetSq2D_le` ($x \ge 0$), `Papers.arxiv_2307_10888.measureReal_pairDetSq2D_le_of_neg` ($x < 0$), `Papers.arxiv_2307_10888.integral_pairDetSq2D`, `Papers.arxiv_2307_10888.variance_pairDetSq2D`, and `Papers.arxiv_2307_10888.pdf_pairDetSq2D` (`TwoDimKnownDrift.lean`).
+  - **Counterexamples (`literalPairDiffSq2D`)**: `Papers.arxiv_2307_10888.integral_and_prob_nonpos_literalPairDiffSq2D` and `Papers.arxiv_2307_10888.exists_literalPairDiffSq2D_counterexample` (`TwoDimKnownDrift.lean`).
 
 ---
 
@@ -52,8 +52,8 @@ The notes below record mathematical statement discrepancies identified while for
   1. Both tail bounds require non-negative / positive deviation ($t \ge 0$ in `eq:sub_gaussian` and $t > 0$ in `eq:chebyshev_bound`, with even $n \ge 2$): for $t = -100 < 0$ in `eq:sub_gaussian` and $t = -10 < 0$ in `eq:chebyshev_bound` ($n = 2, \Delta = 1, \sigma_1 = \sigma_2 = 1$), the LHS probability strictly exceeds the RHS bound.
   2. Because `thm:2d_test` derives $\dot{z}_\alpha$ via the Chebyshev upper bound (`L674–686`), the test has conservative level $\alpha$ ($\mathbb{P}_{H_0}(\dot{S} \ge \dot{z}_\alpha) \le \alpha$) rather than exact Type I error equal to $\alpha$.
 - **Lean declarations**:
-  - **Amended theorems**: `Papers.«arxiv-2307.10888».measureReal_statCentered2D_sub_mean_le_neg` ($t \ge 0$), `Papers.«arxiv-2307.10888».measureReal_statCentered2D_sub_mean_ge_le` ($t > 0$), and `Papers.«arxiv-2307.10888».measureReal_testCentered2DReject_le_alpha` ($\le \alpha$) (`TwoDimKnownDrift.lean`).
-  - **Counterexamples**: `Papers.«arxiv-2307.10888».exists_sub_gaussian_neg_t_counterexample` ($t = -100 < 0$), `Papers.«arxiv-2307.10888».exists_chebyshev_bound_nonpos_t_counterexample` ($t = -10 < 0$) (`TwoDimKnownDrift.lean`), and `Papers.«arxiv-2307.10888».exists_testCentered2DReject_typeI_lt_alpha` ($n = 2, \Delta = 1, \sigma_1 = \sigma_2 = 1, \alpha = 1/2$, sinusoidal drift, giving rejection probability $\le e^{-2} < 1/2$) (`Witnesses.lean`).
+  - **Amended theorems**: `Papers.arxiv_2307_10888.measureReal_statCentered2D_sub_mean_le_neg` ($t \ge 0$), `Papers.arxiv_2307_10888.measureReal_statCentered2D_sub_mean_ge_le` ($t > 0$), and `Papers.arxiv_2307_10888.measureReal_testCentered2DReject_le_alpha` ($\le \alpha$) (`TwoDimKnownDrift.lean`).
+  - **Counterexamples**: `Papers.arxiv_2307_10888.exists_sub_gaussian_neg_t_counterexample` ($t = -100 < 0$), `Papers.arxiv_2307_10888.exists_chebyshev_bound_nonpos_t_counterexample` ($t = -10 < 0$) (`TwoDimKnownDrift.lean`), and `Papers.arxiv_2307_10888.exists_testCentered2DReject_typeI_lt_alpha` ($n = 2, \Delta = 1, \sigma_1 = \sigma_2 = 1, \alpha = 1/2$, sinusoidal drift, giving rejection probability $\le e^{-2} < 1/2$) (`Witnesses.lean`).
 
 ---
 
@@ -65,8 +65,8 @@ The notes below record mathematical statement discrepancies identified while for
   2. Consequently, at $n_e = 3$, $n = 1000$ ($n_t = 997$), $\Delta = 1$, constant basis $f = (1, 1)$ (so $h_{rj,l} = 1/3 \le C/n_e \le 1$ with $C = 1$), $\sigma_1 = \sigma_2 = 1$, and $\alpha = 1/20$, $\mathbb{E}[\tilde{S}] = 32/9 \approx 3.556$ while $\tilde{z}_\alpha = 2(\sqrt{10 / (997 \cdot 0.05)} + 1) < 2.9$, so the Type I error under $H_0$ strictly exceeds $\alpha = 1/20$.
   3. Conversely, the same variance inflation stochastically dominates the centered known-drift statistic in the lower tail, so the **Type II error bound** (`L816–823`) holds under the pair-count parity $2 \le n - n_e - 1$ and $\mathrm{Even}(n - n_e - 1)$ implicit in `(eq:Stilde2D)` (`L803`).
 - **Lean declarations**:
-  - **Exact law, moment inflation & Type I counterexample**: `Papers.«arxiv-2307.10888».hasLaw_estCenteredIncr2D`, `Papers.«arxiv-2307.10888».integral_estPairDetSq2D_ge`, `Papers.«arxiv-2307.10888».integral_estPairDetSq2D_gt`, and `Papers.«arxiv-2307.10888».exists_testEst2DReject_typeI_gt_alpha` (`TwoDimUnknownDrift.lean`).
-  - **Type II error theorem & witness**: `Papers.«arxiv-2307.10888».measureReal_statEst2D_sub_mean_le_neg`, `Papers.«arxiv-2307.10888».measureReal_not_testEst2DReject_le_beta` (`TwoDimUnknownDriftPower.lean`), and `Papers.«arxiv-2307.10888».witness_2d_unknown_drift_typeII` (`Witnesses.lean`).
+  - **Exact law, moment inflation & Type I counterexample**: `Papers.arxiv_2307_10888.hasLaw_estCenteredIncr2D`, `Papers.arxiv_2307_10888.integral_estPairDetSq2D_ge`, `Papers.arxiv_2307_10888.integral_estPairDetSq2D_gt`, and `Papers.arxiv_2307_10888.exists_testEst2DReject_typeI_gt_alpha` (`TwoDimUnknownDrift.lean`).
+  - **Type II error theorem & witness**: `Papers.arxiv_2307_10888.measureReal_statEst2D_sub_mean_le_neg`, `Papers.arxiv_2307_10888.measureReal_not_testEst2DReject_le_beta` (`TwoDimUnknownDriftPower.lean`), and `Papers.arxiv_2307_10888.witness_2d_unknown_drift_typeII` (`Witnesses.lean`).
 
 ---
 
@@ -80,8 +80,8 @@ The notes below record mathematical statement discrepancies identified while for
   - At $n = 1, \lambda = 4, \alpha = 1/4 \le 1/\sqrt{2\pi}$, $q_{\chi^2_1(4), 3/4} < 4\sqrt{\log 4} + 4 + \log 4$.
   For sufficiently small tail probabilities ($0 < \alpha \le e^{-4}$ for standard normal and $n = 1$, and $0 < \alpha \le e^{-8}$ for all integers $n \ge 1$), both quantile lower bounds hold unconditionally.
 - **Lean declarations**:
-  - **Amended small-$\alpha$ theorems**: `Papers.«arxiv-2307.10888».sqrt_log_one_div_le_gaussianReal_quantile_one_sub` ($0 < \alpha \le e^{-4}$), `Papers.«arxiv-2307.10888».le_noncentralChiSquared_quantile_one_one_sub` ($n = 1$, $0 < \alpha \le e^{-4}$), and `Papers.«arxiv-2307.10888».le_noncentralChiSquared_quantile_one_sub` ($n \ge 1$, $0 < \alpha \le e^{-8}$) (`QuantileBounds.lean`).
-  - **Counterexamples on $\alpha \le 1/\sqrt{2\pi}$**: `Papers.«arxiv-2307.10888».not_sqrt_log_one_div_le_gaussianReal_quantile_one_sub_quarter` ($\alpha = 1/4$), `Papers.«arxiv-2307.10888».noncentralChiSquared_quantile_two_zero_counterexample` ($n = 2, \lambda = 0, \alpha = 3/8$), and `Papers.«arxiv-2307.10888».noncentralChiSquared_quantile_one_four_counterexample` ($n = 1, \lambda = 4, \alpha = 1/4$) (`QuantileBounds.lean`).
+  - **Amended small-$\alpha$ theorems**: `Papers.arxiv_2307_10888.sqrt_log_one_div_le_gaussianReal_quantile_one_sub` ($0 < \alpha \le e^{-4}$), `Papers.arxiv_2307_10888.le_noncentralChiSquared_quantile_one_one_sub` ($n = 1$, $0 < \alpha \le e^{-4}$), and `Papers.arxiv_2307_10888.le_noncentralChiSquared_quantile_one_sub` ($n \ge 1$, $0 < \alpha \le e^{-8}$) (`QuantileBounds.lean`).
+  - **Counterexamples on $\alpha \le 1/\sqrt{2\pi}$**: `Papers.arxiv_2307_10888.not_sqrt_log_one_div_le_gaussianReal_quantile_one_sub_quarter` ($\alpha = 1/4$), `Papers.arxiv_2307_10888.noncentralChiSquared_quantile_two_zero_counterexample` ($n = 2, \lambda = 0, \alpha = 3/8$), and `Papers.arxiv_2307_10888.noncentralChiSquared_quantile_one_four_counterexample` ($n = 1, \lambda = 4, \alpha = 1/4$) (`QuantileBounds.lean`).
 
 ## Source & Attribution
 
@@ -103,7 +103,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 | Module | Contents & Source Correspondence (`main_arxiv.tex`) |
 |:--- |:--- |
-| `Papers/arxiv-2307.10888.lean` | Root umbrella exporting all submodules in `namespace Papers.«arxiv-2307.10888»`. |
+| `Papers/arxiv-2307.10888.lean` | Root umbrella exporting all submodules in `namespace Papers.arxiv_2307_10888`. |
 | `Papers/arxiv-2307.10888/Defs.lean` | Uniform observation grids (`uniformGrid`), 1D time-drift and state-drift SDE models (`IsTimeDriftSDE1D`, `IsStateDriftSDE1D`, `ApproxDriftErrorBound`), 2D SDE model (`IsTimeDriftSDE2D`), quadratic/determinant test statistics, OLS drift estimators, critical thresholds, and rejection rules (Sections 1–3). |
 | `Papers/arxiv-2307.10888/OneDimNoncentered.lean` | Section 2.1: normalized-increment Gaussian law and independence (`hasLaw_normIncr1D`, `iIndepFun_normIncr1D`), noncentral chi-squared law (`hasLaw_statNoncentered1D`), even-`n` Marcum Q-function series (`one_sub_cdf_noncentralChiSquaredMeasure_even_eq_marcumQ`, `measureReal_statNoncentered1D_le_marcumQ`), `u = 0` and odd-`n` counterexamples, and exact Type I / Type II separability (`prop_separability_typeI`, `prop_separability_typeII`). |
 | `Papers/arxiv-2307.10888/OneDimCentered.lean` | Sections 2.2.1–2.2.2: exact Type I and Type II characterizations for known time-dependent drift (`prop_centeredstat_driftknown_typeI`, `prop_centeredstat_driftknown_typeII`), and non-asymptotic Type I / Type II bounds for autonomous state-dependent drift `dX_t = b(X_t) dt + σ dW_t` under approximation bound `(A1)` (`statApprox1D_ae_bounds`, `prop_process_dependent_drift_typeI`, `prop_process_dependent_drift_typeII`). |

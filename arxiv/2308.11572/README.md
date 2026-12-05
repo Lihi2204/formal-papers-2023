@@ -178,7 +178,7 @@ counterexamples in `Papers/arxiv-2308.11572/ErrataCounterexamples.lean`. All ite
 
 ## Module Structure
 
-All paper declarations reside in `namespace Papers.«arxiv-2308.11572»` and state theorems on shared
+All paper declarations reside in `namespace Papers.arxiv_2308_11572` and state theorems on shared
 canonical carriers from `Mathlib` and `PaperLib` (`SimpleGraph`, `SimpleGraph.rightCayley`,
 `SimpleGraph.IsEdgeRegularWith`, `SimpleGraph.IsRegularCliqueWith`, `SimpleGraph.IsSRGWith`,
 `SimpleGraph.completeEquipartiteGraph`, `SimpleGraph.squareGridGraph`,

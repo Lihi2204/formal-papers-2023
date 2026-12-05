@@ -6,7 +6,7 @@ Scovel–Weinstein reduction, arbitrary-order truncated fluid comoment Lie algeb
 Poisson maps $\Gamma_{m_0}$, Vlasov–Poisson collectivisation, $m_0 = 0, 1, 2$ collective PDEs and
 1D Bohm–Gross linearized stability, and the Section 6 data-driven closure framework).
 
-All theorems in this repository target (`Papers.«arxiv-2308.02733»`) are proved **under standard
+All theorems in this repository target (`Papers.arxiv_2308_02733`) are proved **under standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero extra
 axioms, and zero external assumptions.
 
@@ -115,7 +115,7 @@ axioms, and zero external assumptions.
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.«arxiv-2308.02733»'
+lake exe axioms --module 'Papers.arxiv_2308_02733'
 ```
 
 ## Formalization Notes

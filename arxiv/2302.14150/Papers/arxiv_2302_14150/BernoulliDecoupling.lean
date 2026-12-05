@@ -8,7 +8,7 @@ module
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original author or copyright holder is implied. See
-   Papers/arxiv-2302.14150/README.md. -/
+   README.md. -/
 
 public import PaperLib.Probability.Independence.Tuplewise
 public import TauCeti.Probability.Distributions.Bernoulli.Basic

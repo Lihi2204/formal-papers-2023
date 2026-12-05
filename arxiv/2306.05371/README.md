@@ -31,21 +31,21 @@ Lean axioms.
      $|\tilde{c}| = |(c-1)/c| < 1$ (equivalently $c > 1/2$) and allowing nonpositive integer
      values $\beta \in \{0, -1, -2, \dots\}$ where $(\beta)_m$ vanishes.
 - **Counterexamples**:
-  - `Papers.«arxiv-2306.05371».sum_fin_4F3_neg_int_diff_pole_counterexample`
+  - `Papers.arxiv_2306_05371.sum_fin_4F3_neg_int_diff_pole_counterexample`
     (`Papers/arxiv-2306.05371/AssocMeixnerQuad.lean`): at $a = 5/2$, $b = 1/2$, $t = 1/2$,
     $y = 1/2$ ($\beta = -1$, $\gamma = 5/2$), all stated conditions $a > 0$, $b > -1$,
     $b \ne 0$, $b - a \notin \mathbb{N}$, and $|t| < 1$ hold, yet $(b - a + 1)_2 = 0$ while
     $(y)_2 (1 - a)_2 t^2 \ne 0$.
-  - `Papers.«arxiv-2306.05371».assocMeixner_quadratic_2F1_diverges_counterexample`
+  - `Papers.arxiv_2306_05371.assocMeixner_quadratic_2F1_diverges_counterexample`
     (`Papers/arxiv-2306.05371/AssocMeixnerQuad.lean`): at $c = 1/4$, $\gamma = 1/2$, $\beta = 5/2$,
     $x = 0$, all stated parameter conditions hold, yet $|(c - 1)/c| = 3 > 1$ and the Gauss series
     for ${}_2F_1(x + 1, \gamma; 2 - \beta \mid (c - 1)/c)$ is not `Summable`.
 - **Amended theorems**:
-  - `Papers.«arxiv-2306.05371».sum_terminating4F3One_eq_quadratic_ordinaryHypergeometric` and
-    `Papers.«arxiv-2306.05371».sum_generalized_four_three_eq_quadratic_ordinaryHypergeometric`
+  - `Papers.arxiv_2306_05371.sum_terminating4F3One_eq_quadratic_ordinaryHypergeometric` and
+    `Papers.arxiv_2306_05371.sum_generalized_four_three_eq_quadratic_ordinaryHypergeometric`
     (`AssocMeixnerQuad.lean`), assuming $|t| < 1$, $(a + 1)_n \ne 0$, $(b + 1)_n \ne 0$,
     $(a + y)_n \ne 0$, and $\forall k \in \mathbb{Z},\; b - a \ne k$.
-  - `Papers.«arxiv-2306.05371».eval_assocMeixnerPoly_eq_quadratic_ordinaryHypergeometric`
+  - `Papers.arxiv_2306_05371.eval_assocMeixnerPoly_eq_quadratic_ordinaryHypergeometric`
     (`AssocMeixnerQuad.lean`), assuming $c \ne 0$, $|(c - 1)/c| < 1$, and
     $\forall k \in \mathbb{Z},\; \beta \ne k$.
 
@@ -60,12 +60,12 @@ Lean axioms.
   $|t| < |c|^{-1}$ permits $|t| \ge 1$, outside the convergence bidisk $\max\{|ct|, |t|\} < 1$
   of $F_1[\gamma, x+\beta, -x; \gamma+1; ct, t]$ and of the generating series. Moreover,
   $\gamma \in \{0, -1, -2, \dots\}$ introduces division by zero at $n = -\gamma$.
-- **Counterexample**: `Papers.«arxiv-2306.05371».meixner_weighted_genFun_diverges_counterexample`
+- **Counterexample**: `Papers.arxiv_2306_05371.meixner_weighted_genFun_diverges_counterexample`
   (`Papers/arxiv-2306.05371/AssocMeixnerConv.lean`): at $c = 1/4 \in (0, 1)$, $\beta = 2 > 0$,
   $\gamma = 1 > 0$, $x = -1$, and $t = 2$, we have $|t| = 2 < |c|^{-1} = 4$, yet both the LHS
   series and the RHS Appell $F_1$ double series fail to be `Summable`.
-- **Amended theorems**: `Papers.«arxiv-2306.05371».hasSum_meixnerPoly_weighted_genFun` and
-  `Papers.«arxiv-2306.05371».tsum_meixnerPoly_weighted_genFun` (`AssocMeixnerConv.lean`),
+- **Amended theorems**: `Papers.arxiv_2306_05371.hasSum_meixnerPoly_weighted_genFun` and
+  `Papers.arxiv_2306_05371.tsum_meixnerPoly_weighted_genFun` (`AssocMeixnerConv.lean`),
   requiring $c \ne 0$, $|t| < 1$, $|c t| < 1$, and $\forall n \in \mathbb{N},\; n + \gamma \ne 0$.
 
 ### 3. Second Generating Function of AMPs and Classical Specialization (Theorem 2.1, `(2.19)` and `(2.20)`)
@@ -81,22 +81,22 @@ Lean axioms.
      whereas the source omits the $1/(\beta)_n$ factor on the left-hand side, leaving a
      factorially divergent series $\sum_{n=0}^{+\infty} M_n(x;\beta,c) t^n$.
 - **Counterexamples**:
-  - `Papers.«arxiv-2306.05371».assocMeixner_second_genFun_diverges_counterexample`
+  - `Papers.arxiv_2306_05371.assocMeixner_second_genFun_diverges_counterexample`
     (`Papers/arxiv-2306.05371/AssocMeixnerGenFun.lean`): at $c = 3 > 1$, $t = 1/4$, $\beta = 1$,
     $\gamma = 1$, $x = -1$, we have $|t| = 1/4 < \min\{1, 1/3\}$, yet $|t(1-c)/(1-ct)| = 2 > 1$
     and the Appell $F_1$ double series is not `Summable`.
-  - `Papers.«arxiv-2306.05371».meixner_second_genFun_missing_pochhammer_counterexample`
+  - `Papers.arxiv_2306_05371.meixner_second_genFun_missing_pochhammer_counterexample`
     (`Papers/arxiv-2306.05371/AssocMeixnerGenFun.lean`): at $\beta = 2$, $c = 1/2$, $x = 0$,
     $t = 1/4$, the repaired series with $1/(\beta)_n$ converges to $4/3$, whereas
     $M_n(0; 2, 1/2) = (n+1)!$ and $\sum_{n=0}^\infty M_n(0; 2, 1/2) (1/4)^n$ is not `Summable`.
 - **Amended theorems**:
-  - `Papers.«arxiv-2306.05371».hasSum_assocMeixnerPoly_second_genFun_appellF1` and
-    `Papers.«arxiv-2306.05371».tsum_assocMeixnerPoly_second_genFun_appellF1`
+  - `Papers.arxiv_2306_05371.hasSum_assocMeixnerPoly_second_genFun_appellF1` and
+    `Papers.arxiv_2306_05371.tsum_assocMeixnerPoly_second_genFun_appellF1`
     (`AssocMeixnerGenFun.lean`), assuming $c \ne 0$,
     $\forall k \in \mathbb{N},\; \gamma + \beta + k \ne 0$, $|t| < 1$, $|ct| < 1$, and
     $|t(1 - c)| / (1 - |ct|) < 1$.
-  - `Papers.«arxiv-2306.05371».hasSum_meixnerPoly_second_genFun` and
-    `Papers.«arxiv-2306.05371».tsum_meixnerPoly_second_genFun` (`AssocMeixnerGenFun.lean`),
+  - `Papers.arxiv_2306_05371.hasSum_meixnerPoly_second_genFun` and
+    `Papers.arxiv_2306_05371.tsum_meixnerPoly_second_genFun` (`AssocMeixnerGenFun.lean`),
     restoring the $1/(\beta)_n$ factor.
 
 ### 4. Associated Krawtchouk Generating Function and Boundary Formula (Theorem 5.1, `(5.5)`, and `(5.6)`)
@@ -116,27 +116,27 @@ Lean axioms.
      specialization also prints `{}_3F_2` with two upper and one lower parameter as a
      typographical slip for `{}_2F_1`.)
 - **Counterexamples**:
-  - `Papers.«arxiv-2306.05371».not_summable_assocKrawtchoukPoly_genFun_counterexample`
+  - `Papers.arxiv_2306_05371.not_summable_assocKrawtchoukPoly_genFun_counterexample`
     (`Papers/arxiv-2306.05371/AssociatedKrawtchoukGenFun.lean`): at $p = 3 > 1$, $N = -2$,
     $\gamma = 1$ ($N - \gamma = -3 < 0$, satisfying global Favard positivity), $x = 1$, and
     $t = -5/4$, we have $\max\{|t(p-1)/p|, |t/(p(t-1))|\} = 5/6 < 1$, yet
     $\mathscr{K}_n(1; 3, -2, 1) \ge 1$ for every $n \in \mathbb{N}$ and the series is not
     `Summable`.
-  - `Papers.«arxiv-2306.05371».assocKrawtchoukPoly_boundary_untruncated3F2_counterexample`
+  - `Papers.arxiv_2306_05371.assocKrawtchoukPoly_boundary_untruncated3F2_counterexample`
     (`Papers/arxiv-2306.05371/AssociatedKrawtchoukBoundary.lean`): at $p = 1/2 \in (0, 1)$,
     $N = 2$, $\gamma = 1$, $M = N - \gamma = 1$, and $x = 0$, we have
     $\mathscr{K}_1(0; 1/2, 2, 1) = 2$, whereas both the terminating and infinite untruncated
     ${}_3F_2(1)$ formulas evaluate to $1 \ne 2$.
 - **Amended theorems**:
-  - `Papers.«arxiv-2306.05371».hasSum_assocKrawtchoukPoly_genFun_natCast` and
-    `Papers.«arxiv-2306.05371».hasSum_assocKrawtchoukPoly_genFun_of_abs_lt`
+  - `Papers.arxiv_2306_05371.hasSum_assocKrawtchoukPoly_genFun_natCast` and
+    `Papers.arxiv_2306_05371.hasSum_assocKrawtchoukPoly_genFun_of_abs_lt`
     (`AssociatedKrawtchoukGenFun.lean`), assuming $|t| < 1$, $|t(p - 1)/p| < 1$, and
     $|t| / (|p| (1 - |t|)) < 1$ (or $|t / (p(t - 1))| < 1$ for $x = j \in \mathbb{N}$ or
     $0 \le t < 1$).
-  - `Papers.«arxiv-2306.05371».eval_assocKrawtchoukPoly_add_natCast_eq_sum_truncated3F2`
+  - `Papers.arxiv_2306_05371.eval_assocKrawtchoukPoly_add_natCast_eq_sum_truncated3F2`
     (`AssociatedKrawtchoukBoundary.lean`), with the inner sum truncated to
     `j ∈ Finset.range (M - k + 1)`, and
-    `Papers.«arxiv-2306.05371».sum_krawtchoukPoly_eq_taylorPartialSum` using
+    `Papers.arxiv_2306_05371.sum_krawtchoukPoly_eq_taylorPartialSum` using
     `ordinaryHypergeometric` (${}_2F_1$).
 
 ## Source & Attribution

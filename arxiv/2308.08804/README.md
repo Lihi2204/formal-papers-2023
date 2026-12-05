@@ -41,7 +41,7 @@ All notes below refer strictly to the compiled manuscript `R3.tex` (`arXiv:2308.
 
 ## Scope
 
-This formalization covers all analytical definitions, constructions, remarks, asymptotic limits, and qualitative comparative statics in the compiled preprint (`R3.tex`, `arXiv:2308.08804v1`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.«arxiv-2308.08804»`.
+This formalization covers all analytical definitions, constructions, remarks, asymptotic limits, and qualitative comparative statics in the compiled preprint (`R3.tex`, `arXiv:2308.08804v1`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2308_08804`.
 
 - **Empirical simulations boundary**: Numerical Monte Carlo simulation curves (`10^6` random draws) and plot rendering in Section 5 (`figures/result1.eps`, `result2.eps`, `result3.eps`, `result4.eps`, `result6.eps`) are outside the theorem scope; all underlying mathematical monotonicity, asymptotic convergence, optimal power-allocation existence, and Section 5 parameter non-vacuity statements are formally proved (`ComparativeStatics.lean`, `AsymptoticSOP.lean`).
 - **Compiled source discrepancies**: Two mathematical formula discrepancies in Section IV-A (Equations (10), (11), (13), and (14)) are documented with genuine-carrier counterexamples and adjusted formulations in `## Formalization Notes` and [`ErrataCounterexamples.lean`](Papers/arxiv_2308_08804/ErrataCounterexamples.lean).
@@ -69,6 +69,6 @@ Channel vectors $(h_1, h_2) \in \mathbb{C}^2$ are modeled canonically via `TauCe
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2308.08804»'
-lake exe axioms --module 'Papers.«arxiv-2308.08804»'
+lake exe module-system 'Papers.arxiv_2308_08804'
+lake exe axioms --module 'Papers.arxiv_2308_08804'
 ```

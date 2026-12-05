@@ -16,12 +16,12 @@ All definitions, propositions, theorems, corollaries, and proofs are formalized 
   burned in $1$ step, since the unique $1$-vertex tree is perfect and every FBTNP has height
   $\ge 2$ and at least $5$ vertices); the proof itself (`main.tex:378`) constructs a perfect
   binary tree of height $k - 2$, which implicitly requires $k \ge 2$.
-  - **Formalized counterexample**: `Papers.«arxiv-2308.02825».not_burningNumber_le_one_of_isFBTNP`
-    and `Papers.«arxiv-2308.02825».not_exists_isFBTNP_fin_k_eq_one` in
+  - **Formalized counterexample**: `Papers.arxiv_2308_02825.not_burningNumber_le_one_of_isFBTNP`
+    and `Papers.arxiv_2308_02825.not_exists_isFBTNP_fin_k_eq_one` in
     `Papers/arxiv_2308_02825/FullBinaryTree.lean`.
-  - **Formalization**: `Papers.«arxiv-2308.02825».exists_maximal_isFBTNP_burningNumber_eq` and
-    `Papers.«arxiv-2308.02825».exists_maximal_isFBTNP_burningNumber_le` establish the result for
-    all $k \ge 2$ (witnessed at $k = 2$ by `Papers.«arxiv-2308.02825».exists_isFBTNP_fin_five_witness`).
+  - **Formalization**: `Papers.arxiv_2308_02825.exists_maximal_isFBTNP_burningNumber_eq` and
+    `Papers.arxiv_2308_02825.exists_maximal_isFBTNP_burningNumber_le` establish the result for
+    all $k \ge 2$ (witnessed at $k = 2$ by `Papers.arxiv_2308_02825.exists_isFBTNP_fin_five_witness`).
 
 ## Source & Attribution
 

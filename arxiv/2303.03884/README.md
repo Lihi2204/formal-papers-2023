@@ -2,7 +2,7 @@
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies encountered in the compiled LaTeX source (`main.tex`, `arXiv:2303.03884`) of Z. S. Boxonov, *On dynamical systems of quadratic stochastic operators constructed for bisexual populations*, together with their repaired formal statements and compiling counterexample witnesses in `Papers.«arxiv-2303.03884»`.
+The notes below record mathematical statement discrepancies encountered in the compiled LaTeX source (`main.tex`, `arXiv:2303.03884`) of Z. S. Boxonov, *On dynamical systems of quadratic stochastic operators constructed for bisexual populations*, together with their repaired formal statements and compiling counterexample witnesses in `Papers.arxiv_2303_03884`.
 
 ### 1. Domain and Converse of Theorem 1 (Section 2, Eq. (2.2) and Theorem 1, lines 228–263)
 
@@ -69,7 +69,7 @@ The notes below record mathematical statement discrepancies encountered in the c
 
 This directory formalizes all definitions, lemmas, propositions, theorems, and biological survival interpretations of Z. S. Boxonov, *On dynamical systems of quadratic stochastic operators constructed for bisexual populations* (`arXiv:2303.03884`, `main.tex`), proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-All declarations live inside `namespace Papers.«arxiv-2303.03884»` and operate on canonical `Convexity.StdSimplex`, `SimpleGraph`, Fréchet derivative (`fderiv`), and `Matrix.charpoly` carriers.
+All declarations live inside `namespace Papers.arxiv_2303_03884` and operate on canonical `Convexity.StdSimplex`, `SimpleGraph`, Fréchet derivative (`fderiv`), and `Matrix.charpoly` carriers.
 
 ## Module Structure
 

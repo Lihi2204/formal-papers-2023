@@ -14,7 +14,7 @@
 
 ## Scope
 
-This repository entry formalizes all mathematical calculations, tensor identities, curvature decompositions, and theorems of `arXiv:2302.06095v1` (`main.tex`, Sections 2–4 and Appendices A–C) in Lean 4 inside `namespace Papers.«arxiv-2302.06095»`.
+This repository entry formalizes all mathematical calculations, tensor identities, curvature decompositions, and theorems of `arXiv:2302.06095v1` (`main.tex`, Sections 2–4 and Appendices A–C) in Lean 4 inside `namespace Papers.arxiv_2302_06095`.
 
 - **Carriers and Geometry**: The Lie-group/adjoint framework is built on `Mathlib` and `TauCeti` Lie groups (`GroupLieAlgebra`, `tangentAd`, `mulInvariantVectorField`), `PaperLib.Geometry.Lie.BiInvariant` (unimodularity of compact Lie groups), and `TauCeti` Riemannian moving-frame and product-manifold curvature APIs (`IsLocalFrameOn`, `leviCivitaConnection`, `ricciTensor`, `scalarCurvature`).
 - **Coordinate Gauge-Slice Formalization vs. Background Exposition**: Sections 2–4 and Appendices A–C work in a principal-bundle adapted-coordinate / gauge-slice chart (`GaugeSlice` over a finite-dimensional compact real Lie group `G` acting on coordinate charts of $\mathcal P \times \mathcal V$, with non-degenerate orbit metric $d_{\mu\nu}$ and Faddeev–Popov matrix $\Phi$). The heuristic Wiener path-integral / Girsanov / backward-Kolmogorov review recalled in Section 2 from earlier work is represented via the paper's explicit differential operators (`meanCurvNormalP`, `meanCurvNormalV`, `reducedLaplacian`, `reducedJacobian`, `reducedKolmogorovOp`, `reducedHamiltonian`), while the Section 4 scalar-curvature reduction $\check R_{\mathcal P \times \mathcal V} = \check R_{\mathcal P}$ is proved both via intrinsic Riemannian product-manifold moving frames (`nonholonomicScalarCurvature_prod_vectorSpace`) and via constant positive-definite symmetric metrics (`checkScalarCurvature_prod_constPosDefMatrix_apply`).
@@ -23,7 +23,7 @@ This repository entry formalizes all mathematical calculations, tensor identitie
 
 ## Module Map
 
-Root import module: `Papers/arxiv-2302.06095.lean` (`Papers.«arxiv-2302.06095»`).
+Root import module: `Papers/arxiv-2302.06095.lean` (`Papers.arxiv_2302_06095`).
 
 | Module (`Papers/arxiv-2302.06095/...`) | Paper Section / Appendix | Contents |
 | :--- | :--- | :--- |

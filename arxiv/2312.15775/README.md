@@ -187,7 +187,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope
 
-- **Namespace**: All declarations are placed inside `namespace Papers.«arxiv-2312.15775»` and
+- **Namespace**: All declarations are placed inside `namespace Papers.arxiv_2312_15775` and
   exported via [`Papers/arxiv-2312.15775.lean`](Papers/arxiv_2312_15775/).
 - **Paper Coverage & Amended Statements**: Every compiled definition, lemma, theorem, example,
   remark, statement, and Figure 1 branch-intersection property in Sections 2–6 of
@@ -259,5 +259,5 @@ Build the umbrella module and inspect axioms from the repository root:
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.«arxiv-2312.15775»'
+lake exe axioms --module 'Papers.arxiv_2312_15775'
 ```

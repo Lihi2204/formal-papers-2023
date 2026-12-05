@@ -17,7 +17,7 @@ results, main concentration inequalities, almost-sure logarithmic convergence co
 grand-coupling / total-variation theorems in the compiled LaTeX source of
 `arXiv:2307.03732v1` (`ms.tex` and its `\input` modules up to `\end{document}`).
 
-All theorems are proved strictly inside `namespace Papers.«arxiv-2307.03732»`. Because five
+All theorems are proved strictly inside `namespace Papers.arxiv_2307_03732`. Because five
 literal statements in `arXiv:2307.03732v1` contain minor quantitative inaccuracies as written, those
 five results are formalized in sharp repaired form alongside machine-checked counterexamples to
 the literal claims; see [Formalization Notes](#formalization-notes).
@@ -119,15 +119,15 @@ accompanied by a machine-checked counterexample under the paper's full standing 
   `vertexCount` at scale $\delta \approx A / i$ has variance $\Theta(\sqrt{F^{-1}(i)}) \gg 1$, so
   a linear rate $\delta i = A$ prevents the tail from tending to $0$ as $C_f$ varies.
 - **Counterexample (`ArrivalConcentration.lean`)**:
-  `Papers.«arxiv-2307.03732».not_exists_arrivalTime_linear_delta_bound` and
-  `Papers.«arxiv-2307.03732».not_exists_arrivalTime_linear_delta_bound_Ioo` construct an explicit
+  `Papers.arxiv_2307_03732.not_exists_arrivalTime_linear_delta_bound` and
+  `Papers.arxiv_2307_03732.not_exists_arrivalTime_linear_delta_bound_Ioo` construct an explicit
   witness `f(s) = (max s 0 + 1)^{-1/2}` (`IsRVEdgeStep f (1 / 2)`) and use fourth-moment
   Paley–Zygmund concentration (`fourth_moment_and_paley_zygmund`) to refute the uniform linear
   exponent bound over $1 \le i$ and $\delta \in (0, 1)$ (hence $\delta > 0$).
 - **Repaired formalization (`ArrivalConcentration.lean`)**:
-  `Papers.«arxiv-2307.03732».exists_arrivalTimeNat_le_bound`,
-  `Papers.«arxiv-2307.03732».exists_arrivalTimeNat_ge_bound`, and
-  `Papers.«arxiv-2307.03732».exists_arrivalTimeNat_concentration` prove the sharp rate with
+  `Papers.arxiv_2307_03732.exists_arrivalTimeNat_le_bound`,
+  `Papers.arxiv_2307_03732.exists_arrivalTimeNat_ge_bound`, and
+  `Papers.arxiv_2307_03732.exists_arrivalTimeNat_concentration` prove the sharp rate with
   exponent $\min(\delta^2, 1)\,i$:
   $$1 - C_f^{-1}\exp\bigl(-C_f (1 - \gamma)\min(\delta^2, 1)\, i\bigr).$$
   The downstream proof of Lemma 7.3 (`SimpleEdges.lean`, `exists_integral_pairEdgeCount_le`)
@@ -146,15 +146,15 @@ accompanied by a machine-checked counterexample under the paper's full standing 
   $|E(\widehat{G}_M(f_M))| = M - 1$, which grows faster than $C M^{3/4}$ as $M \to \infty$ for any
   fixed $C$ independent of $f$.
 - **Counterexample (`Counterexamples.lean`)**:
-  `Papers.«arxiv-2307.03732».ae_looped_tree_observables_min_one_sqrt_div`,
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_simpleEdgeCount_le_from`, and
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_simpleEdgeCount_le` disprove any
+  `Papers.arxiv_2307_03732.ae_looped_tree_observables_min_one_sqrt_div`,
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_simpleEdgeCount_le_from`, and
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_simpleEdgeCount_le` disprove any
   $f$-independent constant $C > 0$ (even starting from an arbitrary $f$-independent time $t_0$) at
   $\gamma = 1/2$ and $\delta = 1/4$.
 - **Repaired formalization (`SimpleEdges.lean`)**:
-  `Papers.«arxiv-2307.03732».exists_integral_simpleEdgeCount_le` establishes the bound with
+  `Papers.arxiv_2307_03732.exists_integral_simpleEdgeCount_le` establishes the bound with
   $C = C(f, \delta) > 0$ for all $t \ge 1$, and
-  `Papers.«arxiv-2307.03732».eventually_integral_simpleEdgeCount_le` establishes the asymptotic
+  `Papers.arxiv_2307_03732.eventually_integral_simpleEdgeCount_le` establishes the asymptotic
   unit-constant bound $\mathbb{E}[|E(\widehat{G}_t(f))|] \le t^{1 - \gamma + \delta}$ for
   eventually large $t$.
 
@@ -167,10 +167,10 @@ accompanied by a machine-checked counterexample under the paper's full standing 
   $\omega(G_M(f_M)) = 2$ almost surely, whereas $c_1 M^{(1-\gamma)(1-\delta)/2} = c_1 M^{1/8}$
   exceeds $2$ while $1 - c_3 / \log M > 0$ for sufficiently large $M = K^8$.
 - **Counterexample (`Counterexamples.lean`)**:
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_clique_concentration_from` and
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_clique_concentration`.
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_clique_concentration_from` and
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_clique_concentration`.
 - **Repaired formalization (`MainTheorems.lean`)**:
-  `Papers.«arxiv-2307.03732».exists_paMeasure_real_cliqueNum_bounds` proves the bound for all
+  `Papers.arxiv_2307_03732.exists_paMeasure_real_cliqueNum_bounds` proves the bound for all
   $t \ge 2$ with $f$- and $\delta$-dependent constants $c_1, c_2, c_3 > 0$ (matching the proof in
   `proof_thm_2_3.tex:21-67`, where the intermediate constants already depend on $f$ and $\delta$).
 
@@ -188,13 +188,13 @@ accompanied by a machine-checked counterexample under the paper's full standing 
   an arbitrary numerator $c_3 > 0$ and large start time $t_0$. (The repaired formalization states
   these concentration bounds for $t \ge 2$, where $\log t > 0$.)
 - **Counterexamples (`Counterexamples.lean`)**:
-  `Papers.«arxiv-2307.03732».multigraphTriangleNum_paGraph_three_eq_zero`,
-  `Papers.«arxiv-2307.03732».multigraphGlobalClustering_paGraph_three_eq_zero`,
-  `Papers.«arxiv-2307.03732».not_forall_clustering_numerator_one_at_three`,
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_clustering_concentration_from`, and
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_clustering_concentration`.
+  `Papers.arxiv_2307_03732.multigraphTriangleNum_paGraph_three_eq_zero`,
+  `Papers.arxiv_2307_03732.multigraphGlobalClustering_paGraph_three_eq_zero`,
+  `Papers.arxiv_2307_03732.not_forall_clustering_numerator_one_at_three`,
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_clustering_concentration_from`, and
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_clustering_concentration`.
 - **Repaired formalization (`MainTheorems.lean`)**:
-  `Papers.«arxiv-2307.03732».exists_paMeasure_real_globalClustering_bounds` proves the bound for
+  `Papers.arxiv_2307_03732.exists_paMeasure_real_globalClustering_bounds` proves the bound for
   all $t \ge 2$ with probability at least $1 - c_3 / \log t$ and $f$- and $\delta$-dependent
   constants $c_1, c_2, c_3 > 0$.
 
@@ -206,10 +206,10 @@ accompanied by a machine-checked counterexample under the paper's full standing 
   $t = 3$ (where $c^{\mathrm{glob}}(G_3(f)) = 0$ while $\omega(G_3(f)) \ge 1$) and the
   $f$-dependence failure on $f_M$ from Theorems 1.2 and 1.3.
 - **Counterexamples (`Counterexamples.lean`)**:
-  `Papers.«arxiv-2307.03732».not_forall_inverseRel_numerator_one_at_three`,
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_inverseRel_concentration_from`, and
-  `Papers.«arxiv-2307.03732».not_exists_const_indep_f_inverseRel_concentration`.
+  `Papers.arxiv_2307_03732.not_forall_inverseRel_numerator_one_at_three`,
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_inverseRel_concentration_from`, and
+  `Papers.arxiv_2307_03732.not_exists_const_indep_f_inverseRel_concentration`.
 - **Repaired formalization (`MainTheorems.lean`)**:
-  `Papers.«arxiv-2307.03732».exists_paMeasure_real_inverseRelation_bounds` proves the bound for
+  `Papers.arxiv_2307_03732.exists_paMeasure_real_inverseRelation_bounds` proves the bound for
   all $t \ge 2$ with probability at least $1 - c_3 / \log t$ and $f$- and $\delta$-dependent
   constants $c_1, c_2, c_3 > 0$.

@@ -4,7 +4,7 @@ Lean 4 formalization of Ali Abkar, *Polyanalytic Besov spaces and approximation 
 
 ## Scope
 
-- Every compiled definition, representation theorem, dilatation convergence theorem, polynomial density theorem, corollary, and example from `main.tex` is formalized in `namespace Papers.«arxiv-2303.08688»` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms or megatheorems.
+- Every compiled definition, representation theorem, dilatation convergence theorem, polynomial density theorem, corollary, and example from `main.tex` is formalized in `namespace Papers.arxiv_2303_08688` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms or megatheorems.
 - One minor arithmetic discrepancy in Example 3.4(c) (`main.tex:378-379`, an omitted factor $|z|$ in $\frac{d}{dr}(r^2 e^{|z|/r})$) is documented in [Formalization Notes](#formalization-notes) together with formal counterexamples and the sharp repair. All eight main theorems and Corollary 3.2 hold as stated and are proved in full.
 - In Sections 2–4, the paper's proofs invoke a change of variables under condition (2) ($r^k w(z/r) \le C w(z)$ for an arbitrary $C > 0$); the formalization completes the convergence proofs rigorously for every $C > 0$ via a compact-core and tail-annulus decomposition. In Theorem 4.4 (`main.tex:452-456`), iterating $r_0^k \omega(s/r_0) \le C \omega(s)$ from $\int_0^1 s \omega(s)\,ds < \infty$ yields $\int_0^R s \omega(s)\,ds < \infty$ for every $R > 0$, establishing local integrability on $\mathbb{C}^+$ and reducing Theorem 4.4 to Theorem 3.3.
 
@@ -19,7 +19,7 @@ Lean 4 formalization of Ali Abkar, *Polyanalytic Besov spaces and approximation 
 
 ## Paper-to-Lean Correspondence
 
-| Source item (`main.tex`) | Lean declaration (`Papers.«arxiv-2303.08688».*`) |
+| Source item (`main.tex`) | Lean declaration (`Papers.arxiv_2303_08688.*`) |
 |---|---|
 | Eq. (1) (`main.tex:148-150`, Balk representation) | `isPolyanalyticOn_iff_exists_holomorphic_sum` |
 | Theorem 2.1 (`main.tex:209-212`, $\mathcal{D}^p_{q,w}$ on $\mathbb{D}$) | `theorem_2_1_polyanalytic_poly_dense_dirichletDisk`, `tendsto_polyDirichletDiskNorm_dilatation` |
@@ -60,8 +60,8 @@ Paper: Ali Abkar, *Polyanalytic Besov spaces and approximation by dilatations* (
   2. For $z \in \mathbb{D}$ ($|z| < 1$), we still have $2r - |z| > 2r - 1 > 0$ for all $r > 1/2$, so $r \mapsto r^2 e^{|z|/r}$ is indeed strictly increasing on $(1/2, \infty)$ for $z \in \mathbb{D}$.
   3. For $z \in \mathbb{C}^+$ with $|z| > 1$ (for instance $z = 2i$), the derivative $(2r - 2) e^{2/r}$ is negative on $(1/2, 1)$, so $r \mapsto r^2 e^{|z|/r}$ is not increasing on $(1/2, \infty)$ without restricting $|z| \le 1$.
 - **Formalized counterexamples and sharp repair** (all in `Papers/arxiv-2303.08688/UpperHalfPlane.lean`, under standard Lean axioms):
-  - `Papers.«arxiv-2303.08688».example_3_4_c_printed_deriv_counterexample`: disproves the printed derivative identity at $z = 0, r = 1$ (LHS $= 2 \neq 1 =$ RHS).
-  - `Papers.«arxiv-2303.08688».example_3_4_c_uhp_not_mono_counterexample`: proves $2i \in \mathbb{C}^+$ and $\neg\,\mathrm{MonotoneOn}\,(r \mapsto r^2 e^{|2i|/r})\,(1/2, \infty)$.
-  - `Papers.«arxiv-2303.08688».example_3_4_c_hasDerivAt_r_sq_mul_w`: proves the sharp derivative identity $\frac{d}{dr}(r^2 e^{|z|/r}) = (2r - |z|) e^{|z|/r}$ for all $z \in \mathbb{C}$ and $r \neq 0$.
-  - `Papers.«arxiv-2303.08688».example_3_4_c_r_sq_strictMonoOn_disk`: proves that for every $z \in \mathbb{D}$, $r \mapsto r^2 e^{|z|/r}$ is strictly increasing on $(1/2, \infty)$.
+  - `Papers.arxiv_2303_08688.example_3_4_c_printed_deriv_counterexample`: disproves the printed derivative identity at $z = 0, r = 1$ (LHS $= 2 \neq 1 =$ RHS).
+  - `Papers.arxiv_2303_08688.example_3_4_c_uhp_not_mono_counterexample`: proves $2i \in \mathbb{C}^+$ and $\neg\,\mathrm{MonotoneOn}\,(r \mapsto r^2 e^{|2i|/r})\,(1/2, \infty)$.
+  - `Papers.arxiv_2303_08688.example_3_4_c_hasDerivAt_r_sq_mul_w`: proves the sharp derivative identity $\frac{d}{dr}(r^2 e^{|z|/r}) = (2r - |z|) e^{|z|/r}$ for all $z \in \mathbb{C}$ and $r \neq 0$.
+  - `Papers.arxiv_2303_08688.example_3_4_c_r_sq_strictMonoOn_disk`: proves that for every $z \in \mathbb{D}$, $r \mapsto r^2 e^{|z|/r}$ is strictly increasing on $(1/2, \infty)$.
 - **Impact on downstream results**: None. All eight theorems and Corollary 3.2 in `arXiv:2303.08688` hold in full as stated and are proved under standard Lean axioms.

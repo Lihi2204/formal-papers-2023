@@ -5,7 +5,7 @@ module
    Adapted from Dmitry A. Pasechnyuk et al. (https://arxiv.org/abs/2307.00321); copyright (c)
    2023 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2307_00321/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2307_00321.Rounding

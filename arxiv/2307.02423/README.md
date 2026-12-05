@@ -15,7 +15,7 @@
 This formalization covers all definitions, preliminary propositions, sublemmas, and all five main
 theorems (Theorems 1.1–1.5, plus induced-minor characterizations) from the compiled source
 `main.tex` (`arXiv:2307.02423v1`). Every declaration in
-`Papers.«arxiv-2307.02423»` and in the three supporting `PaperLib` matroid modules is proved
+`Papers.arxiv_2307_02423` and in the three supporting `PaperLib` matroid modules is proved
 exclusively **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`s and zero non-standard axioms.
 
@@ -118,11 +118,11 @@ James Oxley, *Matroids Arising From Nested Sequences of Flats In Projective And 
   r(\emptyset)$). Thus $F = \emptyset$ is simultaneously a green flat and a red flat, rather than
   exclusively one of the two (or half-green and half-red).
 - **Verified counterexamples**:
-  - `Papers.«arxiv-2307.02423».projTarget_fullRank_empty_flat_counterexample`
+  - `Papers.arxiv_2307_02423.projTarget_fullRank_empty_flat_counterexample`
     (`Papers/arxiv-2307.02423/AffineCompatibility.lean`) constructs an explicit `2`-coloring
     `(G, R)` of `PG(2, 2)` (`rank = 3`) where `G` is a projective target, both `G` and `R` are
     nonempty, and `F = ∅` satisfies `rk (G ∩ F) = rk F` and `rk (R ∩ F) = rk F`.
-  - `Papers.«arxiv-2307.02423».affTarget_fullRank_empty_flat_counterexample`
+  - `Papers.arxiv_2307_02423.affTarget_fullRank_empty_flat_counterexample`
     (`Papers/arxiv-2307.02423/AffineCompatibility.lean`) constructs explicit `2`-colorings
     `(G, R)` of `AG(2, 2)` and `AG(2, 3)` (`rank = 3`) where `G` is an affine target, both `G`
     and `R` are nonempty, and `F = ∅` violates the exclusive rank dichotomy (and the binary
@@ -148,7 +148,7 @@ James Oxley, *Matroids Arising From Nested Sequences of Flats In Projective And 
      `(F, k)`. Consequently, the forward direction does not hold universally for every canonical
      sequence `(F, k)` of `G \setminus H` paired with a canonical sequence `(S, t)` of `G \cap H`.
 - **Verified counterexample**:
-  - `Papers.«arxiv-2307.02423».compatibility_canonical_forward_false_pg22`
+  - `Papers.arxiv_2307_02423.compatibility_canonical_forward_false_pg22`
     (`Papers/arxiv-2307.02423/AffineCompatibility.lean`) constructs a compatible `2`-coloring
     `(G, R)` of `PG(2, 2)` across a hyperplane `H`, a canonical sequence `(S, 1)` for `G ∩ H`,
     and two canonical sequences `(F₂, 3)` (`β = 2`) and `(F₁, 2)` (`β = 1`) for `G \ H` such that:

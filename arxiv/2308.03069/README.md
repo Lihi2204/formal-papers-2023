@@ -58,7 +58,7 @@ Formalization notes and statement discrepancies identified against `IQ.tex` (`ar
 
 ## Scope & Canonical Carriers
 
-Every definition, construction, lemma, proposition, theorem, corollary, and concrete example in `IQ.tex` is formalized in `namespace Papers.«arxiv-2308.03069»` using Mathlib's `IsQuantale` (`Mathlib.Algebra.Order.Quantale`) and `Order.Ideal` (`Mathlib.Order.Ideal`), extended with `IsIntegralQuantale` asserting `(1 : Q) = ⊤` and `IsArithmeticQuantale` (ideal-lattice distributivity, following Iséki 1956 as cited in `IQ.tex:1205`).
+Every definition, construction, lemma, proposition, theorem, corollary, and concrete example in `IQ.tex` is formalized in `namespace Papers.arxiv_2308_03069` using Mathlib's `IsQuantale` (`Mathlib.Algebra.Order.Quantale`) and `Order.Ideal` (`Mathlib.Order.Ideal`), extended with `IsIntegralQuantale` asserting `(1 : Q) = ⊤` and `IsArithmeticQuantale` (ideal-lattice distributivity, following Iséki 1956 as cited in `IQ.tex:1205`).
 
 ## Module Map
 

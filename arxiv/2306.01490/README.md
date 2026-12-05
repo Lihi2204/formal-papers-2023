@@ -19,7 +19,7 @@ This formalization covers all mathematical definitions, observations, propositio
 corollaries, examples, and exercises in `arXiv:2306.01490v1` (Sections 2–4; Section 1 is
 introductory prose), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and zero external axioms or unformalized sections. All declarations reside in
-`namespace Papers.«arxiv-2306.01490»` and are exported through `Papers/arxiv-2306.01490.lean`.
+`namespace Papers.arxiv_2306_01490` and are exported through `Papers/arxiv-2306.01490.lean`.
 
 Dydak's paper develops determinant theory from a single vector-expansion identity ("the main
 equation"):
@@ -64,7 +64,7 @@ compiling counterexamples on canonical carriers) are documented in [Formalizatio
 
 This document records statement discrepancies encountered while formalizing Jerzy Dydak,
 *"Unifying Linear Algebra"*, `arXiv:2306.01490v1` (`main.tex`), together with the corresponding
-Lean 4 counterexamples and repaired statements in `namespace Papers.«arxiv-2306.01490»`.
+Lean 4 counterexamples and repaired statements in `namespace Papers.arxiv_2306_01490`.
 
 ### 1. Dimension Bound and Characteristic $2$ in Theorem 2.9 and Corollary 2.11
 

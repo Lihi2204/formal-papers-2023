@@ -69,7 +69,7 @@ The following discrepancies in the compiled TeX source (`Proportional-Consistenc
 
 ## Scope
 
-- All definitions, propositions, lemmas, and counterexamples in `arXiv:2311.06969v1` are formalized in `Papers.«arxiv-2311.06969»` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- All definitions, propositions, lemmas, and counterexamples in `arXiv:2311.06969v1` are formalized in `Papers.arxiv_2311_06969` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - Six minor statement and proof discrepancies identified during formalization (involving fencepost indices, a literal typo `λ ≤ 2t + 1` for `λ ≤ 1 / (2t + 1)`, set-valued tie handling, shifted-quota upper-set invariance, the `n = 5, λ = 1 / 2` boundary for NIS, and numerical constants in two counterexample proofs) are documented with compiling disproofs and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
@@ -85,4 +85,4 @@ The following discrepancies in the compiled TeX source (`Proportional-Consistenc
 | Section 4: Quotatone foundations | [`QuotatoneFoundations.lean`](Papers/arxiv_2311_06969/QuotatoneFoundations.lean) | `upperEligibleSet`, `lowerLookaheadSet`, `lowerDeficitSum`, `lowerEligibleSet`, `eligibleSet`, `IsHouseMonotoneSeq`, `IsEligStepSeq`, `IsQuotatoneSeq`, `quotatoneMethod`, `upperEligibleSet_nonempty`, `eligibleSet_nonempty`, `alphaMin_le_max_ceil_of_lowerEligibleSet_ne_univ`, `isEligStepSeq_iff_isHouseMonotone_and_satisfiesQuota`, `quotatoneMethod_satisfiesQuota`, `quotatoneMethod_nonempty` |
 | Section 4: Quotatone counterexample (`s ∈ [1/2, 1]`) | [`QuotatoneCounterexamples.lean`](Papers/arxiv_2311_06969/QuotatoneCounterexamples.lean) | `quotatoneCounterVec1`, `limit1_stationary`, `quota1_eq_40`, `quota1_eq_30`, `quota1_not_isPropConsistent` |
 | Section 4: Quotatone counterexample (`s ∈ [0, 1/2]` & Hill–Huntington) | [`QuotatoneLowerShift.lean`](Papers/arxiv_2311_06969/QuotatoneLowerShift.lean) | `quotatoneCounterVec2`, `limit2`, `limit2_stationary`, `limit2_hillHuntington`, `quota2_eq_175`, `quota2_eq_140`, `quota2_not_isPropConsistent`, `quota2_not_isPropConsistent_stationary`, `quota2_not_isPropConsistent_hillHuntington` |
-| Root umbrella | [`../arxiv-2311.06969.lean`](Papers/arxiv_2311_06969/) | Re-exports all modules in `Papers.«arxiv-2311.06969»` |
+| Root umbrella | [`../arxiv-2311.06969.lean`](Papers/arxiv_2311_06969/) | Re-exports all modules in `Papers.arxiv_2311_06969` |

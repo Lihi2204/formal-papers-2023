@@ -39,7 +39,7 @@ All main results in Sections 1–4 hold once three minor formulation details in 
 
 ## Scope & Highlights
 
-Every numbered definition, identity, lemma, theorem, and proposition — together with the cited foundational results and concrete counterexamples invoked in Sections 1–4 of `arXiv:2308.04747v1` — is formalized under standard Lean axioms inside `namespace Papers.«arxiv-2308.04747»`:
+Every numbered definition, identity, lemma, theorem, and proposition — together with the cited foundational results and concrete counterexamples invoked in Sections 1–4 of `arXiv:2308.04747v1` — is formalized under standard Lean axioms inside `namespace Papers.arxiv_2308_04747`:
 
 - **Chajda–Halaš ternary rings, equational bi-ternary variety, and ring embeddings (Section 1)**:
   Equivalence between Chajda–Halaš ternary rings (`ChajdaHalasTernaryRing`) and equational bi-ternary rings (`TernaryRing`) over signature `(0, 1, t, q)`, Machala's nontriviality equivalence `Nontrivial R ↔ (0 : R) ≠ 1`, the category `TernRingCat.{u}`, the first-order equational variety `ternaryRingVariety`, and the full reflective subcategory embeddings `ringToTernRing : RingCat.{u} ⥤ TernRingCat.{u}` and `commRingToTernRing : CommRingCat.{u} ⥤ TernRingCat.{u}` via quotient enveloping algebras, complemented by an explicit non-distributive ternary ring `NonRingTernaryInt` proving non-essential-surjectivity.

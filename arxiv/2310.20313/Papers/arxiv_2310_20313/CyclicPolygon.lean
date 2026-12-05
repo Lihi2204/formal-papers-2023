@@ -9,7 +9,7 @@ Original paper copyright (c) 2023 Zhengyang Tang and Shuqiang Zhu, licensed unde
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv-2310.20313/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Geometry.Euclidean.Sphere.Ptolemy

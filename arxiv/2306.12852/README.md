@@ -3,7 +3,7 @@
 - **Paper**: Claudio A. DiMarco, *Zygmund graphs are thin for doubling measures*
   ([arXiv:2306.12852v1](https://arxiv.org/abs/2306.12852))
 - **Source**: `main.tex`
-- **Root umbrella**: `Papers/arxiv-2306.12852.lean` (`Papers.«arxiv-2306.12852»`)
+- **Root umbrella**: `Papers/arxiv-2306.12852.lean` (`Papers.arxiv_2306_12852`)
 - **Reused `PaperLib` and `TauCeti` foundations**:
   - `PaperLib.Analysis.FunctionalSpaces.NormedZygmund`,
     `PaperLib.Analysis.FunctionalSpaces.ZygmundClass`,
@@ -30,7 +30,7 @@
 
 ## Mathematical Overview & Highlights
 
-All paper declarations live strictly inside `namespace Papers.«arxiv-2306.12852»`:
+All paper declarations live strictly inside `namespace Papers.arxiv_2306_12852`:
 
 1. **Multivariate Zygmund Spaces, Scale Strictness, and Jonsson–Wallin Ball Approximation
    (`Preliminaries.lean`)**:
@@ -83,7 +83,7 @@ All paper declarations live strictly inside `namespace Papers.«arxiv-2306.12852
 
 ## Source-to-Lean Correspondence
 
-All paper declarations below live in `namespace Papers.«arxiv-2306.12852»`:
+All paper declarations below live in `namespace Papers.arxiv_2306_12852`:
 
 | Paper Item (`main.tex`, `arXiv:2306.12852v1`) | Lean Module(s) | Key Declarations |
 | :--- | :--- | :--- |
@@ -111,7 +111,7 @@ This document records the mathematical discrepancies identified in
 `main.tex` (*Zygmund graphs are thin for doubling measures*, Claudio
 A. DiMarco, `arXiv:2306.12852v1`), giving for each item the exact source location, mathematical
 counterexample explanation, compiling Lean 4 counterexample(s) under standard Lean axioms, and sharp
-repaired theorem(s) in `namespace Papers.«arxiv-2306.12852»`. We also note two intermediate
+repaired theorem(s) in `namespace Papers.arxiv_2306_12852`. We also note two intermediate
 proof-step slips in Lemma 2.4 whose surrounding lemma and theorem statements hold faithfully as
 written once repaired internally.
 
@@ -142,21 +142,21 @@ written once repaired internally.
    infinite measure for every $\delta > 0$; localizing to bounded balls of finite measure before
    letting $\delta \downarrow 0$ repairs the proof for all locally finite doubling measures.
 3. **Compiling Lean counterexamples** (`Papers/arxiv-2306.12852/MainResult.lean`):
-   - `Papers.«arxiv-2306.12852».count_closedBall_half_and_euclideanGraph_ne_zero`
-   - `Papers.«arxiv-2306.12852».exists_memZygmundClass_and_closedBall_half_and_measure_ne_zero`
-   - `Papers.«arxiv-2306.12852».volume_thickening_sdiff_euclideanGraph_zero_eq_top`
+   - `Papers.arxiv_2306_12852.count_closedBall_half_and_euclideanGraph_ne_zero`
+   - `Papers.arxiv_2306_12852.exists_memZygmundClass_and_closedBall_half_and_measure_ne_zero`
+   - `Papers.arxiv_2306_12852.volume_thickening_sdiff_euclideanGraph_zero_eq_top`
 4. **Sharp repaired theorems** (`Papers/arxiv-2306.12852/MainResult.lean` and
    `Papers/arxiv-2306.12852/Preliminaries.lean`):
-   - `Papers.«arxiv-2306.12852».isDoublingMetricMeasure_iff_exists_pos_closedBall_half`
+   - `Papers.arxiv_2306_12852.isDoublingMetricMeasure_iff_exists_pos_closedBall_half`
      (characterizing standard Heinonen doubling metric measures $0 < \mu(\overline{B}(x, r)) < \infty$
      via half-radius scaling)
-   - `Papers.«arxiv-2306.12852».isThinForDoublingMeasures_euclideanGraph` and
-     `Papers.«arxiv-2306.12852».isThinForDoublingMeasures_euclideanGraph_of_isHomZygmund`
-   - `Papers.«arxiv-2306.12852».measure_euclideanGraph_eq_zero` and
-     `Papers.«arxiv-2306.12852».measure_euclideanGraph_eq_zero_of_isHomZygmund`
-   - `Papers.«arxiv-2306.12852».measure_euclideanGraph_eq_zero_of_isDoublingMeasure` and
-     `Papers.«arxiv-2306.12852».measure_euclideanGraph_eq_zero_of_isDoublingMeasure_of_isHomZygmund`
-   - `Papers.«arxiv-2306.12852».measure_euclideanGraph_eq_zero_of_closedBall_half` (assuming only
+   - `Papers.arxiv_2306_12852.isThinForDoublingMeasures_euclideanGraph` and
+     `Papers.arxiv_2306_12852.isThinForDoublingMeasures_euclideanGraph_of_isHomZygmund`
+   - `Papers.arxiv_2306_12852.measure_euclideanGraph_eq_zero` and
+     `Papers.arxiv_2306_12852.measure_euclideanGraph_eq_zero_of_isHomZygmund`
+   - `Papers.arxiv_2306_12852.measure_euclideanGraph_eq_zero_of_isDoublingMeasure` and
+     `Papers.arxiv_2306_12852.measure_euclideanGraph_eq_zero_of_isDoublingMeasure_of_isHomZygmund`
+   - `Papers.arxiv_2306_12852.measure_euclideanGraph_eq_zero_of_closedBall_half` (assuming only
      `[MeasureTheory.IsLocallyFiniteMeasure μ]` alongside the literal nonempty closed-ball
      half-radius inequality of Definition 2.1)
 
@@ -181,13 +181,13 @@ written once repaired internally.
    map ($P = f$), so $\sup_{x \in B(x_0, r)} |f(x) - P(x)| = 0 \le 0 \cdot r$ on every open ball,
    yet $f$ has unbounded range and therefore does not belong to $\Lambda_*(\mathbb{R}^{d+1})$.
 3. **Compiling Lean counterexample** (`Papers/arxiv-2306.12852/Preliminaries.lean`):
-   - `Papers.«arxiv-2306.12852».exists_affineMap_ball_sSup_and_not_memZygmundClass`
+   - `Papers.arxiv_2306_12852.exists_affineMap_ball_sSup_and_not_memZygmundClass`
 4. **Sharp repaired theorems** (`Papers/arxiv-2306.12852/Preliminaries.lean` and
    `PaperLib/Analysis/FunctionalSpaces/NormedZygmund.lean`):
-   - `Papers.«arxiv-2306.12852».isHomZygmund_iff_exists_affineMap_ball_sSup` and
+   - `Papers.arxiv_2306_12852.isHomZygmund_iff_exists_affineMap_ball_sSup` and
      `TauCeti.isHomZygmund_iff_exists_affineMap_ball` (exact two-way characterization of the
      homogeneous Zygmund class `TauCeti.IsHomZygmund`)
-   - `Papers.«arxiv-2306.12852».memZygmundClass_iff_isBounded_and_exists_affineMap_ball_sSup` and
+   - `Papers.arxiv_2306_12852.memZygmundClass_iff_isBounded_and_exists_affineMap_ball_sSup` and
      `TauCeti.memZygmundClass_iff_isBounded_and_exists_affineMap_ball` (exact two-way
      characterization of the bounded Zygmund class `TauCeti.MemZygmundClass`)
 
@@ -203,14 +203,14 @@ altering their statements; we note two internal proof slips in Lemma 2.4 repaire
   $|P_B(x) - P_B(x_0)|^2 = |P_B(x - x_0)|^2$ (false when $P_B(0) \neq 0$) and
   $(\sum_{i=1}^d |a_i| |x_i - x_0[i]|)^2 \le \sum_{i=1}^d a_i^2 |x_i - x_0[i]|^2$ (false for
   $d \ge 2$, e.g. $a = (1, 1)$ and $x - x_0 = (1, 1)$ give $4 \not\le 2$; witnessed by
-  `Papers.«arxiv-2306.12852».exists_affineMap_sub_sq_ne_and_sum_abs_sq_gt`). Applying Cauchy–Schwarz
+  `Papers.arxiv_2306_12852.exists_affineMap_sub_sq_ne_and_sum_abs_sq_gt`). Applying Cauchy–Schwarz
   directly to $P_B(x) - P_B(x_0) = \langle \nabla P_B, x - x_0 \rangle$ proves the stated bound
   $|P_B(x) - P_B(x_0)|^2 \le \|x - x_0\|^2 \|\nabla P_B\|^2$
-  (`Papers.«arxiv-2306.12852».sq_affineMap_sub_le`).
+  (`Papers.arxiv_2306_12852.sq_affineMap_sub_le`).
 - **Case (ii) scale mismatch in Lemma 2.4 (`main.tex`, lines 184–203)**: Setting
   $r' = \min(r/2, M r / |\nabla P_B|)$ yields an exterior ball $B(z_0'', r')$ at distance
   $|z_0 - z_0''| \le (5 M + 1) r$, which exceeds $(5 M + 1) r'$ whenever $|\nabla P_B| > M$. In
-  `Papers.«arxiv-2306.12852».exists_offset_ball_euclideanGraph_of_isHomZygmund`, we split into a
+  `Papers.arxiv_2306_12852.exists_offset_ball_euclideanGraph_of_isHomZygmund`, we split into a
   moderate-gradient vertical shift ($|\nabla P| \le 4 M_0 + 4$) at radius $R$ and a steep-gradient
   horizontal shift $z = (x_0 - 3 r u, f(x_0))$ at common radius
   $r = (M_0 + 1) R / \|\nabla P\|$ along $u = \|\nabla P\|^{-1} \nabla P$, achieving

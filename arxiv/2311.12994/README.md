@@ -17,7 +17,7 @@ Minimum Circuit Size Problem"* (`arXiv:2311.12994`, 2023), verified under standa
 ## Overview and Module Structure
 
 The formalization establishes every result across Sections 1–6 and Appendix A of `arXiv:2311.12994`
-inside `namespace Papers.«arxiv-2311.12994»`, exported via `Papers/arxiv-2311.12994.lean`:
+inside `namespace Papers.arxiv_2311_12994`, exported via `Papers/arxiv-2311.12994.lean`:
 
 - **`Papers/arxiv-2311.12994/Defs.lean`** (Sections 1.1, 2, 2.1, 2.2): explicit bipartite graph
   families (`ExplicitBipartiteFamily`, Definition 2.1), `(r, d, c)`-expanders (`IsExpander`,
@@ -93,7 +93,7 @@ and `PaperLib.Combinatorics.SpectralGraph.{ParvareshVardyCode,ParvareshVardyArit
 
 ## Main Results Correspondence
 
-| Paper statement (`arXiv:2311.12994`) | Lean declaration (`Papers.«arxiv-2311.12994»`) | Module |
+| Paper statement (`arXiv:2311.12994`) | Lean declaration (`Papers.arxiv_2311_12994`) | Module |
 | :--- | :--- | :--- |
 | Theorem 1.1 (`thm:main-degree`) | `main_degree_lower_bound` | `GeneralLowerBounds.lean` |
 | Proposition 1.2 (§6 upper bound) | `circuitFormula_degree_upper_bound`, `monotoneCircuitFormula_degree_upper_bound` | `UpperBound.lean` |
@@ -123,14 +123,14 @@ and `PaperLib.Combinatorics.SpectralGraph.{ParvareshVardyCode,ParvareshVardyArit
   Theorem 2.8 quotes Grigoriev's Sum-of-Squares degree lower bound $\Omega(r)$ for XOR-CSP
   instances $\Phi(G, b)$ over arbitrary $(r, k, 2)$-expanders. While $c = 2 > 3/2$ ensures
   positive unique-neighbor expansion for $3$-uniform XOR-CSPs (formalized verbatim in
-  `Papers.«arxiv-2311.12994».sosXor_three_uniform_degree_lower_bound`), for left degree $k \ge 4$
+  `Papers.arxiv_2311_12994.sosXor_three_uniform_degree_lower_bound`), for left degree $k \ge 4$
   an unscaled expansion factor $c = 2 \le k / 2$ does not force unique neighbors: the disjoint
   union of $m \ge 1$ copies of $K_{2, 4}$ is a $(2 m, 4, 2)$-expander on $4 m$ variables with an
   unsatisfiable XOR-CSP refutable in constant degree $4$, verified under standard Lean axioms in
-  `Papers.«arxiv-2311.12994».sosXor_two_expander_counterexample` and
-  `Papers.«arxiv-2311.12994».sosXor_two_expander_no_omega_r`. Replacing $(r, k, 2)$ with the
+  `Papers.arxiv_2311_12994.sosXor_two_expander_counterexample` and
+  `Papers.arxiv_2311_12994.sosXor_two_expander_no_omega_r`. Replacing $(r, k, 2)$ with the
   standard unique-neighbor threshold $(r, k, (1/2 + \delta) k)$ for any $\delta > 0$ yields the
-  lower bound $\delta k r \le d$ (`Papers.«arxiv-2311.12994».sosXor_degree_lower_bound`,
+  lower bound $\delta k r \le d$ (`Papers.arxiv_2311_12994.sosXor_degree_lower_bound`,
   following Grigoriev 2001 and Schoenebeck 2008). Because the Guruswami–Umans–Vadhan expanders of
   Theorem 2.3 (`preliminaries.tex:59-70`) achieve expansion $(1 - \varepsilon) k$ for any
   $\varepsilon > 0$ (in particular $(3/4) k$ at $\varepsilon = 1/4$, i.e., $\delta = 1/4$), every

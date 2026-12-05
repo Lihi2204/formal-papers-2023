@@ -26,11 +26,11 @@ standard Lean axioms.
   (*"no polynomial in $\mathbb{C}[t]$ is guilty"*) relies on the true exponent $e_1 \cdots e_m$,
   since $\deg(f^{e_1 \cdots e_m}) = e_1 \cdots e_m \cdot \deg(f)$.
 - **Counterexample**:
-  `Papers.«arxiv-2303.00368».RadicalTower.normRem_liftTPoly_ne_self_counterexample`
+  `Papers.arxiv_2303_00368.RadicalTower.normRem_liftTPoly_ne_self_counterexample`
   (`Papers/arxiv_2303_00368/NormalizedRemainder.lean`) exhibits the radical tower
   $E_0 = \Delta_0^2 - t$ ($e_0 = 2$) and $f = t \in \mathbb{C}[t]$, proving
   $R(t) = t^2 \neq t$.
-- **Formalized statement**: `Papers.«arxiv-2303.00368».RadicalTower.normRem_liftTPoly` proves
+- **Formalized statement**: `Papers.arxiv_2303_00368.RadicalTower.normRem_liftTPoly` proves
   $R(p) = p^{e_1 \cdots e_m}$ for every $p \in \mathbb{C}[t]$, from which Remark 3.6
   (`RadicalTower.not_isGuilty_liftTPoly`) follows directly.
 
@@ -49,14 +49,14 @@ standard Lean axioms.
   nonconstant denominator; the conclusion instead follows from Theorem 3.8 by checking Hypothesis
   (2) componentwise.
 - **Counterexample**:
-  `Papers.«arxiv-2303.00368».RadicalParam.cor3_unreduced_counterexample`
+  `Papers.arxiv_2303_00368.RadicalParam.cor3_unreduced_counterexample`
   (`Papers/arxiv_2303_00368/MainTheorem.lean`) exhibits the radical tower $E_0 = \Delta_0^2 - t$
   with $\mathcal{P}(t, \Delta_0) = \bigl(\frac{t(t - 1)}{t - 1}, \Delta_0\bigr)$. Its rational
   component satisfies $\deg(p_0) = 2 > 1 = \deg(q_0)$, its non-rational component $\Delta_0$ is a
   reduced polynomial, and $N(p_i) = p_i$, $N(q_i) = q_i$ for $i = 0, 1$; yet $(1, 1) \in
   \overline{X(\mathcal{P})} \setminus X(\mathcal{P})$, so $\mathcal{P}$ is not surjective.
 - **Formalized statement**:
-  `Papers.«arxiv-2303.00368».RadicalParam.isSurjective_of_rational_and_polynomial` proves
+  `Papers.arxiv_2303_00368.RadicalParam.isSurjective_of_rational_and_polynomial` proves
   surjectivity assuming that every component is either a coprime rational function in
   $\mathbb{C}(t)$ or a polynomial in $\mathbb{C}[t, \overline{\Delta}]$ ($q_i = 1$), with at least
   one rational component satisfying $\deg(q_{i_0}) < \deg(p_{i_0})$.
@@ -77,7 +77,7 @@ standard Lean axioms.
   $(t, \overline{\Delta}) \in V(I_i(\mathcal{P}))$, corresponding to distinct analytic branches of
   $V(\overline{E})$ through the singularity.
 - **Counterexample**:
-  `Papers.«arxiv-2303.00368».rem_cota2_cardinality_counterexample`
+  `Papers.arxiv_2303_00368.rem_cota2_cardinality_counterexample`
   (`Papers/arxiv_2303_00368/MissingPoints.lean`) exhibits the irreducible nodal cubic tower
   $E_0 = \Delta_0^2 - t^2(t + 1)$ (`nodalTower`, with prime ideal `nodalTower.ideal`) and
   $\mathcal{P}(t, \Delta_0) = (t, \Delta_0 / t)$ (`nodalParam`), whose components are in normal
@@ -107,7 +107,7 @@ standard Lean axioms.
 
 This formalization covers every compiled definition, lemma, proposition, theorem, corollary,
 worked example, and mathematical remark in `arXiv:2303.00368v2`,
-all placed inside `namespace Papers.«arxiv-2303.00368»`. Every declaration compiles without `sorry`
+all placed inside `namespace Papers.arxiv_2303_00368`. Every declaration compiles without `sorry`
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms,
 no external megatheorems, and no open-conjecture hypotheses.
 

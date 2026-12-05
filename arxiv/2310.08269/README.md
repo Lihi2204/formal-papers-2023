@@ -10,7 +10,7 @@ Notes on statement and proof discrepancies observed while formalizing Dekui Peng
 
 - **Source location**: `lattice.tex`, Section 2, proof of Theorem 1.1, line 310 (`arXiv:2310.08269`).
 - **Note**: For $G = H \times F$ with $H = \bigoplus_\omega \mathbb{Z}(p)$ and $F$ a finite non-abelian nilpotent group of order $n$ coprime to $p$, the proof refers to $\varphi : G \to G$ defined by $\varphi(g) = g^p$ as a *"continuous homomorphism"*. When $F$ is non-abelian, $g \mapsto g^p$ need not preserve group multiplication.
-- **Counterexample in Lean**: In `Papers/arxiv-2310.08269/ModularNilpotent.lean`, `Papers.«arxiv-2310.08269».GroupTopologyLattice.ModularNilpotentWitness` instantiates $G = (\bigoplus_\omega \mathbb{Z}(3)) \times D_4$ ($p = 3$, $|D_4| = 8$, $\gcd(3, 8) = 1$), and `GroupTopologyLattice.ModularNilpotentWitness.exists_mul_pow_three_ne` proves
+- **Counterexample in Lean**: In `Papers/arxiv-2310.08269/ModularNilpotent.lean`, `Papers.arxiv_2310_08269.GroupTopologyLattice.ModularNilpotentWitness` instantiates $G = (\bigoplus_\omega \mathbb{Z}(3)) \times D_4$ ($p = 3$, $|D_4| = 8$, $\gcd(3, 8) = 1$), and `GroupTopologyLattice.ModularNilpotentWitness.exists_mul_pow_three_ne` proves
   $$\exists g_1, g_2 \in G, \quad (g_1 g_2)^3 \ne g_1^3 g_2^3.$$
 - **Resolution**: Only continuity of $g \mapsto g^p$ as a map (`continuous_pow`) is used in the argument: for $N = \overline{\{e\}} = N_1 \times N_2$, the preimage $\varphi^{-1}(N) = H \times N_2$ is directly a subgroup of finite index $[G : H \times N_2] = [F : N_2]$ and is closed as the continuous preimage of the closed set $N$, hence open. This is formalized in `GroupTopologyLattice.prod_comapHom_inl_inr_eq_of_coprime`.
 
@@ -18,7 +18,7 @@ Notes on statement and proof discrepancies observed while formalizing Dekui Peng
 
 - **Source location**: `lattice.tex`, Section 3, Remark 3.5 following the proof of Theorem 1.3, lines 716–726 (`arXiv:2310.08269`).
 - **Note**: Line 717 states that if $\chi(G, \tau) \le \mathfrak{p}$, then $(G, \tau)$ admits a neighborhood base $\mathcal{F}$ at $0$ of cardinality $< \mathfrak{p}$, and concludes $\chi(G, \tau) > \mathfrak{p}$ at line 720. Because $\chi(G, \tau)$ is the smallest cardinality of a neighborhood base at $0$, a neighborhood base of cardinality $< \mathfrak{p}$ exists when $\chi(G, \tau) < \mathfrak{p}$ (rather than $\chi(G, \tau) \le \mathfrak{p}$), yielding $\mathfrak{p} \le \chi(G, \tau)$ (matching line 726, $\chi(G, \tau_k) \ge \mathfrak{p}$).
-- **Resolution**: In `Papers/arxiv-2310.08269/PropertyPk.lean`, `Papers.«arxiv-2310.08269».AddGroupTopologyLattice.pseudoIntersectionNumber_le_spaceCharacter_of_isKMaximal_one` proves the sharp bound $\mathfrak{p} \le \chi(G, \tau)$ unconditionally for every maximal Hausdorff group topology $\tau$ on a countably infinite abelian group $G$ under standard Lean axioms.
+- **Resolution**: In `Papers/arxiv-2310.08269/PropertyPk.lean`, `Papers.arxiv_2310_08269.AddGroupTopologyLattice.pseudoIntersectionNumber_le_spaceCharacter_of_isKMaximal_one` proves the sharp bound $\mathfrak{p} \le \chi(G, \tau)$ unconditionally for every maximal Hausdorff group topology $\tau$ on a countably infinite abelian group $G$ under standard Lean axioms.
 
 ### 3. Non-minimality hypothesis in Lemma 3.2 (`lattice.tex`, Section 3, line 667)
 
@@ -43,7 +43,7 @@ Notes on statement and proof discrepancies observed while formalizing Dekui Peng
 
 ## Module Map
 
-| Source section / item | Lean module | Key declarations (`Papers.«arxiv-2310.08269».*`) |
+| Source section / item | Lean module | Key declarations (`Papers.arxiv_2310_08269.*`) |
 |:--- |:--- |:--- |
 | §1 (Theorem 1.4, Lemma 1.5, Fact 1.6, Proposition 1.7, Theorem 1.9) | `Papers/arxiv-2310.08269/Preliminaries.lean` | `Order.RefinesChain`, `Order.IsNonRefinableChain`, `Order.IsNonRefinableChainBetween`, `Order.HasJordanHolderChainCondition`, `GroupTopologyLattice`, `AddGroupTopologyLattice`, `GroupTopologyLattice.ofPontryaginBasis`, `GroupTopologyLattice.eq_of_le_of_restrict_eq_of_quotientCosetSpace_eq`, `GroupTopologyLattice.hasBasis_sup`, `GroupTopologyLattice.hasBasis_inf_of_isOpen_center`, `GroupTopologyLattice.restrict_sup`, `GroupTopologyLattice.quotient_inf`, `GroupTopologyLattice.isModularLattice_of_commGroup` |
 | §1–§2 (Lemmas 2.1–2.4, Theorem 1.1, Remark 2.5) | `Papers/arxiv-2310.08269/ModularNilpotent.lean` | `Subgroup.NormalSubgroup.isModularLattice_dual`, `GroupTopologyLattice.finiteNormalSubgroupDualOrderIso`, `Order.isModularLattice_prod`, `Subgroup.mem_of_pow_mem_of_orderOf_dvd_of_coprime`, `GroupTopologyLattice.prodOrderIsoOfCoprime`, `GroupTopologyLattice.ModularNilpotentWitness`, `GroupTopologyLattice.exists_countable_infinite_noncomm_isNilpotent_isModularLattice`, `GroupTopologyLattice.ModularTorsionNonNilpotentWitness` |

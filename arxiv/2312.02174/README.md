@@ -12,7 +12,7 @@
 
 ## Overview & Verification Scope
 
-This directory formalizes Alexey Kanel-Belov and Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v1`). All declarations live in `namespace Papers.«arxiv-2312.02174»` and are verified under standard Lean axioms.
+This directory formalizes Alexey Kanel-Belov and Rodion Zaytsev, *"Insolvability of $x^x = a$ in elementary functions"* (`arXiv:2312.02174v1`). All declarations live in `namespace Papers.arxiv_2312_02174` and are verified under standard Lean axioms.
 
 ## Formalization Notes
 

@@ -4,7 +4,7 @@ This directory contains a complete Lean 4 formalization of Z. Araghi Rostami, M.
 P. Niroomand, *Subgroup Theorems for the $\tilde{B_0}$-invariant of groups* (`arXiv:2303.05765`),
 proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 external axiomatized theorems and zero `sorry`s. All declarations live inside
-`namespace Papers.«arxiv-2303.05765»` and are exported via `Papers/arxiv-2303.05765.lean`.
+`namespace Papers.arxiv_2303_05765` and are exported via `Papers/arxiv-2303.05765.lean`.
 
 ## Formalization Notes
 
@@ -23,7 +23,7 @@ all results are formalized without weakening hypotheses or conclusions under sta
 - **Note**: For a finite abelian group $A$ whose order divides a power of $p^\alpha n$ with
   $\gcd(p, n) = 1$, raising to the $n$-th power need not annihilate the prime-to-$p$ part when a
   prime $q \mid n$ divides the exponent of $A$ to a higher power than it divides $n$. A concrete
-  witness is formalized in `Papers.«arxiv-2303.05765».powSubgroup_ne_sylow_witness`
+  witness is formalized in `Papers.arxiv_2303_05765.powSubgroup_ne_sylow_witness`
   (`Papers/arxiv-2303.05765/Witnesses.lean`), where
   $A = \mathrm{Multiplicative}(\mathbb{Z}/3\mathbb{Z}) \times \mathrm{Multiplicative}(\mathbb{Z}/4\mathbb{Z})$,
   $p = 3$, and $n = 2$: $\gcd(3, 2) = 1$ and $|A| = 12 \mid (3 \cdot 2)^2$, yet $A^2$ has order $6$
@@ -107,7 +107,7 @@ all results are formalized without weakening hypotheses or conclusions under sta
 ## Source-to-Lean Correspondence
 
 Every compiled mathematical item in `main.tex` (`arXiv:2303.05765`)
-is formalized inside `namespace Papers.«arxiv-2303.05765»`:
+is formalized inside `namespace Papers.arxiv_2303_05765`:
 
 | Source item (`main.tex`) | Lean declaration(s) |
 |:--- |:--- |

@@ -50,7 +50,7 @@ Notes on three compiled statements in Sándor Jenei, *"Densification in classes 
 ## Scope
 
 - **Scope**: Formalizes all compiled mathematical definitions, lemmas, propositions, theorems, corollaries, and remarks in `IULfp_SSC.tex` (lines `1–2062`, excluding `%`-commented passages, `\begin{comment}...\end{comment}` blocks, and post-`\end{document}` draft text at lines `2064–4423`).
-- **Namespace**: Every Lean declaration resides strictly inside `namespace Papers.«arxiv-2312.05845»`.
+- **Namespace**: Every Lean declaration resides strictly inside `namespace Papers.arxiv_2312_05845`.
 
 ## Canonical Upstream Carriers
 
@@ -85,6 +85,6 @@ The formalization states algebraic, order-theoretic, and model-theoretic results
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2312.05845»'
-lake exe axioms --module 'Papers.«arxiv-2312.05845»'
+lake exe module-system 'Papers.arxiv_2312_05845'
+lake exe axioms --module 'Papers.arxiv_2312_05845'
 ```

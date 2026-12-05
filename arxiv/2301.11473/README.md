@@ -27,18 +27,18 @@ repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.
 - **Discrepancy and Lean counterexamples**: The formula fails at `k = 3` and `k = 4`:
   - At `k = 3`, $2^3 - 7 = 1$ and $c(1) = 2$, whereas the right-hand side evaluates to
     $\frac{3}{2} \cdot 8 - (-1)^3 - 9 = 4$.
-    Formally verified in `Papers.«arxiv-2301.11473».c_two_pow_sub_seven_counterexample_three`
-    (and `Papers.«arxiv-2301.11473».cRec_two_pow_sub_seven_counterexample_three`), with direct
+    Formally verified in `Papers.arxiv_2301_11473.c_two_pow_sub_seven_counterexample_three`
+    (and `Papers.arxiv_2301_11473.cRec_two_pow_sub_seven_counterexample_three`), with direct
     negation of the `k ≥ 3` universal claim in
-    `Papers.«arxiv-2301.11473».not_c_two_pow_sub_seven_ge_three`.
+    `Papers.arxiv_2301_11473.not_c_two_pow_sub_seven_ge_three`.
   - At `k = 4`, $2^4 - 7 = 9$ and $c(9) = 8$, whereas the right-hand side evaluates to
     $\frac{3}{2} \cdot 16 - (-1)^4 - 9 = 14$.
-    Formally verified in `Papers.«arxiv-2301.11473».c_two_pow_sub_seven_counterexample_four`
-    (and `Papers.«arxiv-2301.11473».cRec_two_pow_sub_seven_counterexample_four`).
+    Formally verified in `Papers.arxiv_2301_11473.c_two_pow_sub_seven_counterexample_four`
+    (and `Papers.arxiv_2301_11473.cRec_two_pow_sub_seven_counterexample_four`).
 - **Adjusted formulation and downstream impact**:
   - The identity holds sharply for all $k \ge 5$, as proved in
-    `Papers.«arxiv-2301.11473».c_two_pow_sub_seven` (and included in
-    `Papers.«arxiv-2301.11473».proposition_one`).
+    `Papers.arxiv_2301_11473.c_two_pow_sub_seven` (and included in
+    `Papers.arxiv_2301_11473.proposition_one`).
   - The paper's only downstream invocation of Eq. `(2km7)` (`kraw4.tex:627`, Case 2d of the proof
     of Theorem 5 for $n \ge 191$) explicitly uses the $k \ge 5$ regime (in fact $k \ge 8$), so
     Theorem 3, Corollary 4, Theorem 5, Lemma 6, Corollary 7, and Theorem 8 all remain true and
@@ -70,7 +70,7 @@ $\mathbf{t}$:
   $\mathbf{p}$ of the powers of $2$ (Section 5's informal remark citing `[Shallit:2021h]` that
   $k$-synchronized sequences cannot realize this growth rate is not formalized as a separate theorem).
 
-All declarations live inside `namespace Papers.«arxiv-2301.11473»` and are proved under
+All declarations live inside `namespace Papers.arxiv_2301_11473` and are proved under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using the shared Thue–Morse,
 DFAO/automatic-sequence, and cyclic-complexity definitions from `TauCeti` and
 `PaperLib.Combinatorics.Words.CyclicComplexity`.
@@ -101,7 +101,7 @@ Lemma 6; and Section 5 bounds) hold unconditionally.
 
 ## Source Correspondence
 
-| Source item (`kraw4.tex`) | Lean declaration (`Papers.«arxiv-2301.11473».*`) | Notes |
+| Source item (`kraw4.tex`) | Lean declaration (`Papers.arxiv_2301_11473.*`) | Notes |
 |:--- |:--- |:--- |
 | Sec. 1, $c_{\mathbf{t}}(n)$ (`kraw4.tex:111-160`) | `c` | Uses `InfiniteWord.cyclicComplexity TauCeti.thueMorse` |
 | Table 1 (`kraw4.tex:127-137`) | `table1Values`, `c_table1`, `c_table1_getElem` | Exact values for $0 \le n < 20$ |

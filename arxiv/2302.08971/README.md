@@ -24,12 +24,12 @@ Source: Simon-Christian Klein and Thomas Sonar, *Entropy-aware non-oscillatory h
     \sum_{l \in S} \|u_{l+1} - u_l\|^2 = (\mathrm{TV}_S \mathcal{I}u)^2.
   \]
   When $p \ge 1$ (so $|S| = 2p + 1 \ge 3$) and multiple interfaces on $S$ have nonzero jumps, $\sum_{l \in S} a_l^2$ is strictly smaller than $(\sum_{l \in S} a_l)^2$. In fact, maximizing $a_0 \sum_{l = -p}^p a_l / \sum_{l = -p}^p a_l^2$ over $a_l \ge 0$ shows the exact optimal ratio across a $(2p + 1)$-edge window is $(1 + \sqrt{2p + 1}) / 2 > 1$.
-- **Compiling counterexample**: [`Papers.«arxiv-2302.08971».lemma_viscbound_counterexample`](Papers/arxiv_2302_08971/ViscosityDistributor.lean) instantiates the periodic $6$-cell scalar conservation law $f(u) = u$ with strictly convex entropy $U(u) = \frac{1}{2} u^2$ on $\mathbb{Z}/6\mathbb{Z}$, stencil half-width $p = 1$, $A = 1$, uniform normalized kernel $\sigma_{-1} = \sigma_0 = \sigma_1 = 1/3$, $C_2 = 8/25 < 1/3$, $C_1 = C_3 = C_4 = C_5 = 1$, $\mathcal{S}(m) = \mathrm{TV}_{S_m}(u)$, and cell averages $(0, 1, 3, 4, 6, 7)$. Every hypothesis of Lemma 3 holds, while at interface $2 \in \mathbb{Z}/6\mathbb{Z}$ the redistributed viscosity evaluates to $29/9 \approx 3.222 > 25/8 = 3.125 = A C_1 C_2^{-1} C_3^{-2} C_4 C_5$.
-- **Sharp amended statement**: [`Papers.«arxiv-2302.08971».lemma_viscbound_sharp_repair`](Papers/arxiv_2302_08971/ViscosityDistributor.lean) proves the sharp bound for every $p \in \mathbb{N}$:
+- **Compiling counterexample**: [`Papers.arxiv_2302_08971.lemma_viscbound_counterexample`](Papers/arxiv_2302_08971/ViscosityDistributor.lean) instantiates the periodic $6$-cell scalar conservation law $f(u) = u$ with strictly convex entropy $U(u) = \frac{1}{2} u^2$ on $\mathbb{Z}/6\mathbb{Z}$, stencil half-width $p = 1$, $A = 1$, uniform normalized kernel $\sigma_{-1} = \sigma_0 = \sigma_1 = 1/3$, $C_2 = 8/25 < 1/3$, $C_1 = C_3 = C_4 = C_5 = 1$, $\mathcal{S}(m) = \mathrm{TV}_{S_m}(u)$, and cell averages $(0, 1, 3, 4, 6, 7)$. Every hypothesis of Lemma 3 holds, while at interface $2 \in \mathbb{Z}/6\mathbb{Z}$ the redistributed viscosity evaluates to $29/9 \approx 3.222 > 25/8 = 3.125 = A C_1 C_2^{-1} C_3^{-2} C_4 C_5$.
+- **Sharp amended statement**: [`Papers.arxiv_2302_08971.lemma_viscbound_sharp_repair`](Papers/arxiv_2302_08971/ViscosityDistributor.lean) proves the sharp bound for every $p \in \mathbb{N}$:
   \[
     \bigl(\sigma \overgroup{*} \mu\bigr)_{i} \le \frac{1 + \sqrt{2p + 1}}{2} \cdot A C_1 C_2^{-1} C_3^{-2} C_4 C_5.
   \]
-  (At $p = 0$, $(1 + \sqrt{1}) / 2 = 1$, recovering the unadjusted constant; sharpness of the ratio $(1 + \sqrt{2p + 1}) / 2$ for every $p \in \mathbb{N}$ is verified in [`Papers.«arxiv-2302.08971».cauchy_schwarz_stencil_sq_ratio_sharp`](Papers/arxiv_2302_08971/ViscosityDistributor.lean).)
+  (At $p = 0$, $(1 + \sqrt{1}) / 2 = 1$, recovering the unadjusted constant; sharpness of the ratio $(1 + \sqrt{2p + 1}) / 2$ for every $p \in \mathbb{N}$ is verified in [`Papers.arxiv_2302_08971.cauchy_schwarz_stencil_sq_ratio_sharp`](Papers/arxiv_2302_08971/ViscosityDistributor.lean).)
 
 ## Source & Attribution
 

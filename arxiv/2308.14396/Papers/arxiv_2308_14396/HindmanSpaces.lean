@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Rafa{\l} Filip\'ow, Krzysztof Kowitz, Adam
-   Kwela, Jacek Tryba, "New Hindman spaces", arXiv:2308.14396 (v1),
-   https://arxiv.org/abs/2308.14396 (DOI: https://doi.org/10.1090/proc/15720). Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Rafał Filipów, Krzysztof Kowitz, Adam Kwela,
+   and Jacek Tryba, "New Hindman spaces", arXiv:2308.14396 (v1), https://arxiv.org/abs/2308.14396
+   (DOI: https://doi.org/10.1090/proc/15720). Original paper copyright (c) 2023 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import PaperLib.Topology.SelectionPrinciples.MrowkaIsbell

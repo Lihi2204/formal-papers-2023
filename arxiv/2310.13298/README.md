@@ -12,7 +12,7 @@
 
 ## Mathematical Scope
 
-All formalized definitions, theorems, lemmas, corollaries, remarks, combinatorial identities, beamforming duality derivations, and deterministic numerical benchmarks are proved completely in Lean 4 inside `namespace Papers.«arxiv-2310.13298»` strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
+All formalized definitions, theorems, lemmas, corollaries, remarks, combinatorial identities, beamforming duality derivations, and deterministic numerical benchmarks are proved completely in Lean 4 inside `namespace Papers.arxiv_2310_13298` strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
 **Scope note**: The formalization covers all analytical mathematical statements, physical-layer decoding identities, degrees-of-freedom ($\mathrm{DoF}$) characterizations, and iterative dual beamforming derivations across Sections II–VII and Appendices A–D of `arXiv:2310.13298v1`, together with Figures 1–4, Tables I–II, the deterministic rows (`Maximum Achievable DoF`, `Subpacketization`, `Number of Transmissions`) of Tables III–IV, Examples 1–3, and the `Optimal`/`no-CC` baselines plus representative unique-partition $\mathrm{DoF}_M$ points of Figure 5 (`DoFM.tex`, $\sigma \in \{0, \sqrt{4/5}, 10\}$, $\alpha \in \{5, 8\}$). Out of scope (disclosed explicitly): (i) the exhaustive brute-force partition-enumeration average curve over all positive $5$-part partitions of $K = 30$ across intermediate $\sigma$ bins in Figure 5 (and the associated $10\%\text{--}70\%$ range summary); (ii) the empirical i.i.d. Rayleigh-fading Monte Carlo symmetric-rate simulation plots in Figures 6–9 (`random.tex` averaged over 60 random user-to-profile associations; `sigma2.tex`, `sigma1.tex`, `LargeAlpha.tex` on fixed profile configurations); and (iii) the empirical `Rate at 20dB (bits/s/Hz)` rows of Tables III–IV (whereas the underlying deterministic SINR, rate, dual covariance, power-scaling, and small-$\hat{\eta}$ $\sigma$-invariance theorems supporting Section VII-B are formalized).
 
@@ -30,4 +30,4 @@ All formalized definitions, theorems, lemmas, corollaries, remarks, combinatoria
 
 ## Verification
 
-Built and checked cleanly against Lean `v4.36.0` (`Papers.«arxiv-2310.13298»`) under standard Lean axioms with zero warnings or errors.
+Built and checked cleanly against Lean `v4.36.0` (`Papers.arxiv_2310_13298`) under standard Lean axioms with zero warnings or errors.

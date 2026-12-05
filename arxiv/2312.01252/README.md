@@ -17,7 +17,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 ## Overview & Module Structure
 
 All paper-specific definitions, theorems, counterexamples, and non-vacuity witnesses live in
-`namespace Papers.«arxiv-2312.01252»` and are exported through `Papers/arxiv-2312.01252.lean`.
+`namespace Papers.arxiv_2312_01252` and are exported through `Papers/arxiv-2312.01252.lean`.
 Reusable textbook theory developed for this formalization is placed in `PaperLib` under universal
 `namespace PaperLib` across `PaperLib/Geometry/Euclidean/SteinerTree/`,
 `PaperLib/Combinatorics/SimpleGraph/SemiRegularTree/`, and `PaperLib/Computability/Complexity/`.
@@ -57,10 +57,10 @@ with all downstream results) are proved under standard Lean axioms:
    trees). When four collinear terminals `P = {0, 1, 2, 3} ⊆ ℝ¹` (`EuclideanSpace ℝ (Fin 1)`) are
    connected by the full Steiner topology `{0, 3} ~ s_0 ~ s_1 ~ {1, 2}`, every placement of the two
    degree-`3` Steiner points `s_0 = s_1 = t` for `t ∈ [1, 2]` achieves the exact minimum total
-   length `4` (`Papers.«arxiv-2312.01252».thm_2_5_counterexample_collinear_four` in `Defs.lean`).
+   length `4` (`Papers.arxiv_2312_01252.thm_2_5_counterexample_collinear_four` in `Defs.lean`).
    Either requiring nonzero edge lengths (`thm_2_5_unique_minTopology_of_nondegenerate`) or adding
    `AffineIndependent ℝ (Subtype.val : ↥P → E)` restores uniqueness
-   (`Papers.«arxiv-2312.01252».thm_2_5_existsUnique_minTopology_of_affineIndependent`), which
+   (`Papers.arxiv_2312_01252.thm_2_5_existsUnique_minTopology_of_affineIndependent`), which
    suffices for all applications to `regularSimplexTerminals d`.
 2. **Lemma 3.2 and Corollary 3.3 (`arxiv.tex:259-261` and `arxiv.tex:283-285`)**:
    Both statements omit the hypothesis that the optimal Steiner tree `T` is full (`T.IsFull`).
@@ -72,10 +72,10 @@ with all downstream results) are proved under standard Lean axioms:
    in which every optimal Steiner tree has a single Steiner point `(0, √3 / 3, 0)` lying on the
    `z = 0` boundary face rather than in the strict coordinate interval `(0, 1/100)` or
    `intrinsicInterior ℝ (convexHull ℝ P)`
-   (`Papers.«arxiv-2312.01252».lem_3_2_and_cor_3_3_counterexample_nonfull_tetrahedron` in
+   (`Papers.arxiv_2312_01252.lem_3_2_and_cor_3_3_counterexample_nonfull_tetrahedron` in
    `CoordinateBounds.lean`). Under `T.IsFull`, both results hold in full generality
-   (`Papers.«arxiv-2312.01252».lem_3_2_strict_coord_bounds_of_isFull` and
-   `Papers.«arxiv-2312.01252».cor_3_3_mem_intrinsicInterior_convexHull_of_isFull`), and every
+   (`Papers.arxiv_2312_01252.lem_3_2_strict_coord_bounds_of_isFull` and
+   `Papers.arxiv_2312_01252.cor_3_3_mem_intrinsicInterior_convexHull_of_isFull`), and every
    application in Sections 5 and 6 (`regularSimplexTerminals n` and `graphEdgeTerminals G`) is
    proved to satisfy `T.IsFull` unconditionally (`cor_5_5_terminals_are_leaves`,
    `isFull_of_isOptimal_graphEdgeTerminals`).
@@ -84,20 +84,20 @@ with all downstream results) are proved under standard Lean axioms:
    the regular simplex, whereas Lemma 3.4 requires global/angle optimality (`2π / 3` wedge bound at
    terminals); a fixed spanning-path topology `e_0 — e_1 — e_2` on `regularSimplexTerminals 3` has
    zero Steiner points (hence is vacuously relatively minimal) while terminal `e_1` has degree `2`
-   (`Papers.«arxiv-2312.01252».cor_5_5_counterexample_fixed_topology` in
+   (`Papers.arxiv_2312_01252.cor_5_5_counterexample_fixed_topology` in
    `SimplexFacesAndOrphan.lean`). Stating Corollary 5.3 for optimal Steiner trees
-   (`Papers.«arxiv-2312.01252».cor_5_5_terminals_are_leaves`) matches all downstream uses in
+   (`Papers.arxiv_2312_01252.cor_5_5_terminals_are_leaves`) matches all downstream uses in
    Sections 5.1–5.3.
 4. **Lemmas 6.1 and 6.2 (`arxiv.tex:756-763`)**:
    Because `graphEdgeTerminals G` depends only on the edge set `E(G)`, adding an isolated vertex to
    the `2`-edge star `K_{1, 2}` produces a disconnected `2`-edge graph `G` containing isolated
    vertices with disjoint closed neighborhoods whose embedding nevertheless achieves the global
    minimum Steiner tree cost `√2` among all `2`-edge simple graphs
-   (`Papers.«arxiv-2312.01252».lem_6_1_and_6_2_counterexample_isolated_vertices` in
+   (`Papers.arxiv_2312_01252.lem_6_1_and_6_2_counterexample_isolated_vertices` in
    `GraphEmbeddings.lean`). Restricting to finite simple graphs without isolated vertices
    (`∀ v, ∃ w, G.Adj v w`) makes both Lemma 6.2 and Lemma 6.1 hold cleanly
-   (`Papers.«arxiv-2312.01252».lem_6_2_disjoint_closed_neighborhoods` and
-   `Papers.«arxiv-2312.01252».lem_6_1_min_steiner_graph_diam_le_two`).
+   (`Papers.arxiv_2312_01252.lem_6_2_disjoint_closed_neighborhoods` and
+   `Papers.arxiv_2312_01252.lem_6_1_min_steiner_graph_diam_le_two`).
 5. **Unrolled Coordinate Summation in Section 5.3 (`arxiv.tex:704-709`)**:
    Equations `(680)` and `(698)` for `s^k_{b_j}` are exact (`steinerPointAllZeros_one_apply` and
    `steinerPointAllZeros_succ_apply`), and unrolling `(698)` from `j` down to `2` takes `j - 1`
@@ -105,9 +105,9 @@ with all downstream results) are proved under standard Lean axioms:
    entries); the displayed final line (`arxiv.tex:708`) writes the `r = j - 1` index
    (`(√2)^{j-1} 2^{k-2}` with `2^{k-1}` nonzero entries), which at `k = 3, j = 2` makes the
    coordinates sum strictly above `1`
-   (`Papers.«arxiv-2312.01252».steinerPointAllZeros_unrolled_off_by_one_disproof` in
+   (`Papers.arxiv_2312_01252.steinerPointAllZeros_unrolled_off_by_one_disproof` in
    `PowerOfTwoConstruction.lean`). The sharp `j - 1`-term closed form is proved in
-   `Papers.«arxiv-2312.01252».steinerPointAllZeros_closed_form`.
+   `Papers.arxiv_2312_01252.steinerPointAllZeros_closed_form`.
 6. **Additional Formalization Hypotheses & Conventions**:
    - **Lemma 5.1 (`lem_5_2_induced_fullBinary_symmetries`)**: `InducedFullBinarySubtree.leaf_degree_one`
      is included as an explicit structural hypothesis when `T` is only assumed `IsRelativelyMinimal`.

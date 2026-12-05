@@ -8,7 +8,7 @@ Robust Regret-Optimal Control under Partial Observability"*, `arXiv:2307.04966v1
 
 Below we document five minor statement discrepancies in `main.tex`
 (`arXiv:2307.04966v1`, `2023-07-10`) encountered during formalization, together with their exact
-amended formulations and machine-checked counterexamples in `namespace Papers.«arxiv-2307.04966»`.
+amended formulations and machine-checked counterexamples in `namespace Papers.arxiv_2307_04966`.
 
 ---
 
@@ -142,7 +142,7 @@ amended formulations and machine-checked counterexamples in `namespace Papers.«
 ## Scope & Formalization Notes
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2307.04966v1`
-(`2023-07-10`) inside `namespace Papers.«arxiv-2307.04966»` (exported via
+(`2023-07-10`) inside `namespace Papers.arxiv_2307_04966` (exported via
 `Papers/arxiv-2307.04966.lean`), verified entirely **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with **zero** external megatheorems and **zero** conditional
 conjecture hypotheses.

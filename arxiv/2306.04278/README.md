@@ -44,7 +44,7 @@ All 31 numbered theorems, propositions, lemmas, and corollaries of `IncreasingSe
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`IncreasingSeparablePermutations.tex`) | Lean Declaration(s) (in `Papers.«arxiv-2306.04278»`) |
+| Paper Item (`IncreasingSeparablePermutations.tex`) | Lean Declaration(s) (in `Papers.arxiv_2306_04278`) |
 | :--- | :--- |
 | Theorem 1.2 (`thm:convergence`) | `Convergence.ae_tendsto_empiricalPermuton_recLambda`, `Convergence.ae_tendsto_empiricalPermuton_recSepPermPath`, `Convergence.ae_exists_tendsto_empiricalPermuton_recSepPermPath`, `Convergence.map_recMarkovPermutonLimit` |
 | Proposition 1.3 (`prop:singularity`) | `Singularity.prop_singularity` |

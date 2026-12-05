@@ -45,5 +45,5 @@ None.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2309.01438»'
+lake exe axioms --module 'Papers.arxiv_2309_01438'
 ```

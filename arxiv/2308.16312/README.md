@@ -29,12 +29,12 @@ All definitions, intermediate calculations, and main theorems of `arXiv:2308.163
 
 | Module | Paper Section | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers.«arxiv-2308.16312».FiniteOrderODE` | Section 2 | `diffOp`, `simpleRootKernel`, `diffOp_simpleRootKernel`, `diffOp_sum_simpleRootKernel`, `forwardDiff`, `IsPeriodicOne`, `expSubOne`, `expSubOne_zeros_simple` |
-| `Papers.«arxiv-2308.16312».PartialFractionResolvent` | Subsections 3.1–3.3 | `linearDiffGeneralSol`, `forwardDiff_linearDiffGeneralSol_iff`, `eulerLinearCandidate`, `forwardDiff_eulerLinearCandidate`, `hasSum_inv_exp_sub_one`, `laurent_remainder_eq_neg_half`, `iteratedIntegral_succ_eq_cauchy`, `hasSum_resolvent_kernel` |
-| `Papers.«arxiv-2308.16312».DifferenceCorrection` | Subsection 3.2 | `correctedEulerTerm`, `correctedEulerPartialSum`, `correctedEulerSolution`, `tendsto_correctedEulerPartialSum`, `forwardDiff_correctedEulerSolution` |
-| `Papers.«arxiv-2308.16312».MonomialDifference` | Subsections 4.1–4.2 | `exp_mul_integral_pow_mul_exp`, `monomialDiffCoeffA`, `orderedPolySol`, `correctedEulerSolution_pow_eq`, `forwardDiff_orderedPolySol`, `monomialDiffCoeffB`, `faulhaberSol`, `forwardDiff_faulhaberSol` |
-| `Papers.«arxiv-2308.16312».EvenZetaValues` | Subsection 4.2 | `natDegree_eq_zero_of_isPeriodicOne_eval`, `monomialDiffCoeffA_eq_monomialDiffCoeffB`, `hasSum_two_pi_i_neg_pow_eq_bernoulli`, `hasSum_int_neg_pow_eq_bernoulli`, `odd_bernoulli_eq_zero_of_diffEq`, `hasSum_even_zeta_euler_complex`, `hasSum_even_zeta_euler` |
-| `Papers.«arxiv-2308.16312»` | All | Public re-export of all five modules |
+| `Papers.arxiv_2308_16312.FiniteOrderODE` | Section 2 | `diffOp`, `simpleRootKernel`, `diffOp_simpleRootKernel`, `diffOp_sum_simpleRootKernel`, `forwardDiff`, `IsPeriodicOne`, `expSubOne`, `expSubOne_zeros_simple` |
+| `Papers.arxiv_2308_16312.PartialFractionResolvent` | Subsections 3.1–3.3 | `linearDiffGeneralSol`, `forwardDiff_linearDiffGeneralSol_iff`, `eulerLinearCandidate`, `forwardDiff_eulerLinearCandidate`, `hasSum_inv_exp_sub_one`, `laurent_remainder_eq_neg_half`, `iteratedIntegral_succ_eq_cauchy`, `hasSum_resolvent_kernel` |
+| `Papers.arxiv_2308_16312.DifferenceCorrection` | Subsection 3.2 | `correctedEulerTerm`, `correctedEulerPartialSum`, `correctedEulerSolution`, `tendsto_correctedEulerPartialSum`, `forwardDiff_correctedEulerSolution` |
+| `Papers.arxiv_2308_16312.MonomialDifference` | Subsections 4.1–4.2 | `exp_mul_integral_pow_mul_exp`, `monomialDiffCoeffA`, `orderedPolySol`, `correctedEulerSolution_pow_eq`, `forwardDiff_orderedPolySol`, `monomialDiffCoeffB`, `faulhaberSol`, `forwardDiff_faulhaberSol` |
+| `Papers.arxiv_2308_16312.EvenZetaValues` | Subsection 4.2 | `natDegree_eq_zero_of_isPeriodicOne_eval`, `monomialDiffCoeffA_eq_monomialDiffCoeffB`, `hasSum_two_pi_i_neg_pow_eq_bernoulli`, `hasSum_int_neg_pow_eq_bernoulli`, `odd_bernoulli_eq_zero_of_diffEq`, `hasSum_even_zeta_euler_complex`, `hasSum_even_zeta_euler` |
+| `Papers.arxiv_2308_16312` | All | Public re-export of all five modules |
 
 ## Building
 

@@ -10,8 +10,8 @@ The following minor typographical and table-encoding discrepancies were identifi
   $$(24)100(7)4(11)97(17)100(16)99.$$
 - **Note**: The fourth run length and final jump are shifted by one step at the non-leap century boundary $y = 300$: at index $y = 300$, $M(29, 5)[300] = 1$, whereas decoding $(24)100(7)4(11)97(17)100(16)99$ yields $2$ (and disagrees at 68 positions in $y \in [300, 399]$).
 - **Formalization & adjusted formulation**:
-  - Counterexample theorem: `Papers.«arxiv-2311.13646».erratum_table3_29_5_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
-  - Repaired encoding: `(24)100(7)4(11)97(17)99(17)100` (matching the $M(1, 5)$ encoding in Column 1), proved exact in `Papers.«arxiv-2311.13646».table3_col_29`.
+  - Counterexample theorem: `Papers.arxiv_2311_13646.erratum_table3_29_5_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
+  - Repaired encoding: `(24)100(7)4(11)97(17)99(17)100` (matching the $M(1, 5)$ encoding in Column 1), proved exact in `Papers.arxiv_2311_13646.table3_col_29`.
 
 ### 2. Table 3 encoding for $M(29, 6)$ (`ArXivGregCalendarv2.tex`, line 317)
 
@@ -19,8 +19,8 @@ The following minor typographical and table-encoding discrepancies were identifi
   $$(12)103(17)99(17)103(18)95.$$
 - **Note**: The third run length and fourth jump overshot the century boundary $y = 300$: at index $y = 300$, $M(29, 6)[300] = 2$, whereas decoding $(12)103(17)99(17)103(18)95$ yields $1$ (and disagrees at 69 positions in $y \in [300, 399]$).
 - **Formalization & adjusted formulation**:
-  - Counterexample theorem: `Papers.«arxiv-2311.13646».erratum_table3_29_6_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
-  - Repaired encoding: `(12)103(17)99(17)98(17)100`, proved exact in `Papers.«arxiv-2311.13646».table3_col_29`.
+  - Counterexample theorem: `Papers.arxiv_2311_13646.erratum_table3_29_6_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
+  - Repaired encoding: `(12)103(17)99(17)98(17)100`, proved exact in `Papers.arxiv_2311_13646.table3_col_29`.
 
 ### 3. Table 3 encoding for $M(30, 6)$ (`ArXivGregCalendarv2.tex`, line 317)
 
@@ -28,13 +28,13 @@ The following minor typographical and table-encoding discrepancies were identifi
   $$(12)100(7)5(11)96(17)100(16)99.$$
 - **Note**: As in Item 1, the fourth run length and final jump are shifted by one step at $y = 300$: at index $y = 300$, $M(30, 6)[300] = 1$, whereas decoding $(12)100(7)5(11)96(17)100(16)99$ yields $2$ (and disagrees at 62 positions in $y \in [300, 399]$).
 - **Formalization & adjusted formulation**:
-  - Counterexample theorem: `Papers.«arxiv-2311.13646».erratum_table3_30_6_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
-  - Repaired encoding: `(12)100(7)5(11)96(17)99(17)100`, proved exact in `Papers.«arxiv-2311.13646».table3_col_30`.
+  - Counterexample theorem: `Papers.arxiv_2311_13646.erratum_table3_30_6_counterexample` in `Papers/arxiv-2311.13646/CycleDecomposition.lean`.
+  - Repaired encoding: `(12)100(7)5(11)96(17)99(17)100`, proved exact in `Papers.arxiv_2311_13646.table3_col_30`.
 
 ### 4. Minor typographical cross-references (no impact on formulas or proofs)
 
 - **Section 2 D (`ArXivGregCalendarv2.tex`, line 181)**: Refers to $S_{31}$ as shown in "Fig. 3" instead of "Fig. 4" (Equation (2.4) and Figure 4 both give the exact sequence `seq31`).
-- **Table 1 (`ArXivGregCalendarv2.tex`, line 249)**: The row header for $d = 2$ prints `2 ( 9,16,27)` instead of `2 ( 9,16,23)` (all seven numerical totals `[684, 688, 684, 687, 685, 685, 687]` in that row are exact and verified in `Papers.«arxiv-2311.13646».table1_row_2`).
+- **Table 1 (`ArXivGregCalendarv2.tex`, line 249)**: The row header for $d = 2$ prints `2 ( 9,16,27)` instead of `2 ( 9,16,23)` (all seven numerical totals `[684, 688, 684, 687, 685, 685, 687]` in that row are exact and verified in `Papers.arxiv_2311_13646.table1_row_2`).
 
 ## Source & Attribution
 
@@ -54,7 +54,7 @@ The paper studies the annual multiplicity sequences $M(d, D)$ of length $400$ gi
 
 ## Module Structure
 
-- [`Papers/arxiv-2311.13646.lean`](Papers/arxiv_2311_13646/): Root module re-exporting all declarations in `namespace Papers.«arxiv-2311.13646»`.
+- [`Papers/arxiv-2311.13646.lean`](Papers/arxiv_2311_13646/): Root module re-exporting all declarations in `namespace Papers.arxiv_2311_13646`.
 - [`Papers/arxiv-2311.13646/Calendar.lean`](Papers/arxiv_2311_13646/Calendar.lean):
   - Gregorian leap-year predicate `isLeapYear`, indicator `leapIndicator`, month lengths `monthDays`, and admissible calendar dates `IsAdmissibleDate`.
   - Zeller-type day-of-week congruence `dayOfWeek : ℕ → ℕ → ℕ → Fin 7` (Equation (1.1)), rational floor equivalence `floor_rational_month_term`, Gregorian inception check `dayOfWeek_gregorian_start` (Friday, October 15, 1582), and year-`0` monthly first-day weekdays `yearZero_first_months`.

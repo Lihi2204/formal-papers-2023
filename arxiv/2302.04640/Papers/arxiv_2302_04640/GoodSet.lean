@@ -19,7 +19,7 @@ author(s), licensed under Creative Commons Attribution 4.0 International
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv_2302_04640/README.md.
+See README.md.
 -/
 
 public import Papers.arxiv_2302_04640.Prefixes

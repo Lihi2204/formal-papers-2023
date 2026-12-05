@@ -9,7 +9,7 @@ The notes below record mathematical statement discrepancies noted while formaliz
 selection* by Manuel M. Müller, Henry W. J. Reeve, Timothy I. Cannings, and Richard J. Samworth
 (`arXiv:2305.04852v1`, `ISS.tex`). Each item below identifies the compiled source location, exhibits
 a genuine counterexample proved under standard Lean axioms, and points to the amended formulation
-and downstream results established in `Papers.«arxiv-2305.04852»`.
+and downstream results established in `Papers.arxiv_2305_04852`.
 
 ### 1. Equal-Covariate Ties in the Induced Graph (Definition 2, `ISS.tex:420–426`)
 
@@ -19,13 +19,13 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   \{i_0, i_1\}$ satisfies $z_{i_1} \preccurlyeq z_{i_2} \preccurlyeq z_{i_0}$, and states that
   $\mathcal{G}(\bm{z})$ is a directed acyclic graph (DAG) for every $\bm{z} \in (\mathbb{R}^d)^m$.
 * **Observation**: When $m = 2$ and $z_1 = z_2$, both $(1, 2)$ and $(2, 1)$ belong to the literal
-  edge set, forming a directed 2-cycle (`Papers.«arxiv-2305.04852».not_isDAG_literalInducedEdges_tie`
+  edge set, forming a directed 2-cycle (`Papers.arxiv_2305_04852.not_isDAG_literalInducedEdges_tie`
   in `Defs.lean`).
 * **Resolution**: Breaking ties on equal covariates by index order via `covLexLt` ($z_{i_1} \prec
   z_{i_0}$, or $z_{i_1} = z_{i_0}$ and $i_1 < i_0$) yields an acyclic graph and polyforest-weighted
-  DAG for all $\bm{z} \in (\mathbb{R}^d)^m$ (`Papers.«arxiv-2305.04852».inducedDAG`,
-  `Papers.«arxiv-2305.04852».isDAG_inducedDAG`,
-  `Papers.«arxiv-2305.04852».isPolyforestWeightedDAG_inducedWeightedDAG`), coinciding with the
+  DAG for all $\bm{z} \in (\mathbb{R}^d)^m$ (`Papers.arxiv_2305_04852.inducedDAG`,
+  `Papers.arxiv_2305_04852.isDAG_inducedDAG`,
+  `Papers.arxiv_2305_04852.isPolyforestWeightedDAG_inducedWeightedDAG`), coinciding with the
   literal edge set whenever covariates are pairwise distinct.
 
 ### 2. Lower-Ball Centering and Disconnected Covariate Support in Multivariate Power Bounds (`ISS.tex:687–713, 1433–1449`)
@@ -40,7 +40,7 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
 * **Observation**:
   1. In dimension $d = 2$, $\bar{B}_\infty(y_j - r_s \bm{1}_2, r_s)$ contains points that do not
      coordinatewise dominate $y_j - 2 r_s \bm{1}_2$ when combined with an unaligned support boundary
-     (`Papers.«arxiv-2305.04852».not_lemma_hoeffding_for_power_bound_dim_two` in
+     (`Papers.arxiv_2305_04852.not_lemma_hoeffding_for_power_bound_dim_two` in
      `TubeConcentration.lean`).
   2. In dimension $d = 2$, taking $\mu$ to be the equal-weight uniform mixture on the three unit
      squares $A_L = [0, 1] \times [6, 7]$, $B_P = [5, 6] \times [3, 4]$, and $A_R = [8, 9] \times
@@ -48,13 +48,13 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
      have $P \in \mathcal{P}_{\mathrm{Mon}, 2}(1) \cap \mathcal{P}_{\mathrm{Reg}, 2}(0, 1, 1, 4)$
      with disconnected active support $\mathcal{X}_0(\eta) \cap \mathrm{supp}(\mu) = A_L \cup A_R$,
      yet `issSelectionSet` misses $A_L$ (mass $1/3$) with probability at least $7/8$ for
-     arbitrarily large sample sizes $n$ (`Papers.«arxiv-2305.04852».not_thm_powerBound_disconnected_support`
+     arbitrarily large sample sizes $n$ (`Papers.arxiv_2305_04852.not_thm_powerBound_disconnected_support`
      in `DisconnectedSupport.lean`).
 * **Resolution**: Centering the lower sub-ball at $y_j - (r_s / 2) \bm{1}_d$ with radius $r_s / 2$
-  keeps it strictly inside $[y_j - r_s \bm{1}_d, y_j]$ (`Papers.«arxiv-2305.04852».lemma_hoeffding_for_power_bound`),
+  keeps it strictly inside $[y_j - r_s \bm{1}_d, y_j]$ (`Papers.arxiv_2305_04852.lemma_hoeffding_for_power_bound`),
   and adding `d = 1 ∨ OrdConnected (superLevelSet τ P.regFun ∩ P.marginal.support)` yields both the
   finite-sample regret bound and minimax-rate corollary in full generality
-  (`Papers.«arxiv-2305.04852».thm_powerBound`, `Papers.«arxiv-2305.04852».cor_powerBound` in
+  (`Papers.arxiv_2305_04852.thm_powerBound`, `Papers.arxiv_2305_04852.cor_powerBound` in
   `Power.lean`).
 
 ### 3. Varying-Marginal Boundary Density Range (Lemma 22, `ISS.tex:1732–1734`)
@@ -65,12 +65,12 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   1]^d$ reduces Lebesgue volume by up to $2^{-d}$, and the reduced cell weight further scales cell
   mass, violating the lower density bound $\mu(\bar{B}_\infty(x, r)) \ge \theta^{-1} r^d$ when
   $\theta \in (1, 2)$ and $d = q = 2$
-  (`Papers.«arxiv-2305.04852».not_varyingMarginalLaw_mem_classReg_of_lt_two` in `LowerBound.lean`).
+  (`Papers.arxiv_2305_04852.not_varyingMarginalLaw_mem_classReg_of_lt_two` in `LowerBound.lean`).
 * **Resolution**: Membership in `classReg` holds for $\theta \ge 4^d$
-  (`Papers.«arxiv-2305.04852».lemma_antichain_distributions_properties_varyingMarginal`), and by
+  (`Papers.arxiv_2305_04852.lemma_antichain_distributions_properties_varyingMarginal`), and by
   monotonicity of `classReg` in $\theta$ (`\theta_1 \le \theta_2`), both Proposition 21
-  (`Papers.«arxiv-2305.04852».prop_lowerBoundParametric`) and Theorem 9
-  (`Papers.«arxiv-2305.04852».thm_lowerBound`) hold unconditionally for every $\theta > 1$ (adjusting
+  (`Papers.arxiv_2305_04852.prop_lowerBoundParametric`) and Theorem 9
+  (`Papers.arxiv_2305_04852.thm_lowerBound`) hold unconditionally for every $\theta > 1$ (adjusting
   only the $\theta$-dependent prefactor when $\theta < 4^d$).
 
 ### 4. Mixing-Measure Normalization and Exponent Convention in Classification $p$-Values (`ISS.tex:808, 2032, 2036–2038`)
@@ -86,17 +86,17 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   requiring $\tau \in [0, 1)$ and $\nu([\tau, 1]) \le 1$. Taking $d = n = 1$, $\tau = \alpha = 1/2$,
   $\nu = 2 \delta_{1/2}$, and $P = \delta_0 \times \delta_0$ satisfies all stated hypotheses while
   yielding conditional rejection probability $1 > 1/2$
-  (`Papers.«arxiv-2305.04852».not_validLocalPValClassificationGeneralisation_unbounded_measure` in
+  (`Papers.arxiv_2305_04852.not_validLocalPValClassificationGeneralisation_unbounded_measure` in
   `BoundedInference.lean`).
 * **Resolution**: Adding $\tau \in [0, 1)$ and $\nu([\tau, 1]) \le 1$ restores conditional
-  super-uniformity (`Papers.«arxiv-2305.04852».condSampleMeasure_pCheckGen_le_le`). Moreover, since
+  super-uniformity (`Papers.arxiv_2305_04852.condSampleMeasure_pCheckGen_le_le`). Moreover, since
   $(1 - t)^{n - k} \le (1 - \tau)^{n - k}$ on $t \in [\tau, 1]$ for $k \le n$, the martingale form
   ($k - \check{S}_k$, `pCheckGen`, `pCheck`) is pointwise bounded above by the literal display form
   ($n - \check{S}_k$, `pCheckGenLiteralN`, `pCheckLiteralN`), so both satisfy conditional
-  super-uniformity (`Papers.«arxiv-2305.04852».pCheckGen_le_pCheckGenLiteralN`,
-  `Papers.«arxiv-2305.04852».condSampleMeasure_pCheckGenLiteralN_le_le`,
-  `Papers.«arxiv-2305.04852».condSampleMeasure_pCheck_le_le`,
-  `Papers.«arxiv-2305.04852».condSampleMeasure_pCheckLiteralN_le_le`).
+  super-uniformity (`Papers.arxiv_2305_04852.pCheckGen_le_pCheckGenLiteralN`,
+  `Papers.arxiv_2305_04852.condSampleMeasure_pCheckGenLiteralN_le_le`,
+  `Papers.arxiv_2305_04852.condSampleMeasure_pCheck_le_le`,
+  `Papers.arxiv_2305_04852.condSampleMeasure_pCheckLiteralN_le_le`).
 
 ### 5. Symmetric Conditional Errors and Conditional Medians (`ISS.tex:829`)
 
@@ -108,13 +108,13 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   ($Y - \eta(x) = 0$ for $x < 0$ and $\frac{1}{2}\delta_{-1} + \frac{1}{2}\delta_1$ for $x \ge 0$,
   with increasing $\eta(x) = \frac{1}{2}\mathbf{1}_{[0, \infty)}(x)$) yield $\zeta_{1/2}(-1) = 0 >
   -1/2 = \zeta_{1/2}(1)$, so $P \notin \mathcal{P}_{\mathrm{Q}, 1}(1/2)$
-  (`Papers.«arxiv-2305.04852».not_mem_classQuantile_half_of_symmetric_heteroscedastic` in
+  (`Papers.arxiv_2305_04852.not_mem_classQuantile_half_of_symmetric_heteroscedastic` in
   `QuantileTreatment.lean`).
 * **Resolution**: Under either homoscedastic location-shift errors
-  (`Papers.«arxiv-2305.04852».mem_classQuantile_of_location_shift`) or positive mass adjacent to the
+  (`Papers.arxiv_2305_04852.mem_classQuantile_of_location_shift`) or positive mass adjacent to the
   center of symmetry ($P_x((-\infty, y]) < 1/2$ for all $y < \eta(x)$,
-  `Papers.«arxiv-2305.04852».condQuantile_half_eq_regFun_of_symmetric`,
-  `Papers.«arxiv-2305.04852».mem_classQuantile_half_of_symmetric`), $\zeta_{1/2} = \eta$ and $P \in
+  `Papers.arxiv_2305_04852.condQuantile_half_eq_regFun_of_symmetric`,
+  `Papers.arxiv_2305_04852.mem_classQuantile_half_of_symmetric`), $\zeta_{1/2} = \eta$ and $P \in
   \mathcal{P}_{\mathrm{Q}, d}(1/2)$ hold.
 
 ### 6. Flat-Plateau CDFs in Conditional Treatment Ranking (`ISS.tex:843–851`)
@@ -126,19 +126,19 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   \tilde{\eta}^0(x) \ge 0$, so $\mathcal{X}_{1/2}(\eta^*) = \mathcal{X}_0(\eta)$.
 * **Observation**: By symmetry, $\eta^*(x) = \frac{1}{2} + \frac{1}{2}(F(\tilde{\eta}^1(x)) -
   F(\tilde{\eta}^0(x)))$. Monotonicity of $F$ always yields $\mathcal{X}_0(\eta) \subseteq
-  \mathcal{X}_{1/2}(\eta^*)$ (`Papers.«arxiv-2305.04852».superLevelSet_zero_hteFun_subset`), but if
+  \mathcal{X}_{1/2}(\eta^*)$ (`Papers.arxiv_2305_04852.superLevelSet_zero_hteFun_subset`), but if
   $F$ is constant ($= 1/2$) on $[-1, 1]$ (for example the bimodal uniform law $\frac{1}{2}
   \mathrm{Unif}[-2, -1] + \frac{1}{2}\mathrm{Unif}[1, 2]$ with $\tilde{\eta}^1 = -1/2$ and
   $\tilde{\eta}^0 = 1/2$), then $\eta(x) = -1 < 0$ while $\eta^*(x) = 1/2$, so
   $\mathcal{X}_{1/2}(\eta^*) \ne \mathcal{X}_0(\eta)$
-  (`Papers.«arxiv-2305.04852».not_superLevelSet_ipwNonnegIndicatorLaw_eq_of_flat_cdf` in
+  (`Papers.arxiv_2305_04852.not_superLevelSet_ipwNonnegIndicatorLaw_eq_of_flat_cdf` in
   `QuantileTreatment.lean`).
 * **Resolution**: Requiring `StrictMono F` (satisfied in particular by homoscedastic Gaussian errors
   with unknown positive variance) yields $\mathcal{X}_{1/2}(\eta^*) = \mathcal{X}_0(\eta)$ and
   membership of $(X, Y^*)$ in $\mathcal{P}_{\mathrm{BddUpp}, d}(1/2)$
-  (`Papers.«arxiv-2305.04852».superLevelSet_ipwNonnegIndicatorLaw_eq`,
-  `Papers.«arxiv-2305.04852».ipwNonnegIndicatorLaw_mem_classBddUpp`,
-  `Papers.«arxiv-2305.04852».superLevelSet_ipwNonnegIndicatorLaw_eq_of_gaussian`).
+  (`Papers.arxiv_2305_04852.superLevelSet_ipwNonnegIndicatorLaw_eq`,
+  `Papers.arxiv_2305_04852.ipwNonnegIndicatorLaw_mem_classBddUpp`,
+  `Papers.arxiv_2305_04852.superLevelSet_ipwNonnegIndicatorLaw_eq_of_gaussian`).
 
 ### 7. Ancestor Rejections in the Any-Parent Meijer–Goeman Bottleneck Lemma (Lemma 30, `ISS.tex:2669–2674, 2824`)
 
@@ -150,16 +150,16 @@ and downstream results established in `Papers.«arxiv-2305.04852»`.
   rejects all DAG ancestors of any newly rejected node. If a node in the upper signal set $I_A
   \setminus I'_A$ is a leaf receiving full leaf budget and rejects, any ancestor of that leaf lying
   in $I'_A$ is rejected in step 3 even when its own $p$-value exceeds $\alpha / 2^{q-1}$
-  (`Papers.«arxiv-2305.04852».not_disjoint_rMG_anyParent_counterexample` in
+  (`Papers.arxiv_2305_04852.not_disjoint_rMG_anyParent_counterexample` in
   `MeijerGoemanBottleneck.lean`).
 * **Resolution**: Because the true $(\tau + \epsilon)$-superlevel set $U_0$ is an upper set in
   $\mathbb{R}^d$, no point in $A \setminus U_0$ can be a coordinatewise ancestor ($\succeq$) of a
   point in $U_0$. Strengthening the hypothesis from $I_A \setminus I'_A$ being upper to no node of
   $I'_A$ having an ancestor in $I_A \setminus I'_A$ restores Lemma 30 for both $\omega \in \{0, 1\}$
-  (`Papers.«arxiv-2305.04852».lemma_negativeMG_problematic_setup`,
-  `Papers.«arxiv-2305.04852».lemma_negativeMG_problematic_setup_subset_upper`), and setting $\delta =
+  (`Papers.arxiv_2305_04852.lemma_negativeMG_problematic_setup`,
+  `Papers.arxiv_2305_04852.lemma_negativeMG_problematic_setup_subset_upper`), and setting $\delta =
   1/4$ in place of $\delta = 1/2$ at `ISS.tex:2824` (since Lemma 28 requires $\delta < 1/2$) proves
-  Proposition 24 (`Papers.«arxiv-2305.04852».prop_negative_res_MG_finite_sample` in
+  Proposition 24 (`Papers.arxiv_2305_04852.prop_negative_res_MG_finite_sample` in
   `MeijerGoeman.lean`) unconditionally for both $\omega \in \{0, 1\}$.
 
 ## Source & Attribution
@@ -190,7 +190,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`). Numerical simulation plots
 illustrations in Sections 5–6 and Appendix B (`ACTG 175` clinical trial and `Auto MPG` regression
 plots, Monte Carlo runtime curves) contain no additional mathematical theorems beyond the
 regularity-class monotonicity and convergence exponent formalized from Section 5
-(`Papers.«arxiv-2305.04852».classReg_subset_classReg`, `Papers.«arxiv-2305.04852».regExponent`).
+(`Papers.arxiv_2305_04852.classReg_subset_classReg`, `Papers.arxiv_2305_04852.regExponent`).
 
 Where compiled statements in `ISS.tex` (`arXiv:2305.04852v1`) omit boundary or geometric hypotheses
 needed for validity (such as index tie-breaking on equal covariates in Definition 2, order
@@ -237,7 +237,7 @@ details.
 
 ## Source Correspondence
 
-| Source Item (`ISS.tex`, `arXiv:2305.04852v1`) | Lean Declaration(s) in `Papers.«arxiv-2305.04852»` |
+| Source Item (`ISS.tex`, `arXiv:2305.04852v1`) | Lean Declaration(s) in `Papers.arxiv_2305_04852` |
 |:--- |:--- |
 | Definition 1 | `lowerIndices`, `lowerCount`, `orderedLowerIndex`, `martingaleSum`, `issLILBoundary`, `pHat` |
 | Definition 2 | `covLexLt`, `inducedEdges`, `inducedDAG`, `inducedPolyforestEdges`, `inducedWeightedDAG`, `not_isDAG_literalInducedEdges_tie` |

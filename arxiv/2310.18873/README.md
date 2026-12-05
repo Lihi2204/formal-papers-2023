@@ -72,5 +72,5 @@ From the repository root, build and check axioms for the paper umbrella module w
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2310.18873»'
+lake exe axioms --module 'Papers.arxiv_2310_18873'
 ```

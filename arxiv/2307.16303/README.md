@@ -75,7 +75,7 @@ Direct enumeration of all ordered octree block pairs at level $L \ge 1$ (`PairCo
 
 This formalization covers all mathematical definitions, theorems, lemmas, corollaries, combinatorial counts, algorithms, asymptotic complexity bounds, integral-equation well-posedness/GMRES convergence properties, parallel allocation identities, and higher-dimensional extensions in `mainArticle.tex` (`arXiv:2307.16303v1`).
 
-All declarations in `Papers.«arxiv-2307.16303»` and the supporting 3D Laplace multipole module [`PaperLib.Analysis.SpecialFunctions.SphericalHarmonics.Multipole`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/SpecialFunctions/SphericalHarmonics/Multipole.lean) are verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero extra axioms, and zero megatheorems.
+All declarations in `Papers.arxiv_2307_16303` and the supporting 3D Laplace multipole module [`PaperLib.Analysis.SpecialFunctions.SphericalHarmonics.Multipole`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/SpecialFunctions/SphericalHarmonics/Multipole.lean) are verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero extra axioms, and zero megatheorems.
 
 - **Formalized mathematical content**:
   - Balanced 3D octree subcubes, hierarchical ancestor/parent/child/sibling relations, Euclidean diameter/distance bounds, and strong admissibility (Section 2.2).
@@ -91,7 +91,7 @@ All declarations in `Papers.«arxiv-2307.16303»` and the supporting 3D Laplace 
 
 | Module | Paper Section(s) | Main Contents |
 |:--- |:--- |:--- |
-| [Papers/arxiv-2307.16303.lean](Papers/arxiv_2307_16303/) | All | Root export of all formalization modules (`Papers.«arxiv-2307.16303»`). |
+| [Papers/arxiv-2307.16303.lean](Papers/arxiv_2307_16303/) | All | Root export of all formalization modules (`Papers.arxiv_2307_16303`). |
 | [Multipole.lean](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/SpecialFunctions/SphericalHarmonics/Multipole.lean) | Sec. 3.2 (Lemma 1) | Shared 3D spherical coordinates, Greengard–Rokhlin semi-normalized complex/real harmonics, and shifted `closedBall` 3D Laplace multipole truncation bounds. |
 | [Octree.lean](Papers/arxiv_2307_16303/Octree.lean) | Sec. 2.1–2.2 (Strong admissibility) | `Cube3D`, `OctreeCoord`, hierarchical octree maps, covering, and strong admissibility equivalence at $\eta = \sqrt{3}$. |
 | [InteractionList.lean](Papers/arxiv_2307_16303/InteractionList.lean) | Sec. 2.2–2.3, 4 (Definition 1) | `InteractionKind`, `classify`, intersection geometry, `finsetV`/`finsetE`/`finsetF`/`finsetW`, `clanSet`, `interactionList`, and block partition theorems. |

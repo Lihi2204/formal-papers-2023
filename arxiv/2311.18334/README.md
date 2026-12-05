@@ -31,7 +31,7 @@ collapse results of:
 
 ## Mathematical Scope
 
-All declarations live inside `namespace Papers.«arxiv-2311.18334»` and are proved under standard
+All declarations live inside `namespace Papers.arxiv_2311_18334` and are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using no external megatheorems and no
 open-conjecture hypotheses:
 
@@ -98,14 +98,14 @@ throughout all downstream modules:
      $\beta_4 = \sum_{m=-M}^M m^2 r_m^{-6}$ is defined immediately below in `eq:beta_4`
      (`conference_101719.tex:328`) and used in Lemma III.2 (`lm:tripole_dipole`, line 358).
    - *Formalized counterexample & witness*:
-     `Papers.«arxiv-2311.18334».channelGramianReal_three_two_apply_two_two_eq_printed_iff`,
-     `Papers.«arxiv-2311.18334».channelGramianReal_three_two_ne_printed`, and
-     `Papers.«arxiv-2311.18334».exists_params_channelGramianReal_three_two_ne_printed`
+     `Papers.arxiv_2311_18334.channelGramianReal_three_two_apply_two_two_eq_printed_iff`,
+     `Papers.arxiv_2311_18334.channelGramianReal_three_two_ne_printed`, and
+     `Papers.arxiv_2311_18334.exists_params_channelGramianReal_three_two_ne_printed`
      (`Papers/arxiv-2311.18334/GramianRank.lean`) verify on the Section V parameters ($M = 1$,
      $\eta = 1$, $\lambda = 1/10$, $\Delta_T = 2$, $D = 5$) that the true $(2, 2)$ entry differs
      from `printedGramian3x2Entry22`.
-   - *Repaired formalization*: `Papers.«arxiv-2311.18334».channelGramianReal_three_two_eq_diagonal`
-     and `Papers.«arxiv-2311.18334».channelGramian_three_two_eq_diagonal` use `gramian3x2Diag`
+   - *Repaired formalization*: `Papers.arxiv_2311_18334.channelGramianReal_three_two_eq_diagonal`
+     and `Papers.arxiv_2311_18334.channelGramian_three_two_eq_diagonal` use `gramian3x2Diag`
      with $(\eta / (2\lambda))^2 D^2 \Delta_T^2 \beta_4$.
 
 2. **Positive-part notation $[z]^+$ in Section IV (`conference_101719.tex:393-399`,
@@ -115,12 +115,12 @@ throughout all downstream modules:
      $\min(0, z)$, every active mode $\lambda_n \ge \gamma > 0$ receives zero power and yields
      zero achievable rate for all $\rho > 0$.
    - *Formalized counterexample & witness*:
-     `Papers.«arxiv-2311.18334».printedAchievableRate_eq_zero_of_le` and
-     `Papers.«arxiv-2311.18334».exists_pos_printedAchievableRate_eq_zero`
+     `Papers.arxiv_2311_18334.printedAchievableRate_eq_zero_of_le` and
+     `Papers.arxiv_2311_18334.exists_pos_printedAchievableRate_eq_zero`
      (`Papers/arxiv-2311.18334/HighSnrCapacity.lean`).
-   - *Repaired formalization*: `Papers.«arxiv-2311.18334».posPart` ($\max(0, z)$),
-     `Papers.«arxiv-2311.18334».achievableRate_eq_waterfill_form`, and
-     `Papers.«arxiv-2311.18334».waterfillCapacity_eq_unitPower_achievableRate` connect directly to
+   - *Repaired formalization*: `Papers.arxiv_2311_18334.posPart` ($\max(0, z)$),
+     `Papers.arxiv_2311_18334.achievableRate_eq_waterfill_form`, and
+     `Papers.arxiv_2311_18334.waterfillCapacity_eq_unitPower_achievableRate` connect directly to
      canonical `InformationTheory.waterfillCapacity`.
 
 3. **$(2 \times 2)$ high-SNR aperture gain constant $\alpha(M\Delta_T^*/D)$ in Lemma IV.1
@@ -132,12 +132,12 @@ throughout all downstream modules:
      which converges as $\epsilon \to 0^+$ to $\alpha^{2 \times 2}(0) = \log_2(64) = 6$ (matching
      the vertical-axis intercept in Figure 2, `fig:optimal_alpha`).
    - *Formalized counterexample & limits*:
-     `Papers.«arxiv-2311.18334».alpha2x2_zero`,
-     `Papers.«arxiv-2311.18334».alpha2x2_zero_ne_zero`,
-     `Papers.«arxiv-2311.18334».tendsto_alpha2x2_zero`,
-     `Papers.«arxiv-2311.18334».tendsto_alpha2x2_raw_nhdsWithin_zero`,
-     `Papers.«arxiv-2311.18334».strictAntiOn_alpha2x2`, and
-     `Papers.«arxiv-2311.18334».alpha2x2_lt_six_of_pos`
+     `Papers.arxiv_2311_18334.alpha2x2_zero`,
+     `Papers.arxiv_2311_18334.alpha2x2_zero_ne_zero`,
+     `Papers.arxiv_2311_18334.tendsto_alpha2x2_zero`,
+     `Papers.arxiv_2311_18334.tendsto_alpha2x2_raw_nhdsWithin_zero`,
+     `Papers.arxiv_2311_18334.strictAntiOn_alpha2x2`, and
+     `Papers.arxiv_2311_18334.alpha2x2_lt_six_of_pos`
      (`Papers/arxiv-2311.18334/HighSnrCapacity.lean`).
 
 ## Section-to-Module Mapping

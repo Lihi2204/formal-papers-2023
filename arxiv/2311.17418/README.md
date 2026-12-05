@@ -29,8 +29,8 @@ sharp amended statement.
   a unit spinor $\overline{\eta}^t \eta = 1$, the induced real vectors $a, b, c$ from Eqs. (2) and
   (8)–(9) satisfy $\langle b, b \rangle = 2 b_3^2 + 1 \ge 1$ in $\mathbb{R}_1^3$ (so $b \notin \mathbb{H}_0^2$)
   and fail to form an orthogonal triad in $\mathbb{R}_1^3$.
-- **Lean counterexample**: `Papers.«arxiv-2311.17418».printedPauli_minkowski3_counterexample` and
-  `Papers.«arxiv-2311.17418».printedSpinorVecB_not_mem_hyperbolic2` in
+- **Lean counterexample**: `Papers.arxiv_2311_17418.printedPauli_minkowski3_counterexample` and
+  `Papers.arxiv_2311_17418.printedSpinorVecB_not_mem_hyperbolic2` in
   `Papers/arxiv-2311.17418/HyperbolicSpinor.lean` (evaluating the unit spinor
   $\eta_0 = (1,\, 1 + j)^t$ with $\overline{\eta}_0^t \eta_0 = 1$, where
   $\langle a, a \rangle = 7$, $\langle b, b \rangle = 9$, $\langle a, b \rangle = 8$, and
@@ -58,11 +58,11 @@ sharp amended statement.
   so $l_1(s) = -\delta(s)\langle \nu_1'(s), \nu_2(s) \rangle$. Equation (11) (line 336) writes
   $l_1(s) = \langle \nu_1'(s), \nu_2(s) \rangle$, which holds when $\delta(s) = -1$
   (`l₁_eq_of_spacelikeDelta_eq_neg_one`) but has the opposite sign when $\delta(s) = +1$.
-- **Lean counterexample**: `Papers.«arxiv-2311.17418».spacelike_printed_l1_sign_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2311_17418.spacelike_printed_l1_sign_counterexample` in
   `Papers/arxiv-2311.17418/FramedCurves.lean` (a smooth unit-speed spacelike framed line with
   $\delta(s) = +1$, $l_1(s) = 1$, and $\langle \nu_1'(0), \nu_2(0) \rangle = -1 \ne 1$).
-- **Formalization**: `Papers.«arxiv-2311.17418».l₁_eq_neg_spacelikeDelta_mul_inner` and
-  `Papers.«arxiv-2311.17418».hasSpacelikeFrenetOn_of_isSpacelikeFramedCurveOn` in
+- **Formalization**: `Papers.arxiv_2311_17418.l₁_eq_neg_spacelikeDelta_mul_inner` and
+  `Papers.arxiv_2311_17418.hasSpacelikeFrenetOn_of_isSpacelikeFramedCurveOn` in
   `Papers/arxiv-2311.17418/FramedCurves.lean`.
 
 ---
@@ -80,11 +80,11 @@ sharp amended statement.
   $\kappa(s) = \delta(s) p(s) / \alpha(s)$ (and line 509 prints $\delta(s) p(s) / |\alpha(s)|$),
   which becomes negative whenever $\delta(s) = -1$ and $p(s), \alpha(s) > 0$, or when
   $\delta(s) = +1$, $p(s) > 0$, and $\alpha(s) < 0$.
-- **Lean counterexample**: `Papers.«arxiv-2311.17418».prop1_printed_kappa_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2311_17418.prop1_printed_kappa_counterexample` in
   `Papers/arxiv-2311.17418/AdaptedFrames.lean` (exhibiting smooth regular spacelike framed curves
   with $p = \lVert \mu' \rVert = 1 > 0$ in both the $\delta = -1, \alpha = 1 > 0$ and
   $\delta = +1, \alpha = -1 < 0$ regimes where $\kappa(0) = 1 \ne -1$).
-- **Formalization**: `Papers.«arxiv-2311.17418».lorentzCurvature_spacelike_adapted`
+- **Formalization**: `Papers.arxiv_2311_17418.lorentzCurvature_spacelike_adapted`
   ($\kappa(s) = |p(s)| / |\alpha(s)|$), together with specializations
   `lorentzCurvature_spacelike_adapted_of_nonneg` and `lorentzCurvature_spacelike_adapted_of_pos`,
   and `lorentzTorsion_spacelike_adapted` ($\tau(s) = q(s) / \alpha(s)$) in
@@ -105,12 +105,12 @@ sharp amended statement.
   $\det(\gamma'(s), \gamma''(s), \gamma'''(s)) = -\alpha(s)^3 p(s)^2 q(s)$ (lines 621–622 omit the
   minus signs), so $\tau(s) = -q(s) / \alpha(s)$ rather than $q(s) / \alpha(s)$, and
   $\kappa(s) = |p(s)| / |\alpha(s)|$ rather than $p(s) / \alpha(s)$.
-- **Lean counterexample**: `Papers.«arxiv-2311.17418».prop2_printed_torsion_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2311_17418.prop2_printed_torsion_counterexample` in
   `Papers/arxiv-2311.17418/AdaptedFrames.lean` (a smooth unit-speed timelike helix with
   $\alpha(s) = 1 > 0$, $p(s) = 5/3 > 0$, and $q(s) = 4/3$, for which $\tau(0) = -4/3 \ne 4/3$).
-- **Formalization**: `Papers.«arxiv-2311.17418».lorentzCurvature_timelike_adapted`
+- **Formalization**: `Papers.arxiv_2311_17418.lorentzCurvature_timelike_adapted`
   ($\kappa(s) = |p(s)| / |\alpha(s)|$) and
-  `Papers.«arxiv-2311.17418».lorentzTorsion_timelike_adapted` ($\tau(s) = -(q(s) / \alpha(s))$) in
+  `Papers.arxiv_2311_17418.lorentzTorsion_timelike_adapted` ($\tau(s) = -(q(s) / \alpha(s))$) in
   `Papers/arxiv-2311.17418/AdaptedFrames.lean`.
 
 ---
@@ -136,23 +136,23 @@ sharp amended statement.
      whenever $q(s) \ne 0$, so $\frac{d\phi}{ds}$ is not proportional to $\widehat{\phi}$ unless
      $q(s) + \Theta'(s) = 0$ (which reduces to $q(s) = 0$ when $\Theta'(s) = 0$).
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2311.17418».spacelike_bishop_cor4_cor5_angle_counterexample` in
+  - `Papers.arxiv_2311_17418.spacelike_bishop_cor4_cor5_angle_counterexample` in
     `Papers/arxiv-2311.17418/SpacelikeSpinor.lean` (a smooth regular spacelike framed hyperbola with
     $l_1 = 0, l_2 = 0, l_3 = 1, \Theta = 0$, so $\Theta'(0) = 0$ and $\breve{l}_3(0) = 1 \ne 0$, where
     $\phi'(0) = -\frac{1}{2} j \widehat{\phi}(0)$ is neither a real multiple of $e^{j\Theta(0)}\widehat{\phi}(0)$
     nor a real multiple of $e^{j\Theta(0)/2}\widehat{\Upsilon}(0)$).
-  - `Papers.«arxiv-2311.17418».spacelike_frenet_cor6_angle_counterexample` in
+  - `Papers.arxiv_2311_17418.spacelike_frenet_cor6_angle_counterexample` in
     `Papers/arxiv-2311.17418/SpacelikeSpinor.lean` (a smooth regular polynomial spacelike framed
     curve with $p = 1 > 0, q = 1 \ne 0, \Theta = 0$, so $\Theta'(0) = 0$, where $\phi'(0)$ is not
     even a hyperbolic-scalar multiple of $\widehat{\phi}(0)$).
 - **Adjusted formulations**:
-  - `Papers.«arxiv-2311.17418».spacelike_spinor_deriv_bishop_adapted_of_deriv_eq_zero_of_bishopL3_eq_zero`
-    and `Papers.«arxiv-2311.17418».spacelike_spinor_deriv_bishop_in_adapted_of_deriv_eq_zero_of_bishopL3_eq_zero`
+  - `Papers.arxiv_2311_17418.spacelike_spinor_deriv_bishop_adapted_of_deriv_eq_zero_of_bishopL3_eq_zero`
+    and `Papers.arxiv_2311_17418.spacelike_spinor_deriv_bishop_in_adapted_of_deriv_eq_zero_of_bishopL3_eq_zero`
     (alongside the general $\Theta' = 0$ specializations `spacelike_spinor_deriv_bishop_adapted_of_deriv_eq_zero`
     and `spacelike_spinor_deriv_bishop_in_adapted_of_deriv_eq_zero`) in
     `Papers/arxiv-2311.17418/SpacelikeSpinor.lean`.
-  - `Papers.«arxiv-2311.17418».spacelike_spinor_deriv_frenet_adapted_of_add_deriv_eq_zero` and
-    `Papers.«arxiv-2311.17418».spacelike_spinor_deriv_frenet_adapted_of_deriv_eq_zero` (alongside
+  - `Papers.arxiv_2311_17418.spacelike_spinor_deriv_frenet_adapted_of_add_deriv_eq_zero` and
+    `Papers.arxiv_2311_17418.spacelike_spinor_deriv_frenet_adapted_of_deriv_eq_zero` (alongside
     `spacelike_spinor_deriv_frenet_adapted_mate_inner` and
     `spacelike_spinor_deriv_frenet_adapted_mate_proj`) in
     `Papers/arxiv-2311.17418/SpacelikeSpinor.lean`.
@@ -168,10 +168,10 @@ sharp amended statement.
   before $p e^{j\Theta}\widehat{\phi}$, whereas the last line of its own proof (line 970) and
   Theorem 13 (line 1025) derive the `-` sign
   $\frac{d\phi}{ds} = \frac{1}{2}[j(q + \Theta')\phi - p e^{j\Theta}\widehat{\phi}]$.
-- **Lean counterexample**: `Papers.«arxiv-2311.17418».spacelike_frenet_adapted_printed_sign_counterexample`
+- **Lean counterexample**: `Papers.arxiv_2311_17418.spacelike_frenet_adapted_printed_sign_counterexample`
   in `Papers/arxiv-2311.17418/SpacelikeSpinor.lean` (a regular unit-speed spacelike framed circle with
   $p = \lVert \mu' \rVert = 1 > 0$, $q = 0$, $\Theta = 0$).
-- **Formalization**: `Papers.«arxiv-2311.17418».spacelike_spinor_deriv_frenet_adapted` in
+- **Formalization**: `Papers.arxiv_2311_17418.spacelike_spinor_deriv_frenet_adapted` in
   `Papers/arxiv-2311.17418/SpacelikeSpinor.lean`. (Note: in Corollary 1's proof at line 826, `i` is
   printed once for `j` in $\widehat{\phi}^t \sigma_2 \phi$, which does not affect Corollary 1's
   statement at line 731.)
@@ -201,11 +201,11 @@ sharp amended statement.
      line 1059 writes $\Upsilon$ in prose for $\eta$, while Theorem 16 line 1111 writes lowercase
      $\theta$ once for $\Theta$).
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2311.17418».printed_timelike_spinor_def_inconsistent` and
-    `Papers.«arxiv-2311.17418».not_exists_printed_def5_minkowski3Pauli` in
+  - `Papers.arxiv_2311_17418.printed_timelike_spinor_def_inconsistent` and
+    `Papers.arxiv_2311_17418.not_exists_printed_def5_minkowski3Pauli` in
     `Papers/arxiv-2311.17418/TimelikeSpinor.lean` (proving vacuity of $\mu + j \nu_1 = \psi^t \sigma \psi$
     for $(\nu_1, \nu_2) \in \Delta_2$).
-  - `Papers.«arxiv-2311.17418».printed_timelike_spinor_ode_third_leg_mismatch` in
+  - `Papers.arxiv_2311_17418.printed_timelike_spinor_ode_third_leg_mismatch` in
     `Papers/arxiv-2311.17418/TimelikeSpinor.lean` (proving the third-leg sign reversal
     $\nu_2' = -l_3 \mu + l_1 \nu_1 \ne l_3 \mu - l_1 \nu_1$).
 - **Formalization**: Assigning the spacelike normal $\nu_1 \in \mathbb{S}_1^2$ to the real slot and
@@ -253,13 +253,13 @@ sharp amended statement.
      strictly negative real part for all $s \in \mathbb{R}$ and admits no square root in
      $\mathbb{H}$.
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2311.17418».example1_printed_l1_counterexample` and
-    `Papers.«arxiv-2311.17418».example1_printed_spinor_radicand_discrepancy` in
+  - `Papers.arxiv_2311_17418.example1_printed_l1_counterexample` and
+    `Papers.arxiv_2311_17418.example1_printed_spinor_radicand_discrepancy` in
     `Papers/arxiv-2311.17418/Examples.lean`.
-  - `Papers.«arxiv-2311.17418».example2_printed_singular_erratum`,
-    `Papers.«arxiv-2311.17418».example2_printed_cross_eq_neg_mu`,
-    `Papers.«arxiv-2311.17418».example2_printed_radicand_no_hyp_sqrt`, and
-    `Papers.«arxiv-2311.17418».example2_printed_ode_mismatch` in
+  - `Papers.arxiv_2311_17418.example2_printed_singular_erratum`,
+    `Papers.arxiv_2311_17418.example2_printed_cross_eq_neg_mu`,
+    `Papers.arxiv_2311_17418.example2_printed_radicand_no_hyp_sqrt`, and
+    `Papers.arxiv_2311_17418.example2_printed_ode_mismatch` in
     `Papers/arxiv-2311.17418/Examples.lean`.
 - **Adjusted formulations**:
   - Example 1: `example1L1`, `example1Spinor`, `example1_isSpacelikeFramedCurveOn`,
@@ -289,7 +289,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external
 megatheorems.
 
-All paper-specific definitions, lemmas, and theorems live in `namespace Papers.«arxiv-2311.17418»`
+All paper-specific definitions, lemmas, and theorems live in `namespace Papers.arxiv_2311_17418`
 and build directly on canonical algebraic and pseudo-Riemannian carriers:
 
 - **Hyperbolic numbers and spinors**: `HypNum := SplitComplex ℝ` (`j^2 = 1`, `j ≠ ±1`), equipped

@@ -81,5 +81,5 @@ All declarations are proved completely under **standard Lean axioms** (`propext`
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2304.08918»'
+lake exe axioms --module 'Papers.arxiv_2304_08918'
 ```

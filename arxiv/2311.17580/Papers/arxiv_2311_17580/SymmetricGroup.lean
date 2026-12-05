@@ -17,7 +17,7 @@ Original paper copyright (c) 2023 Georgii Veprev, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
-See Papers/arxiv_2311_17580/README.md.
+See README.md.
 -/
 
 public import Mathlib.FieldTheory.Finite.GaloisField

@@ -19,7 +19,7 @@ copyright (c) 2023 Kaave Lajevardi and Saeed Salehi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
-authors is implied. See Papers/arxiv_2311_06568/README.md.
+authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2311_06568.Defs

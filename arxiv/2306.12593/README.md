@@ -8,7 +8,7 @@ All counterexamples and corrected proofs described below are formalized and veri
 
 1. **Omitted `Y.Nonempty` hypothesis in `outer-measure-brunn-minkowsi-bound` and `outer-measure-brunn-minkowsi-bound-l-infty`** (`2_proof.tex:16-18` and `99_appendix.tex:283-285`, `arXiv:2306.12593`):
    - **Statement issue**: Both statements let $Y \subseteq \mathbb{R}^d$ be an arbitrary subset without assuming $Y \neq \emptyset$, even though `generalized-brunn-minkowski-inequality` (`99_appendix.tex:271`) explicitly requires nonemptiness and the proof (`99_appendix.tex:302`) applies it to $Y + B(0, \epsilon - \epsilon')$.
-   - **Counterexample**: When $Y = \emptyset$ (for any $d \ge 1$ and $\epsilon > 0$, e.g. $d = 1, \epsilon = 1$), $Y + B^\circ(0, \epsilon) = \emptyset$ has Lebesgue measure $0$, whereas $(m_{\mathrm{out}}(\emptyset)^{1/d} + 2\epsilon)^d = (2\epsilon)^d > 0$ (equal to $2$ when $d = 1, \epsilon = 1$). Formalized as `Papers.«arxiv-2306.12593».erratum_empty_set_outer_measure_bound`, `erratum_empty_set_outer_measure_bound_general`, and `erratum_empty_set_outer_measure_bound_arbitrary_norm`.
+   - **Counterexample**: When $Y = \emptyset$ (for any $d \ge 1$ and $\epsilon > 0$, e.g. $d = 1, \epsilon = 1$), $Y + B^\circ(0, \epsilon) = \emptyset$ has Lebesgue measure $0$, whereas $(m_{\mathrm{out}}(\emptyset)^{1/d} + 2\epsilon)^d = (2\epsilon)^d > 0$ (equal to $2$ when $d = 1, \epsilon = 1$). Formalized as `Papers.arxiv_2306_12593.erratum_empty_set_outer_measure_bound`, `erratum_empty_set_outer_measure_bound_general`, and `erratum_empty_set_outer_measure_bound_arbitrary_norm`.
    - **Formalization**: Adding the explicit hypothesis `Y.Nonempty` (together with `1 ≤ d`, reflecting the paper's positive-integer convention for `ℕ`) makes both bounds hold unconditionally (`outer_measure_brunn_minkowski_bound_repaired` and `outer_measure_brunn_minkowski_bound_linfty_repaired` in [BrunnMinkowskiLemmas.lean](Papers/arxiv_2306_12593/BrunnMinkowskiLemmas.lean)). In the main proof (`2_proof.tex`), empty color classes $Y_c = \emptyset$ already satisfy $m(Y_c + B_{\vec{v}}) \ge 0 = m_{\mathrm{out}}(Y_c)(1 + \frac{\epsilon}{1+\epsilon})^d$ trivially (`kkm_lebesgue_subclaim_3`).
 
 2. **Convex vs. concave terminology slip in the proof of `brunn-minkowski-bound-lemma`** (`99_appendix.tex:191, 209`, `arXiv:2306.12593`):
@@ -39,7 +39,7 @@ Supporting reusable foundations reside in `PaperLib`:
 - `PaperLib.MeasureTheory.Measure.HaarBrunnMinkowski`: additive Haar Brunn–Minkowski inequality and open-ball enlargement bounds in finite-dimensional real normed spaces.
 - `PaperLib.Topology.FixedPoint.CubicalKKM`: the unit cube `[0, 1]^d ⊆ (Fin d → ℝ)`, faces, `smallestFace`, opposite faces, `IsLebesgueCover`, `IsKKMCover`, `lebesgue_covering_theorem`, and `cubical_kkm_lemma`.
 
-All paper-specific declarations live inside `namespace Papers.«arxiv-2306.12593»` and are exported via `Papers/arxiv-2306.12593.lean`.
+All paper-specific declarations live inside `namespace Papers.arxiv_2306_12593` and are exported via `Papers/arxiv-2306.12593.lean`.
 
 ## Module & Theorem Map
 

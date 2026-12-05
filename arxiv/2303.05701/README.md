@@ -171,7 +171,7 @@ under standard Lean axioms.
 
 ## Scope & Verification Assumptions
 
-All declarations in `Papers.«arxiv-2303.05701»` are proved **under standard Lean axioms**
+All declarations in `Papers.arxiv_2303_05701` are proved **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproven postulates.
 
 - **Formalized in full**:

@@ -39,9 +39,9 @@ in [`SourceCounterexamples.lean`](Papers/arxiv_2303_05582/SourceCounterexamples.
   $\mathcal{L}(u) \le \hat{\mathcal{L}}_{\mathrm{train}}(u)$ holds with probability
   $1/2 < 7/8 = 1 - \delta$.
 - **Counterexample and formalization**: Verified in
-  `Papers.«arxiv-2303.05582».counterexample_thm_radem_log_four_mul_delta`. Formalized with
-  `Real.log (4 / δ)` for `0 < δ ≤ 1` in `Papers.«arxiv-2303.05582».thm_radem` and
-  `Papers.«arxiv-2303.05582».thm_radem_mse_ae` ([`RademacherComplexity.lean`](Papers/arxiv_2303_05582/RademacherComplexity.lean)).
+  `Papers.arxiv_2303_05582.counterexample_thm_radem_log_four_mul_delta`. Formalized with
+  `Real.log (4 / δ)` for `0 < δ ≤ 1` in `Papers.arxiv_2303_05582.thm_radem` and
+  `Papers.arxiv_2303_05582.thm_radem_mse_ae` ([`RademacherComplexity.lean`](Papers/arxiv_2303_05582/RademacherComplexity.lean)).
 
 ### 2. Proposition 3.9 (lines 424–443; Eq. (44)): Inverse Bound $q$ for $R = A^\top A + \rho \Phi^\top \Phi$
 
@@ -64,7 +64,7 @@ in [`SourceCounterexamples.lean`](Papers/arxiv_2303_05582/SourceCounterexamples.
   $\|(A^\top A + \rho S)^{-1}\|_{2\to 2} \le q$ (Eq. (44)) and the $k = 1$ Frobenius bound
   $\|f_\Phi^1(Y)\|_F \le 3 \|A\|_{2\to 2} \|Y\|_F q \sqrt{\beta}$ (Eq. (42)) at $Y = [1]$ false.
 - **Counterexample and formalization**: Verified under all standing assumptions in
-  `Papers.«arxiv-2303.05582».counterexample_prop_boundedoutput_paper_q`. Because $A^\top A \succeq 0$
+  `Papers.arxiv_2303_05582.counterexample_prop_boundedoutput_paper_q`. Because $A^\top A \succeq 0$
   is positive semidefinite and $\rho \Phi^\top \Phi \succeq \rho \alpha I_n$ on
   `IsFrameWithBounds α β Φ`, $R = A^\top A + \rho \Phi^\top \Phi$ is unconditionally invertible for
   every $A$ and every $\rho > 0$ without needing a smallness condition on $A$, with sharp spectral
@@ -93,8 +93,8 @@ in [`SourceCounterexamples.lean`](Papers/arxiv_2303_05582/SourceCounterexamples.
   independent of $M$. Choosing $M$ sufficiently large forces the high-probability bound to fail with
   probability $1/2 > \delta = 1/4$.
 - **Counterexample and formalization**: Verified in
-  `Papers.«arxiv-2303.05582».counterexample_thm_gengentheorem_unbounded_signal`. Amended in
-  `Papers.«arxiv-2303.05582».thm_gentheorem` and `Papers.«arxiv-2303.05582».thm_gengentheorem` by
+  `Papers.arxiv_2303_05582.counterexample_thm_gengentheorem_unbounded_signal`. Amended in
+  `Papers.arxiv_2303_05582.thm_gentheorem` and `Papers.arxiv_2303_05582.thm_gengentheorem` by
   requiring the joint almost-sure bound `∀ᵐ z ∂𝒟, ‖z.1‖ ≤ B_in ∧ ‖z.2‖ ≤ B_in` (with
   `B_in = B_out` in `thm_gengentheorem`), matching the triangle-inequality bound
   $\|h(y_i) - x_i\|_2 \le B_{\mathrm{out}} + B_{\mathrm{in}}$ used on line 379.
@@ -129,8 +129,8 @@ in [`SourceCounterexamples.lean`](Papers/arxiv_2303_05582/SourceCounterexamples.
      satisfies $\Phi_1, \Phi_2 \in \mathcal{F}_1$, Assumption 3.1, and Assumption 3.2, yet
      $\Sigma_2(\alpha)\|\Phi_2 - \Phi_1\|_{2\to 2} \le 1/4 < 1/2 < \|\mathrm{dec}_{\Phi_1}(1) - \mathrm{dec}_{\Phi_2}(1)\|_F$.
 - **Counterexample and formalization**: Verified in
-  `Papers.«arxiv-2303.05582».counterexample_cor_lipdec_unbounded_over_f_beta` and
-  `Papers.«arxiv-2303.05582».counterexample_cor_lipdec_assume2_over_f_beta`. Repaired by defining
+  `Papers.arxiv_2303_05582.counterexample_cor_lipdec_unbounded_over_f_beta` and
+  `Papers.arxiv_2303_05582.counterexample_cor_lipdec_assume2_over_f_beta`. Repaired by defining
   `frameClass N n α β = {Φ | IsFrameWithBounds α β Φ}` with explicit uniform `0 < α ≤ β`, and
   parametrizing `enhancedHypothesisClass`, `enhancedMatrixClass`, `prop_mcover`, `thm_gentheorem`,
   and `thm_gengentheorem` by `α` and `β`.
@@ -147,7 +147,7 @@ in [`SourceCounterexamples.lean`](Papers/arxiv_2303_05582/SourceCounterexamples.
 
 ## Module Map
 
-All declarations reside inside `namespace Papers.«arxiv-2303.05582»` and are exported by
+All declarations reside inside `namespace Papers.arxiv_2303_05582` and are exported by
 [`Papers/arxiv-2303.05582.lean`](Papers/arxiv_2303_05582/):
 
 - [`Defs.lean`](Papers/arxiv_2303_05582/Defs.lean): Spectral (`opNorm`) and Frobenius (`frobNorm`) norms on finite real

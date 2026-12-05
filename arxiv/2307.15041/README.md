@@ -6,7 +6,7 @@ This directory contains a Lean 4 (`v4.36.0`, module system) formalization of the
 > *Probing the large deviations for the Beta random walk in random medium*,
 > `arXiv:2307.15041v1` (`universality-mft-large-dev-v2.tex`, compiled up to `\end{document}` together with `bibliography_ordered.tex`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2307.15041»` and are proved completely **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero extra `axiom`s and zero `sorry`s.
+All declarations live strictly inside `namespace Papers.arxiv_2307_15041` and are proved completely **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero extra `axiom`s and zero `sorry`s.
 
 ## Source & Attribution
 
@@ -70,13 +70,13 @@ On a clean checkout, build and check axioms for the entire paper umbrella via:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2307.15041»'
-lake exe axioms --module 'Papers.«arxiv-2307.15041»'
+lake exe module-system 'Papers.arxiv_2307_15041'
+lake exe axioms --module 'Papers.arxiv_2307_15041'
 ```
 
 ## Formalization Notes
 
-This document records statement discrepancies identified in the compiled LaTeX source of `arXiv:2307.15041v1` (`universality-mft-large-dev-v2.tex`, inspected strictly up to `\end{document}` across compiled files), together with the repaired definitions/statements formalized in `Papers.«arxiv-2307.15041»` and their Lean 4 counterexample theorems.
+This document records statement discrepancies identified in the compiled LaTeX source of `arXiv:2307.15041v1` (`universality-mft-large-dev-v2.tex`, inspected strictly up to `\end{document}` across compiled files), together with the repaired definitions/statements formalized in `Papers.arxiv_2307_15041` and their Lean 4 counterexample theorems.
 
 ---
 

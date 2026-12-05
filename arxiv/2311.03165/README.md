@@ -122,6 +122,6 @@ Several compiled statements in Sections 1–3 contain typographical or analytica
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2311.03165»'
+lake exe axioms --module 'Papers.arxiv_2311_03165'
 lake exe module-system PaperLib Papers
 ```

@@ -12,7 +12,7 @@
 
 ## Mathematical Scope
 
-All Lean 4 declarations in `Papers/arxiv-2312.00071/` reside strictly inside `namespace Papers.«arxiv-2312.00071»` and compile cleanly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms or external axiomatized megatheorems.
+All Lean 4 declarations in `Papers/arxiv-2312.00071/` reside strictly inside `namespace Papers.arxiv_2312_00071` and compile cleanly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms or external axiomatized megatheorems.
 
 - **Conditional hypotheses for external RDT preprints**: Following the paper's citations to Stojnic (*Fully lifted random duality theory*, 2023; *Bilinearly indexed random processes — stationarization of fully lifted interpolation*, 2023; *Lifting/lowering Hopfield models ground state energies*, 2013), the general lifting-depth theorems (`thm1_sflRdt`, `cor1_unit_norm`, `thm_prac1_pos`, `thm_prac2_pos`, `neg_thm_prac1`, `neg_thm_prac2`) take explicit hypothesis parameters from `PaperLib.Probability.SpinGlassConformalKPZ.LiftedRandomDuality`:
   - `SflRdtCompleteHypothesis` (`CompleteSflRdtFrame`), and
@@ -29,7 +29,7 @@ All Lean 4 declarations in `Papers/arxiv-2312.00071/` reside strictly inside `na
 
 | Module | Paper Section(s) | Key Contents |
 | :--- | :--- | :--- |
-| [Papers/arxiv-2312.00071.lean](Papers/arxiv_2312_00071/) | All | Root export module for `Papers.«arxiv-2312.00071»` |
+| [Papers/arxiv-2312.00071.lean](Papers/arxiv_2312_00071/) | All | Root export module for `Papers.arxiv_2312_00071` |
 | [HopfieldModel.lean](Papers/arxiv_2312_00071/HopfieldModel.lean) | Section 1 (`sec:back`) | Binary hypercube, `Gᵀ * G` Hamiltonian, sphere duality, $\beta \to \infty$ limit, finite-$n$ Gordon/`1`-RSB bounds, Erratum #1 |
 | [SflRdtFrame.lean](Papers/arxiv_2312_00071/SflRdtFrame.lean) | Section 2 (`sec:randlincons`) | Bilinearly indexed sfl RDT setup, Theorem 1, Corollary 1, `hopfieldSqGroundEnergyN_eq_neg_primal` |
 | [AlgebraicDecoupling.lean](Papers/arxiv_2312_00071/AlgebraicDecoupling.lean) | Section 3 (`sec:prac`) | `sflD0Bin` decoupling, quadratic `sflD0Sph` bounds, product-space `parisiCascadeSeq`, `phiBin`, `phiSph`, `barPsiRd`, sign reflection |
@@ -64,8 +64,8 @@ Built and checked against Lean `v4.36.0` via:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2312.00071»'
-lake exe axioms --module 'Papers.«arxiv-2312.00071»'
+lake exe module-system 'Papers.arxiv_2312_00071'
+lake exe axioms --module 'Papers.arxiv_2312_00071'
 ```
 
 ## Formalization Notes

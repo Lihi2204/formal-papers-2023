@@ -15,9 +15,9 @@ Under Definition 1.1, a $k$-isospectral subgraph $\tilde{G} = ([n], \tilde{E}, \
 - **Boundary discrepancy at $n = 3$**:
   When $n = 3$, the unweighted complete graph $K_3$ missing one edge has $3$ vertices and $\binom{3}{2} - 1 = 2$ edges, so it is connected and satisfies all standing assumptions at $k = 2$, but is already isomorphic to the $3$-vertex path/star tree $P_3 \cong K_{1,2}$. The proof's star construction (`main.tex:1525–1535`, weight $n - 2 = 1$ centered at vertex $n - 2 = 1$) recovers $G$ itself, deleting $\binom{n}{2} - 1 - (n - 1) = \frac{n(n - 3)}{2} = 0$ edges, and by the tree rigidity lemma (`main.tex:691–693`) no strict subgraph of $G$ is $2$-isospectral to $G$.
 - **Formalized counterexample and amended statements (`Papers/arxiv-2306.06204/MaximalBounds.lean`)**:
-  - Counterexample at $n = 3$: `Papers.«arxiv-2306.06204».completeMinusLastEdge_three_counterexample` proves that `completeMinusLastEdge 3` on `Fin 3` is connected, misses exactly one edge of `⊤`, carries unit positive edge weights, is a tree (`starGraph 0`), and admits no `2`-sparsifier for any Laplacian eigenbasis.
-  - Unconditional `2`-isospectral spanning tree (`3 ≤ n`): `Papers.«arxiv-2306.06204».starGraph_isKIsospectralSubgraph_two_of_missing_one_edge` proves that for all $n \ge 3$ and every vertex $r \notin \{u_0, v_0\}$, `(starGraph r, (n - 2) • unitEdgeWeight (starGraph r))` is a spanning tree that is `2`-isospectral to $G$ for every Laplacian eigenbasis.
-  - Sharp `2`-sparsifier statement (`4 ≤ n`): `Papers.«arxiv-2306.06204».exists_isTree_isKSparsifier_two_of_missing_one_edge` proves that for all $n \ge 4$ and every Laplacian eigenbasis of $G$, $\mathrm{Sp}_G(2)$ contains a spanning-tree `2`-sparsifier.
+  - Counterexample at $n = 3$: `Papers.arxiv_2306_06204.completeMinusLastEdge_three_counterexample` proves that `completeMinusLastEdge 3` on `Fin 3` is connected, misses exactly one edge of `⊤`, carries unit positive edge weights, is a tree (`starGraph 0`), and admits no `2`-sparsifier for any Laplacian eigenbasis.
+  - Unconditional `2`-isospectral spanning tree (`3 ≤ n`): `Papers.arxiv_2306_06204.starGraph_isKIsospectralSubgraph_two_of_missing_one_edge` proves that for all $n \ge 3$ and every vertex $r \notin \{u_0, v_0\}$, `(starGraph r, (n - 2) • unitEdgeWeight (starGraph r))` is a spanning tree that is `2`-isospectral to $G$ for every Laplacian eigenbasis.
+  - Sharp `2`-sparsifier statement (`4 ≤ n`): `Papers.arxiv_2306_06204.exists_isTree_isKSparsifier_two_of_missing_one_edge` proves that for all $n \ge 4$ and every Laplacian eigenbasis of $G$, $\mathrm{Sp}_G(2)$ contains a spanning-tree `2`-sparsifier.
 
 ---
 
@@ -28,9 +28,9 @@ Under Definition 1.1, a $k$-isospectral subgraph $\tilde{G} = ([n], \tilde{E}, \
 - **Boundary discrepancy when $G$ is a tree**:
   If $G$ itself is a tree (for instance $G = P_3$ on `Fin 3` with unit edge weights and $k = 2$), its unique spanning tree is $T = G$, for which every edge $(u, v) \in E$ satisfies $(u, v) \in E_T$. Thus $(T, w|_{E_T}) = (G, w)$ is $k$-isospectral to $G$, but $E_T = E$ is not a proper subset of $E$, so $T$ is a $k$-sparsifier if and only if $G$ is not a tree (`¬G.IsTree`, equivalently `T < G`).
 - **Formalized counterexample and amended statements (`Papers/arxiv-2306.06204/Families.lean`)**:
-  - Counterexample on a tree: `Papers.«arxiv-2306.06204».counterexample_general_principle_isTree_fin_three` exhibits `G = T = starGraph (0 : Fin 3)` with unit weights at `k = 2`, satisfying `G.Connected`, `IsPosEdgeWeight G w`, `T ≤ G`, `T.IsTree`, and the edge condition `(u, v) ∈ E_T`, while `¬IsKSparsifier G w lamG phiG 2 T (restrictEdgeWeight T w)` for every eigenbasis `(lamG, phiG)`.
-  - Unconditional $k$-isospectrality: `Papers.«arxiv-2306.06204».exists_isLaplacianEigenbasis_and_isKIsospectralSubgraph_of_isTree`.
-  - Sharp $k$-sparsifier statement (`¬G.IsTree`): `Papers.«arxiv-2306.06204».exists_isLaplacianEigenbasis_and_isKSparsifier_of_isTree`.
+  - Counterexample on a tree: `Papers.arxiv_2306_06204.counterexample_general_principle_isTree_fin_three` exhibits `G = T = starGraph (0 : Fin 3)` with unit weights at `k = 2`, satisfying `G.Connected`, `IsPosEdgeWeight G w`, `T ≤ G`, `T.IsTree`, and the edge condition `(u, v) ∈ E_T`, while `¬IsKSparsifier G w lamG phiG 2 T (restrictEdgeWeight T w)` for every eigenbasis `(lamG, phiG)`.
+  - Unconditional $k$-isospectrality: `Papers.arxiv_2306_06204.exists_isLaplacianEigenbasis_and_isKIsospectralSubgraph_of_isTree`.
+  - Sharp $k$-sparsifier statement (`¬G.IsTree`): `Papers.arxiv_2306_06204.exists_isLaplacianEigenbasis_and_isKSparsifier_of_isTree`.
 
 ---
 
@@ -41,9 +41,9 @@ Under Definition 1.1, a $k$-isospectral subgraph $\tilde{G} = ([n], \tilde{E}, \
 - **Boundary discrepancy at $n = 2$**:
   For $n = 2$, $B_{2,2}$ consists of two $2$-cliques ($K_2 \cong K_{1,1}$, each a single edge) joined by a bridge, i.e., the connected $4$-vertex path graph $P_4$ with spectrum $0, 2 - \sqrt{2}, 2, 2 + \sqrt{2}$ matching Table 1 (`main.tex:903–914`). Because $K_{1,1} = K_2$, the double-star spanning tree has $2(n - 1) + 1 = 3$ edges and coincides with $B_{2,2}$ itself (deleting $2\binom{n-1}{2} = 0$ edges), so it is `2`-isospectral to $B_{2,2}$ rather than a strict-subgraph `2`-sparsifier. For all $n \ge 3$, it deletes $2\binom{n-1}{2} \ge 2$ edges and is a spanning-tree `2`-sparsifier.
 - **Formalized counterexample and amended statements (`Papers/arxiv-2306.06204/BarbellGraph.lean`)**:
-  - Counterexample at $n = 2$: `Papers.«arxiv-2306.06204».counterexample_barbellGraph_two` proves `(barbellGraph 2).Connected`, `barbellDoubleStar 2 = barbellGraph 2`, `(barbellGraph 2).IsTree`, and absence of any `2`-sparsifier of `barbellGraph 2`.
-  - Unconditional `2`-isospectrality (`2 ≤ n`): `Papers.«arxiv-2306.06204».isKIsospectralSubgraph_barbellDoubleStar`.
-  - Sharp `2`-sparsifier corollary (`3 ≤ n`): `Papers.«arxiv-2306.06204».isKSparsifier_barbellDoubleStar`.
+  - Counterexample at $n = 2$: `Papers.arxiv_2306_06204.counterexample_barbellGraph_two` proves `(barbellGraph 2).Connected`, `barbellDoubleStar 2 = barbellGraph 2`, `(barbellGraph 2).IsTree`, and absence of any `2`-sparsifier of `barbellGraph 2`.
+  - Unconditional `2`-isospectrality (`2 ≤ n`): `Papers.arxiv_2306_06204.isKIsospectralSubgraph_barbellDoubleStar`.
+  - Sharp `2`-sparsifier corollary (`3 ≤ n`): `Papers.arxiv_2306_06204.isKSparsifier_barbellDoubleStar`.
 
 ## Source & Attribution
 
@@ -59,7 +59,7 @@ Under Definition 1.1, a $k$-isospectral subgraph $\tilde{G} = ([n], \tilde{E}, \
 
 ## Mathematical Scope & Verification
 
-This directory formalizes the definitions, lemmas, propositions, theorems, corollaries, spectral tables, and worked examples of *"Spectrahedral Geometry of Graph Sparsifiers"* (`arXiv:2306.06204v1`) in Lean 4 inside `namespace Papers.«arxiv-2306.06204»`, exported via `Papers/arxiv-2306.06204.lean`.
+This directory formalizes the definitions, lemmas, propositions, theorems, corollaries, spectral tables, and worked examples of *"Spectrahedral Geometry of Graph Sparsifiers"* (`arXiv:2306.06204v1`) in Lean 4 inside `namespace Papers.arxiv_2306_06204`, exported via `Papers/arxiv-2306.06204.lean`.
 
 - **Axiomatic foundation**: All declarations are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero `sorry`s.
 - **Canonical carriers**: Graph Laplacians, conic PSD geometry, polyhedral faces, and graph families are stated on shared upstream carriers:
@@ -75,7 +75,7 @@ This directory formalizes the definitions, lemmas, propositions, theorems, corol
 
 ## Section-to-Module Mapping
 
-| Paper section & items | Lean 4 module | Key declarations (`namespace Papers.«arxiv-2306.06204»`) |
+| Paper section & items | Lean 4 module | Key declarations (`namespace Papers.arxiv_2306_06204`) |
 |:--- |:--- |:--- |
 | §1.1–§1.2 Weighted Laplacians, reconstruction, quadratic form, connectivity | `Papers/arxiv-2306.06204/WeightedLaplacian.lean` | `IsPosEdgeWeight`, `unitEdgeWeight`, `restrictEdgeWeight`, `graphOfLaplacian`, `weightOfLaplacian`, `exists_le_isPosEdgeWeight_weightedLapMatrix_eq_iff`, `weightedQuadForm`, `weightedQuadForm_eq_half_sum`, `IsPosEdgeWeight.connected_iff_ker_eq_const` |
 | §1.2 Def. 1.1 (`def:k-sparsifier`), Lem. 1.2 (`lem: cant disconnect`), Lem. 1.3 (`lem:low spec equality implies quadratic form equality`), §4 Tree Lemma (`main.tex:691`) | `Papers/arxiv-2306.06204/Defs.lean` | `IsOrderedEigenbasis`, `IsLaplacianEigenbasis`, `lowEigenSpan`, `IsKIsospectralSubgraph`, `IsKSparsifier`, `isospectralLaplacianSet`, `IsKIsospectralSubgraph.connected`, `IsKIsospectralSubgraph.weightedQuadForm_eq_on_lowEigenSpan`, `eq_of_isKIsospectralSubgraph_of_isTree`, `not_isKSparsifier_of_isTree` |

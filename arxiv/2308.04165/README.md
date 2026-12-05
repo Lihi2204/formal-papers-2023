@@ -12,7 +12,7 @@
 
 ## Scope
 
-This formalization covers all 45 compiled items (definitions, preliminaries, summation formulas, moment identities, inclusion theorems, and `λ = 0` corollaries) in `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), formalized inside `namespace Papers.«arxiv-2308.04165»` on canonical shared carriers (`Complex.IsNormalizedAnalytic`, `Complex.IsSchlicht`, `Complex.hadamardProd`, `Complex.taylorCoeffZero`, `Complex.IsNonnegativeTaylor`, `Complex.IsLambdaUpperStarlike`, `Complex.IsLambdaUpperConvex`, `Complex.IsLambdaUpperStarlikePos`, `Complex.IsLambdaUpperConvexPos`, `Complex.IsUpperStarlikeOfOrder`, `Complex.IsUpperConvexOfOrder`, `Complex.IsDixitPalClass`, `Hypergeometric.generalized`, and `Hypergeometric.generalizedCoeff`).
+This formalization covers all 45 compiled items (definitions, preliminaries, summation formulas, moment identities, inclusion theorems, and `λ = 0` corollaries) in `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), formalized inside `namespace Papers.arxiv_2308_04165` on canonical shared carriers (`Complex.IsNormalizedAnalytic`, `Complex.IsSchlicht`, `Complex.hadamardProd`, `Complex.taylorCoeffZero`, `Complex.IsNonnegativeTaylor`, `Complex.IsLambdaUpperStarlike`, `Complex.IsLambdaUpperConvex`, `Complex.IsLambdaUpperStarlikePos`, `Complex.IsLambdaUpperConvexPos`, `Complex.IsUpperStarlikeOfOrder`, `Complex.IsUpperConvexOfOrder`, `Complex.IsDixitPalClass`, `Hypergeometric.generalized`, and `Hypergeometric.generalizedCoeff`).
 
 All declarations are proved strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom axioms. Several compiled statements in the preprint contain omitted domain bounds, sign/parameter shifts, or divergent series expressions; every discrepancy is documented with a compiling genuine-carrier counterexample and sharp repair in [Formalization Notes](#formalization-notes).
 
@@ -20,7 +20,7 @@ All declarations are proved strictly **under standard Lean axioms** (`propext`, 
 
 | Module | Contents |
 | :--- | :--- |
-| [`Papers/arxiv-2308.04165.lean`](Papers/arxiv_2308_04165/) | Root export umbrella for `Papers.«arxiv-2308.04165»` |
+| [`Papers/arxiv-2308.04165.lean`](Papers/arxiv_2308_04165/) | Root export umbrella for `Papers.arxiv_2308_04165` |
 | [`Defs.lean`](Papers/arxiv_2308_04165/Defs.lean) | `seriesFourThree`, `seriesFiveFour`, `zSeriesFourThree`, `zSeriesFiveFour`, `generalizedConvOp`, `convOpFourThree`, `convOpFiveFour`, Euler/Driver/Coffey definitions, analyticity & Taylor coefficients, and Murugusundaramoorthy / Dixit–Pal bridges |
 | [`EulerCoffeyIntegrals.lean`](Papers/arxiv_2308_04165/EulerCoffeyIntegrals.lean) | Radial Abel limit, Euler integral for `₂F₁(a, b; c; -1)`, Euler Beta integrals for `₄F₃(1)` and `₅F₄(1)`, positivity & Gamma bounds, terminating Driver–Johnston theorem (`inteq6`), and repaired Coffey–Johnston summation formula (`chp5inteq6`) |
 | [`MomentHelpers.lean`](Papers/arxiv_2308_04165/MomentHelpers.lean) | Shared Pochhammer, falling-factorial index-shift, and real/complex `tsum` helpers |

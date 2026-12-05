@@ -20,18 +20,18 @@ This formalization covers all definitions, algorithms, auxiliary lemmas, main mu
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers.«arxiv-2308.08751»` (`Papers/arxiv-2308.08751.lean`) | Root module re-exporting all 11 components |
-| `Papers.«arxiv-2308.08751».KalmanOperators` | Effective dimension $r_2(Q)$, Kalman gain/mean/covariance operators, operator continuity (Lemma B.1), trace bounds (Lemma B.6), Kalman covariance norm bounds (Lemma 5.1) |
-| `Papers.«arxiv-2308.08751».EnsembleUpdates` | Sample statistics, $\mathsf{EnKF}$ / $\mathsf{REnKF}$ updates (Algorithms 1–2, Table 1, Remark 1), offset trace/norm bounds (Lemma 5.2), Section 4 / Appendix A evaluation metrics |
-| `Papers.«arxiv-2308.08751».LpConcentration` | $L^q$ Kalman operator continuity (Lemma B.2, Lemma B.3), sub-Gaussian norm tail (Theorem B.4), Gaussian mean & trace $L^q$ bounds (Lemma B.9, Lemma B.8) |
-| `Papers.«arxiv-2308.08751».GaussianSampleCov` | Gaussian sample covariance $L^q$ expectation/concentration bounds (Theorem B.5) |
-| `Papers.«arxiv-2308.08751».SampleCovarianceBounds` | Centered sample covariance and cross-covariance $L^q$ bounds (Lemma B.7) |
-| `Papers.«arxiv-2308.08751».REnKFProcess` | Resampling Markov kernel, `IsREnKFProcess`, Ionescu–Tulcea existence witness, fiberwise disintegration transfer |
-| `Papers.«arxiv-2308.08751».OneStepFiberBounds` | One-step fiberwise and process-lifted $L^q$ bounds, initial step law, exact trace expectation of standard Gaussian sample covariance |
-| `Papers.«arxiv-2308.08751».RecursiveConstants` | Recursive dimension-free constants `renkfStepConsts`, `renkfPoMeanConst`, `renkfPoCovConst`, `renkfSqRtMeanConst`, `renkfSqRtCovConst` |
-| `Papers.«arxiv-2308.08751».UnifiedStepBounds` | One-step multi-error propagation lemmas across forecast and analysis iterates |
-| `Papers.«arxiv-2308.08751».UnifiedInduction` | Unified non-cyclic strong induction across $\phi \in \{0, 1\}$ |
-| `Papers.«arxiv-2308.08751».MultiStepBounds` | Main Theorem 3.1 (`renkf_multistep_bounds`), Remark 2 (`renkf_squareRoot_multistep_bounds`, `renkf_squareRoot_zero_noise_bounds`), covariance-trace repair (`renkf_covtrace_repaired_bound`), counterexample (`errata_eq_covtracebound_counterexample`), and non-vacuity witness (`exists_nonvacuous_renkfProcess_witness`) |
+| `Papers.arxiv_2308_08751` (`Papers/arxiv-2308.08751.lean`) | Root module re-exporting all 11 components |
+| `Papers.arxiv_2308_08751.KalmanOperators` | Effective dimension $r_2(Q)$, Kalman gain/mean/covariance operators, operator continuity (Lemma B.1), trace bounds (Lemma B.6), Kalman covariance norm bounds (Lemma 5.1) |
+| `Papers.arxiv_2308_08751.EnsembleUpdates` | Sample statistics, $\mathsf{EnKF}$ / $\mathsf{REnKF}$ updates (Algorithms 1–2, Table 1, Remark 1), offset trace/norm bounds (Lemma 5.2), Section 4 / Appendix A evaluation metrics |
+| `Papers.arxiv_2308_08751.LpConcentration` | $L^q$ Kalman operator continuity (Lemma B.2, Lemma B.3), sub-Gaussian norm tail (Theorem B.4), Gaussian mean & trace $L^q$ bounds (Lemma B.9, Lemma B.8) |
+| `Papers.arxiv_2308_08751.GaussianSampleCov` | Gaussian sample covariance $L^q$ expectation/concentration bounds (Theorem B.5) |
+| `Papers.arxiv_2308_08751.SampleCovarianceBounds` | Centered sample covariance and cross-covariance $L^q$ bounds (Lemma B.7) |
+| `Papers.arxiv_2308_08751.REnKFProcess` | Resampling Markov kernel, `IsREnKFProcess`, Ionescu–Tulcea existence witness, fiberwise disintegration transfer |
+| `Papers.arxiv_2308_08751.OneStepFiberBounds` | One-step fiberwise and process-lifted $L^q$ bounds, initial step law, exact trace expectation of standard Gaussian sample covariance |
+| `Papers.arxiv_2308_08751.RecursiveConstants` | Recursive dimension-free constants `renkfStepConsts`, `renkfPoMeanConst`, `renkfPoCovConst`, `renkfSqRtMeanConst`, `renkfSqRtCovConst` |
+| `Papers.arxiv_2308_08751.UnifiedStepBounds` | One-step multi-error propagation lemmas across forecast and analysis iterates |
+| `Papers.arxiv_2308_08751.UnifiedInduction` | Unified non-cyclic strong induction across $\phi \in \{0, 1\}$ |
+| `Papers.arxiv_2308_08751.MultiStepBounds` | Main Theorem 3.1 (`renkf_multistep_bounds`), Remark 2 (`renkf_squareRoot_multistep_bounds`, `renkf_squareRoot_zero_noise_bounds`), covariance-trace repair (`renkf_covtrace_repaired_bound`), counterexample (`errata_eq_covtracebound_counterexample`), and non-vacuity witness (`exists_nonvacuous_renkfProcess_witness`) |
 
 ## Formalization Notes
 
@@ -58,7 +58,7 @@ In Section 5.3 (`main.tex:943–945`), when computing $\mathbb{E}[\widehat{C}^{(
 $$\mathbb{E}\bigl[A S^{(j-2)} A^\top + \widehat{\Xi}^{(j-1)} + A \widehat{C}^{(j-1)}_{u\xi} + \widehat{C}^{(j-1)}_{\xi u} A^\top \bigm| \widehat{\mu}^{(j-2)}, \widehat{\Sigma}^{(j-2)}\bigr] = A \widehat{\Sigma}^{(j-2)} A^\top,$$
 omitting the nonzero expectation $\mathbb{E}[\widehat{\Xi}^{(j-1)} \mid \widehat{\mu}^{(j-2)}, \widehat{\Sigma}^{(j-2)}] = \Xi$ of the Bessel-corrected sample covariance of $\xi_n^{(j-1)} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \Xi)$. Consequently, $\mathrm{Tr}(\Xi) = \|\Xi\|_{\mathrm{op}} \, r_2(\Xi)$ is dropped from the upper bound.
 
-### Counterexample (`Papers.«arxiv-2308.08751».errata_eq_covtracebound_counterexample`)
+### Counterexample (`Papers.arxiv_2308_08751.errata_eq_covtracebound_counterexample`)
 Consider $\mathsf{REnKF}$ ($\phi = 1$) on $\mathbb{R}^D$ ($k = D \ge 2$) with ensemble size $N = D$ and parameters:
 - $A = 0_{D \times D}$, $H = 0_{D \times D}$,
 - $\Gamma = I_D$, $\Xi = I_D$,
@@ -73,9 +73,9 @@ At step $j = 2$ ($j - 1 = 1$), since $H = 0$ and $A = 0$, $\widehat{\Sigma}^{(1)
 $$\|\mathrm{Tr}(\widehat{\Sigma}^{(1)})\|_1 = D \not\le c_3(1, 0, 0, 1, 1, 1, 1, 2) \cdot r_2(\Sigma^{(0)}) \le 2 \, c_3(1, 0, 0, 1, 1, 1, 1, 2)$$
 whenever $D > 2 \, c_3(1, 0, 0, 1, 1, 1, 1, 2)$.
 
-This counterexample is formally proved under **standard Lean axioms only** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2308.08751/MultiStepBounds.lean` as `Papers.«arxiv-2308.08751».errata_eq_covtracebound_counterexample`.
+This counterexample is formally proved under **standard Lean axioms only** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2308.08751/MultiStepBounds.lean` as `Papers.arxiv_2308_08751.errata_eq_covtracebound_counterexample`.
 
-### Adjusted formulation (`Papers.«arxiv-2308.08751».renkf_covtrace_repaired_bound`)
+### Adjusted formulation (`Papers.arxiv_2308_08751.renkf_covtrace_repaired_bound`)
 Replacing $r_2(\Sigma^{(0)})$ on the right-hand side of Eq. (5.1) by $\max\bigl(r_2(\Sigma^{(0)}), r_2(\Xi)\bigr)$ (note $r_2(\Xi) = 0$ when $\Xi = 0$, so the bound reduces identically to $c_3 \, r_2(\Sigma^{(0)})$ when process noise vanishes):
 $$\|\mathrm{Tr}(\widehat{\Sigma}^{(j)})\|_q \le c_3\bigl(\|\Sigma^{(0)}\|, \|A\|, \|H\|, \|\Gamma^{-1}\|, \|\Gamma\|, \|\Xi\|, q, j\bigr) \cdot \max\bigl(r_2(\Sigma^{(0)}), r_2(\Xi)\bigr)$$
 holds for all $j \ge 0$ and $q \ge 1$. Because all subsequent steps of the strong induction in Theorem 3.1 and Remark 2 multiply trace bounds by $\sqrt{\max(r_2(\Sigma^{(0)}), r_2(\Xi)) / N}$, the headline bounds Eq. (3.10), Eq. (3.11), and Eq. (3.12) hold verbatim without modification.

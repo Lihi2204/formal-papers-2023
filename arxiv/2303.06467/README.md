@@ -4,7 +4,7 @@ Lean 4 formalization of Amrita Mandal and Bibhas Adhikari, *"A characterization 
 
 ## Scope
 
-All definitions, constructions, classifications, group-chain theorems, subspace decompositions, amended statements, and counterexamples in the compiled TeX of `main.tex` are formalized inside `namespace Papers.«arxiv-2303.06467»` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero axioms beyond standard Lean axioms, and zero open-conjecture hypotheses. Several theorems in the compiled source admit counterexamples under their literal stated hypotheses; those discrepancies and their verified repairs are documented in `## Formalization Notes`.
+All definitions, constructions, classifications, group-chain theorems, subspace decompositions, amended statements, and counterexamples in the compiled TeX of `main.tex` are formalized inside `namespace Papers.arxiv_2303_06467` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero axioms beyond standard Lean axioms, and zero open-conjecture hypotheses. Several theorems in the compiled source admit counterexamples under their literal stated hypotheses; those discrepancies and their verified repairs are documented in `## Formalization Notes`.
 
 ## Module Map
 

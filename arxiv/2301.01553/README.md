@@ -16,17 +16,17 @@ The notes below record mathematical discrepancies identified during the formaliz
 
   In Section 3 of `arXiv:2301.01553v1`, the proof implicitly uses $p = \dim P \ge 1$ when forming the $p$-th coordinate $\frac{1}{2}\sum_{i=1}^n x_i^2 + \gamma_p(\alpha)$ of $\eta_\alpha$ (line 373), when invoking Lemma 2.3 (where $m$ is taken to be a positive integer on line 274), and when applying the density of $\mathscr{U}_{p+1}$ with $p + 1 \ge 2$ (line 646).
 - **Lean counterexamples** (on the genuine non-compact $1$-manifold $N = \mathbb{R}$ and nonempty $0$-manifold $P = \mathrm{EuclideanSpace}\;\mathbb{R}\;(\mathrm{Fin}\;0)$ in `Papers/arxiv-2301.01553/MainTheorem.lean`):
-  - `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_1_6`
-  - `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_1_3`
-  - `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_2_2`
-  - `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_corollary_1_4`
-  - `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_corollary_1_7`
+  - `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_1_6`
+  - `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_1_3`
+  - `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_2_2`
+  - `Papers.arxiv_2301_01553.counterexample_dim_target_zero_corollary_1_4`
+  - `Papers.arxiv_2301_01553.counterexample_dim_target_zero_corollary_1_7`
 - **Amended statements** (with the sharp hypothesis `hp : 1 ≤ Module.finrank ℝ F` in `Papers/arxiv-2301.01553/MainTheorem.lean`):
-  - `Papers.«arxiv-2301.01553».theorem_2_2` (Theorem 2.2)
-  - `Papers.«arxiv-2301.01553».theorem_1_6` (Theorem 1.6)
-  - `Papers.«arxiv-2301.01553».theorem_1_3` (Theorem 1.3)
-  - `Papers.«arxiv-2301.01553».corollary_1_4` (Corollary 1.4)
-  - `Papers.«arxiv-2301.01553».corollary_1_7` (Corollary 1.7)
+  - `Papers.arxiv_2301_01553.theorem_2_2` (Theorem 2.2)
+  - `Papers.arxiv_2301_01553.theorem_1_6` (Theorem 1.6)
+  - `Papers.arxiv_2301_01553.theorem_1_3` (Theorem 1.3)
+  - `Papers.arxiv_2301_01553.corollary_1_4` (Corollary 1.4)
+  - `Papers.arxiv_2301_01553.corollary_1_7` (Corollary 1.7)
 
 ## Source & Attribution
 
@@ -46,7 +46,7 @@ In `arXiv:2301.01553v1`, the statements of Theorem 1.3, Corollary 1.4, Theorem 1
 
 ## Section-to-Module Mapping
 
-All paper-specific declarations live in `namespace Papers.«arxiv-2301.01553»`, exported through [Papers/arxiv-2301.01553.lean](Papers/arxiv_2301_01553/):
+All paper-specific declarations live in `namespace Papers.arxiv_2301_01553`, exported through [Papers/arxiv-2301.01553.lean](Papers/arxiv_2301_01553/):
 
 | Paper Section / Result | Lean Module | Key Declarations |
 |:--- |:--- |:--- |

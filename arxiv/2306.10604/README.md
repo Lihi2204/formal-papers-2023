@@ -18,7 +18,7 @@ None.
 
 ## Mathematical Scope
 
-All declarations and theorems are formalized in Lean 4 (`v4.36.0`) under **standard Lean axioms** inside `namespace Papers.«arxiv-2306.10604»`:
+All declarations and theorems are formalized in Lean 4 (`v4.36.0`) under **standard Lean axioms** inside `namespace Papers.arxiv_2306_10604`:
 
 - **Weak operator formulation (Section 2.1, Problem (1))**:
   - **General symmetric / uniformly elliptic `3 × 3` matrix conductivities**: On a bounded open domain $\Omega \subset \mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 3)`), given a measurable, essentially bounded `3 × 3` real matrix conductivity $K : \mathbb{R}^3 \to \mathbb{R}^{3 \times 3}$ (`IsEssBoundedMatrixCoeff`), we define the weak matrix-weighted operator $\mathcal{A}$ (`weightedMatrixOp`), the preconditioned operator $\mathcal{L}^{-1}\mathcal{A}$ (`preconditionedMatrixOp`), and its Hilbert-space complexification `preconditionedMatrixOpC`. Pointwise eigenvalues of the symmetric part are given by `matrixEigenvalue`, bridged to `TauCeti.PDE.UniformlyEllipticOn` and `Matrix.PosDef`. Orthogonal coordinate changes $x = U y$ ($U^\top U = I$) induce `orthConjMatrix` and satisfy unitary spectral invariance (`spectrum_preconditionedMatrixOpC_orthConj`).

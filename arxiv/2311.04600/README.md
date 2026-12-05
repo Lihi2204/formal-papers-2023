@@ -58,7 +58,7 @@ All discrepancies listed below refer strictly to the compiled TeX of `arXiv:2311
 
 ## Scope
 
-All declarations live strictly in `namespace Papers.«arxiv-2311.04600»` and compile with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conjecture assumptions.
+All declarations live strictly in `namespace Papers.arxiv_2311_04600` and compile with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conjecture assumptions.
 
 Four statement discrepancies in the compiled TeX of `arXiv:2311.04600v1` (indicator/inclusion sign, initial residual sign in `eq:conv`, orthant-only restriction of Lipschitz/bounded-variance assumptions despite unprojected iterates, and the $\Theta(\log K / \sqrt{K})$ vs $\mathcal{O}(1/\sqrt{K})$ rate in Scenario 2 of Remark `rem:rate`) are proved via explicit counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2311_04600/ErrataCounterexamples.lean), repaired in the main theorems, and documented in [Formalization Notes](#formalization-notes). Experimental plots, DNN architectures/training heuristics, and qualitative wireless simulation discussions in Sections IV–V are empirical/narrative content outside formal theorem scope (while the Shannon data-rate utility `eq:data_rate` is formalized and verified in [`NonVacuity.lean`](Papers/arxiv_2311_04600/NonVacuity.lean)).
 
@@ -101,6 +101,6 @@ Verified on a single frozen commit under Lean `v4.36.0` (`--Werror`):
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2311.04600»'
-lake exe axioms --module 'Papers.«arxiv-2311.04600»'
+lake exe module-system 'Papers.arxiv_2311_04600'
+lake exe axioms --module 'Papers.arxiv_2311_04600'
 ```

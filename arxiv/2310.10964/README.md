@@ -23,7 +23,7 @@ XP-HARQ* (`arXiv:2310.10964v1`).
   ($K = 2$ and $K = 3$). Monte Carlo simulation plots in Section V (`Fig. 2`–`Fig. 9`) are
   empirical numerical illustrations outside deductive scope; their analytical expressions and
   parameter regimes are formalized.
-- **Namespace & indexing convention**: All declarations live in `namespace Papers.«arxiv-2310.10964»`.
+- **Namespace & indexing convention**: All declarations live in `namespace Papers.arxiv_2310_10964`.
   Per-round sequences `b N P : ℕ → ℝ` are `0`-indexed in Lean (`b 0, …, b (K - 1)` correspond to
   the paper's $b_1, \dots, b_K$), while the round-count index `k` on cumulative quantities (`pOut`,
   `accumBits`, `accumMutualInfo`, `outageVol`, `asympOutageProb`) matches the paper's $k \in \{0,
@@ -87,25 +87,25 @@ Only active compiled TeX strictly preceding `\end{document}` (line 1558) is cons
   differ, so the literal line-857 expression (`hbarPrintedClosedForm`) does not equal the
   recursive integral $\hbar_{K, k}(x_{k - 1})$ (`hbar`).
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2310.10964».hbarPrintedClosedForm_sub_hbar` in
+  - `Papers.arxiv_2310_10964.hbarPrintedClosedForm_sub_hbar` in
     [`AsymptoticOutage.lean`](Papers/arxiv_2310_10964/AsymptoticOutage.lean) establishes the exact difference
     $$\hbar_{K, k}^{\mathrm{printed}}(x) - \hbar_{K, k}(x)
       = (-1)^{K - k + 1} \left(N_{K - k}^{K - k + 1} - \prod_{i=0}^{K - k} N_{K - i}\right)
         x^{1 / N_k}$$
     for all $1 \le k < K$, pairwise distinct positive blocklengths, and $x > 0$.
-  - `Papers.«arxiv-2310.10964».hbarPrintedClosedForm_two_ne_hbar` and
-    `Papers.«arxiv-2310.10964».hbarPrintedClosedForm_three_ne_hbar` in
+  - `Papers.arxiv_2310_10964.hbarPrintedClosedForm_two_ne_hbar` and
+    `Papers.arxiv_2310_10964.hbarPrintedClosedForm_three_ne_hbar` in
     [`AsymptoticOutage.lean`](Papers/arxiv_2310_10964/AsymptoticOutage.lean) instantiate this on the Section V benchmark
     blocklengths $(N_1, N_2) = (100, 200)$ ($K = 2, k = 1, x_0 = 1$) and
     $(N_1, N_2, N_3) = (100, 200, 250)$ ($K = 3, k = 1, x_0 = 1$), where
     $\hbar_{K, 1}^{\mathrm{printed}}(1) - \hbar_{K, 1}(1)$ equals $-10{,}000$ and $-3{,}000{,}000$,
     respectively, for any bit allocation $\mathbf{b}$.
-- **Repaired formalization**: `Papers.«arxiv-2310.10964».hbarClosedForm` and
-  `Papers.«arxiv-2310.10964».hbar_eq_hbarClosedForm` in
+- **Repaired formalization**: `Papers.arxiv_2310_10964.hbarClosedForm` and
+  `Papers.arxiv_2310_10964.hbar_eq_hbarClosedForm` in
   [`AsymptoticOutage.lean`](Papers/arxiv_2310_10964/AsymptoticOutage.lean) use the product $\prod_{i=0}^{K - k} N_{K - i}$
   from lines 868 and 1434 and prove equality with the recursive integral $\hbar_{K, k}(x)$ for all
   $1 \le k \le K$ and $x > 0$, yielding the general-$K$ high-SNR asymptotic ratio limit
-  `Papers.«arxiv-2310.10964».tendsto_pOut_div_hbarClosedForm`.
+  `Papers.arxiv_2310_10964.tendsto_pOut_div_hbarClosedForm`.
 
 ### 2. Connective inside the negated second-round decoding condition (Appendix A, line 1244)
 
@@ -125,17 +125,17 @@ Only active compiled TeX strictly preceding `\end{document}` (line 1558) is cons
   disjunction $\vee$ inside the negation, De Morgan's law yields the extra condition
   $I(\mathbf{x}_2; \mathbf{y}_2) < b_2$, which does not match line 1245 whenever
   $I_1 < b_1$, $I_2 \ge b_2$, and $I_1 + I_2 < b_1 + b_2$.
-- **Lean counterexample**: `Papers.«arxiv-2310.10964».twoRoundOutage_printed_or_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2310_10964.twoRoundOutage_printed_or_counterexample` in
   [`ChannelModel.lean`](Papers/arxiv_2310_10964/ChannelModel.lean) exhibits positive bit counts $b_1 = 4, b_2 = 1$ and
   realizable per-round mutual informations $I_1 = 1 = \mathrm{roundMutualInfo}(1, 1)$ and
   $I_2 = 2 = \mathrm{roundMutualInfo}(1, 3)$ ($N_1 = N_2 = 1$, $\gamma_1 = 1, \gamma_2 = 3$) for
   which line 1244 (with $\vee$) is false while line 1245 is true.
-- **Repaired formalization**: `Papers.«arxiv-2310.10964».twoRoundOutage_iff` and
-  `Papers.«arxiv-2310.10964».twoRoundOutage_iff_not_achievableRate` in
+- **Repaired formalization**: `Papers.arxiv_2310_10964.twoRoundOutage_iff` and
+  `Papers.arxiv_2310_10964.twoRoundOutage_iff_not_achievableRate` in
   [`ChannelModel.lean`](Papers/arxiv_2310_10964/ChannelModel.lean) replace $\vee$ by $\wedge$ inside the negated
   second-round achievability condition (consistent with Lemma 1) and prove the equivalence with
   $I_1 < b_1 \wedge I_1 + I_2 < b_1 + b_2$, generalized to arbitrary $K$ in
-  `Papers.«arxiv-2310.10964».multiRoundOutage_iff_prefixSums`.
+  `Papers.arxiv_2310_10964.multiRoundOutage_iff_prefixSums`.
 
 ### 3. Dependence-omitting strict lower bound in Section III-A (Eqs. (13a), (14a), and (15), lines 649–671)
 
@@ -157,17 +157,17 @@ Only active compiled TeX strictly preceding `\end{document}` (line 1558) is cons
   $\bar{C}\mathbb{E}\{N_{\mathcal{K}}\}$), so both strict inequalities above can fail on the
   Rayleigh channel even as $p_{\mathrm{out}, K} \to 0$.
 - **Lean counterexample**:
-  `Papers.«arxiv-2310.10964».heuristic_ergodic_lower_and_eac_upper_counterexample` in
+  `Papers.arxiv_2310_10964.heuristic_ergodic_lower_and_eac_upper_counterexample` in
   [`ErgodicCapacity.lean`](Papers/arxiv_2310_10964/ErgodicCapacity.lean) shows that for equal blocklengths $N_k = 1$,
   equal power $P_k = 1$, $\sigma^2 = 1$, and constant positive bit rate $b_k = 1/10 < \bar{C}(1, 1)$,
   $p_{\mathrm{out}, K} \to 0$ as $K \to \infty$, yet for every $K \ge 2$ both Eq. (14a) and the
   upper inequality of Eq. (15) fail strictly on `pOut` and `ergodicCapacity`.
 - **Repaired formalization**: In [`ErgodicCapacity.lean`](Papers/arxiv_2310_10964/ErgodicCapacity.lean),
-  `Papers.«arxiv-2310.10964».spectralEfficiency_pOut_le_ergodicCapacity` proves the exact upper
+  `Papers.arxiv_2310_10964.spectralEfficiency_pOut_le_ergodicCapacity` proves the exact upper
   bound $\mathcal{T}_K \le \bar{C}$ unconditionally for every finite $K$, while
-  `Papers.«arxiv-2310.10964».expectedTime_mul_ergodicCapacity_sub_expectedLastMutualInfo_le`,
-  `Papers.«arxiv-2310.10964».expectedLastMutualInfo_le_sqrt_expectedTime`, and
-  `Papers.«arxiv-2310.10964».tendsto_spectralEfficiency_pOut_ergodicCapacity` retain the exact
+  `Papers.arxiv_2310_10964.expectedTime_mul_ergodicCapacity_sub_expectedLastMutualInfo_le`,
+  `Papers.arxiv_2310_10964.expectedLastMutualInfo_le_sqrt_expectedTime`, and
+  `Papers.arxiv_2310_10964.tendsto_spectralEfficiency_pOut_ergodicCapacity` retain the exact
   terminal-round mutual information $\mathbb{E}\{I_{\mathcal{K}}\}$ and terminal outage term
   $p_{\mathrm{out}, K} b_K^\Sigma$, bound $\mathbb{E}\{I_{\mathcal{K}}\} = O(\sqrt{\mathbb{E}\{T\}})$
   for bounded blocklengths, and establish the squeeze limit $\mathcal{T}_{K_n} \to \bar{C}$ directly
@@ -187,8 +187,8 @@ Only active compiled TeX strictly preceding `\end{document}` (line 1558) is cons
     \Bigl(1 - \exp\bigl(-(2^{b_{\min}/N_{\max}} - 1)\sigma^2 / P\bigr)\Bigr),$$
   so $p_{\mathrm{out}, K} \to 0$ forces $p_{\mathrm{out}, K - 1} \to 0$ and precludes any uniform
   positive lower bound $p_{\mathrm{out}, k} \ge c > 0$ across all $k \le K - 1$.
-- **Lean counterexample**: `Papers.«arxiv-2310.10964».pOut_succ_ge_mul` and
-  `Papers.«arxiv-2310.10964».not_uniform_preterminal_pOut_lowerBound_and_tendsto_zero` in
+- **Lean counterexample**: `Papers.arxiv_2310_10964.pOut_succ_ge_mul` and
+  `Papers.arxiv_2310_10964.not_uniform_preterminal_pOut_lowerBound_and_tendsto_zero` in
   [`ErgodicCapacity.lean`](Papers/arxiv_2310_10964/ErgodicCapacity.lean) prove the one-step product-measure lower bound on
   `pOut` and establish that $\forall K \ge 1, \forall k < K, p_{\mathrm{out}}(b_K, N_K, k) \ge c > 0$
   and $p_{\mathrm{out}}(b_K, N_K, K) \to 0$ are mutually incompatible whenever
@@ -199,7 +199,7 @@ Only active compiled TeX strictly preceding `\end{document}` (line 1558) is cons
   `tendsto_expectedReward_pOut_atTop_of_prefix_lowerBound`,
   `tendsto_lastSymbols_div_expectedTime_pOut_zero`,
   `tendsto_lastBits_div_expectedReward_pOut_zero`), and
-  `Papers.«arxiv-2310.10964».exists_vl_xp_harq_tendsto_ergodicCapacity` constructs an explicit
+  `Papers.arxiv_2310_10964.exists_vl_xp_harq_tendsto_ergodicCapacity` constructs an explicit
   uniformly bounded positive bit schedule ($0 < b_{\min} \le b_{n, k} \le b_{\max}$) for any bounded
   variable blocklength sequence $0 < N_{\min} \le N_k \le N_{\max}$ satisfying $p_{\mathrm{out}, k} \ge 1/2$
   for $k < M_n \to \infty$, $p_{\mathrm{out}, K_n} \to 0$, vanishing last-round ratios, and

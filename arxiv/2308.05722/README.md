@@ -196,7 +196,7 @@ the source while keeping every original case intact:
 
 ## Summary
 
-- **Root umbrella**: [`Papers/arxiv-2308.05722.lean`](Papers/arxiv_2308_05722/) (`module Papers.«arxiv-2308.05722»`, namespace `Papers.arxiv_2308_05722`).
+- **Root umbrella**: [`Papers/arxiv-2308.05722.lean`](Papers/arxiv_2308_05722/) (`module Papers.arxiv_2308_05722`, namespace `Papers.arxiv_2308_05722`).
 - **Library reuse**: built directly over `Mathlib`, `TauCeti`, and `PaperLib` modules (`PaperLib.Analysis.Gabor`, `PaperLib.Analysis.SeipSamplingInterpolation.BeurlingDensity.UniformlyDiscrete`, `PaperLib.Analysis.Complex.HardySpace.HalfPlane`, `PaperLib.Analysis.CoronaCauchyBeltrami`, `PaperLib.Analysis.LaplaceTransform.PaleyWiener`, `PaperLib.Analysis.LaplaceTransform.LerchLaplaceUniqueness`).
 - **Formalization notes**: 3 mathematical inaccuracies found and proved false in the original paper (Pólya--Szegő Blaschke theorem `thm:ps`, Laplace uniqueness criterion `cor:laplace_polya`, and causal $L^2(\mathbb{R}_+)$ Gabor phase retrieval `thm:main_laplace`); formal counterexamples and sharp amended theorems are documented in `## Formalization Notes`.
 
@@ -267,5 +267,5 @@ Run sequentially from repository root:
 lake build
 lake exe runLinter --no-build
 lake exe module-system PaperLib Papers
-lake exe axioms --module 'Papers.«arxiv-2308.05722»'
+lake exe axioms --module 'Papers.arxiv_2308_05722'
 ```

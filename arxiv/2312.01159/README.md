@@ -5,8 +5,8 @@
 1. **Section 5 (`ramseysat.tex`, line 245, `arXiv:2312.01159`, 2023-12-02) — Typographical reference `$R_2(VS) = 4$`**:
    - **Note**: In Section 5, line 245, the text states: *"It is easy to see that $R_2(VC) = 9$ in a proof parallel to that presented for $R_2(VS) = 4$."* Earlier in the same paper, Theorem 4.2 (`ramseysat.tex`, line 204) and Table 3 (`ramseysat.tex`, lines 238–240) state and prove $R_2(VS) = 5$. Here $4$ is the maximum length of a $2$-colored interval avoiding monochromatic square differences (`R, B, R, B` in Table 1), whereas the van der Square threshold $R_2(VS)$ is the least $n$ forcing a monochromatic square difference, which is $5$.
    - **Formalized Counterexample & Amended Statement** (`Papers/arxiv-2312.01159/PolyVanDerWaerden.lean`):
-     - `Papers.«arxiv-2312.01159».vanDerSquare_two_ne_four : vanDerSquare 2 ≠ 4` (with `not_hasMonoPowDiff_twoFourAltColoring` exhibiting the square-difference-free $2$-coloring on `[4]`).
-     - `Papers.«arxiv-2312.01159».vanDerSquare_two_eq_five : vanDerSquare 2 = 5` (Theorem 4.2).
+     - `Papers.arxiv_2312_01159.vanDerSquare_two_ne_four : vanDerSquare 2 ≠ 4` (with `not_hasMonoPowDiff_twoFourAltColoring` exhibiting the square-difference-free $2$-coloring on `[4]`).
+     - `Papers.arxiv_2312_01159.vanDerSquare_two_eq_five : vanDerSquare 2 = 5` (Theorem 4.2).
 
 ## Source & Attribution
 
@@ -26,7 +26,7 @@ This formalization covers all definitions, theoretical theorems, corollaries, CN
 
 The paper's procedural DPLL and WalkSAT search heuristics (Sections 3 and 5) are formalized via their exact propositional CNF encodings (`lNumberCnf` and `powDiffCnf`), complete equisatisfiability theorems (`lNumberCnf_satisfiable_iff` and `powDiffCnf_satisfiable_iff`), and kernel-checked constructive witnesses and binary-branching UNSAT refutation certificates (`checkRefuteFast_unsat`).
 
-All declarations reside in `namespace Papers.«arxiv-2312.01159»` and are exported by `Papers/arxiv-2312.01159.lean`.
+All declarations reside in `namespace Papers.arxiv_2312_01159` and are exported by `Papers/arxiv-2312.01159.lean`.
 
 ---
 

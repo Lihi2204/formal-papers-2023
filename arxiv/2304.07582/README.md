@@ -39,7 +39,7 @@ under standard Lean axioms.
   $0$s). Hence $x_u|_{F_u}$ cannot be jointly realized in $S_{\mathrm{even}}$ with the admissible
   pattern $0^{\{s_0\}}$ from $0^H \in S_{\mathrm{even}}$.
 - **Compiling Lean counterexample** (`Papers/arxiv-2304.07582/EvenShiftForcing.lean` and
-  `Papers/arxiv-2304.07582/MarkedEvenShift.lean`, in `namespace Papers.«arxiv-2304.07582»`):
+  `Papers/arxiv-2304.07582/MarkedEvenShift.lean`, in `namespace Papers.arxiv_2304_07582`):
   - `ThreeInvGroup`, `threeInvGenSet`, `infinite_threeInvGroup`, `threeInvGenSet_symm`,
     `one_notMem_threeInvGenSet`, `closure_threeInvGenSet`
   - `exists_evenShift_forcing_pattern`
@@ -47,7 +47,7 @@ under standard Lean axioms.
   - `exists_fg_infinite_group_evenShift_not_isStronglyIrreducible`
 - **Repaired construction and unconditional theorem statements**
   (`Papers/arxiv-2304.07582/MarkedEvenShift.lean` and `Papers/arxiv-2304.07582/TheoremI.lean`, in
-  `namespace Papers.«arxiv-2304.07582»`):
+  `namespace Papers.arxiv_2304_07582`):
   Neither Lemma 4.9 (line 869) nor Theorem I
   (line 46) requires any additional hypothesis on $G$. Adjoining a free boundary symbol `Sum.inl ()`
   to `Bool` gives the three-symbol alphabet `Unit ⊕ Bool` and the marked even shift
@@ -80,11 +80,11 @@ under standard Lean axioms.
   $Y_n \ne \varnothing$). Because $\mu(\varnothing) = 0 \ne 1$, the empty $G$-SFT carries no Borel
   probability measure on any group $G$.
 - **Compiling Lean counterexample** (`Papers/arxiv-2304.07582/LocallyFiniteMME.lean`, in
-  `namespace Papers.«arxiv-2304.07582»`):
+  `namespace Papers.arxiv_2304_07582`):
   - `not_exists_isMeasureOfMaximalEntropy_bot` (showing for every group $G$ that `(⊥: MulSubshift
     Bool G)` is of finite type yet admits no measure of maximal entropy).
 - **Amended theorem statements** (`Papers/arxiv-2304.07582/LocallyFiniteMME.lean` and
-  `Papers/arxiv-2304.07582/TheoremII.lean`, in `namespace Papers.«arxiv-2304.07582»`):
+  `Papers/arxiv-2304.07582/TheoremII.lean`, in `namespace Papers.arxiv_2304_07582`):
   - Unconditional uniqueness of measures of maximal entropy across all $G$-SFTs (including `⊥`):
     `eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`
   - Existence and uniqueness (`∃! μ`) for all nonempty $G$-SFTs:
@@ -111,10 +111,10 @@ under standard Lean axioms.
   implies that $\mathfrak{B}[\{Y_n\}]$ is a topological basis for the subspace topology on $X$, so
   the statement of Lemma 4.19 itself holds unchanged.
 - **Compiling Lean counterexample** (`Papers/arxiv-2304.07582/LocallyFiniteMME.lean`, in
-  `namespace Papers.«arxiv-2304.07582»`):
+  `namespace Papers.arxiv_2304_07582`):
   - `not_cylinder_eq_biInter_subgroup_cylinders_bool_zmod_two`
 - **Repaired decomposition and unchanged basis lemma**
-  (`Papers/arxiv-2304.07582/LocallyFiniteMME.lean`, in `namespace Papers.«arxiv-2304.07582»`):
+  (`Papers/arxiv-2304.07582/LocallyFiniteMME.lean`, in `namespace Papers.arxiv_2304_07582`):
   - `cylinder_eq_biUnion_subgroup_cylinders`
   - `isTopologicalBasis_subgroupCylinders`
   - `exists_exhausting_finite_subgroups_freeExtension`
@@ -138,7 +138,7 @@ under standard Lean axioms.
 ## Scope Summary
 
 - **Formalized source**: `main.tex` and `preamble_base.tex` (`arXiv:2304.07582v2`).
-- **Root umbrella**: `Papers/arxiv-2304.07582.lean` (`Papers.«arxiv-2304.07582»`), with all paper declarations isolated inside `namespace Papers.«arxiv-2304.07582»`.
+- **Root umbrella**: `Papers/arxiv-2304.07582.lean` (`Papers.arxiv_2304_07582`), with all paper declarations isolated inside `namespace Papers.arxiv_2304_07582`.
 - **Open questions in Section 5 (`Final Remarks`)**: Barbieri's Question 3.19 (`main.tex` lines 78–83 and 1123–1124) is resolved affirmatively (`exists_sft_no_zero_entropy_subSFT_of_isLocallyFinite`, `exists_countable_amenable_sft_no_zero_entropy_subSFT`). The two open future-work questions posed at `main.tex` lines 1125–1136 remain open problems in symbolic dynamics; the conditional reduction remarked at lines 1137–1138 (dropping local typicality from Theorem II(d) whenever finitely generated infinite torsion groups admit SFT entropies outside $\mathbb{Q}^+_{\log}$) is formalized in `isLocallyFinite_of_sftEntropySet_subset_ratLogSet_of_forall_fg_torsion`.
 
 ## Mathematical Overview
@@ -161,7 +161,7 @@ under standard Lean axioms.
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`arXiv:2304.07582v2`) | Lean Module(s) | Key Declarations (`Papers.«arxiv-2304.07582»`) |
+| Paper Item (`arXiv:2304.07582v2`) | Lean Module(s) | Key Declarations (`Papers.arxiv_2304_07582`) |
 |:--- |:--- |:--- |
 | Sec. 1 Motivating Example (`lines 34–42`) | `EntropySpectrum.lean`, `GoldenMeanShift.lean` | `sftEntropySet_multiplicative_finsupp_zmod_two`, `sftEntropySet_multiplicative_finsupp_zmod_two_ssubset` |
 | Theorem I | `TheoremI.lean` | `isLocallyFinite_tfae_subshift` |

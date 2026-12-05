@@ -84,21 +84,21 @@ axioms, and the sharp repaired statements suffice for all nine headline theorems
    As written, the additive error term $O(I \log(\mathsf{M}_I(p, f \oplus g) / I))$ becomes
    arbitrarily negative as $\mathsf{M}_I(p, f \oplus g) / I \to 0^+$, which makes the stated bound
    fail for biased single-party distributions with tiny positive marginal information (witnessed by
-   `Papers.«arxiv-2312.03076».thm_subadditivity_literal_false`). Replacing $\log(M / I)$ by
+   `Papers.arxiv_2312_03076.thm_subadditivity_literal_false`). Replacing $\log(M / I)$ by
    $\log_2 \max(1, M / I)$ yields the true statement formalized in `thm_subadditivity`, preserving
    the intended $O(I \log(M / I))$ growth whenever $M \ge 2 I$.
 2. **Floored logarithm in single-shot reduction (`lem:single-shot-marg-bound`, `main.tex:154-156`,
    `arXiv:2312.03076`)**:
    For the same reason, the unfloored term $\Delta I \log(\mathsf{M}_I(p, f^{\oplus n}) / (n I))$
    becomes arbitrarily negative as $\mathsf{M}_I / (n I) \to 0^+$ (witnessed by
-   `Papers.«arxiv-2312.03076».thm_single_shot_marg_bound_literal_false`). Replacing it by
+   `Papers.arxiv_2312_03076.thm_single_shot_marg_bound_literal_false`). Replacing it by
    $\Delta I (1 + \log_2 \max(1, M / (n I)))$ gives the sharp statement formalized in
    `thm_single_shot_marg_bound`, which is used directly in all headline XOR lemmas.
 3. **Round count $C \ge 2$ in external-information compression (`simulationtheorem2`,
    `main.tex:167-169`, `arXiv:2312.03076`)**:
    At $C = 1$, the communication budget $\Delta I \log_2^2 C$ collapses to $0$, whereas a $1$-round
    protocol computing $x \oplus y$ on uniform inputs has zero external marginal information and
-   zero $0$-bit advantage (witnessed by `Papers.«arxiv-2312.03076».thm_simulation_external_c1_false`).
+   zero $0$-bit advantage (witnessed by `Papers.arxiv_2312_03076.thm_simulation_external_c1_false`).
    Adding the natural condition $C \ge 2$ (which holds automatically in `thm_main3_prod` where
    $C_p = 2 d + 2 \ge 2$) gives the true statement formalized in `thm_simulation_external`.
 4. **Round count $r \ge 2$ in bounded-round compression (`thm:bounded-round-sim`,
@@ -106,7 +106,7 @@ axioms, and the sharp repaired statements suffice for all nine headline theorems
    At $r = 1$, the stated $r$-round simulation fails because a protocol distribution with $1$ round
    and $M_1 = \{0, 1\}$ has only one speaker, yet $\mathsf{M}_I$ can be small while no $1$-round
    protocol can achieve positive advantage on an XOR-type function (witnessed by
-   `Papers.«arxiv-2312.03076».thm_bounded_round_sim_r1_false`). Requiring $r \ge 2$ yields
+   `Papers.arxiv_2312_03076.thm_bounded_round_sim_r1_false`). Requiring $r \ge 2$ yields
    `thm_bounded_round_sim`; for `thm_main_round`, `cor_tuple_round_dist`, and
    `cor_tuple_round_worst`, the cases $r = 0$ and $r = 1$ are proved directly via
    `advDistRounds_zero_xorPow_lt`, `advDistRounds_one_xorPow_le`, and

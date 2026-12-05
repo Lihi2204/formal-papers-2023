@@ -2,7 +2,7 @@
 
 - **Authors**: Tomoaki Okayama, Ryota Hara, Shun'ichi Goto
 - **Preprint / Publication**: `arXiv:2306.15175v3` (updated 2025-07-10; source file `sinc-coll-initval.tex`), published in *Nonlinear Theory and Its Applications, IEICE* **15** (2024), 630–649, DOI: [`10.1587/nolta.15.630`](https://doi.org/10.1587/nolta.15.630)
-- **Lean Namespace**: `Papers.«arxiv-2306.15175»`
+- **Lean Namespace**: `Papers.arxiv_2306_15175`
 
 ## Overview & Verification Status
 

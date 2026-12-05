@@ -7,7 +7,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-### Source & Attribution
+## Source & Attribution
 
 - **Title**: *Higher-order interactions induce anomalous transitions to synchrony*
 - **Author(s)**: Iván León, Riccardo Muolo, Shigefumi Hata, Hiroya Nakao
@@ -29,7 +29,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Structure
 
-All declarations live inside `namespace Papers.«arxiv-2309.09265»` and reuse `Dynamics.kuramotoMeanField`, `Dynamics.kuramotoOrderParam`, and `Dynamics.phaseAverage` (`PaperLib.Dynamics.PhaseReduction.PeriodicAverage`) together with `Mathlib` real/complex analysis and Gaussian distribution APIs. The formalization covers all analytical derivations, linear stability criteria, phase-diagram symmetries and exclusions, concrete regime witnesses, and heterogeneity obstruction results in Sections II–V and Appendices A–D, while direct fourth-order Runge–Kutta numerical integrations and empirical bifurcation plots (Figs. 1, B1, B2, and E1(a)) lie outside the formal theorem scope.
+All declarations live inside `namespace Papers.arxiv_2309_09265` and reuse `Dynamics.kuramotoMeanField`, `Dynamics.kuramotoOrderParam`, and `Dynamics.phaseAverage` (`PaperLib.Dynamics.PhaseReduction.PeriodicAverage`) together with `Mathlib` real/complex analysis and Gaussian distribution APIs. The formalization covers all analytical derivations, linear stability criteria, phase-diagram symmetries and exclusions, concrete regime witnesses, and heterogeneity obstruction results in Sections II–V and Appendices A–D, while direct fourth-order Runge–Kutta numerical integrations and empirical bifurcation plots (Figs. 1, B1, B2, and E1(a)) lie outside the formal theorem scope.
 
 1. **[`Defs.lean`](Papers/arxiv_2309_09265/Defs.lean)** — Model equations and stability predicates:
    - Unrescaled (`twoThreeBodyRHS`, Eq. (1)), rescaled (`rescaledTwoThreeBodyRHS`), and order-parameter (`orderParamPhaseRHS`, Eq. (2)) two- and three-body phase oscillator vector fields.
@@ -61,4 +61,4 @@ All declarations live inside `namespace Papers.«arxiv-2309.09265»` and reuse `
    - Uniqueness $\Delta = \pi$ for linearly stable two-cluster equilibria at $\alpha = \beta = 0, K > 0$ (`twoClusterEquilibrium_pi_of_zero_lags_pos_K`) and absence of stable two-cluster states for $\alpha = \beta = 0, -1/2 < K \le 0$ (`no_stable_twoCluster_zero_lags_of_neg_half_lt`).
    - General exclusion theorems: bistability of full synchronization and incoherence requires $K\cos\beta > 0$ (`bistable_sync_incoh_requires_pos_threeBody_cos`), slow switching implies linear instability of incoherence (`slowSwitching_implies_unstable_incoherent`), and no cluster fraction $p$ witnessing slow switching admits a linearly stable two-cluster equilibrium at that same fraction $p$ (`slowSwitching_implies_no_stable_twoCluster_same_p`).
 
-7. **[`../arxiv-2309.09265.lean`](Papers/arxiv_2309_09265/)** — Root re-export module `Papers.«arxiv-2309.09265»`.
+7. **[`../arxiv-2309.09265.lean`](Papers/arxiv_2309_09265/)** — Root re-export module `Papers.arxiv_2309_09265`.

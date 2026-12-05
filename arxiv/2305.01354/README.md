@@ -93,5 +93,5 @@ Discrepancies observed between the literal text of Matti Richter, *Positive Harm
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2305.01354»'
+lake exe axioms --module 'Papers.arxiv_2305_01354'
 ```

@@ -27,13 +27,13 @@ minor correction recorded below.
   `(24a)` (line 1208) gives
   $$\sigma_2^2(\tau; t) - \frac{1}{2} q_3^2 \tau^2 t = \frac{1}{2} c_3^2 \tau^2 + q_1^2 \tau^{-1} + \frac{1}{3} q_2^2 \tau + \frac{23}{60} q_3^2 \tau^3 > 0,$$
   which does not tend to $0$ as $t \to \infty$ (i.e., is not $o(1)$).
-- **Lean counterexample**: `Papers.«arxiv-2302.05556».not_higherOrderAllanVar_sub_leading_isLittleO`
+- **Lean counterexample**: `Papers.arxiv_2302_05556.not_higherOrderAllanVar_sub_leading_isLittleO`
   in `Papers/arxiv-2302.05556/AllanVariance.lean` exhibits an explicit witness on the canonical
   $3$-dimensional glued Wiener space (`piGluedWienerProcess (Fin 3)`, `piGluedWienerMeasure (Fin 3)`)
   with $n = 3$, $N = 2$, $\tau = 1$, $c = (1, 2, 3)$, and $q = (1, 1, 1)$ (satisfying $q_i \ne 0$
   for every $i$), proving that the subleading remainder is not $o(t^{2 \cdot 3 - 2 \cdot 2 - 2})$.
-- **Sharp formal repair**: `Papers.«arxiv-2302.05556».higherOrderAllanVar_sub_leading_isBigO` and
-  `Papers.«arxiv-2302.05556».higherOrderAllanVar_sub_leading_isLittleO` in
+- **Sharp formal repair**: `Papers.arxiv_2302_05556.higherOrderAllanVar_sub_leading_isBigO` and
+  `Papers.arxiv_2302_05556.higherOrderAllanVar_sub_leading_isLittleO` in
   `Papers/arxiv-2302.05556/AllanVariance.lean` prove for all $1 \le N < n$ and $\tau > 0$ that the
   subleading remainder is $O(t^{2n - 2N - 2})$ and hence $o(t^{2n - 2N - 1})$, which suffices for
   `tendsto_higherOrderAllanVar_atTop` and Theorem 3 (`higherOrderAllanVar_timeIndependent_iff`).
@@ -64,7 +64,7 @@ used.
 
 ## Module Map
 
-- **`Papers.«arxiv-2302.05556»`** (`Papers/arxiv-2302.05556.lean`): Umbrella module re-exporting
+- **`Papers.arxiv_2302_05556`** (`Papers/arxiv-2302.05556.lean`): Umbrella module re-exporting
   all seven submodules below.
 - **`Papers/arxiv-2302.05556/Coefficients.lean`**:
   - Binomial weights `binomialAggWeights`, iterated forward-difference expansion

@@ -33,24 +33,24 @@ when solving $f''(P) = 0$, the inflection threshold is
 $$P_* = -\frac{\ln P_{\mathrm{FA}}}{2\alpha} - \frac{1}{\alpha},$$
 with $\alpha$ rather than $\alpha^3$ in the denominator of the first term. When $\alpha = 1$ (as in
 the numerical case study of Figure 2 on line 404), $\alpha^3 = \alpha = 1$ so the two expressions
-coincide (`Papers.«arxiv-2308.14336».paperInflectionThreshold_eq_inflectionThreshold_of_eq_one`). For
+coincide (`Papers.arxiv_2308_14336.paperInflectionThreshold_eq_inflectionThreshold_of_eq_one`). For
 $\alpha \ne 1$, however, the displayed expression $-\frac{\ln P_{\mathrm{FA}}}{2\alpha^3} -
 \frac{1}{\alpha}$ does not coincide with the sign change of $f''(P)$.
 
-#### Compiling Witness and Amended Theorems (`Papers.«arxiv-2308.14336».OptimalWaveform`)
+#### Compiling Witness and Amended Theorems (`Papers.arxiv_2308_14336.OptimalWaveform`)
 
 - **Witness**:
-  `Papers.«arxiv-2308.14336».erratum1_not_concave_above_paperInflectionThreshold` proves that for
+  `Papers.arxiv_2308_14336.erratum1_not_concave_above_paperInflectionThreshold` proves that for
   $\alpha = 2 > 0$ and $P_{\mathrm{FA}} = e^{-8} \in (0, 1)$, the displayed threshold in Eq. (29) is
   `paperInflectionThreshold (Real.exp (-8)) 2 = 0`, whereas the true inflection threshold is
   `inflectionThreshold (Real.exp (-8)) 2 = 3 / 2`. At $P = 1 > 0$, $f''(1) > 0$, $f$ is strictly
   convex on $[0, 3/2]$, and `¬ ConcaveOn ℝ (Set.Ioi (paperInflectionThreshold (Real.exp (-8)) 2)) (maxDetectionCurve (Real.exp (-8)) 2)`.
 - **Amended Theorems**:
-  `Papers.«arxiv-2308.14336».maxDetectionCurveDeriv2_pos_iff`,
-  `Papers.«arxiv-2308.14336».maxDetectionCurveDeriv2_neg_iff`,
-  `Papers.«arxiv-2308.14336».maxDetectionCurveDeriv2_eq_zero_iff`,
-  `Papers.«arxiv-2308.14336».strictConvexOn_maxDetectionCurve_Icc`, and
-  `Papers.«arxiv-2308.14336».strictConcaveOn_maxDetectionCurve_Ici` establish that $f''(P) > 0$ iff
+  `Papers.arxiv_2308_14336.maxDetectionCurveDeriv2_pos_iff`,
+  `Papers.arxiv_2308_14336.maxDetectionCurveDeriv2_neg_iff`,
+  `Papers.arxiv_2308_14336.maxDetectionCurveDeriv2_eq_zero_iff`,
+  `Papers.arxiv_2308_14336.strictConvexOn_maxDetectionCurve_Icc`, and
+  `Papers.arxiv_2308_14336.strictConcaveOn_maxDetectionCurve_Ici` establish that $f''(P) > 0$ iff
   $P < -\frac{\ln P_{\mathrm{FA}}}{2\alpha} - \frac{1}{\alpha}$ (strict convexity on $[0, P_*]$) and
   $f''(P) < 0$ iff $P > -\frac{\ln P_{\mathrm{FA}}}{2\alpha} - \frac{1}{\alpha}$ (strict concavity
   on $[\max(0, P_*), \infty)$).
@@ -96,40 +96,40 @@ Section 3.2 with $\xi_1 = 0$, $\xi_2 = P_{\mathrm{t}}$, and power budget $P$:
    power distribution for $P \ge P_{\mathrm{t}}$ is $\delta(\mathrm{Tr}(\mathbf{R}_{\mathbf{X}}) - P)$
    (as in Eq. (34) line 373 and Figure 2(d)), achieving $f(P) > f(P_{\mathrm{t}})$ for $P > P_{\mathrm{t}}$.
 
-#### Compiling Witnesses and Amended Theorems (`Papers.«arxiv-2308.14336».OptimalWaveform`, `MimoOptimalDist`, `NumericalCaseStudy`)
+#### Compiling Witnesses and Amended Theorems (`Papers.arxiv_2308_14336.OptimalWaveform`, `MimoOptimalDist`, `NumericalCaseStudy`)
 
 - **Witnesses**:
-  - `Papers.«arxiv-2308.14336».expectedResourceCost_erratum2DisplayedLowPowerSnrDist` and
-    `Papers.«arxiv-2308.14336».expectedResourceCost_erratum2DisplayedLowPowerSnrDist_eq_iff` prove that
+  - `Papers.arxiv_2308_14336.expectedResourceCost_erratum2DisplayedLowPowerSnrDist` and
+    `Papers.arxiv_2308_14336.expectedResourceCost_erratum2DisplayedLowPowerSnrDist_eq_iff` prove that
     the displayed low-power distribution has mean power $P_{\mathrm{t}} - P$, which equals $P$ iff
     $P = P_{\mathrm{t}}/2$.
   - On the Figure 2(b) benchmark ($\alpha = 1, P_{\mathrm{FA}} = 10^{-5}, P = 1 < P_{\mathrm{t}}
     \approx 9.4070$),
-    `Papers.«arxiv-2308.14336».erratum2_not_isSensingCostFeasible_displayedLowPowerSnrDist_power1` and
-    `Papers.«arxiv-2308.14336».erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power1`
+    `Papers.arxiv_2308_14336.erratum2_not_isSensingCostFeasible_displayedLowPowerSnrDist_power1` and
+    `Papers.arxiv_2308_14336.erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power1`
     (together with the $2 \times 2$ MIMO covariance counterpart
-    `Papers.«arxiv-2308.14336».erratum2_displayedLowPowerCovMixture_trace_gt_budget_power1`) prove that
+    `Papers.arxiv_2308_14336.erratum2_displayedLowPowerCovMixture_trace_gt_budget_power1`) prove that
     the displayed swapped-weight distribution has expected power $P_{\mathrm{t}} - 1 > 8.406 > 1$
     and violates the power budget constraint.
   - On the Figure 2(c) benchmark ($P = 7 < P_{\mathrm{t}}$),
-    `Papers.«arxiv-2308.14336».erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power7`
+    `Papers.arxiv_2308_14336.erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power7`
     proves that the displayed swapped-weight distribution is budget-feasible (mean
     $P_{\mathrm{t}} - 7 < 7$) but achieves strictly lower expected detection probability than the
     repaired two-point distribution.
   - On the Figure 2(d) benchmark ($P = 15 > P_{\mathrm{t}}$),
-    `Papers.«arxiv-2308.14336».erratum2_not_isSensingOptimalDist_clampedHighPowerSnrDist_power15`,
-    `Papers.«arxiv-2308.14336».erratum2_clampedHighPowerCov_detectionProb_lt_power15`, and
-    `Papers.«arxiv-2308.14336».erratum2_not_isSensingOptimalDist_clampedHighPowerCov_power15` prove that
+    `Papers.arxiv_2308_14336.erratum2_not_isSensingOptimalDist_clampedHighPowerSnrDist_power15`,
+    `Papers.arxiv_2308_14336.erratum2_clampedHighPowerCov_detectionProb_lt_power15`, and
+    `Papers.arxiv_2308_14336.erratum2_not_isSensingOptimalDist_clampedHighPowerCov_power15` prove that
     clamping the Dirac atom at $P_{\mathrm{t}}$ yields detection probability
     $f(P_{\mathrm{t}}) < f(15)$ and is strictly suboptimal on both `Set.Ici 0` and `psdCovSet 2`.
 - **Amended Theorems**:
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalPowerDist_of_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalPowerDist_of_ge`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_generalOptimalCovDist_of_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_generalOptimalCovDist_of_ge`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalRankOneCovDist_of_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalRankOneCovDist_of_ge`, and
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalRankOneWaveformDist` prove global sensing
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalPowerDist_of_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalPowerDist_of_ge`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_generalOptimalCovDist_of_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_generalOptimalCovDist_of_ge`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalRankOneCovDist_of_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalRankOneCovDist_of_ge`, and
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalRankOneWaveformDist` prove global sensing
   optimality of the repaired two-point distribution
   $\frac{P_{\mathrm{t}} - P}{P_{\mathrm{t}}}\delta_0 + \frac{P}{P_{\mathrm{t}}}\delta_{P_{\mathrm{t}}}$
   for $0 \le P \le P_{\mathrm{t}}$ and the full-budget Dirac distribution at $P$ for $P \ge P_{\mathrm{t}}$.
@@ -161,21 +161,21 @@ include the factor $N_0$ in the denominator of $P_{\mathrm{d}} = \exp(-\lambda /
 The two expressions agree when $N_0 = 1$ (as in the Figure 2 normalization), and differ whenever
 $N_0 \ne 1$ with $\mathrm{Tr}(\mathbf{H}_{\mathrm{s}}\mathbf{R}_{\mathbf{X}}\mathbf{H}_{\mathrm{s}}^{\mathrm{H}}) > 0$.
 
-#### Compiling Witnesses and Amended Theorems (`Papers.«arxiv-2308.14336».MimoDetection`, `NumericalCaseStudy`)
+#### Compiling Witnesses and Amended Theorems (`Papers.arxiv_2308_14336.MimoDetection`, `NumericalCaseStudy`)
 
 - **Witnesses**:
-  - `Papers.«arxiv-2308.14336».erratum3_testStatMeanH1_missing_N0` proves for $\mathbf{H}_{\mathrm{s}} = \mathbf{I}_2$,
+  - `Papers.arxiv_2308_14336.erratum3_testStatMeanH1_missing_N0` proves for $\mathbf{H}_{\mathrm{s}} = \mathbf{I}_2$,
     $\mathbf{X} = \mathbf{I}_2$, $\overline{A^2} = 1$, $T = 2$, and $N_0 = 2$ that the true Rayleigh
     expectation $\int Z\,\mathrm{d}\mathbb{P}_{\mathcal{H}_1}$ equals `testStatMeanH1 1 2 2 tr`
     and strictly exceeds `paperTestStatMeanH1 1 2 tr`.
-  - `Papers.«arxiv-2308.14336».erratum3_fig2BenchmarkChannel_missing_N0_at_noise2` proves the same
+  - `Papers.arxiv_2308_14336.erratum3_fig2BenchmarkChannel_missing_N0_at_noise2` proves the same
     strict separation on `fig2BenchmarkChannel` with `rankOneOptWaveform 1 fig2PrincipalEigenvector` at
     $N_0 = 2$ (`6` vs. `4`).
 - **Amended Theorems**:
-  `Papers.«arxiv-2308.14336».integral_cfarTestStatistic_H1`,
-  `Papers.«arxiv-2308.14336».integral_cfarTestStatistic_H1_gt_paperTestStatMeanH1`,
-  `Papers.«arxiv-2308.14336».testStatMeanH1_eq_one_add_radarSNR_mul_testStatMeanH0`, and
-  `Papers.«arxiv-2308.14336».prob_gt_H1_eq_detectionProb_prob_gt_H0` derive the exact conditional
+  `Papers.arxiv_2308_14336.integral_cfarTestStatistic_H1`,
+  `Papers.arxiv_2308_14336.integral_cfarTestStatistic_H1_gt_paperTestStatMeanH1`,
+  `Papers.arxiv_2308_14336.testStatMeanH1_eq_one_add_radarSNR_mul_testStatMeanH0`, and
+  `Papers.arxiv_2308_14336.prob_gt_H1_eq_detectionProb_prob_gt_H0` derive the exact conditional
   expectation $\mathbb{E}[Z \mid \mathcal{H}_1]$ with $N_0$ restored and the exact exponential tail
   relation $P_{\mathrm{d}} = P_{\mathrm{FA}}^{1/(1+\rho)}$.
 
@@ -207,27 +207,27 @@ In the complementary high-false-alarm regime $e^{-2} \le P_{\mathrm{FA}} < 1$:
 - for every power budget $P \ge 0$, the unique sensing-optimal power distribution is the
   deterministic Dirac atom $\delta_P$ (no two-point power randomization occurs).
 
-#### Formalized Regime Split (`Papers.«arxiv-2308.14336».OptimalWaveform`, `MimoOptimalDist`)
+#### Formalized Regime Split (`Papers.arxiv_2308_14336.OptimalWaveform`, `MimoOptimalDist`)
 
 - **Two-Point Regime ($0 < P_{\mathrm{FA}} < e^{-2}$)**:
-  `Papers.«arxiv-2308.14336».inflectionThreshold_pos`,
-  `Papers.«arxiv-2308.14336».existsUnique_isTangentPoint`,
-  `Papers.«arxiv-2308.14336».detectionScalarizedDomain_eq`,
-  `Papers.«arxiv-2308.14336».eq_optimalPowerDist_of_isSensingOptimalDist`,
-  `Papers.«arxiv-2308.14336».eq_optimalRankOneCovDist_of_isSensingOptimalDist`, and
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_optimalRankOneWaveformDist` make the exact
+  `Papers.arxiv_2308_14336.inflectionThreshold_pos`,
+  `Papers.arxiv_2308_14336.existsUnique_isTangentPoint`,
+  `Papers.arxiv_2308_14336.detectionScalarizedDomain_eq`,
+  `Papers.arxiv_2308_14336.eq_optimalPowerDist_of_isSensingOptimalDist`,
+  `Papers.arxiv_2308_14336.eq_optimalRankOneCovDist_of_isSensingOptimalDist`, and
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_optimalRankOneWaveformDist` make the exact
   threshold `pFA < Real.exp (-2)` explicit.
 - **Global-Concavity Dirac Regime ($e^{-2} \le P_{\mathrm{FA}} < 1$)**:
-  `Papers.«arxiv-2308.14336».inflectionThreshold_nonpos_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».strictConcaveOn_maxDetectionCurve_Ici_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».detectionScalarizedDomain_eq_Ici_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_dirac_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».eq_dirac_of_isSensingOptimalDist_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_principalEigenspaceDiagDist_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_dirac_rankOneOptCov_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».eq_dirac_rankOneOptCov_of_isSensingOptimalDist_of_exp_neg_two_le`,
-  `Papers.«arxiv-2308.14336».isSensingOptimalDist_dirac_rankOneOptWaveform_of_exp_neg_two_le`, and
-  `Papers.«arxiv-2308.14336».map_sampleCovariance_eq_dirac_rankOneOptCov_of_isSensingOptimalDist_of_exp_neg_two_le`
+  `Papers.arxiv_2308_14336.inflectionThreshold_nonpos_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.strictConcaveOn_maxDetectionCurve_Ici_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.detectionScalarizedDomain_eq_Ici_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_dirac_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.eq_dirac_of_isSensingOptimalDist_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_principalEigenspaceDiagDist_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_dirac_rankOneOptCov_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.eq_dirac_rankOneOptCov_of_isSensingOptimalDist_of_exp_neg_two_le`,
+  `Papers.arxiv_2308_14336.isSensingOptimalDist_dirac_rankOneOptWaveform_of_exp_neg_two_le`, and
+  `Papers.arxiv_2308_14336.map_sampleCovariance_eq_dirac_rankOneOptCov_of_isSensingOptimalDist_of_exp_neg_two_le`
   establish full optimality and uniqueness in the complementary regime.
 
 ---
@@ -273,20 +273,20 @@ Line 521 then concludes that in either case the contact set $\mathcal{S}[\tilde{
      $-\tilde{g}(\xi_1) = \lambda + \mu \xi_1, \; \tilde{g}(\xi_2) = \lambda + \mu \xi_2$ instead
      of $-\tilde{g}(\xi_2) = \lambda + \mu \xi_2$.
 
-#### Compiling Witness and Amended Theorems (`Papers.«arxiv-2308.14336».SupportingTangents`)
+#### Compiling Witness and Amended Theorems (`Papers.arxiv_2308_14336.SupportingTangents`)
 
 - **Witness**:
-  `Papers.«arxiv-2308.14336».antitone_kink_nonunique_tangentContactSet` certifies the $g(\xi) =
+  `Papers.arxiv_2308_14336.antitone_kink_nonunique_tangentContactSet` certifies the $g(\xi) =
   -\min(\xi, 1)$ kink on $[0, 2]$ at $C = 1$ with supporting pairs $(0, 1)$, $(1, 0)$, and
   $(1/2, 1/2)$ achieving contact sets $[0, 1]$, $[1, 2]$, and $\{1\}$.
 - **Amended Theorems**:
-  `Papers.«arxiv-2308.14336».lemma_uniqueness2_isSupportingLine` and
-  `Papers.«arxiv-2308.14336».lemma_uniqueness2_dichotomy` prove the exact `Xor` dichotomy with
-  existential `{C}`-contact in Case 1; `Papers.«arxiv-2308.14336».unique_supportingLine_of_not_mem`
+  `Papers.arxiv_2308_14336.lemma_uniqueness2_isSupportingLine` and
+  `Papers.arxiv_2308_14336.lemma_uniqueness2_dichotomy` prove the exact `Xor` dichotomy with
+  existential `{C}`-contact in Case 1; `Papers.arxiv_2308_14336.unique_supportingLine_of_not_mem`
   proves unconditional uniqueness of $(\lambda, \mu)$ and $\mathcal{S}[g, C]$ whenever
   $C \notin \mathcal{S}[g, C]$ (covering Proposition 1 Case 3);
-  `Papers.«arxiv-2308.14336».unique_supportingLine_of_hasDerivAt` and
-  `Papers.«arxiv-2308.14336».unique_line_of_two_mem_tangentContactSet` verify the corrected signs in
+  `Papers.arxiv_2308_14336.unique_supportingLine_of_hasDerivAt` and
+  `Papers.arxiv_2308_14336.unique_line_of_two_mem_tangentContactSet` verify the corrected signs in
   lines 513–515.
 
 ## Source & Attribution
@@ -311,13 +311,13 @@ theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source Section (`sync_icassp.tex`, `arXiv:2308.14336v1`) | Lean Module | Key Declarations (`namespace Papers.«arxiv-2308.14336»`) |
+| Source Section (`sync_icassp.tex`, `arXiv:2308.14336v1`) | Lean Module | Key Declarations (`namespace Papers.arxiv_2308_14336`) |
 |:--- |:--- |:--- |
-| Section 1, Section 2 & KKT Duality (Appendix A): Generic ISAC tradeoff Eq. (1), Markov-kernel distortion reduction, canonical `Matrix.sampleCovariance` Jensen DRT, deterministic vs. `Multiobjective.IsEfficient` equivalence (Eqs. (3)–(6)), Figure 1 convex-hull achievable region, $\widetilde{\mathcal{G}}$ (Eq. (13)), $\tilde{g}$ (Eq. (12)), Eq. (41), and KKT sufficiency (Eqs. (36a)–(40); lines 52–118, 160–174, 416–474) | `Papers.«arxiv-2308.14336».GeneralTradeoff` | `expectedSensingMetric`, `expectedResourceCost`, `IsISACFeasible`, `IsSensingCostFeasible`, `IsSensingOptimalDist`, `conditionalSensingMetric`, `expectedDistortion_eq_expectedSensingMetric`, `expectedDistortion_le_iff_expectedSensingMetric_le`, `meanSampleCovariance`, `convex_metric_jensen_drt_measure`, `exists_waveform_sampleCovariance_eq_of_posSemidef`, `IsDetSensingOpt`, `isEfficient_iff_isDetSensingOpt_and_minCost`, `expectedCostMetric_mem_closure_convexHull`, `exists_finiteMixture_realizing_convexHull`, `scalarizedObj`, `IsScalarizedOpt`, `optSliceSet`, `scalarizedDomain`, `paretoFrontFn`, `isEfficient_of_isScalarizedOpt_pos`, `antitoneOn_paretoFrontFn`, `paretoFrontFn_eq_sInf_le`, `KKTConditions`, `isSensingOptimalDist_of_kkt` |
-| Section 2 & Appendix A: Supporting tangent lines (Eqs. (11a)–(11d), (44a)–(44d)), contact set $\mathcal{S}[g, C]$, existence from antitonicity, and Lemma 1 exact `Xor` dichotomy & kink witness (Note 5; lines 150–158, 497–521) | `Papers.«arxiv-2308.14336».SupportingTangents` | `tangentContactSet`, `IsSupportingLine`, `IsTangentSupport`, `unique_supportingLine_of_two_contacts`, `unique_supportingLine_of_not_mem`, `unique_supportingLine_of_hasDerivAt`, `exists_isSupportingLine_of_antitone`, `exists_isTangentSupport_of_antitone`, `lemma_uniqueness2_isSupportingLine`, `lemma_uniqueness2_dichotomy`, `antitone_kink_nonunique_tangentContactSet` |
-| Section 2 & Appendix A: Conditional input kernel disintegration (Eqs. (7)–(8)), Proposition 1 (Eqs. (9)–(13)) sufficiency and converse, certificate-free compact + Slater existence/disintegration, and two-point tangent specialization (Eq. (16); lines 119–183, 213–220, 415–536) | `Papers.«arxiv-2308.14336».SensingOptimalDist` | `condInputKernel`, `condInputKernel_comp_map`, `ae_condInputKernel_mem_optSliceSet`, `measurable_paretoFrontFn_of_isCompact`, `ae_mem_optSliceSet_bind_of_ae`, `isSensingOptimalDist_of_mem_scalarizedDomain`, `isSensingOptimalDist_of_ge_max_scalarizedDomain`, `isSensingOptimalDist_of_tangent_support`, `ae_mem_tangentContactSet_of_isSensingOptimalDist`, `twoPointWeight₁`, `twoPointWeight₂`, `unique_two_point_prob_weights`, `twoPointMixtureMeasure`, `isSensingOptimalDist_twoPoint_mixture`, `exists_isGreatest_scalarizedDomain_of_isCompact`, `exists_dual_line_and_isSensingOptimalDist_of_isCompact`, `proposition_1_of_isCompact`, `proposition_1_disintegration_of_isCompact` |
-| Section 1 & Section 2: Channel-state mutual information, chain-rule decomposition (Eq. (14), lines 185–191), `ℝ≥0∞` rate functionals $R_{\mathrm{SC}}, R_{\mathrm{ISAC}}, R_{\max}$ (Eqs. (1), (15a)–(15b)), strict DRT rate loss, and complete `sensingOptimalRate` (`sSup`) characterizations across Cases 1–3 (Eqs. (16)–(17); lines 55–63, 184–229) | `Papers.«arxiv-2308.14336».CommunicationRate` | `condStateMutualInfo`, `condStateCostMutualInfo`, `condStateSliceMutualInfo`, `condStateMutualInfo_eq_cost_add_lintegral_cond`, `commRateFunctional`, `isacAchievableRate`, `sensingOptimalRate`, `unconstrainedRate`, `isISACFeasible_of_isSensingOptimalDist`, `sensingOptimalRate_le_isacAchievableRate`, `isacAchievableRate_le_unconstrainedRate`, `sensingOptimalRate_le_unconstrainedRate`, `sensingOptimalRate_lt_of_exists_feasible_gt`, `sensingOptimalRate_toReal_lt_of_exists_feasible_gt`, `sensingOptimalRate_eq_sSup_slice_of_mem_scalarizedDomain`, `sensingOptimalRate_eq_sSup_slice_of_contact_singleton`, `sensingOptimalRate_eq_sSup_slice_of_ge_max`, `sensingOptimalRate_eq_sSup_slice_of_isCompact_of_ge_max`, `sensingOptimalRate_eq_sSup_twoPoint_kernel`, `sensingOptimalRate_eq_sSup_twoPoint_kernel_of_isCompact`, `exists_strict_drt_rate_loss_witness` |
-| Section 3.1 & Section 3.2 (first half): Colocated MIMO radar signal model (Eq. (18)), complex Gaussian noise, uniform-phase LRT (`Real.besselI 0`), CFAR detector Eq. (19), Rayleigh exponential laws, $\mathbb{E}[Z \mid \mathcal{H}_{0,1}]$, SNR $\rho$, $P_{\mathrm{FA}}$, $P_{\mathrm{d}} = P_{\mathrm{FA}}^{1/(1+\rho)}$, Note 3, and fixed-power covariance maximization using `Matrix.IsHermitian.maxEigenvalue` (Eqs. (21)–(25), lines 230–303) | `Papers.«arxiv-2308.14336».MimoDetection` | `mimoRadarReceivedSignal`, `cfarTestStatistic`, `cfarDetectorDecision`, `whiteNoiseVecCov`, `hasLaw_mimoRadarReceivedSignal_cond`, `besselI_zero_left_eq_integral_exp_mul_cos`, `strictMonoOn_besselI_zero`, `likelihoodRatioIntegrand`, `integral_uniformMeasure_complexGaussianPDFReal_ratio`, `cfarDetectorDecision_iff_marginalLikelihoodRatio_ge`, `mul_trace_channel_sampleCovariance_re`, `testStatMeanH0`, `testStatMeanH1`, `paperTestStatMeanH1`, `radarSNR`, `falseAlarmProb`, `detectionProbFromThreshold`, `detectionProb`, `hasLaw_cfarTestStatistic_H0`, `hasLaw_cfarTestStatistic_H1`, `integral_cfarTestStatistic_H1`, `prob_gt_H1_eq_detectionProb_prob_gt_H0`, `erratum3_testStatMeanH1_missing_N0`, `fixedPowerCovSet`, `maximizes_detectionProb_iff_maximizes_channelTrace`, `trace_mul_re_le_maxEigenvalue_mul_trace`, `trace_mul_re_eq_maxEigenvalue_mul_trace_iff`, `eigenspaceCov`, `maximizes_detectionProb_eigenspaceCov`, `rankOneOptCov`, `eq_rankOneOptCov_of_unique_maxEigenvalue`, `principalEigenspaceDiagDist`, `ae_mem_optSliceSet_principalEigenspaceDiagDist` |
-| Section 3.2 (1D curve & power optimization): Maximum-eigenvalue detection curve $f(P)$ (Eq. (28)), inflection threshold $P_*$ and Note 1 (Eq. (29), line 330), tangent point Eq. (31) (line 338), scalarized domain $\widetilde{\mathcal{G}} = \{0\} \cup [P_{\mathrm{t}}, \infty)$ (Eq. (30), line 334), optimal 1D power distribution & uniqueness on `Set.Ici 0` (Eq. (32), Note 2), and global-concavity regime $e^{-2} \le P_{\mathrm{FA}} < 1$ (Note 4; lines 304–380) | `Papers.«arxiv-2308.14336».OptimalWaveform` | `maxChannelGain`, `maxDetectionCurve`, `strictMonoOn_maxDetectionCurve`, `detectionProb_le_maxDetectionCurve`, `exists_cov_detectionProb_eq_maxDetectionCurve`, `maxDetectionCurveDeriv`, `maxDetectionCurveDeriv2`, `inflectionThreshold`, `paperInflectionThreshold`, `strictConvexOn_maxDetectionCurve_Icc`, `strictConcaveOn_maxDetectionCurve_Ici`, `erratum1_not_concave_above_paperInflectionThreshold`, `IsTangentPoint`, `tangentResidual`, `existsUnique_isTangentPoint`, `tangentEnvelopeLine`, `maxDetectionCurve_le_tangentEnvelopeLine`, `maxDetectionCurve_eq_tangentEnvelopeLine_iff`, `detectionScalarizedDomain`, `detectionScalarizedDomain_eq`, `detectionTangentContactSet_eq_pair`, `optimalPowerDist`, `isSensingOptimalDist_optimalPowerDist_of_le`, `isSensingOptimalDist_optimalPowerDist_of_ge`, `eq_optimalPowerDist_of_isSensingOptimalDist`, `strictConcaveOn_maxDetectionCurve_Ici_of_exp_neg_two_le`, `isSensingOptimalDist_dirac_of_exp_neg_two_le`, `eq_dirac_of_isSensingOptimalDist_of_exp_neg_two_le` |
-| Section 3.2 (Covariance & Waveform optimality): Unclamped PSD covariance optimization on `psdCovSet`, general-multiplicity Eq. (33), multiplicity-1 Eq. (34), Remark 2 support shrinkage & uniqueness, global-concavity Dirac optimality (Note 4), and waveform Problem (20) on `Matrix (Fin M) (Fin T) ℂ` via `Matrix.sampleCovariance` (lines 276–278, 341–379) | `Papers.«arxiv-2308.14336».MimoOptimalDist` | `psdCovSet`, `covPowerResource`, `covSensingCost`, `neg_covSensingCost_le_maxDetectionCurve`, `generalOptimalCovDist`, `isSensingOptimalDist_generalOptimalCovDist_of_le`, `isSensingOptimalDist_generalOptimalCovDist_of_ge`, `ae_eigenspace_of_isSensingOptimalDist_cov`, `optimalRankOneCovDist`, `isSensingOptimalDist_optimalRankOneCovDist_of_le`, `isSensingOptimalDist_optimalRankOneCovDist_of_ge`, `eq_optimalRankOneCovDist_of_isSensingOptimalDist`, `waveformDetectionCost`, `waveformPowerCost`, `rankOneOptWaveform`, `optimalRankOneWaveformDist`, `isSensingOptimalDist_optimalRankOneWaveformDist`, `isSensingOptimalDist_map_sampleCovariance_of_waveform`, `exists_waveform_sampleCovariance_eq_eigenspaceCov` |
-| Section 3.2 Numerical Results & Figure 2: Concrete $2 \times 2$ MIMO radar witness with $\alpha = 1$ and $P_{\mathrm{FA}} = 10^{-5}$, rigorous enclosure $P_{\mathrm{t}} \in (9.406, 9.408)$ ($P_{\mathrm{t}} \approx 9.4070$), multi-level optimality at $P \in \{1, 7, 15\}$, and Note 2 & Note 3 witnesses (lines 381–409) | `Papers.«arxiv-2308.14336».NumericalCaseStudy` | `fig2BenchmarkChannel`, `fig2PrincipalEigenvector`, `fig2BenchmarkChannel_maxEigenvalue`, `fig2BenchmarkChannel_maxChannelGain`, `fig2BenchmarkChannel_unique_maxEigenvalue`, `fig2FalseAlarmProb`, `fig2DetectionCurve`, `fig2InflectionPoint`, `fig2InflectionPoint_bounds`, `exists_fig2TangentPoint_mem_Ioo`, `existsUnique_fig2TangentPoint_pos`, `fig2TangentPoint_mem_Ioo_of_isTangentPoint`, `fig2OptimalSnrDist`, `fig2_power1_weight1_bounds`, `fig2_power7_weight1_bounds`, `fig2_power1_optimal`, `fig2_power7_optimal`, `fig2_power15_optimal`, `erratum2DisplayedLowPowerSnrDist`, `erratum2_not_isSensingCostFeasible_displayedLowPowerSnrDist_power1`, `erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power7`, `erratum2_not_isSensingOptimalDist_clampedHighPowerSnrDist_power15`, `erratum2_not_isSensingOptimalDist_clampedHighPowerCov_power15`, `erratum3_fig2BenchmarkChannel_missing_N0_at_noise2` |
+| Section 1, Section 2 & KKT Duality (Appendix A): Generic ISAC tradeoff Eq. (1), Markov-kernel distortion reduction, canonical `Matrix.sampleCovariance` Jensen DRT, deterministic vs. `Multiobjective.IsEfficient` equivalence (Eqs. (3)–(6)), Figure 1 convex-hull achievable region, $\widetilde{\mathcal{G}}$ (Eq. (13)), $\tilde{g}$ (Eq. (12)), Eq. (41), and KKT sufficiency (Eqs. (36a)–(40); lines 52–118, 160–174, 416–474) | `Papers.arxiv_2308_14336.GeneralTradeoff` | `expectedSensingMetric`, `expectedResourceCost`, `IsISACFeasible`, `IsSensingCostFeasible`, `IsSensingOptimalDist`, `conditionalSensingMetric`, `expectedDistortion_eq_expectedSensingMetric`, `expectedDistortion_le_iff_expectedSensingMetric_le`, `meanSampleCovariance`, `convex_metric_jensen_drt_measure`, `exists_waveform_sampleCovariance_eq_of_posSemidef`, `IsDetSensingOpt`, `isEfficient_iff_isDetSensingOpt_and_minCost`, `expectedCostMetric_mem_closure_convexHull`, `exists_finiteMixture_realizing_convexHull`, `scalarizedObj`, `IsScalarizedOpt`, `optSliceSet`, `scalarizedDomain`, `paretoFrontFn`, `isEfficient_of_isScalarizedOpt_pos`, `antitoneOn_paretoFrontFn`, `paretoFrontFn_eq_sInf_le`, `KKTConditions`, `isSensingOptimalDist_of_kkt` |
+| Section 2 & Appendix A: Supporting tangent lines (Eqs. (11a)–(11d), (44a)–(44d)), contact set $\mathcal{S}[g, C]$, existence from antitonicity, and Lemma 1 exact `Xor` dichotomy & kink witness (Note 5; lines 150–158, 497–521) | `Papers.arxiv_2308_14336.SupportingTangents` | `tangentContactSet`, `IsSupportingLine`, `IsTangentSupport`, `unique_supportingLine_of_two_contacts`, `unique_supportingLine_of_not_mem`, `unique_supportingLine_of_hasDerivAt`, `exists_isSupportingLine_of_antitone`, `exists_isTangentSupport_of_antitone`, `lemma_uniqueness2_isSupportingLine`, `lemma_uniqueness2_dichotomy`, `antitone_kink_nonunique_tangentContactSet` |
+| Section 2 & Appendix A: Conditional input kernel disintegration (Eqs. (7)–(8)), Proposition 1 (Eqs. (9)–(13)) sufficiency and converse, certificate-free compact + Slater existence/disintegration, and two-point tangent specialization (Eq. (16); lines 119–183, 213–220, 415–536) | `Papers.arxiv_2308_14336.SensingOptimalDist` | `condInputKernel`, `condInputKernel_comp_map`, `ae_condInputKernel_mem_optSliceSet`, `measurable_paretoFrontFn_of_isCompact`, `ae_mem_optSliceSet_bind_of_ae`, `isSensingOptimalDist_of_mem_scalarizedDomain`, `isSensingOptimalDist_of_ge_max_scalarizedDomain`, `isSensingOptimalDist_of_tangent_support`, `ae_mem_tangentContactSet_of_isSensingOptimalDist`, `twoPointWeight₁`, `twoPointWeight₂`, `unique_two_point_prob_weights`, `twoPointMixtureMeasure`, `isSensingOptimalDist_twoPoint_mixture`, `exists_isGreatest_scalarizedDomain_of_isCompact`, `exists_dual_line_and_isSensingOptimalDist_of_isCompact`, `proposition_1_of_isCompact`, `proposition_1_disintegration_of_isCompact` |
+| Section 1 & Section 2: Channel-state mutual information, chain-rule decomposition (Eq. (14), lines 185–191), `ℝ≥0∞` rate functionals $R_{\mathrm{SC}}, R_{\mathrm{ISAC}}, R_{\max}$ (Eqs. (1), (15a)–(15b)), strict DRT rate loss, and complete `sensingOptimalRate` (`sSup`) characterizations across Cases 1–3 (Eqs. (16)–(17); lines 55–63, 184–229) | `Papers.arxiv_2308_14336.CommunicationRate` | `condStateMutualInfo`, `condStateCostMutualInfo`, `condStateSliceMutualInfo`, `condStateMutualInfo_eq_cost_add_lintegral_cond`, `commRateFunctional`, `isacAchievableRate`, `sensingOptimalRate`, `unconstrainedRate`, `isISACFeasible_of_isSensingOptimalDist`, `sensingOptimalRate_le_isacAchievableRate`, `isacAchievableRate_le_unconstrainedRate`, `sensingOptimalRate_le_unconstrainedRate`, `sensingOptimalRate_lt_of_exists_feasible_gt`, `sensingOptimalRate_toReal_lt_of_exists_feasible_gt`, `sensingOptimalRate_eq_sSup_slice_of_mem_scalarizedDomain`, `sensingOptimalRate_eq_sSup_slice_of_contact_singleton`, `sensingOptimalRate_eq_sSup_slice_of_ge_max`, `sensingOptimalRate_eq_sSup_slice_of_isCompact_of_ge_max`, `sensingOptimalRate_eq_sSup_twoPoint_kernel`, `sensingOptimalRate_eq_sSup_twoPoint_kernel_of_isCompact`, `exists_strict_drt_rate_loss_witness` |
+| Section 3.1 & Section 3.2 (first half): Colocated MIMO radar signal model (Eq. (18)), complex Gaussian noise, uniform-phase LRT (`Real.besselI 0`), CFAR detector Eq. (19), Rayleigh exponential laws, $\mathbb{E}[Z \mid \mathcal{H}_{0,1}]$, SNR $\rho$, $P_{\mathrm{FA}}$, $P_{\mathrm{d}} = P_{\mathrm{FA}}^{1/(1+\rho)}$, Note 3, and fixed-power covariance maximization using `Matrix.IsHermitian.maxEigenvalue` (Eqs. (21)–(25), lines 230–303) | `Papers.arxiv_2308_14336.MimoDetection` | `mimoRadarReceivedSignal`, `cfarTestStatistic`, `cfarDetectorDecision`, `whiteNoiseVecCov`, `hasLaw_mimoRadarReceivedSignal_cond`, `besselI_zero_left_eq_integral_exp_mul_cos`, `strictMonoOn_besselI_zero`, `likelihoodRatioIntegrand`, `integral_uniformMeasure_complexGaussianPDFReal_ratio`, `cfarDetectorDecision_iff_marginalLikelihoodRatio_ge`, `mul_trace_channel_sampleCovariance_re`, `testStatMeanH0`, `testStatMeanH1`, `paperTestStatMeanH1`, `radarSNR`, `falseAlarmProb`, `detectionProbFromThreshold`, `detectionProb`, `hasLaw_cfarTestStatistic_H0`, `hasLaw_cfarTestStatistic_H1`, `integral_cfarTestStatistic_H1`, `prob_gt_H1_eq_detectionProb_prob_gt_H0`, `erratum3_testStatMeanH1_missing_N0`, `fixedPowerCovSet`, `maximizes_detectionProb_iff_maximizes_channelTrace`, `trace_mul_re_le_maxEigenvalue_mul_trace`, `trace_mul_re_eq_maxEigenvalue_mul_trace_iff`, `eigenspaceCov`, `maximizes_detectionProb_eigenspaceCov`, `rankOneOptCov`, `eq_rankOneOptCov_of_unique_maxEigenvalue`, `principalEigenspaceDiagDist`, `ae_mem_optSliceSet_principalEigenspaceDiagDist` |
+| Section 3.2 (1D curve & power optimization): Maximum-eigenvalue detection curve $f(P)$ (Eq. (28)), inflection threshold $P_*$ and Note 1 (Eq. (29), line 330), tangent point Eq. (31) (line 338), scalarized domain $\widetilde{\mathcal{G}} = \{0\} \cup [P_{\mathrm{t}}, \infty)$ (Eq. (30), line 334), optimal 1D power distribution & uniqueness on `Set.Ici 0` (Eq. (32), Note 2), and global-concavity regime $e^{-2} \le P_{\mathrm{FA}} < 1$ (Note 4; lines 304–380) | `Papers.arxiv_2308_14336.OptimalWaveform` | `maxChannelGain`, `maxDetectionCurve`, `strictMonoOn_maxDetectionCurve`, `detectionProb_le_maxDetectionCurve`, `exists_cov_detectionProb_eq_maxDetectionCurve`, `maxDetectionCurveDeriv`, `maxDetectionCurveDeriv2`, `inflectionThreshold`, `paperInflectionThreshold`, `strictConvexOn_maxDetectionCurve_Icc`, `strictConcaveOn_maxDetectionCurve_Ici`, `erratum1_not_concave_above_paperInflectionThreshold`, `IsTangentPoint`, `tangentResidual`, `existsUnique_isTangentPoint`, `tangentEnvelopeLine`, `maxDetectionCurve_le_tangentEnvelopeLine`, `maxDetectionCurve_eq_tangentEnvelopeLine_iff`, `detectionScalarizedDomain`, `detectionScalarizedDomain_eq`, `detectionTangentContactSet_eq_pair`, `optimalPowerDist`, `isSensingOptimalDist_optimalPowerDist_of_le`, `isSensingOptimalDist_optimalPowerDist_of_ge`, `eq_optimalPowerDist_of_isSensingOptimalDist`, `strictConcaveOn_maxDetectionCurve_Ici_of_exp_neg_two_le`, `isSensingOptimalDist_dirac_of_exp_neg_two_le`, `eq_dirac_of_isSensingOptimalDist_of_exp_neg_two_le` |
+| Section 3.2 (Covariance & Waveform optimality): Unclamped PSD covariance optimization on `psdCovSet`, general-multiplicity Eq. (33), multiplicity-1 Eq. (34), Remark 2 support shrinkage & uniqueness, global-concavity Dirac optimality (Note 4), and waveform Problem (20) on `Matrix (Fin M) (Fin T) ℂ` via `Matrix.sampleCovariance` (lines 276–278, 341–379) | `Papers.arxiv_2308_14336.MimoOptimalDist` | `psdCovSet`, `covPowerResource`, `covSensingCost`, `neg_covSensingCost_le_maxDetectionCurve`, `generalOptimalCovDist`, `isSensingOptimalDist_generalOptimalCovDist_of_le`, `isSensingOptimalDist_generalOptimalCovDist_of_ge`, `ae_eigenspace_of_isSensingOptimalDist_cov`, `optimalRankOneCovDist`, `isSensingOptimalDist_optimalRankOneCovDist_of_le`, `isSensingOptimalDist_optimalRankOneCovDist_of_ge`, `eq_optimalRankOneCovDist_of_isSensingOptimalDist`, `waveformDetectionCost`, `waveformPowerCost`, `rankOneOptWaveform`, `optimalRankOneWaveformDist`, `isSensingOptimalDist_optimalRankOneWaveformDist`, `isSensingOptimalDist_map_sampleCovariance_of_waveform`, `exists_waveform_sampleCovariance_eq_eigenspaceCov` |
+| Section 3.2 Numerical Results & Figure 2: Concrete $2 \times 2$ MIMO radar witness with $\alpha = 1$ and $P_{\mathrm{FA}} = 10^{-5}$, rigorous enclosure $P_{\mathrm{t}} \in (9.406, 9.408)$ ($P_{\mathrm{t}} \approx 9.4070$), multi-level optimality at $P \in \{1, 7, 15\}$, and Note 2 & Note 3 witnesses (lines 381–409) | `Papers.arxiv_2308_14336.NumericalCaseStudy` | `fig2BenchmarkChannel`, `fig2PrincipalEigenvector`, `fig2BenchmarkChannel_maxEigenvalue`, `fig2BenchmarkChannel_maxChannelGain`, `fig2BenchmarkChannel_unique_maxEigenvalue`, `fig2FalseAlarmProb`, `fig2DetectionCurve`, `fig2InflectionPoint`, `fig2InflectionPoint_bounds`, `exists_fig2TangentPoint_mem_Ioo`, `existsUnique_fig2TangentPoint_pos`, `fig2TangentPoint_mem_Ioo_of_isTangentPoint`, `fig2OptimalSnrDist`, `fig2_power1_weight1_bounds`, `fig2_power7_weight1_bounds`, `fig2_power1_optimal`, `fig2_power7_optimal`, `fig2_power15_optimal`, `erratum2DisplayedLowPowerSnrDist`, `erratum2_not_isSensingCostFeasible_displayedLowPowerSnrDist_power1`, `erratum2_not_isSensingOptimalDist_displayedLowPowerSnrDist_power7`, `erratum2_not_isSensingOptimalDist_clampedHighPowerSnrDist_power15`, `erratum2_not_isSensingOptimalDist_clampedHighPowerCov_power15`, `erratum3_fig2BenchmarkChannel_missing_N0_at_noise2` |

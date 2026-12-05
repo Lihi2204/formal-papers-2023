@@ -53,7 +53,7 @@ Source: Daniel Owusu Adu and Daniel Keliher, *"Optimal transport for some symmet
 
 ## Scope & Verification
 
-All formalizable compiled definitions, propositions, examples, and theorems from `main.tex` are formalized inside `namespace Papers.«arxiv-2310.10474»` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formalizable compiled definitions, propositions, examples, and theorems from `main.tex` are formalized inside `namespace Papers.arxiv_2310_10474` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Three statements in the source manuscript required formal repairs or explicit qualification (documented with compiling counterexamples in `## Formalization Notes`):
 

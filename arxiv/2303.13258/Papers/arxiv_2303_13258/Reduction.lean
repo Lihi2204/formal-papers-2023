@@ -7,7 +7,7 @@ https://arxiv.org/abs/2303.13258. Original paper copyright (c) 2023 Sebastián U
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2303_13258/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2303_13258.Alpha
 public import PaperLib.Logic.ProofTheory.AbstractRewriting

@@ -18,7 +18,7 @@ Empirical data tables, historical CBS/HDNG time-series plots, Anderson–Darling
 
 ## Module Map
 
-All declarations are placed inside `namespace Papers.«arxiv-2311.06041»` and re-exported by [`Papers/arxiv-2311.06041.lean`](Papers/arxiv_2311_06041/):
+All declarations are placed inside `namespace Papers.arxiv_2311_06041` and re-exported by [`Papers/arxiv-2311.06041.lean`](Papers/arxiv_2311_06041/):
 
 | Module | Contents |
 | :--- | :--- |
@@ -31,7 +31,7 @@ All declarations are placed inside `namespace Papers.«arxiv-2311.06041»` and r
 
 ## Paper-to-Lean Correspondence
 
-| Paper Location (`20231110_DMN.tex`) | Mathematical Statement | Lean Declaration (`Papers.«arxiv-2311.06041»`) |
+| Paper Location (`20231110_DMN.tex`) | Mathematical Statement | Lean Declaration (`Papers.arxiv_2311_06041`) |
 | :--- | :--- | :--- |
 | Sec. 2.1 (L176) | Average degree `d_av = (1/N) ∑ d_j = 2 L / N` | `avgDegree`, `avgDegree_eq_sum_degree` |
 | Sec. 2.2–2.3 (Eqs. (2)–(5)) | Area/population mean, variance, total population, log-vectors | `vecMean`, `vecVar`, `totalPop`, `logVec`, `logArea_mean_eq_log_geomMean` |
@@ -63,9 +63,9 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 - **Discrepancy**: In the statement of Theorem 2, the prose defines $\mathcal{N}_i^+[k]$ as the set of neighbours of node $i$ with *larger* population and $\mathcal{N}_i^-[k]$ as the set of neighbours with *smaller* population (agreeing with Eq. (23) at `20231110_DMN.tex:578`, Table 1 at `20231110_DMN.tex:1227-1229`, and the proof at `20231110_DMN.tex:1182-1197`), but the set-builder formulas write the reversed inequalities:
   $$\mathcal{N}_i^+[k] = \{ j \in \mathcal{N}_i[k] \mid p_i[k] > p_j[k] \}, \qquad \mathcal{N}_i^-[k] = \{ j \in \mathcal{N}_i[k] \mid p_i[k] < p_j[k] \}.$$
 - **Formal refutation**: Both directions of Theorem 2 fail on the connected 2-node graph $K_2$ with strictly positive, strictly increasing populations $p = (1, 2)$ and nonzero denominators:
-  - `Papers.«arxiv-2311.06041».erratum_steady_state_reversed_inequality` (`MigrationModel.lean`): refutes the "only if" direction (`α = 2, δ = 1`, steady state violates the reversed equation).
-  - `Papers.«arxiv-2311.06041».erratum_steady_state_reversed_inequality_if` (`MigrationModel.lean`): refutes the literal "if" direction (`α = 1, δ = 2`, the reversed equation holds at every vertex, yet $p$ is not a steady state).
-- **Repair**: Using $\mathcal{N}_i^+[k] = \{ j \in \mathcal{N}_i[k] \mid p_i[k] < p_j[k] \}$ and $\mathcal{N}_i^-[k] = \{ j \in \mathcal{N}_i[k] \mid p_j[k] < p_i[k] \}$, the full bidirectional characterization is proved in `Papers.«arxiv-2311.06041».migration_steady_state_iff_div`, with a connected 3-node non-vacuity witness in `Papers.«arxiv-2311.06041».exists_nontrivial_steady_state`.
+  - `Papers.arxiv_2311_06041.erratum_steady_state_reversed_inequality` (`MigrationModel.lean`): refutes the "only if" direction (`α = 2, δ = 1`, steady state violates the reversed equation).
+  - `Papers.arxiv_2311_06041.erratum_steady_state_reversed_inequality_if` (`MigrationModel.lean`): refutes the literal "if" direction (`α = 1, δ = 2`, the reversed equation holds at every vertex, yet $p$ is not a steady state).
+- **Repair**: Using $\mathcal{N}_i^+[k] = \{ j \in \mathcal{N}_i[k] \mid p_i[k] < p_j[k] \}$ and $\mathcal{N}_i^-[k] = \{ j \in \mathcal{N}_i[k] \mid p_j[k] < p_i[k] \}$, the full bidirectional characterization is proved in `Papers.arxiv_2311_06041.migration_steady_state_iff_div`, with a connected 3-node non-vacuity witness in `Papers.arxiv_2311_06041.exists_nontrivial_steady_state`.
 
 ---
 
@@ -74,9 +74,9 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 - **Source location**: `20231110_DMN.tex:806` (Eq. (26), `arXiv:2311.06041v1`).
 - **Discrepancy**: Substituting $L[k+1] = L[k] - |\mathcal{N}_i[k] \cap \mathcal{N}_j[k]| - 1$ and $N[k+1] = N[k] - 1$ (`20231110_DMN.tex:800-801`) into $d_{av}[k+1] = 2 L[k+1] / N[k+1]$ yields $-2 \frac{|\mathcal{N}_i[k] \cap \mathcal{N}_j[k]| + 1}{N[k] - 1}$, whereas Eq. (26) writes $-2 \frac{|\mathcal{N}_i[k] \cap \mathcal{N}_j[k]| - 1}{N[k] - 1}$.
 - **Formal refutation**:
-  - `Papers.«arxiv-2311.06041».erratum_two_node_avgDegree_sign_universal` (`GraphMergers.lean`): proves that for every finite simple graph $G$ and every adjacent pair $(u, v)$, the literal formula exceeds the true post-merger average degree by exactly $\frac{4}{N - 1} > 0$.
-  - `Papers.«arxiv-2311.06041».erratum_two_node_avgDegree_counterexample` (`GraphMergers.lean`): concrete planar triangle $K_3$ counterexample (true post-merger average degree $1$ vs. literal value $3$).
-- **Repair**: Proved in `Papers.«arxiv-2311.06041».avgDegree_mergeTwoNodes`.
+  - `Papers.arxiv_2311_06041.erratum_two_node_avgDegree_sign_universal` (`GraphMergers.lean`): proves that for every finite simple graph $G$ and every adjacent pair $(u, v)$, the literal formula exceeds the true post-merger average degree by exactly $\frac{4}{N - 1} > 0$.
+  - `Papers.arxiv_2311_06041.erratum_two_node_avgDegree_counterexample` (`GraphMergers.lean`): concrete planar triangle $K_3$ counterexample (true post-merger average degree $1$ vs. literal value $3$).
+- **Repair**: Proved in `Papers.arxiv_2311_06041.avgDegree_mergeTwoNodes`.
 
 ---
 
@@ -87,10 +87,10 @@ The following compiled mathematical discrepancies were identified in `20231110_D
   1. The degree and edge-count formulas (`20231110_DMN.tex:810-817`) apply inclusion–exclusion to the full neighbor sets $\mathcal{N}_i, \mathcal{N}_j, \mathcal{N}_m$ rather than the external neighbor sets $\mathcal{N}_x^{\mathrm{ext}} = \mathcal{N}_x \setminus \{i, j, m\}$, double-counting edges internal to $\{i, j, m\}$ when subtracting pairwise intersections together with $a_{ij} + a_{im} + a_{jm}$.
   2. Substituting $N[k+1] = N[k] - 2$ into $2 L[k] / (N[k] - 2) = \frac{N[k]}{N[k] - 2} d_{av}[k]$ yields the prefactor $1 + \frac{2}{N[k] - 2}$, whereas Eq. (27) (`20231110_DMN.tex:824`) writes $1 + \frac{1}{N[k] - 2}$.
 - **Formal refutations**:
-  - `Papers.«arxiv-2311.06041».erratum_three_node_edgeCount_internal_double_count` (`GraphMergers.lean`): planar $K_3$ counterexample (true edge count $0$ vs. literal $-3$).
-  - `Papers.«arxiv-2311.06041».erratum_three_node_edgeCount_path4_counterexample` (`GraphMergers.lean`): planar path $P_4$ counterexample with $N = 4 > 3$ (true edge count $1$ vs. literal $0$).
-  - `Papers.«arxiv-2311.06041».erratum_three_node_avgDegree_factor` (`GraphMergers.lean`): 4-vertex counterexample where the literal edge-count formula holds, yet Eq. (27) evaluates to $3/4$ instead of the true average degree $1$.
-- **Repairs**: Proved in `Papers.«arxiv-2311.06041».degree_mergeThreeNodes_merged`, `Papers.«arxiv-2311.06041».edgeCount_mergeThreeNodes`, and `Papers.«arxiv-2311.06041».avgDegree_mergeThreeNodes`.
+  - `Papers.arxiv_2311_06041.erratum_three_node_edgeCount_internal_double_count` (`GraphMergers.lean`): planar $K_3$ counterexample (true edge count $0$ vs. literal $-3$).
+  - `Papers.arxiv_2311_06041.erratum_three_node_edgeCount_path4_counterexample` (`GraphMergers.lean`): planar path $P_4$ counterexample with $N = 4 > 3$ (true edge count $1$ vs. literal $0$).
+  - `Papers.arxiv_2311_06041.erratum_three_node_avgDegree_factor` (`GraphMergers.lean`): 4-vertex counterexample where the literal edge-count formula holds, yet Eq. (27) evaluates to $3/4$ instead of the true average degree $1$.
+- **Repairs**: Proved in `Papers.arxiv_2311_06041.degree_mergeThreeNodes_merged`, `Papers.arxiv_2311_06041.edgeCount_mergeThreeNodes`, and `Papers.arxiv_2311_06041.avgDegree_mergeThreeNodes`.
 
 ---
 
@@ -98,8 +98,8 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 
 - **Source location**: `20231110_DMN.tex:310` (`arXiv:2311.06041v1`).
 - **Discrepancy**: Line 310 writes $\mathrm{mode}(f_{Z[k]}(z)) = \frac{1}{\sigma_l[k]}$, where $\sigma_l[k]$ is the logistic scale parameter $s$ (Table 4, `20231110_DMN.tex:1333`, and `20231110_DMN.tex:293`). From Eq. (`Eq_Logistic_Distribution_f`, `20231110_DMN.tex:871`), the unique mode (maximizer) is $z = \mu_l[k]$ and the peak density height there is $f_Z(\mu_l) = \frac{1}{4s}$, missing the factor $1/4$.
-- **Formal refutation**: `Papers.«arxiv-2311.06041».erratum_logistic_mode_height` and `Papers.«arxiv-2311.06041».erratum_logistic_mode_height_unit` (`LogisticMoments.lean`).
-- **Repair**: Exact peak value and relation to $\sqrt{\mathrm{Var}(Z)}$ proved in `Papers.«arxiv-2311.06041».logisticPDFReal_mode`, `Papers.«arxiv-2311.06041».logisticPDFReal_le_mode`, and `Papers.«arxiv-2311.06041».logisticPDFReal_mode_eq_div_sqrt_variance`.
+- **Formal refutation**: `Papers.arxiv_2311_06041.erratum_logistic_mode_height` and `Papers.arxiv_2311_06041.erratum_logistic_mode_height_unit` (`LogisticMoments.lean`).
+- **Repair**: Exact peak value and relation to $\sqrt{\mathrm{Var}(Z)}$ proved in `Papers.arxiv_2311_06041.logisticPDFReal_mode`, `Papers.arxiv_2311_06041.logisticPDFReal_le_mode`, and `Papers.arxiv_2311_06041.logisticPDFReal_mode_eq_div_sqrt_variance`.
 
 ---
 
@@ -107,8 +107,8 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 
 - **Source location**: `20231110_DMN.tex:894-895` (`arXiv:2311.06041v1`).
 - **Discrepancy**: After establishing $\frac{\varphi(w)}{w} = \int_0^\infty \frac{u^{w-1}}{1+u}\,du = \Gamma(w)\Gamma(1-w)$ (`20231110_DMN.tex:886-892`), line 894 writes $\varphi(w) = \Gamma(w)\Gamma(1-w) = \frac{\pi w}{\sin(\pi w)}$, omitting the factor $w$ from the middle expression (which should be $w\,\Gamma(w)\Gamma(1-w) = \Gamma(1+w)\Gamma(1-w) = \frac{\pi w}{\sin(\pi w)}$). The resulting formula $\varphi(w) = \frac{\pi w}{\sin(\pi w)}$ and all subsequent moment derivations in Appendix E.3 are unaffected.
-- **Formal refutation**: `Papers.«arxiv-2311.06041».erratum_logistic_pgf_gamma_factor` and `Papers.«arxiv-2311.06041».erratum_logistic_pgf_gamma_factor_half` (`LogisticMoments.lean`).
-- **Repair**: Proved in `Papers.«arxiv-2311.06041».integral_exp_neg_mul_standardLogistic` and `Papers.«arxiv-2311.06041».integral_rpow_div_one_add_Ioi_eq_pi_div_sin`.
+- **Formal refutation**: `Papers.arxiv_2311_06041.erratum_logistic_pgf_gamma_factor` and `Papers.arxiv_2311_06041.erratum_logistic_pgf_gamma_factor_half` (`LogisticMoments.lean`).
+- **Repair**: Proved in `Papers.arxiv_2311_06041.integral_exp_neg_mul_standardLogistic` and `Papers.arxiv_2311_06041.integral_rpow_div_one_add_Ioi_eq_pi_div_sin`.
 
 ---
 
@@ -117,11 +117,11 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 - **Source location**: `20231110_DMN.tex:962-1002` (Eq. (37), `arXiv:2311.06041v1`).
 - **Discrepancy**: Starting from the correct PDF $f_Y(y) = \frac{1}{4sy}\mathrm{sech}^2\left(\frac{\log y - \mu}{2s}\right)$ (`20231110_DMN.tex:931`), line 962 drops the factor $2$ in the denominator inside $\cosh^2$, writing $\cosh^2\left(\frac{\log t - \mu}{s}\right)$. This propagates through `20231110_DMN.tex:962-1002`, yielding a spurious factor of $1/2$ in $E[Y^\alpha]$, a halved argument $\frac{\pi \alpha s}{2}$ in $\sin$, and a doubled convergence strip $|\mathrm{Re}(\alpha)| < 2/s$ (giving $s < 2$ for $E[Y]$ and $s < 1$ for $\mathrm{Var}[Y]$ in Eq. (37)).
 - **Formal refutations** (`LogisticMoments.lean`):
-  - `Papers.«arxiv-2311.06041».erratum_logLogistic_mean_existence_threshold`: at $\mu = 0, s = 1$ (which satisfies $s < 2$), $E[Y]$ does not exist (`¬ Integrable id`).
-  - `Papers.«arxiv-2311.06041».erratum_logLogistic_var_existence_threshold`: at $\mu = 0, s = 1/2$ (which satisfies $s < 1$), $E[Y^2]$ does not exist (`¬ Integrable (· ^ 2)`).
-  - `Papers.«arxiv-2311.06041».erratum_logLogistic_mean_formula`: at $\mu = 0, s = 1/3$, the true mean $\frac{2\pi}{3\sqrt{3}}$ differs from the literal value $\frac{\pi}{6}$.
-  - `Papers.«arxiv-2311.06041».erratum_logLogistic_var_formula`: at $\mu = 0, s = 1/3$, the true variance differs from the literal formula in Eq. (37).
-- **Repairs**: Exact integrability strips ($|\mathrm{Re}(\alpha)| < 1/s$, $|q| < 1/s$, $s < 1$ for mean, $s < 1/2$ for variance) and repaired complex/real moment, mean, and variance formulas proved in `Papers.«arxiv-2311.06041».integrable_cpow_logLogisticMeasure_exp_inv_iff`, `Papers.«arxiv-2311.06041».integral_cpow_logLogisticMeasure_exp_inv`, `Papers.«arxiv-2311.06041».integrable_rpow_logLogisticMeasure_exp_inv_iff`, `Papers.«arxiv-2311.06041».integral_rpow_logLogisticMeasure_exp_inv`, `Papers.«arxiv-2311.06041».integral_id_logLogisticMeasure_exp_inv`, and `Papers.«arxiv-2311.06041».variance_id_logLogisticMeasure_exp_inv`.
+  - `Papers.arxiv_2311_06041.erratum_logLogistic_mean_existence_threshold`: at $\mu = 0, s = 1$ (which satisfies $s < 2$), $E[Y]$ does not exist (`¬ Integrable id`).
+  - `Papers.arxiv_2311_06041.erratum_logLogistic_var_existence_threshold`: at $\mu = 0, s = 1/2$ (which satisfies $s < 1$), $E[Y^2]$ does not exist (`¬ Integrable (· ^ 2)`).
+  - `Papers.arxiv_2311_06041.erratum_logLogistic_mean_formula`: at $\mu = 0, s = 1/3$, the true mean $\frac{2\pi}{3\sqrt{3}}$ differs from the literal value $\frac{\pi}{6}$.
+  - `Papers.arxiv_2311_06041.erratum_logLogistic_var_formula`: at $\mu = 0, s = 1/3$, the true variance differs from the literal formula in Eq. (37).
+- **Repairs**: Exact integrability strips ($|\mathrm{Re}(\alpha)| < 1/s$, $|q| < 1/s$, $s < 1$ for mean, $s < 1/2$ for variance) and repaired complex/real moment, mean, and variance formulas proved in `Papers.arxiv_2311_06041.integrable_cpow_logLogisticMeasure_exp_inv_iff`, `Papers.arxiv_2311_06041.integral_cpow_logLogisticMeasure_exp_inv`, `Papers.arxiv_2311_06041.integrable_rpow_logLogisticMeasure_exp_inv_iff`, `Papers.arxiv_2311_06041.integral_rpow_logLogisticMeasure_exp_inv`, `Papers.arxiv_2311_06041.integral_id_logLogisticMeasure_exp_inv`, and `Papers.arxiv_2311_06041.variance_id_logLogisticMeasure_exp_inv`.
 
 ---
 
@@ -129,8 +129,8 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 
 - **Source location**: `20231110_DMN.tex:325` (`arXiv:2311.06041v1`).
 - **Discrepancy**: Line 321 and Eq. (`Eq_Power_Law_P`, `20231110_DMN.tex:323`) define $F_{P[k]}(p) = \Pr(P[k] \ge p) = (p / p_{\min}[k])^{-\tau[k]+1}$ as the *complementary* distribution function (survival function), so $\frac{d}{dp} F_{P[k]}(p) = -f_{P[k]}(p) < 0$ for $\tau[k] > 1$, whereas line 325 writes $f_{P[k]}(p) = \frac{d F_{P[k]}(p)}{dp}$ without the minus sign.
-- **Formal refutation**: `Papers.«arxiv-2311.06041».erratum_powerLaw_deriv_sign` (`Distributions.lean`).
-- **Repair**: Both $\frac{d}{dp} \Pr(P \ge p) = -f_P(p)$ and $\frac{d}{dp} \Pr(P \le p) = f_P(p)$ are proved in `Papers.«arxiv-2311.06041».hasDerivAt_powerLaw_ccdf` and `Papers.«arxiv-2311.06041».hasDerivAt_powerLaw_cdf`.
+- **Formal refutation**: `Papers.arxiv_2311_06041.erratum_powerLaw_deriv_sign` (`Distributions.lean`).
+- **Repair**: Both $\frac{d}{dp} \Pr(P \ge p) = -f_P(p)$ and $\frac{d}{dp} \Pr(P \le p) = f_P(p)$ are proved in `Papers.arxiv_2311_06041.hasDerivAt_powerLaw_ccdf` and `Papers.arxiv_2311_06041.hasDerivAt_powerLaw_cdf`.
 
 ---
 
@@ -139,9 +139,9 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 - **Source location**: `20231110_DMN.tex:1007-1020` (Eqs. (38)–(39), `arXiv:2311.06041v1`).
 - **Discrepancy**: Since $\frac{1}{4s}\mathrm{sech}^2\left(\frac{z-\mu}{2s}\right) = \frac{1}{s}\frac{e^{(z-\mu)/s}}{(e^{(z-\mu)/s} + 1)^2}$, the factor $1/4$ cancels. Eq. (38) (`20231110_DMN.tex:1007`) retains a spurious factor $1/4$, which propagates into $-\log(4s)$ in lines 1011, 1015, and Eq. (39) (`20231110_DMN.tex:1019`) instead of $-\log(s)$.
 - **Formal refutations** (`Distributions.lean`):
-  - `Papers.«arxiv-2311.06041».erratum_logistic_tail_pdf_quarter`: the true logistic PDF never equals the Eq. (38) expression for any $s > 0, \mu, z \in \mathbb{R}$.
-  - `Papers.«arxiv-2311.06041».erratum_logistic_tail_log_intercept` and `Papers.«arxiv-2311.06041».erratum_logistic_tail_log_intercept_not_tendsto_zero`: the residual against Eq. (39) converges to $\log 4 \neq 0$ as $p \to \infty$.
-- **Repairs**: Proved in `Papers.«arxiv-2311.06041».logistic_pdf_exp_form`, `Papers.«arxiv-2311.06041».logistic_log_pdf`, `Papers.«arxiv-2311.06041».logistic_log_pdf_tail_tendsto`, and `Papers.«arxiv-2311.06041».logistic_log_pdf_log_p_tail_tendsto`.
+  - `Papers.arxiv_2311_06041.erratum_logistic_tail_pdf_quarter`: the true logistic PDF never equals the Eq. (38) expression for any $s > 0, \mu, z \in \mathbb{R}$.
+  - `Papers.arxiv_2311_06041.erratum_logistic_tail_log_intercept` and `Papers.arxiv_2311_06041.erratum_logistic_tail_log_intercept_not_tendsto_zero`: the residual against Eq. (39) converges to $\log 4 \neq 0$ as $p \to \infty$.
+- **Repairs**: Proved in `Papers.arxiv_2311_06041.logistic_pdf_exp_form`, `Papers.arxiv_2311_06041.logistic_log_pdf`, `Papers.arxiv_2311_06041.logistic_log_pdf_tail_tendsto`, and `Papers.arxiv_2311_06041.logistic_log_pdf_log_p_tail_tendsto`.
 
 ---
 
@@ -149,5 +149,5 @@ The following compiled mathematical discrepancies were identified in `20231110_D
 
 - **Source location**: `20231110_DMN.tex:1025, 1029` (Eq. (40), `arXiv:2311.06041v1`).
 - **Discrepancy**: Taking the logarithm of the normal PDF Eq. (`Eq_Normal_Distribution_f`, `20231110_DMN.tex:843`) gives $-\log(\sigma\sqrt{2\pi}) - \frac{(z-\mu)^2}{2\sigma^2}$, whereas lines 1025 and 1029 replace $2\sigma^2$ by $2\pi^2$.
-- **Formal refutations** (`Distributions.lean`): `Papers.«arxiv-2311.06041».erratum_normal_tail_pi_vs_sigma` (universal for $\sigma > 0, \sigma \neq \pi, z \neq \mu$), `Papers.«arxiv-2311.06041».erratum_normal_tail_witness`, and `Papers.«arxiv-2311.06041».erratum_normal_tail_log_p_witness`.
-- **Repairs**: Proved in `Papers.«arxiv-2311.06041».normal_log_pdf` and `Papers.«arxiv-2311.06041».normal_log_pdf_log_p`.
+- **Formal refutations** (`Distributions.lean`): `Papers.arxiv_2311_06041.erratum_normal_tail_pi_vs_sigma` (universal for $\sigma > 0, \sigma \neq \pi, z \neq \mu$), `Papers.arxiv_2311_06041.erratum_normal_tail_witness`, and `Papers.arxiv_2311_06041.erratum_normal_tail_log_p_witness`.
+- **Repairs**: Proved in `Papers.arxiv_2311_06041.normal_log_pdf` and `Papers.arxiv_2311_06041.normal_log_pdf_log_p`.

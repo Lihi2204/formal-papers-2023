@@ -2,7 +2,7 @@
 
 - **Paper**: Ankit Bisain, Alan Edelman, and John Urschel, *A New Upper Bound For the Growth Factor in Gaussian Elimination with Complete Pivoting* ([arXiv:2312.00994](https://arxiv.org/abs/2312.00994))
 - **Source**: `main.tex`
-- **Root umbrella**: [`Papers/arxiv-2312.00994.lean`](Papers/arxiv_2312_00994/) (`Papers.«arxiv-2312.00994»`)
+- **Root umbrella**: [`Papers/arxiv-2312.00994.lean`](Papers/arxiv_2312_00994/) (`Papers.arxiv_2312_00994`)
 - **Dependencies & axiom disclosure**:
   - Built over `Mathlib`, `TauCeti`, and `PaperLib.Analysis.Matrix.SingularValueDet` (no cross-paper imports).
   - **Megatheorems used (`0`)**: None.

@@ -34,18 +34,18 @@ counterexamples on `HeisenbergGroupN n` and the amended statements proved in
      $(2\omega_Q)^{1/\bar p_2 - 1/\bar p_1}$, which differs from the true sharp operator norm by a
      factor of $2^{1/\bar p_2 - 1/\bar p_1} \ne 1$ whenever $\bar p_1 \ne \bar p_2$.
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2304.11792».erratum1_unitKoranyiBallVol_n1` and
-    `Papers.«arxiv-2304.11792».erratum1_sharp_bound_factor_two_n1`
+  - `Papers.arxiv_2304_11792.erratum1_unitKoranyiBallVol_n1` and
+    `Papers.arxiv_2304_11792.erratum1_sharp_bound_factor_two_n1`
     (`Papers/arxiv-2304.11792/ErrataCounterexamples.lean`).
 - **Amended statements**:
   - `HeisenbergGroupN.unitKoranyiBallVol_toReal_eq_gamma` and
     `HeisenbergGroupN.koranyiSphereArea_eq_gamma`
     (`PaperLib/Analysis/HeisenbergHeat/KoranyiPolar.lean`).
-  - `Papers.«arxiv-2304.11792».hardyOp_sharp_bound_gamma` and
-    `Papers.«arxiv-2304.11792».dualHardyOp_sharp_bound_gamma`
+  - `Papers.arxiv_2304_11792.hardyOp_sharp_bound_gamma` and
+    `Papers.arxiv_2304_11792.dualHardyOp_sharp_bound_gamma`
     (`Papers/arxiv-2304.11792/HardyBounds.lean`), and
-    `Papers.«arxiv-2304.11792».weightedHardyOp_sharp_bound_gamma` and
-    `Papers.«arxiv-2304.11792».weightedCesaroOp_sharp_bound_gamma`
+    `Papers.arxiv_2304_11792.weightedHardyOp_sharp_bound_gamma` and
+    `Papers.arxiv_2304_11792.weightedCesaroOp_sharp_bound_gamma`
     (`Papers/arxiv-2304.11792/WeightedHardyBounds.lean`).
 
 ---
@@ -70,25 +70,25 @@ counterexamples on `HeisenbergGroupN n` and the amended statements proved in
   $\mathcal{H}_{hw} f, \mathcal{H}^*_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$
   (for instance with $w(t) = 1 > 0$).
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2304.11792».erratum2_weightedHardyOp_unbounded_of_lt` and
-    `Papers.«arxiv-2304.11792».erratum2_weightedCesaroOp_unbounded_of_lt`
+  - `Papers.arxiv_2304_11792.erratum2_weightedHardyOp_unbounded_of_lt` and
+    `Papers.arxiv_2304_11792.erratum2_weightedCesaroOp_unbounded_of_lt`
     (`Papers/arxiv-2304.11792/ErrataCounterexamples.lean`), using the angular separation
     construction from `HeisenbergGroupN.exists_memKoranyiMixedLp_not_memKoranyiMixedLp`
     (`PaperLib/Analysis/HeisenbergHeat/KoranyiMixedWitnesses.lean`).
 - **Amended statements**:
-  - `Papers.«arxiv-2304.11792».weightedHardyOp_mixedLp_le`,
-    `Papers.«arxiv-2304.11792».weightedHardyOp_sharp_bound`, and
-    `Papers.«arxiv-2304.11792».weightedHardyOp_sharp_bound_gamma`
+  - `Papers.arxiv_2304_11792.weightedHardyOp_mixedLp_le`,
+    `Papers.arxiv_2304_11792.weightedHardyOp_sharp_bound`, and
+    `Papers.arxiv_2304_11792.weightedHardyOp_sharp_bound_gamma`
     (`Papers/arxiv-2304.11792/WeightedHardyBounds.lean`) prove boundedness and the exact sharp norm
     for $1 < p < \infty$ and $1 \le \bar p_2 \le \bar p_1 < \infty$, while
-    `Papers.«arxiv-2304.11792».weightedHardyOp_radial_mixedLp_le` recovers all
+    `Papers.arxiv_2304_11792.weightedHardyOp_radial_mixedLp_le` recovers all
     $1 \le \bar p_1, \bar p_2 < \infty$ for radial inputs.
-  - `Papers.«arxiv-2304.11792».weightedCesaroOp_mixedLp_le`,
-    `Papers.«arxiv-2304.11792».weightedCesaroOp_sharp_bound`, and
-    `Papers.«arxiv-2304.11792».weightedCesaroOp_sharp_bound_gamma`
+  - `Papers.arxiv_2304_11792.weightedCesaroOp_mixedLp_le`,
+    `Papers.arxiv_2304_11792.weightedCesaroOp_sharp_bound`, and
+    `Papers.arxiv_2304_11792.weightedCesaroOp_sharp_bound_gamma`
     (`Papers/arxiv-2304.11792/WeightedHardyBounds.lean`) prove boundedness and the exact sharp norm
     for $1 < p < \infty$ and $1 \le \bar p_2 \le \bar p_1 < \infty$, while
-    `Papers.«arxiv-2304.11792».weightedCesaroOp_radial_mixedLp_le` recovers all
+    `Papers.arxiv_2304_11792.weightedCesaroOp_radial_mixedLp_le` recovers all
     $1 \le \bar p_1, \bar p_2 < \infty$ for radial inputs.
 
 ---
@@ -128,7 +128,7 @@ counterexamples on `HeisenbergGroupN n` and the amended statements proved in
 
 This formalization covers all definitions, rotation reductions, radial Minkowski bounds, extremizer asymptotics, and sharp operator-norm theorems (Definitions 1–3 and Theorems 1–4) of `arXiv:2304.11792` (`main.tex`) on the $n$-dimensional Heisenberg group `HeisenbergGroupN n` (`Q = 2n + 2`).
 
-Every declaration in `Papers.«arxiv-2304.11792»` and its supporting Korányi polar coordinate and mixed radial–angular Lebesgue space modules in `PaperLib.Analysis.HeisenbergHeat` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero open-conjecture hypotheses. Statement discrepancies identified in `arXiv:2304.11792` are documented with formal counterexamples and amended statements in `## Formalization Notes`.
+Every declaration in `Papers.arxiv_2304_11792` and its supporting Korányi polar coordinate and mixed radial–angular Lebesgue space modules in `PaperLib.Analysis.HeisenbergHeat` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero open-conjecture hypotheses. Statement discrepancies identified in `arXiv:2304.11792` are documented with formal counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module and Source Map
 
@@ -144,7 +144,7 @@ Every declaration in `Papers.«arxiv-2304.11792»` and its supporting Korányi p
 
 ## Verification
 
-- Build: `lake build --no-ansi -q PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.«arxiv-2304.11792»'`
-- Lint: `lake exe runLinter --no-build PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.«arxiv-2304.11792»'`
-- Module system: `lake exe module-system PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.«arxiv-2304.11792»'`
-- Axiom audit: `lake exe axioms --module 'Papers.«arxiv-2304.11792»'`
+- Build: `lake build --no-ansi -q PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.arxiv_2304_11792'`
+- Lint: `lake exe runLinter --no-build PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.arxiv_2304_11792'`
+- Module system: `lake exe module-system PaperLib.Analysis.HeisenbergHeat.KoranyiPolar PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp PaperLib.Analysis.HeisenbergHeat.KoranyiMixedWitnesses 'Papers.arxiv_2304_11792'`
+- Axiom audit: `lake exe axioms --module 'Papers.arxiv_2304_11792'`

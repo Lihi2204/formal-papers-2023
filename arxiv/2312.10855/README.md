@@ -18,7 +18,7 @@ Lean 4 formalization of Kenneth Barrese, *Weighted File Placements on Singleton 
 
 All mathematical definitions, lemmas, theorems, corollaries, and concrete figure benchmarks in
 Sections 2, 3, and 4 of `arXiv:2312.10855v1` are formalized inside
-`namespace Papers.«arxiv-2312.10855»` and proved unconditionally under standard Lean axioms (no
+`namespace Papers.arxiv_2312_10855` and proved unconditionally under standard Lean axioms (no
 external `megatheorem` axioms or open-conjecture hypotheses are used; Section 1 is historical
 motivation and Section 5 poses informal open questions):
 

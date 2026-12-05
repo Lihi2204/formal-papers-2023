@@ -87,7 +87,7 @@ All items below refer to the compiled LaTeX source of Weiqiao Han, Ashkan Jasour
 
 ## Overview & Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2303.01631v2` inside `namespace Papers.«arxiv-2303.01631»`, built on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`EuclideanSpace ℝ (Fin n)`, `MvPolynomial`, `Polynomial ℝ`, `Dynamics.stateRollout`, `ProbabilityTheory.add_sq_mul_measureReal_sub_integral_ge_le_variance`, `Optimization.SumOfSquares.IsBoundedDegreeSOS`, `TauCeti.MonomialOrder.degRevLex`, and `TauCeti.Probability.rademacherMeasure`).
+This directory contains a Lean 4 formalization of `arXiv:2303.01631v2` inside `namespace Papers.arxiv_2303_01631`, built on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`EuclideanSpace ℝ (Fin n)`, `MvPolynomial`, `Polynomial ℝ`, `Dynamics.stateRollout`, `ProbabilityTheory.add_sq_mul_measureReal_sub_integral_ge_le_variance`, `Optimization.SumOfSquares.IsBoundedDegreeSOS`, `TauCeti.MonomialOrder.degRevLex`, and `TauCeti.Probability.rademacherMeasure`).
 
 - **Axiom footprint**: Every theorem, lemma, witness, and counterexample is proved with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without external megatheorem axioms.
 - **Formalized mathematical content**: All definitions, constructions, theorems, algorithmic correctness guarantees, and concrete dynamical/probabilistic models across Sections 2 and 3.1–3.6 (including Algorithm 1), together with analytical instantiations and closed-loop multi-cycle witnesses for Section 4.1 (underwater robot) and Section 4.2 (lane-changing ground vehicle).

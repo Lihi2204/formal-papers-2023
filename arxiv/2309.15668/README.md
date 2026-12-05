@@ -25,8 +25,8 @@ accounted for during formalization:
      When $h > k$ (e.g., $(n, k, h, d, e) = (6, 1, 3, 3, 0)$), any single helper node determines the
      entire $(6, 1, l)$ MDS codeword, so $\beta(3, 3, 0) = l$ whereas
      $\frac{d h l}{d - 2e - k + h} = \frac{9}{5} l > l$. This is formalized in
-     `Papers.«arxiv-2309.15668».counterexample_theorem_bound2_boundary_h_gt_k` with concrete
-     non-vacuity witness `Papers.«arxiv-2309.15668».exists_mdsArrayCode_fin6_one`
+     `Papers.arxiv_2309_15668.counterexample_theorem_bound2_boundary_h_gt_k` with concrete
+     non-vacuity witness `Papers.arxiv_2309_15668.exists_mdsArrayCode_fin6_one`
      (`CutSetBound.lean`).
    - **Necessity of uniform per-node downloads (Eq. 7) requires $h < k + 2e$**: In the proof of
      necessity (line 331), for an index $i^* \in \mathcal{R}$ with
@@ -36,8 +36,8 @@ accounted for during formalization:
      we have $d - 2e - k + h = d = |\mathcal{R}|$, so no $d$-subset of $\mathcal{R}$ omits $i^*$.
      Downloading $l$ symbols from each of two helper nodes and $0$ symbols from the remaining two
      helper nodes achieves equality in (4) without uniform $\beta_i$. This is formalized in
-     `Papers.«arxiv-2309.15668».counterexample_theorem_bound2_boundary_h_eq_k_add_two_e` with
-     concrete non-vacuity witness `Papers.«arxiv-2309.15668».exists_mdsArrayCode_fin6_two`
+     `Papers.arxiv_2309_15668.counterexample_theorem_bound2_boundary_h_eq_k_add_two_e` with
+     concrete non-vacuity witness `Papers.arxiv_2309_15668.exists_mdsArrayCode_fin6_two`
      (`CutSetBound.lean`).
 
 3. **Boundary value $\gamma^n = 1$ when $|\mathbb{F}| = n + 1$ in Construction 2
@@ -46,7 +46,7 @@ accounted for during formalization:
    states $\prod_{u=0}^{s-1} \lambda_{i, u} = \gamma^i \neq 1$ for all $i \in [n]$. When
    $|\mathbb{F}| = n + 1$ (such as Example 2 at line 508 with $n = 6$, $\mathbb{F} = \mathbb{F}_7$,
    $\gamma = 3$), the last node satisfies $\gamma^n = \gamma^{|\mathbb{F}| - 1} = 1$, formalized in
-   `Papers.«arxiv-2309.15668».counterexample_gamma_pow_ne_one_eq_n_add_one`
+   `Papers.arxiv_2309_15668.counterexample_gamma_pow_ne_one_eq_n_add_one`
    (`PermutationBlocks.lean`). Thus $\gamma^i \neq 1$ holds for all $i \in [n]$ if and only if
    $|\mathbb{F}| \ge n + 2$ (`gamma_pow_ne_one`). Crucially, $\gamma^1, \dots, \gamma^n$ remain
    pairwise distinct whenever $|\mathbb{F}| \ge n + 1$ (`gamma_pow_inj`), so Construction 2 remains
@@ -76,7 +76,7 @@ accounted for during formalization:
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, examples, and
 boundary counterexamples from `arXiv:2309.15668v1` are formalized inside
-`namespace Papers.«arxiv-2309.15668»` on top of canonical array-code and linear-algebra carriers
+`namespace Papers.arxiv_2309_15668` on top of canonical array-code and linear-algebra carriers
 (`TauCeti.LinearArrayCode`, `TauCeti.IsMDSArrayCode`, `TauCeti.arrayCheckedBy`,
 `Matrix.vandermonde`, `IsPrimitiveRoot`, `GaloisField`). Every result is proved unconditionally
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and

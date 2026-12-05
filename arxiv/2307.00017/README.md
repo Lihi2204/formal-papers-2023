@@ -4,7 +4,7 @@ Lean 4 formalization of Maurycy Chwiłka and Jan Karbowski, *Explicit mutual inf
 
 ## Formalization Notes
 
-The notes below record mathematical statement and formula discrepancies identified in the compiled LaTeX source (`paper_mi.tex`, `arXiv:2307.00017v1`) during formalization in Lean 4, together with the corresponding counterexample theorems and amended statements in `Papers.«arxiv-2307.00017»`.
+The notes below record mathematical statement and formula discrepancies identified in the compiled LaTeX source (`paper_mi.tex`, `arXiv:2307.00017v1`) during formalization in Lean 4, together with the corresponding counterexample theorems and amended statements in `Papers.arxiv_2307_00017`.
 
 1. **Upper bound on scalar lognormal mutual information (`paper_mi.tex`, Section III, Case $n = k = 1$, Eq. (13), lines 430–437)**:
    - **Compiled statement**: Defines $c_0 = \ln\big(1 + \sqrt{\mathrm{Var}(X)\mathrm{Var}(Y)} / (\langle X \rangle \langle Y \rangle)\big) / \sqrt{\ln(1 + \mathrm{Var}(X)/\langle X \rangle^2)\ln(1 + \mathrm{Var}(Y)/\langle Y \rangle^2)}$ (Eq. (12)) and states $\mathrm{MI}(X, Y) \le \frac{1}{2\ln 2}\ln\big(\frac{1}{1 - c_0^2}\big)$ (Eq. (13)).
@@ -42,7 +42,7 @@ The notes below record mathematical statement and formula discrepancies identifi
 
 ## Scope
 
-- All definitions, analytical identities, asymptotic expansions, monotonicity and comparison bounds, and counterexamples are formalized in namespace `Papers.«arxiv-2307.00017»` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All definitions, analytical identities, asymptotic expansions, monotonicity and comparison bounds, and counterexamples are formalized in namespace `Papers.arxiv_2307_00017` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Following the source paper (`arXiv:2307.00017v1`), Section IV.A models the summed postsynaptic firing rate $Y = \sum_{i=1}^n w_i f_i$ via the two-moment Wilkinson lognormal approximation (`Eqs. (26), (28)`), and Section IV.B models postsynaptic activity in the large-$n$ regime by a normal law (`Eqs. (36)–(39)`).
 - Numerical plots in Figures 1–4 are outside the scope of theorem statements, except where their parameter regimes and qualitative monotonicity/divergence properties are formalized analytically.
 - Several algebraic sign, factor, and domain discrepancies in `arXiv:2307.00017v1` are documented with compiling counterexamples and amended statements in `## Formalization Notes`.

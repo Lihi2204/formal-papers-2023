@@ -1,6 +1,6 @@
 # `arxiv-2308.09203`: Invariant Geometric Structures on Complex Almost Abelian Lie Groups
 
-Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `arXiv:2308.09203v1` (`project_B-AMS.tex`). All Lean declarations reside inside `namespace Papers.«arxiv-2308.09203»`.
+Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `arXiv:2308.09203v1` (`project_B-AMS.tex`). All Lean declarations reside inside `namespace Papers.arxiv_2308_09203`.
 
 ## Formalization Notes
 

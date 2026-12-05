@@ -1,6 +1,6 @@
 # Efficient Time Discretization for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods
 
-Lean 4 formalization of Xiaozhou Li, *"Efficient Time Discretization for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods"*, `arXiv:2312.09592v1` (2023), in `namespace Papers.«arxiv-2312.09592»`.
+Lean 4 formalization of Xiaozhou Li, *"Efficient Time Discretization for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods"*, `arXiv:2312.09592v1` (2023), in `namespace Papers.arxiv_2312_09592`.
 
 ## Formalization Notes
 
@@ -14,7 +14,7 @@ Source: Xiaozhou Li, *"Efficient Time Discretization for Exploring Spatial Super
   whereas Algorithm 1 (Explicit SDG Scheme, $ExSDG_p^K$, line 371) includes the integral over $[t_n, t_{n,0}]$ via $\frac{\Delta t_n}{2}\sum_{j=0}^p \tilde{L}_{0,j} \omega_j f(t_{n,j}, u_{n,j}^k)$. (Standard spectral deferred correction formulations on Lobatto nodes have $t_{n,0} = t_n$, where $u_{n,0}^{k+1} = u_n$ is exact; on right Gauss–Radau nodes, $t_{n,0} - t_n = \Delta t_n \, \tau_0 > 0$.)
 - **Counterexample under standing assumptions**: On the smooth scalar autonomous ODE $u'(t) = 1$, $u(0) = 0$ on $[0, T]$ (`EuclideanSpace ℝ (Fin 1)`), the literal update `printedExSDCSweep` (`u_{n,0}^{k+1} = u_n`) produces global error
   $$\|u_N - u(T)\| = T \, \tau_0 > 0$$
-  for every polynomial degree $p \ge 0$, sweep count $K \ge 1$, and step count $N \ge 1$, independent of $\Delta t = T / N$ (`Papers.«arxiv-2312.09592».printedExSDC_const_velocity_error_eq`), and therefore does not achieve order $\min\{2p+1, K+1\}$ at $(p, K) = (1, 2)$ (`Papers.«arxiv-2312.09592».not_printedExSDC_order_min` in `Papers/arxiv-2312.09592/TimeDiscretization/Schemes.lean`).
+  for every polynomial degree $p \ge 0$, sweep count $K \ge 1$, and step count $N \ge 1$, independent of $\Delta t = T / N$ (`Papers.arxiv_2312_09592.printedExSDC_const_velocity_error_eq`), and therefore does not achieve order $\min\{2p+1, K+1\}$ at $(p, K) = (1, 2)$ (`Papers.arxiv_2312_09592.not_printedExSDC_order_min` in `Papers/arxiv-2312.09592/TimeDiscretization/Schemes.lean`).
 - **Formalization**: Including the initial-subinterval Lagrange quadrature contribution
   $$u_{n,0}^{k+1} = u_n + \frac{\Delta t_n}{2} \sum_{j=0}^p S_{0,j} f(t_{n,j}, u_{n,j}^k), \qquad S_{0,j} = \frac{2}{\Delta t_n}\int_{t_n}^{t_{n,0}} \ell_j(t)\,dt = \int_{-1}^{\xi_0} \ell_j(s)\,ds$$
   (`sdcInitWeight`, `exSDCSweep`, `exSDCTrajectory`) restores the right Gauss–Radau collocation fixed point (`exSDCSweep_eq_self_iff_radauCollocation`), matches $\tilde{L}_{0,j} \omega_j$ (`sdcInitWeight_eq_sdgMatrixLWave_zero_mul_radauRefWeight`), and satisfies the $\min\{2p+1, K+1\}$-order global error bound of Theorem 4.2 (`exSDC_global_error_le` in `Papers/arxiv-2312.09592/TimeDiscretization/Convergence.lean`).
@@ -23,8 +23,8 @@ Source: Xiaozhou Li, *"Efficient Time Discretization for Exploring Spatial Super
 
 - **Compiled location**: `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`), Section 5.2, Equation (5.2), lines 684–688.
 - **Statement in source**: Line 684 displays the homogeneous conservation law $u_t + (a u)_x = 0$ on $[0, 1] \times [0, T]$, while the immediately following sentence on line 688 specifies $a(x, t) = 2 + \sin(2\pi(x + t))$ and states that *"the right-side term $f(x, t)$ is chosen to make the exact solution be $u(x, t) = \sin(2\pi(x - t))$"*.
-- **Counterexample to literal homogeneous display**: For $a(x, t) = 2 + \sin(2\pi(x + t))$ and $u(x, t) = \sin(2\pi(x - t))$, evaluating the left-hand side at $(x, t) = (0, 0) \in [0, 1] \times [0, T]$ gives $u_t(0, 0) + (a u)_x(0, 0) = 2\pi \neq 0$, so $u$ does not satisfy the literal homogeneous equation $u_t + (a u)_x = 0$ (`Papers.«arxiv-2312.09592».not_varAdvectionExact_homogeneous_pde` in `Papers/arxiv-2312.09592/TimeDiscretization/SpaceTime.lean`).
-- **Formalization**: Formalized with the explicit manufactured source term $f(x, t) = u_t(x, t) + (a u)_x(x, t)$ (`varAdvectionForcing`), proving its closed-form trigonometric expression and exact satisfaction of $u_t + (a u)_x = f$ with $u(x, 0) = \sin(2\pi x)$ (`Papers.«arxiv-2312.09592».varAdvectionExact_satisfies_forced_pde`).
+- **Counterexample to literal homogeneous display**: For $a(x, t) = 2 + \sin(2\pi(x + t))$ and $u(x, t) = \sin(2\pi(x - t))$, evaluating the left-hand side at $(x, t) = (0, 0) \in [0, 1] \times [0, T]$ gives $u_t(0, 0) + (a u)_x(0, 0) = 2\pi \neq 0$, so $u$ does not satisfy the literal homogeneous equation $u_t + (a u)_x = 0$ (`Papers.arxiv_2312_09592.not_varAdvectionExact_homogeneous_pde` in `Papers/arxiv-2312.09592/TimeDiscretization/SpaceTime.lean`).
+- **Formalization**: Formalized with the explicit manufactured source term $f(x, t) = u_t(x, t) + (a u)_x(x, t)$ (`varAdvectionForcing`), proving its closed-form trigonometric expression and exact satisfaction of $u_t + (a u)_x = f$ with $u(x, 0) = \sin(2\pi x)$ (`Papers.arxiv_2312_09592.varAdvectionExact_satisfies_forced_pde`).
 
 ## Source & Attribution
 

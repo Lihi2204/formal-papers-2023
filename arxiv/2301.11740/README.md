@@ -100,18 +100,18 @@ unmodified expressions and the repaired constructions used in the formalization.
   implicative algebras induced by nontrivial total combinatory algebras $(R, \cdot)$, the product
   operation $a \times b$ is order-sensitive and $\lambda x.\,\mathbf{p}(\mathbf{p}_1 x)(\mathbf{p}_2 x)$
   does not realize symmetry of $=_{\mathbf{W}}$.
-- **Formalized counterexample**: `Papers.«arxiv-2301.11740».not_unswappedSigmaTerm_le_eqVal_symm`
+- **Formalized counterexample**: `Papers.arxiv_2301_11740.not_unswappedSigmaTerm_le_eqVal_symm`
   (and `not_unswappedSigmaTerm_le_eqVal_symm_of_nontrivial`) in
   `Papers/arxiv-2301.11740/Semantics.lean` proves that over the combinatory implicative algebra on
   Engeler's graph algebra $\mathcal{P}(\mathrm{EngelerBasis}(\mathsf{PUnit}))$ with any strongly
   inaccessible cardinal $\kappa > |\mathbb{A}|$, the encoding of
   $\lambda x.\,\mathbf{p}(\mathbf{p}_1 x)(\mathbf{p}_2 x)$ (`unswappedSigmaTerm`) is not bounded by
   $\bigwedge_{\alpha,\beta \in \mathbf{W}} (\alpha =_{\mathbf{W}} \beta \to \beta =_{\mathbf{W}} \alpha)$.
-- **Formalized repair**: `Papers.«arxiv-2301.11740».sigmaTerm` in
+- **Formalized repair**: `Papers.arxiv_2301_11740.sigmaTerm` in
   `Papers/arxiv-2301.11740/Semantics.lean` defines
   $\boldsymbol{\sigma} := \lambda x.\,\mathbf{p}(\mathbf{p}_2 x)(\mathbf{p}_1 x)$ (mirroring the
   swapped definition already used inside the proof of items 4–6), and
-  `Papers.«arxiv-2301.11740».sigmaComb_le_eqVal_symm` proves Lemma 4.1(3) for every implicative
+  `Papers.arxiv_2301_11740.sigmaComb_le_eqVal_symm` proves Lemma 4.1(3) for every implicative
   algebra $\mathbb{A}$.
 
 ### 2. Domain of the restricted candidate $\gamma_\alpha$ in Powerset (Section 4.2.5, lines 339 and 358)
@@ -131,16 +131,16 @@ unmodified expressions and the repaired constructions used in the formalization.
   with domain $\partial_0(\alpha) \cup \partial_0(\gamma)$ has domain strictly larger than
   $\partial_0(\alpha)$ and therefore does not belong to $\partial_0(\pi_\alpha)$.
 - **Formalized counterexample**:
-  `Papers.«arxiv-2301.11740».exists_unionRestrictSetW_not_mem_dom_powW` (and its specialization
+  `Papers.arxiv_2301_11740.exists_unionRestrictSetW_not_mem_dom_powW` (and its specialization
   `exists_unionRestrictSetW_not_mem_dom_powW_ofFrame_bool` on `ImplicativeAlgebra.ofFrame Bool`) in
   `Papers/arxiv-2301.11740/AxiomsBasic.lean` proves that for every implicative algebra $\mathbb{A}$
   and strongly inaccessible cardinal $\kappa > |\mathbb{A}|$, there exist $\alpha, \gamma \in \mathbf{W}$
   such that $(\gamma \subseteq_{\mathbf{W}} \alpha) \in \Sigma$ while the union-domain candidate
   `unionRestrictSetW` does not lie in `dom (powW hκ hA α)`.
-- **Formalized repair**: `Papers.«arxiv-2301.11740».restrictSetW` in
+- **Formalized repair**: `Papers.arxiv_2301_11740.restrictSetW` in
   `Papers/arxiv-2301.11740/AxiomsBasic.lean` defines $\gamma_\alpha$ with domain $\partial_0(\alpha)$
   and values $\gamma_\alpha(v) := (v \in_{\mathbf{W}} \alpha) \times (v \in_{\mathbf{W}} \gamma)$,
   so $\gamma_\alpha \in \partial_0(\pi_\alpha)$ holds unconditionally; existential elimination on
   $u \in_{\mathbf{W}} \alpha$ for $u \in \partial_0(\gamma)$ establishes
   $\gamma \subseteq_{\mathbf{W}} \gamma_\alpha$, completing the proof of
-  `Papers.«arxiv-2301.11740».validInW_powSentence` ($\mathbf{W} \vDash \mathbf{Pow}$).
+  `Papers.arxiv_2301_11740.validInW_powSentence` ($\mathbf{W} \vDash \mathbf{Pow}$).

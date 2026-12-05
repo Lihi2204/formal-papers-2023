@@ -14,7 +14,7 @@ Lean 4 formalization of Mark Kelbert and Harold A. Moreno-Franco, *An Optimal Pe
 
 ## Scope
 
-- Every compiled mathematical definition, construction, lemma, proposition, theorem, and remark in Sections 2–3 of `Document_5.tex` (`arXiv:2312.17131v2`), together with the asymptotic limit results of Remark 8 (detailed in Section 4 of `arXiv:2312.17131v1`), is formalized in `namespace Papers.«arxiv-2312.17131»` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- Every compiled mathematical definition, construction, lemma, proposition, theorem, and remark in Sections 2–3 of `Document_5.tex` (`arXiv:2312.17131v2`), together with the asymptotic limit results of Remark 8 (detailed in Section 4 of `arXiv:2312.17131v1`), is formalized in `namespace Papers.arxiv_2312_17131` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Minor repairable source discrepancies**: A missing minus sign in `c_{3,3}(\widehat{M}_\gamma)` in Eq. `(3.46)` (`\label{c8.1}`) of `Document_5.tex` (`arXiv:2312.17131v2`), together with two minor typographical discrepancies present only in `arXiv:2312.17131v1` (an inconsistent `x_\gamma = \bar{f}_0(\alpha_\gamma)` summary sentence in Section 3.1.2 and `x - b` instead of `x - \hat{x}` in the cheap critical solution in Section 4.2), are documented in [Formalization Notes](#formalization-notes) with machine-checked counterexample theorems and repaired formulas; all downstream theorems are proved for the repaired formulas.
 - **Section 4 (Numerical results)**: Table 1's three parameter regimes (`(0.5, 0.3, 1.2, 0.2)`, `(1.5, 0.3, 0.8, 0.5)`, `(1.5, 0.5, 0.7, 0.7)`) are instantiated as non-vacuity theorems (`optimal_table1_nonvacuity`, `erratum_c8_1_sign_error_table1_row2`, `erratum_x_gamma_fBar_zero_lt_table1_row2`, `erratum_cheapCriticalSol_x_sub_b`). Figures 1–3 (`mr_1.eps`, `lr_1.eps`, `cr_1.eps`) are numerical plots illustrating the analytical curves proved in Section 3 and contain no additional mathematical claims.
 
@@ -62,7 +62,7 @@ Build and check the full formalization from the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2312.17131»'
+lake exe axioms --module 'Papers.arxiv_2312_17131'
 ```
 
 ## Formalization Notes
@@ -79,8 +79,8 @@ This section records verified mathematical discrepancies found in the source man
   $$\lim_{x \downarrow 0} v_{\gamma, 0}^{\mathrm{printed}}(x) = \frac{\mathrm{e}^{-M_\gamma}}{\delta + \gamma}\left(\frac{g(\mathrm{e}^{M_\gamma})\mathrm{e}^{M_\gamma}}{\bar{\eta}}\, c_{3,3}(M_\gamma) - (\mu - \eta)\right).$$
   With the definition `c_{3,3}(\beta) = \bar{\eta}(\mu - \eta) / (\mathrm{e}^{-\beta} g(\mathrm{e}^{-\beta}))`, the boundary condition `v_{\gamma,0}(0+) = 0` requires `c_{3,3}(-M_\gamma)`, whereas `c_{3,3}(-M_\gamma) < c_{3,3}(M_\gamma)` whenever `M_\gamma > 0`, making the right-hand limit strictly positive and violating `v(0) = 0`.
 - **Formalized counterexamples**:
-  - `Papers.«arxiv-2312.17131».erratum_c8_1_sign_error` (`NonCheapLowMarginLowGammaProps.lean`): proves `c33Coeff δ σ μ η γ (-Mγ) < c33Coeff δ σ μ η γ Mγ` and `∃ L > 0, Tendsto (lowMarginZeroBarrierSolPrinted δ σ μ η γ) (𝓝[>] 0) (𝓝 L)` for all `\delta, \sigma, \eta > 0`, `\eta < \mu < 2\eta`, and `\gamma \in (0, \gamma_2)`.
-  - `Papers.«arxiv-2312.17131».erratum_c8_1_sign_error_table1_row2` (`NonCheapLowMarginLowGammaProps.lean`): concrete instantiation on Table 1 Row 2 (`\delta = 3/2, \sigma = 3/10, \mu = 4/5, \eta = 1/2, \gamma = \gamma_2 / 2`).
+  - `Papers.arxiv_2312_17131.erratum_c8_1_sign_error` (`NonCheapLowMarginLowGammaProps.lean`): proves `c33Coeff δ σ μ η γ (-Mγ) < c33Coeff δ σ μ η γ Mγ` and `∃ L > 0, Tendsto (lowMarginZeroBarrierSolPrinted δ σ μ η γ) (𝓝[>] 0) (𝓝 L)` for all `\delta, \sigma, \eta > 0`, `\eta < \mu < 2\eta`, and `\gamma \in (0, \gamma_2)`.
+  - `Papers.arxiv_2312_17131.erratum_c8_1_sign_error_table1_row2` (`NonCheapLowMarginLowGammaProps.lean`): concrete instantiation on Table 1 Row 2 (`\delta = 3/2, \sigma = 3/10, \mu = 4/5, \eta = 1/2, \gamma = \gamma_2 / 2`).
 - **Repair**: Replace `c_{3,3}(M_\gamma)` by `c_{3,3}(-M_\gamma)` (`lowMarginZeroBarrierSol` in `NonCheapLowMarginLowGammaSol.lean`). With this repair, `v_{\gamma,0}(0+) = 0` holds and Proposition `T3` (ii) and `optimal_nonCheapLowMarginLowGamma` are proved.
 
 ---
@@ -91,8 +91,8 @@ This section records verified mathematical discrepancies found in the source man
 - **Printed claim**: For `\mu < 2\eta` and `\gamma \in (0, \gamma_2]`, the prose summary writes `x_\gamma = \bar{f}_0(\alpha_\gamma)` (in contrast to Eq. `\eqref{bar_x_2}` at line 775 of Proposition `T3` (ii), which correctly writes `x_\gamma = \bar{f}_{-M_\gamma}(\alpha_\gamma)`).
 - **Discrepancy**: For every `\gamma \in (0, \gamma_2)`, `M_\gamma > 0` and `\bar{f}_{-M_\gamma}(\alpha_\gamma) < \bar{f}_0(\alpha_\gamma)` strictly (equality holds only at `\gamma = \gamma_2`, where `M_{\gamma_2} = 0`).
 - **Formalized counterexamples**:
-  - `Papers.«arxiv-2312.17131».erratum_x_gamma_fBar_zero_lt` (`NonCheapLowMarginLowGammaProps.lean`): proves `fBarFunc δ σ μ η γ (-Mγ) (alphaGamma δ σ μ η γ) < fBarFunc δ σ μ η γ 0 (alphaGamma δ σ μ η γ)` for all `\delta, \sigma, \eta > 0`, `\eta < \mu < 2\eta`, and `\gamma \in (0, \gamma_2)`.
-  - `Papers.«arxiv-2312.17131».erratum_x_gamma_fBar_zero_lt_table1_row2` (`NonCheapLowMarginLowGammaProps.lean`): concrete instantiation on Table 1 Row 2 (`\delta = 3/2, \sigma = 3/10, \mu = 4/5, \eta = 1/2, \gamma = \gamma_2 / 2`).
+  - `Papers.arxiv_2312_17131.erratum_x_gamma_fBar_zero_lt` (`NonCheapLowMarginLowGammaProps.lean`): proves `fBarFunc δ σ μ η γ (-Mγ) (alphaGamma δ σ μ η γ) < fBarFunc δ σ μ η γ 0 (alphaGamma δ σ μ η γ)` for all `\delta, \sigma, \eta > 0`, `\eta < \mu < 2\eta`, and `\gamma \in (0, \gamma_2)`.
+  - `Papers.arxiv_2312_17131.erratum_x_gamma_fBar_zero_lt_table1_row2` (`NonCheapLowMarginLowGammaProps.lean`): concrete instantiation on Table 1 Row 2 (`\delta = 3/2, \sigma = 3/10, \mu = 4/5, \eta = 1/2, \gamma = \gamma_2 / 2`).
 - **Repair**: Use `x_\gamma = \bar{f}_{-M_\gamma}(\alpha_\gamma)` (`lowMarginZeroBarrierXB`), matching Eq. `\eqref{bar_x_2}`, in Proposition `T3` (ii) and `optimal_nonCheapLowMarginLowGamma`.
 
 ---
@@ -105,5 +105,5 @@ This section records verified mathematical discrepancies found in the source man
   leaving an unbound `b` in place of `\hat{x}`.
 - **Discrepancy**: Whenever `b \neq \hat{x}`, the printed formula shifts the right branch by `(\bar{\gamma}_1 / (\bar{\gamma}_1 + \delta))(\hat{x} - b) \neq 0`, creating a jump discontinuity at `\hat{x}` and violating the HJB equation.
 - **Formalized counterexample**:
-  - `Papers.«arxiv-2312.17131».erratum_cheapCriticalSol_x_sub_b` (`AsymptoticHighAndCheap.lean`): proves that for all `\delta, \sigma, \mu > 0` and `b \neq \hat{x}`, `cheapCriticalSolPrinted δ σ μ b` differs from `cheapCriticalSol δ σ μ` on `[\hat{x}, \infty)` and is discontinuous at `\hat{x}`, and demonstrates on Table 1 Row 3 (`\delta = 3/2, \sigma = 1/2, \mu = 7/10`, `b = 0`) that `¬ isHjbSolution δ σ μ μ (gamma1BarThreshold δ σ μ) (cheapCriticalSolPrinted δ σ μ 0)`.
+  - `Papers.arxiv_2312_17131.erratum_cheapCriticalSol_x_sub_b` (`AsymptoticHighAndCheap.lean`): proves that for all `\delta, \sigma, \mu > 0` and `b \neq \hat{x}`, `cheapCriticalSolPrinted δ σ μ b` differs from `cheapCriticalSol δ σ μ` on `[\hat{x}, \infty)` and is discontinuous at `\hat{x}`, and demonstrates on Table 1 Row 3 (`\delta = 3/2, \sigma = 1/2, \mu = 7/10`, `b = 0`) that `¬ isHjbSolution δ σ μ μ (gamma1BarThreshold δ σ μ) (cheapCriticalSolPrinted δ σ μ 0)`.
 - **Repair**: Replace `x - b` with `x - \hat{x}` (`cheapCriticalSol` in `AsymptoticHighAndCheap.lean`). With this repair, `cheapCriticalSol_isHjbSolution`, `tendsto_cheapHighGammaSol_nhdsGT_gamma1Bar`, `tendsto_cheapLowGammaSol_nhdsLT_gamma1Bar`, and `optimal_cheapCritical` are proved.

@@ -14,7 +14,7 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of Hongsheng Hu, *Reflectio
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, corollaries, examples, counterexamples, and repaired statements across Sections 1–6 of the paper are formalized inside `namespace Papers.«arxiv-2306.12846»` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) without finite-dimensionality assumptions where the paper proves results on arbitrary complex vector spaces. Matrix-level and finite-rank duality/finiteness results assume finite rank (`[Finite B]` / `[Fintype B]`) matching the paper's statements.
+All definitions, lemmas, propositions, theorems, corollaries, examples, counterexamples, and repaired statements across Sections 1–6 of the paper are formalized inside `namespace Papers.arxiv_2306_12846` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) without finite-dimensionality assumptions where the paper proves results on arbitrary complex vector spaces. Matrix-level and finite-rank duality/finiteness results assume finite rank (`[Finite B]` / `[Fintype B]`) matching the paper's statements.
 
 Two statements in the compiled paper require sharpening (`Remark 4.16(2)` and `Example 6.10`); both are documented with explicit Lean counterexamples on canonical Coxeter systems and proved repaired versions in [Formalization Notes](#formalization-notes).
 

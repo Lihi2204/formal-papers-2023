@@ -24,8 +24,8 @@ As a supplementary observation, in an infinite-dimensional Hilbert space, this s
 
 #### Formalized Boundary Results and Supplementary Counterexample
 
-* **Boundary formalization**: `Papers.«arxiv-2309.03998».boundary_two_step_sq_summable` and `Papers.«arxiv-2309.03998».boundary_two_step_tendsto_zero` in `Papers/arxiv-2309.03998/Tightness.lean` prove `Summable (fun k ↦ ‖x (k + 2) - x k‖ ^ 2)` (with the explicit bound $\sum_{k=0}^\infty \|x_{k+2} - x_k\|^2 \le \frac{4\tau(1+2\theta)}{2\theta - 1}V_0$) and `Filter.Tendsto (fun k ↦ ‖x (k + 2) - x k‖) Filter.atTop (nhds 0)`.
-* **Supplementary counterexample**: `Papers.«arxiv-2309.03998».boundary_two_step_norm_not_summable_counterexample` in `Papers/arxiv-2309.03998/Tightness.lean` constructs the $\ell^2(\mathbb{N})$ instance above, proves that all standing problem assumptions and the boundary condition $\tau\sigma\|L\|^2 = \frac{4}{1+2\theta}$ hold, and proves `¬ Summable (fun k ↦ ‖x (k + 2) - x k‖)`.
+* **Boundary formalization**: `Papers.arxiv_2309_03998.boundary_two_step_sq_summable` and `Papers.arxiv_2309_03998.boundary_two_step_tendsto_zero` in `Papers/arxiv-2309.03998/Tightness.lean` prove `Summable (fun k ↦ ‖x (k + 2) - x k‖ ^ 2)` (with the explicit bound $\sum_{k=0}^\infty \|x_{k+2} - x_k\|^2 \le \frac{4\tau(1+2\theta)}{2\theta - 1}V_0$) and `Filter.Tendsto (fun k ↦ ‖x (k + 2) - x k‖) Filter.atTop (nhds 0)`.
+* **Supplementary counterexample**: `Papers.arxiv_2309_03998.boundary_two_step_norm_not_summable_counterexample` in `Papers/arxiv-2309.03998/Tightness.lean` constructs the $\ell^2(\mathbb{N})$ instance above, proves that all standing problem assumptions and the boundary condition $\tau\sigma\|L\|^2 = \frac{4}{1+2\theta}$ hold, and proves `¬ Summable (fun k ↦ ‖x (k + 2) - x k‖)`.
 
 ## Source & Attribution
 
@@ -43,7 +43,7 @@ This directory formalizes the mathematical results of Banert, Upadhyaya, and Gis
 $$x_{k+1} = \operatorname{prox}_{\tau f}(x_k - \tau L^* y_k), \qquad y_{k+1} = \operatorname{prox}_{\sigma g^*}\bigl(y_k + \sigma L(x_{k+1} + \theta(x_{k+1} - x_k))\bigr)$$
 to the broader range $\theta > 1/2$ and $\tau\sigma\|L\|^2 < \frac{4}{1 + 2\theta}$, establishing ergodic $\mathcal{O}(1/K)$ primal–dual gap convergence (Theorem 1), weak convergence of the iterates to a KKT point (Theorem 2), tightness of the step-size bound via an explicit 2D saddle-point example (Section 5), and two-step difference convergence $\|x_{k+2} - x_k\| \to 0$ on the boundary $\tau\sigma\|L\|^2 = \frac{4}{1 + 2\theta}$ (Section 6).
 
-All declarations live in `namespace Papers.«arxiv-2309.03998»` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All declarations live in `namespace Papers.arxiv_2309_03998` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -58,7 +58,7 @@ All declarations live in `namespace Papers.«arxiv-2309.03998»` and are proved 
 
 ## Paper-to-Lean Correspondence
 
-| Source Reference (`main.tex`) | Lean Declaration (`Papers.«arxiv-2309.03998»`) | Module |
+| Source Reference (`main.tex`) | Lean Declaration (`Papers.arxiv_2309_03998`) | Module |
 |:--- |:--- |:--- |
 | KKT system (eq. (3), lines 83–88) | `IsKKTPoint`, `isKKTPoint_def`, `isKKTPoint_iff` | `Defs.lean` |
 | Standing assumption (Assumption 1, lines 137–146) | `IsChambollePockProblem`, `isChambollePockProblem_def`, `isChambollePockProblem_iff` | `Defs.lean` |

@@ -23,7 +23,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of J.-G. Caputo and A. Knippel
   `0`, `C_6ᶜ`, `5.6 → 5.23`, `C_3 ⊔ C_4` regular expansion, `Fig. 13`, `Fig. 14`, `Table 2`), and
   small-graph `1s`–`6s` landscape and minimality classifications (`|V| ≤ 6`, all `30` graphs
   `5.1..5.30` and all `113` entries `6.1..6.112`, `6.87B`) from `ck.tex`
-  (`arXiv:2301.08369v1`) are formalized inside `namespace Papers.«arxiv-2301.08369»`. Note that
+  (`arXiv:2301.08369v1`) are formalized inside `namespace Papers.arxiv_2301_08369`. Note that
   the `.eps` figure files referenced via `\epsfig` in `ck.tex` are absent from
   `arXiv:2301.08369`, so purely graphical figure-only illustrations without
   text/table specifications are outside the staged text source.

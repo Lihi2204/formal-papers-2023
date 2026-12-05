@@ -9,22 +9,22 @@ All citations below refer to the compiled LaTeX source of Angshuman R. Goswami, 
 - **Source statement**: For any $0 \le x \le y$ and $p \in [0, 1]$, Equation `(980)` prints
   $$y^p - x^p \le (y - x)^p \le 2^{1-p} y - x^p.$$
 - **Note**: The exponent $p$ is omitted from $y$ in the right-hand side (`2^{1-p} y` instead of `2^{1-p} y^p`). Applying Proposition `88` (`main.tex:165–166`, Equation `(902)`) to $\Phi(u) = u^p$ yields $2\Phi(y/2) - \Phi(x) = 2(y/2)^p - x^p = 2^{1-p} y^p - x^p$. At $x = 0$, $y = 1/100$, and $p = 1/2$, $(y - x)^p = 1/10$, whereas $2^{1-p} y - x^p = \sqrt{2}/100 < 2/100 < 1/10$.
-- **Lean counterexample**: `Papers.«arxiv-2306.03113».cor_903_printed_counterexample` (`Papers/arxiv-2306.03113/ApproxMonotone.lean`).
-- **Amended formalization**: `Papers.«arxiv-2306.03113».cor_903_repaired` (`Papers/arxiv-2306.03113/ApproxMonotone.lean`).
+- **Lean counterexample**: `Papers.arxiv_2306_03113.cor_903_printed_counterexample` (`Papers/arxiv-2306.03113/ApproxMonotone.lean`).
+- **Amended formalization**: `Papers.arxiv_2306_03113.cor_903_repaired` (`Papers/arxiv-2306.03113/ApproxMonotone.lean`).
 
 ### 2. Unbounded Function in the Section 3 Product Remark (`main.tex:309–323`)
 
 - **Source statement**: Following Proposition `inc` (`main.tex:296`), the text states that product closure of $r$-bounded variation fails for $r > 1$, claiming that on $I = [0, 1]$ with $r > 1$, both $g(x) := x\cos(\pi/x)$ ($g(0) = 0$) and $h(x) := 1/x$ on $(0, 1]$ ($h(0) = 0$) have finite $r$-variation while $f = g \cdot h$ does not.
 - **Note**: Any function of finite $r$-variation ($r > 0$) on $[a, b]$ is bounded (`exists_abs_le_of_hasFinitePVariationOn_Icc`), so $h$ does not have finite $r$-variation on $[0, 1]$ for any $r > 0$. Moreover, for every $r > 0$, the space of functions of finite $r$-variation on $[a, b]$ is closed under pointwise multiplication via $|f(y)g(y) - f(x)g(x)| \le \|f\|_\infty |g(y) - g(x)| + \|g\|_\infty |f(y) - f(x)|$ and $(u + v)^r \le 2^r(u^r + v^r)$.
-- **Lean counterexample**: `Papers.«arxiv-2306.03113».not_hasFinitePVariationOn_inv_zero` (`Papers/arxiv-2306.03113/PowerVariationAlgebra.lean`).
-- **Amended formalization**: `Papers.«arxiv-2306.03113».hasFinitePVariationOn_mul` and `Papers.«arxiv-2306.03113».prp_inc` (`Papers/arxiv-2306.03113/PowerVariationAlgebra.lean`).
+- **Lean counterexample**: `Papers.arxiv_2306_03113.not_hasFinitePVariationOn_inv_zero` (`Papers/arxiv-2306.03113/PowerVariationAlgebra.lean`).
+- **Amended formalization**: `Papers.arxiv_2306_03113.hasFinitePVariationOn_mul` and `Papers.arxiv_2306_03113.prp_inc` (`Papers/arxiv-2306.03113/PowerVariationAlgebra.lean`).
 
 ### 3. Domain of Pointwise Bound `(258)` and Boundedness of $d$-BV Functions (Section 4, `main.tex:475–484`)
 
 - **Source statement**: Under $\ell([a, b]) \ge 2d$, the text derives $|f(x)| - |f(b)| \le V_a^b{}_d(f)$ for $x \in [a, b - d]$ and $|f(x)| - |f(a)| \le V_a^b{}_d(f)$ for $x \in [a + d, b]$, and concludes in Equation `(258)` that $|f(x)| \le \max\{|f(a)|, |f(b)|\} + V_a^b{}_d(f)$ holds on all of $[a, b]$, hence that every function of $d$-bounded variation is bounded.
 - **Note**: The two bounds cover $[a, b - d]$ and $[a + d, b]$, whose intersection is $[a + d, b - d]$. Points in $(a, a + d) \cup (b - d, b)$ cannot appear in any $d$-admissible partition of $[a, b]$ when $\ell([a, b]) = 2d$. On $[0, 2]$ with $d = 1$, every $1$-admissible partition has grid points inside $\{0, 1, 2\}$, so $f(x) = \frac{1}{x(1-x)}$ on $(0, 1)$ ($0$ elsewhere) satisfies $V_0^2{}_1(f) = 0$ while being unbounded and violating `(258)` at $x = 1/2$.
-- **Lean counterexample**: `Papers.«arxiv-2306.03113».hasFiniteDVariationOn_unbounded_counterexample` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
-- **Amended formalization**: `Papers.«arxiv-2306.03113».abs_le_max_add_dTotalVar_repaired` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`), establishing the bound for $x \in \{a, b\} \cup [a + d, b - d]$.
+- **Lean counterexample**: `Papers.arxiv_2306_03113.hasFiniteDVariationOn_unbounded_counterexample` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
+- **Amended formalization**: `Papers.arxiv_2306_03113.abs_le_max_add_dTotalVar_repaired` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`), establishing the bound for $x \in \{a, b\} \cup [a + d, b - d]$.
 
 ### 4. Forward Decomposition and Auxiliary Function ${}_d w_f$ in Theorem `2222` (Section 4, `main.tex:538–560`)
 
@@ -33,8 +33,8 @@ All citations below refer to the compiled LaTeX source of Angshuman R. Goswami, 
   1. Any difference of a monotone function and a $d$-periodically increasing function on $[a, b]$ is bounded, whereas an unbounded function can have finite $d$-variation (Section 3 above). On $[0, 2]$ with $d = 1$, $f(x) = 1/x$ on $(0, 1)$, $f(x) = 1/(2 - x)$ on $(1, 2)$, and $0$ at $\{0, 1, 2\}$ has $V_0^2{}_1(f) = 0$ but admits no decomposition $g - h$ or $h - g$ with $g$ monotone/antitone and $h$ $1$-periodically increasing.
   2. Even for bounded functions, ${}_d w_f$ need not be nondecreasing: for $f = \mathbf{1}_{\{1\}}$ on $[0, 3]$ with $d = 1$, ${}_1 w_f(1) = V_0^1{}_1(f) = 1$, whereas for every $z \in [0, 1/2]$ the unique $1$-admissible partition of $[z, 3/2]$ is $\{z, 3/2\}$ with $f(z) = f(3/2) = 0$, yielding ${}_1 w_f(3/2) = 0 < 1$.
   3. Restricting the forward theorem to bounded functions $f$ on $[a, b]$ restores the decomposition (explicitly via $g(x) = \frac{2M}{d}x$ and $h(x) = g(x) - f(x)$ when $|f| \le M$), while the converse holds unconditionally for all $d$-periodically increasing functions on $[a, b]$ with $d \le b - a$ directly from Proposition `11` (`main.tex:525`).
-- **Lean counterexamples**: `Papers.«arxiv-2306.03113».thm_2222_forward_counterexample` and `Papers.«arxiv-2306.03113».dWFun_not_monotone_counterexample` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
-- **Amended formalization**: `Papers.«arxiv-2306.03113».thm_2222_forward_repaired` and `Papers.«arxiv-2306.03113».thm_2222_converse` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
+- **Lean counterexamples**: `Papers.arxiv_2306_03113.thm_2222_forward_counterexample` and `Papers.arxiv_2306_03113.dWFun_not_monotone_counterexample` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
+- **Amended formalization**: `Papers.arxiv_2306_03113.thm_2222_forward_repaired` and `Papers.arxiv_2306_03113.thm_2222_converse` (`Papers/arxiv-2306.03113/PeriodicVariation.lean`).
 
 ## Source & Attribution
 

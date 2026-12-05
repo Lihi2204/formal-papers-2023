@@ -6,7 +6,7 @@ Lean 4 formalization of Physics Claire Kluber, *Trotterization in Quantum Theory
 ## Scope and Verification
 
 All compiled mathematical results in `arXiv:2310.13296v1` are formalized in `Papers/arxiv-2310.13296/`
-(namespace `Papers.«arxiv-2310.13296»`) under **standard Lean axioms** (`propext`,
+(namespace `Papers.arxiv_2310_13296`) under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with no additional axioms.
 
 For the main Claim (Section 2, `main.tex:177-186`), the source omits the standard hypothesis that
@@ -64,12 +64,12 @@ together with formal counterexamples and the sharp repair verified under standar
 * **Formal counterexamples** (all proved on the canonical Hilbert space
   $\ell^2(\mathbb{N}, \mathbb{C})$ under standard Lean axioms in
   `Papers/arxiv-2310.13296/ErrataCounterexamples.lean`):
-  1. `Papers.«arxiv-2310.13296».exists_selfAdjoint_add_not_isClosed_not_isSelfAdjoint`:
+  1. `Papers.arxiv_2310_13296.exists_selfAdjoint_add_not_isClosed_not_isSelfAdjoint`:
      taking $S$ to be the unbounded number operator $(Sx)_n = n x_n$ and $T = -S$, both $S$ and $T$
      are self-adjoint and $D(S + T) = D(S)$ is dense, yet $S + T$ is neither closed nor
      self-adjoint, and no strongly continuous unitary group $U$ has complex generator
      $-i(S + T)$.
-  2. `Papers.«arxiv-2310.13296».exists_selfAdjoint_add_not_dense_not_isEssentiallySelfAdjoint`:
+  2. `Papers.arxiv_2310_13296.exists_selfAdjoint_add_not_dense_not_isEssentiallySelfAdjoint`:
      taking $S$ to be the number operator and $T = R_v S R_v$ where $R_v$ is the Householder
      reflection across $v^\perp$ for $v_n = (n + 1)^{-1} \in \ell^2(\mathbb{N}, \mathbb{C})
      \setminus D(S)$, both $S$ and $T$ are self-adjoint, yet
@@ -80,11 +80,11 @@ together with formal counterexamples and the sharp repair verified under standar
   *Intermediate Spectral Theory and Quantum Dynamics*, cited at `main.tex:176, 198`). Under this
   hypothesis, the paper's Uniform Boundedness Principle and telescoping proof goes through in full
   generality:
-  * `Papers.«arxiv-2310.13296».trotter_product_formula_domain` (Claim / Eq. `(12)` on $D(S + T)$),
-  * `Papers.«arxiv-2310.13296».trotter_product_formula_strong` (strong operator limit on all of
+  * `Papers.arxiv_2310_13296.trotter_product_formula_domain` (Claim / Eq. `(12)` on $D(S + T)$),
+  * `Papers.arxiv_2310_13296.trotter_product_formula_strong` (strong operator limit on all of
     $\mathcal{H}$),
-  * `Papers.«arxiv-2310.13296».trotter_product_formula_bounded` (bounded self-adjoint
+  * `Papers.arxiv_2310_13296.trotter_product_formula_bounded` (bounded self-adjoint
     specialization, where `IsSelfAdjoint (S + T)` holds automatically), and
-  * `Papers.«arxiv-2310.13296».exists_unbounded_noncommuting_trotter_witness` (non-vacuity witness
+  * `Papers.arxiv_2310_13296.exists_unbounded_noncommuting_trotter_witness` (non-vacuity witness
     of genuinely unbounded, noncommuting self-adjoint operators on $\ell^2(\mathbb{N}, \mathbb{C})$
     satisfying all repaired hypotheses).

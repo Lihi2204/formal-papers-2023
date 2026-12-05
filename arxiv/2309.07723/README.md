@@ -14,11 +14,11 @@ Formalization in Lean 4 of Toufik Zaïmi, *On Salem numbers which are exceptiona
 
 ## Scope
 
-All results from `main.tex` (Theorems 1–3, Propositions 1–4, Lemmas 1–2, Equations (2)–(18), and Examples (1)–(4)) are formalized inside `namespace Papers.«arxiv-2309.07723»`.
+All results from `main.tex` (Theorems 1–3, Propositions 1–4, Lemmas 1–2, Equations (2)–(18), and Examples (1)–(4)) are formalized inside `namespace Papers.arxiv_2309_07723`.
 
 ## Section-to-Module Map
 
-| Paper Section / Item | Lean Module | Key Declarations (`Papers.«arxiv-2309.07723».*`) |
+| Paper Section / Item | Lean Module | Key Declarations (`Papers.arxiv_2309_07723.*`) |
 |:--- |:--- |:--- |
 | §1 Introduction, Theorem 1 (i)–(iv) | `Papers/arxiv-2309.07723/MainTheorems.lean` | `Real.theorem_1`, `Real.infinite_salem_pow_sub_one_unit_of_odd`, `Real.infinite_salem_pow_sub_one_unit_of_mod_four_eq_two`, `Real.infinite_salem_pow_sub_one_unit_of_two_pow`, `Real.infinite_salem_pow_sub_one_unit_of_mod_eight_eq_four` |
 | §1 Theorem 2 & Corollaries ($n = 12$, finite sets) | `Papers/arxiv-2309.07723/MainTheorems.lean` | `Real.infinite_degrees_infinite_salem_pow_sub_one_unit`, `Real.exists_infinite_even_degrees_forall_mem_pow_sub_one_unit`, `Real.infinite_salem_pow_twelve_sub_one_unit` |

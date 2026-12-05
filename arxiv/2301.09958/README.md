@@ -1,6 +1,6 @@
 # Algebraic Automatic Continued Fractions in Characteristic $2$ II (`arXiv:2301.09958v1`)
 
-Lean 4 formalization of Yining Hu, *"Algebraic automatic continued fractions in characteristic $2$ II"* (`arXiv:2301.09958v1`). All declarations live inside `namespace Papers.«arxiv-2301.09958»` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`, no extra axioms, no external megatheorems, and no open-conjecture hypotheses.
+Lean 4 formalization of Yining Hu, *"Algebraic automatic continued fractions in characteristic $2$ II"* (`arXiv:2301.09958v1`). All declarations live inside `namespace Papers.arxiv_2301_09958` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`, no extra axioms, no external megatheorems, and no open-conjecture hypotheses.
 
 ## Formalization Notes
 
@@ -121,7 +121,7 @@ The formalization builds directly on upstream `Mathlib` and `PaperLib` carriers:
 
 ## Source-to-Lean Correspondence
 
-| Source Reference (`article3.tex`) | Formalized Declarations (`Papers.«arxiv-2301.09958».*`) |
+| Source Reference (`article3.tex`) | Formalized Declarations (`Papers.arxiv_2301_09958.*`) |
 |:--- |:--- |
 | §1.1 Multivariate Laurent series, Eq. (1.1), valuation $\mathrm{val}$, ultrametric norm | `isPWO_support_iff_bddBelow`, `mkLaurentSeries`, `formalVar`, `invVar`, `ofMvPowerSeries`, `ofMvPolynomial`, `seqGeneratingSeries`, `toSeriesFrac`, `ratToSeriesFrac`, `seriesVal`, `seriesNorm`, `exists_tendsto_mem_range_ofMvPowerSeries`, `tsum_pow_two_pow` |
 | §1.1 Continued fractions $\mathrm{CF}(\mathbf{u})$, Eqs. (1.2)–(1.3), specialization | `cfFinite`, `cfConv`, `cfInvStepMat`, `wordInvMat`, `cfMat`, `cf`, `cfConv_eq_cfMat_div`, `ringInverse_cfConv_eq_cfMat_div`, `cfMat_ratio_ne_cfConv_counterexample`, `toSeriesFrac_cf_eq_div_of_tendsto_cfMat`, `specializeAtInf`, `tendsto_infAbs_specializeAtInf_of_bddBelow`, `continuous_specializeAtInf_of_natDegree_eq`, `specializeAtInf_cf`, `not_continuous_specializeAtInf_counterexample` |

@@ -31,12 +31,12 @@ counterexamples and amended statements.
 - **Counterexample and formalization**:
   - Counterexample over $\mathbb{Q}(\zeta_4)/\mathbb{Q}$ ($\mathrm{char}(\mathbb{Q}) = 0 \neq 2$,
     cyclic of degree $n = 2 \cdot 1$):
-    `Papers.«arxiv-2310.03340».exists_gen_not_constRank_decomp_cyclotomicFour` (and over arbitrary
+    `Papers.arxiv_2310_03340.exists_gen_not_constRank_decomp_cyclotomicFour` (and over arbitrary
     quadratic cyclic extensions: `not_exists_constRank_decomp_of_finrank_eq_two`) in
     `Papers/arxiv-2310.03340/TheoremA.lean`.
   - Amended statement for odd $k \ge 3$:
-    `Papers.«arxiv-2310.03340».exists_constRank_decomp_of_finrank_eq_two_mul_odd` and
-    `Papers.«arxiv-2310.03340».exists_constRank_directSum_of_finrank_eq_two_mul_odd` in
+    `Papers.arxiv_2310_03340.exists_constRank_decomp_of_finrank_eq_two_mul_odd` and
+    `Papers.arxiv_2310_03340.exists_constRank_directSum_of_finrank_eq_two_mul_odd` in
     `Papers/arxiv-2310.03340/TheoremA.lean`.
   - Note: Corollary 4.1 (which explicitly assumes $\mathrm{ord}(\sigma^i) \neq 2$) and
     Corollary 4.2 (where the index set $[1, n/2)$ is empty when $k = 1$ so
@@ -63,15 +63,15 @@ counterexamples and amended statements.
 - **Counterexample and formalization**:
   - Counterexample over $\mathbb{Q}$ ($n = 8 = 2^3 \cdot 1$, $-1 \notin \mathbb{Q}^2$, cyclic
     degree-$8$ extension $L / \mathbb{Q}$ with $-1 \notin L^2$, evaluated at $i = 2$):
-    `Papers.«arxiv-2310.03340».exists_cyclic_eight_over_rat_not_compiled_corollary44` (and over
+    `Papers.arxiv_2310_03340.exists_cyclic_eight_over_rat_not_compiled_corollary44` (and over
     arbitrary degree-$8$ cyclic extensions:
     `not_exists_compiled_corollary44_decomp_of_finrank_eq_eight`) in
     `Papers/arxiv-2310.03340/TheoremB.lean`.
   - Amended statement with $\dim_K(\mathcal{E}_r^i) = n / 2^r$ ($1 \le r \le \beta - 1$) and
     degenerate rank $n - 2(n / \mathrm{ord}(\sigma^i))$:
-    `Papers.«arxiv-2310.03340».HasSkewSubspacePowConstRankDecomp`,
-    `Papers.«arxiv-2310.03340».skewSubspace_pow_decomp_of_not_isSquare_neg_one`, and
-    `Papers.«arxiv-2310.03340».exists_cyclic_skewSubspace_decomp_of_numberField` in
+    `Papers.arxiv_2310_03340.HasSkewSubspacePowConstRankDecomp`,
+    `Papers.arxiv_2310_03340.skewSubspace_pow_decomp_of_not_isSquare_neg_one`, and
+    `Papers.arxiv_2310_03340.exists_cyclic_skewSubspace_decomp_of_numberField` in
     `Papers/arxiv-2310.03340/TheoremB.lean`.
 
 ## Source & Attribution
@@ -120,7 +120,7 @@ All statements are formulated on canonical shared carriers:
 
 ## Module Architecture & Source Correspondence
 
-All paper declarations reside in `namespace Papers.«arxiv-2310.03340»` and are re-exported by
+All paper declarations reside in `namespace Papers.arxiv_2310_03340` and are re-exported by
 `Papers/arxiv-2310.03340.lean`:
 
 | Module | Paper Scope (`arXiv:2310.03340v1`) | Principal Lean Declarations |

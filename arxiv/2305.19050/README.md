@@ -23,7 +23,7 @@ None. All definitions, lemmas, theorems, tables, and lower-bound arguments in J�
 
 ## Module Map
 
-### Paper Formalization (`namespace Papers.«arxiv-2305.19050»`)
+### Paper Formalization (`namespace Papers.arxiv_2305_19050`)
 
 - `Papers/arxiv-2305.19050.lean`: umbrella entry point importing all five submodules.
 - `Papers/arxiv-2305.19050/Defs.lean`: dart/graph orientation bridges, `IsStronglyConnectedOrientation`, `IsKArcConnectedOrientation`, `IsDeletable`, `IsFrankFamily`, `HasFrankFamily`, `frankNumber : ℕ∞`, Robbins' and Nash–Williams's theorems, cut-of-size-at-most-$2$ obstruction, `F(G) = 1 ↔ G.IsEdgeConnected 4`, integer/group flow definitions, and initial witnesses on $K_5$, $C_4$, and $K_4$.

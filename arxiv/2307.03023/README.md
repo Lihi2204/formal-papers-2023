@@ -1,6 +1,6 @@
 # Convergence Rate of Entropy-Regularized Multi-Marginal Optimal Transport Costs
 
-Formalization of **Luca Nenna & Paul Pegon**, *"Convergence rate of entropy-regularized multi-marginal optimal transport costs"*, Canadian Journal of Mathematics (2024), [`arXiv:2307.03023v1`](https://arxiv.org/abs/2307.03023), in Lean 4 (`namespace Papers.«arxiv-2307.03023»`).
+Formalization of **Luca Nenna & Paul Pegon**, *"Convergence rate of entropy-regularized multi-marginal optimal transport costs"*, Canadian Journal of Mathematics (2024), [`arXiv:2307.03023v1`](https://arxiv.org/abs/2307.03023), in Lean 4 (`namespace Papers.arxiv_2307_03023`).
 
 All definitions, intermediate constructions, theorems, lemmas, propositions, corollaries, remarks, examples, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
 

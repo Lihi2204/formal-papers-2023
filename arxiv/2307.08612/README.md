@@ -44,7 +44,7 @@ All statements below refer to the compiled LaTeX source `CryptoIrreversibility.t
 
 ## Scope
 
-All mathematical definitions, propositions, and supporting structural results in `arXiv:2307.08612v1` are formalized in `namespace Papers.«arxiv-2307.08612»` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical definitions, propositions, and supporting structural results in `arXiv:2307.08612v1` are formalized in `namespace Papers.arxiv_2307_08612` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Formalized mathematical content**:
   - Discrete-time finite trajectories, time-reversal symmetry, finite-horizon reverse Kullback–Leibler divergence, uptrend/downtrend/constant trend subsequences, trend duration random variables $T_{\uparrow}(t)$ and $T_{\downarrow}(t)$, trend duration distributions $P_{\uparrow}$ and $P_{\downarrow}$ (Definition 2.1), and the trend irreversibility index $I_{\mathrm{T}} = D_{\mathrm{KL}}(P_{\uparrow} \parallel P_{\downarrow})$ (Definition 2.2).

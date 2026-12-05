@@ -1,6 +1,6 @@
 # Optimal Message-Passing with Noisy Beeps (`arXiv:2303.15346`)
 
-Lean 4 (`v4.36.0`) formalization of Peter Davies, *"Optimal Message-Passing with Noisy Beeps"* (`arXiv:2303.15346v1`). Every compiled definition, algorithm, lemma, theorem, and corollary in `main.tex` is formalized in `namespace Papers.«arxiv-2303.15346»` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems and zero `sorry` (with one minor typographical slip at `main.tex:517` formally documented, refuted, and repaired in [Formalization Notes](#formalization-notes)).
+Lean 4 (`v4.36.0`) formalization of Peter Davies, *"Optimal Message-Passing with Noisy Beeps"* (`arXiv:2303.15346v1`). Every compiled definition, algorithm, lemma, theorem, and corollary in `main.tex` is formalized in `namespace Papers.arxiv_2303_15346` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems and zero `sorry` (with one minor typographical slip at `main.tex:517` formally documented, refuted, and repaired in [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -14,7 +14,7 @@ Lean 4 (`v4.36.0`) formalization of Peter Davies, *"Optimal Message-Passing with
 
 ## Overview & Module Structure
 
-All public declarations live in `namespace Papers.«arxiv-2303.15346»` and are re-exported by `Papers/arxiv-2303.15346.lean`:
+All public declarations live in `namespace Papers.arxiv_2303_15346` and are re-exported by `Papers/arxiv-2303.15346.lean`:
 
 | Module | Contents |
 | :--- | :--- |
@@ -65,8 +65,8 @@ All compiled mathematical statements in `main.tex` are accounted for below. (The
 ## Formalization Notes
 
 - **Typographical slip in Corollary (`main.tex:516–517`, `arXiv:2303.15346`)**: The second sentence of the Corollary at `main.tex:517` reads *"Simulating `\bcongest` in the beeping model requires $\Omega(\Delta^2 \log n)$ overhead"*, where `\congest` is clearly intended (as confirmed by the preceding lemmas at `main.tex:508–514`, the first sentence of the same Corollary at `main.tex:517` giving $\Omega(\Delta \log n)$ overhead for `Broadcast CONGEST`, and Theorem `thm:main` at `main.tex:459` giving an $O(\Delta \log n)$-overhead simulation of `Broadcast CONGEST`).
-  - **Disproof of the literal misprinted sentence**: `Papers.«arxiv-2303.15346».cor_bcongest_not_omega_delta_sq_log_n` (in `Papers/arxiv-2303.15346/LowerBounds.lean`, proved under standard Lean axioms directly from `Papers.«arxiv-2303.15346».thm_main`) shows that for any constant $c > 0$ and noise rate $\varepsilon < 1/2$, there exist arbitrarily large $n, \Delta$ for which every $T$-round `Broadcast CONGEST` protocol admits a noisy-beeping simulation in strictly fewer than $c \cdot \Delta^2 \cdot \lceil\log_2 n\rceil \cdot T$ rounds.
-  - **Repaired statement**: `Papers.«arxiv-2303.15346».cor_simulation_overhead_lower` proves both intended bounds cleanly: $\Omega(\Delta \log n)$ round overhead for simulating `Broadcast CONGEST` and $\Omega(\Delta^2 \log n)$ round overhead for simulating `CONGEST`, with non-degenerate witness `Papers.«arxiv-2303.15346».exists_nondegenerate_localBroadcast`.
+  - **Disproof of the literal misprinted sentence**: `Papers.arxiv_2303_15346.cor_bcongest_not_omega_delta_sq_log_n` (in `Papers/arxiv-2303.15346/LowerBounds.lean`, proved under standard Lean axioms directly from `Papers.arxiv_2303_15346.thm_main`) shows that for any constant $c > 0$ and noise rate $\varepsilon < 1/2$, there exist arbitrarily large $n, \Delta$ for which every $T$-round `Broadcast CONGEST` protocol admits a noisy-beeping simulation in strictly fewer than $c \cdot \Delta^2 \cdot \lceil\log_2 n\rceil \cdot T$ rounds.
+  - **Repaired statement**: `Papers.arxiv_2303_15346.cor_simulation_overhead_lower` proves both intended bounds cleanly: $\Omega(\Delta \log n)$ round overhead for simulating `Broadcast CONGEST` and $\Omega(\Delta^2 \log n)$ round overhead for simulating `CONGEST`, with non-degenerate witness `Papers.arxiv_2303_15346.exists_nondegenerate_localBroadcast`.
 
 ## Upstream Libraries Used
 

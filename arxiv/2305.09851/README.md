@@ -54,45 +54,45 @@ statement discrepancies in the source are documented in `## Formalization Notes`
 ## Mathematical Overview
 
 1. **Preliminaries and Separable-Kernel Operators (`Preliminaries.lean`)**:
-   - Defines the restricted integral pairing `Papers.«arxiv-2305.09851».integralPairing`
-     (`Q_Λ(u, v)`) and proves Lemma 1 (`Papers.«arxiv-2305.09851».integralPairing_eq_iff` /
-     `Papers.«arxiv-2305.09851».integralPairing_eq_iff_restrict`) via injectivity of the `L^p`–`L^q`
+   - Defines the restricted integral pairing `Papers.arxiv_2305_09851.integralPairing`
+     (`Q_Λ(u, v)`) and proves Lemma 1 (`Papers.arxiv_2305_09851.integralPairing_eq_iff` /
+     `Papers.arxiv_2305_09851.integralPairing_eq_iff_restrict`) via injectivity of the `L^p`–`L^q`
      duality embedding `MeasureTheory.Lp.toDual`.
-   - Builds finite-rank separable-kernel operators `Papers.«arxiv-2305.09851».separableKernelCLM`
+   - Builds finite-rank separable-kernel operators `Papers.arxiv_2305_09851.separableKernelCLM`
      on `Lp ℝ p μ` (`1 ≤ p ≤ ∞`) from `MeasureTheory.rankOneKernelCLM`, proves their a.e. integral
      action, Hölder operator-norm bound, composition formula, and exact product-measure a.e. kernel
      characterizations (`separableKernelCLM_eq_zero_iff_ae_prod` and
      `separableKernelCLM_eq_separableKernelCLM_iff_ae_prod`).
 2. **Operator-Sequence Commutator Convergence (`OperatorConvergence.lean`)**:
    - Proves Lemmas 2 and 3 on commutator convergence of norm-convergent bounded linear operator
-     sequences (`Papers.«arxiv-2305.09851».tendsto_commutator_left_zero_iff_commute`,
-     `Papers.«arxiv-2305.09851».tendsto_commutator_right_zero_iff_commute`,
-     `Papers.«arxiv-2305.09851».tendsto_commutator_zero_iff_commute`) and the
+     sequences (`Papers.arxiv_2305_09851.tendsto_commutator_left_zero_iff_commute`,
+     `Papers.arxiv_2305_09851.tendsto_commutator_right_zero_iff_commute`,
+     `Papers.arxiv_2305_09851.tendsto_commutator_zero_iff_commute`) and the
      `EuclideanSpace ℝ (Fin 2)` counterexample of Remark 3.
 3. **Iterated Powers and Polynomial Evaluation (`PolynomialPowers.lean`)**:
-   - Defines the path weights `Papers.«arxiv-2305.09851».kernelPathWeight`, proves the
-     iterated-power formula `Papers.«arxiv-2305.09851».separableKernelCLM_pow_succ_apply`, its a.e.
+   - Defines the path weights `Papers.arxiv_2305_09851.kernelPathWeight`, proves the
+     iterated-power formula `Papers.arxiv_2305_09851.separableKernelCLM_pow_succ_apply`, its a.e.
      kernel representation `coeFn_separableKernelCLM_pow_succ`, and the polynomial functional
-     calculus `Papers.«arxiv-2305.09851».aeval_separableKernelCLM_apply` for `Polynomial.aeval A F`.
+     calculus `Papers.arxiv_2305_09851.aeval_separableKernelCLM_apply` for `Polynomial.aeval A F`.
 4. **Two-Sided Polynomial Covariance Relations (`PolynomialCovariance.lean`)**:
-   - Proves Theorem 1 (`Papers.«arxiv-2305.09851».aeval_mul_eq_mul_aeval_separableKernelCLM_iff`)
+   - Proves Theorem 1 (`Papers.arxiv_2305_09851.aeval_mul_eq_mul_aeval_separableKernelCLM_iff`)
      characterizing `H(A) B = B F(A)` across `X × (G_A ∩ G_B)`, `X × (G_A \ G)`, and
      `X × (G_B \ G)`, together with Remark 1 (equal domains) and Corollaries 1–3 (`AB = B F(A)`,
      `BA = H(A) B`, and `AB = δ B A^{d+1}`).
 5. **Adjoint Duality, Commutator Formulas, and Witnesses (`PolynomialExamples.lean`)**:
-   - Formalizes Remark 2 (`Papers.«arxiv-2305.09851».mul_eq_mul_aeval_iff_dualMap`,
-     `Papers.«arxiv-2305.09851».integralPairing_separableKernelCLM_left`, and
-     `Papers.«arxiv-2305.09851».mul_eq_mul_aeval_iff_transposedKernel`), Proposition 1
+   - Formalizes Remark 2 (`Papers.arxiv_2305_09851.mul_eq_mul_aeval_iff_dualMap`,
+     `Papers.arxiv_2305_09851.integralPairing_separableKernelCLM_left`, and
+     `Papers.arxiv_2305_09851.mul_eq_mul_aeval_iff_transposedKernel`), Proposition 1
      (`coeFn_mul_separableKernelCLM`, `coeFn_commutator_separableKernelCLM`, and
-     `Papers.«arxiv-2305.09851».prop1_literal_counterexample` for the `G_A ≠ G_B` pairing domain
+     `Papers.arxiv_2305_09851.prop1_literal_counterexample` for the `G_A ≠ G_B` pairing domain
      discrepancy), and concrete non-commuting `L²(ℝ)` witnesses.
 6. **Interval Trigonometric Integrals and Operators (`TrigonometricIntegrals.lean`)**:
-   - Computes `Papers.«arxiv-2305.09851».trigSigma1` and `Papers.«arxiv-2305.09851».trigSigma2` in
+   - Computes `Papers.arxiv_2305_09851.trigSigma1` and `Papers.arxiv_2305_09851.trigSigma2` in
      closed form on `[α₁, β₁]`, proves the period orthogonality criterion
-     `Papers.«arxiv-2305.09851».integral_sin_mul_cos_eq_zero`, and builds
-     `Papers.«arxiv-2305.09851».trigKernelCLM` on `Lp ℝ p volume` (`1 ≤ p ≤ ∞`).
+     `Papers.arxiv_2305_09851.integral_sin_mul_cos_eq_zero`, and builds
+     `Papers.arxiv_2305_09851.trigKernelCLM` on `Lp ℝ p volume` (`1 ≤ p ≤ ∞`).
 7. **Trigonometric Separable-Kernel Algebra and Norm Estimates (`TrigonometricKernels.lean`)**:
-   - Proves the exact multiplication law `Papers.«arxiv-2305.09851».trigKernelCLM_mul`,
+   - Proves the exact multiplication law `Papers.arxiv_2305_09851.trigKernelCLM_mul`,
      Proposition 2 (`trigKernelCLM_commutator`, `coeFn_trigKernelCLM_commutator`,
      `trigKernelCLM_commute_iff`), the unified Hölder norm estimate `norm_trigKernelCLM_le`,
      Remark 4's Schur estimate `norm_trigKernelCLM_le_schur`, and norm continuity
@@ -105,14 +105,14 @@ statement discrepancies in the source are documented in `## Formalization Notes`
      compiling `L²(ℝ)` counterexamples plus amended theorems for Theorems 3, 4, and 8.
 9. **Unbounded-Domain Laurent-Kernel Family (`LaurentConvergence.lean`)**:
    - Proves `MemLp` of `I_{[α, ∞)}(t) / t` for `α > 0`, `1 < p ≤ ∞`, constructs
-     `Papers.«arxiv-2305.09851».laurentKernelA` and `Papers.«arxiv-2305.09851».laurentKernelB`,
+     `Papers.arxiv_2305_09851.laurentKernelA` and `Papers.arxiv_2305_09851.laurentKernelB`,
      proves Theorem 9 (`AB = δ B A² = 0`, commutator formula, operator-norm bounds, sequence
      convergence, and parameter-space convergence on `Λ = {(γ_{A,2}, γ_{B,2}, α) : 0 < α ≤ 1}`),
      and formalizes the boundary-closure behavior of the final Remark.
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`main.tex`) | Lean Module | Key Declarations (`Papers.«arxiv-2305.09851».*`) |
+| Paper Item (`main.tex`) | Lean Module | Key Declarations (`Papers.arxiv_2305_09851.*`) |
 |:--- |:--- |:--- |
 | Sec. 2, Eq. (2) (lines 227–230) | `Preliminaries.lean` | `integralPairing`, `integrableOn_mul_of_memLp`, `norm_integralPairing_le` |
 | Sec. 2, Lemma 1 (lines 233–249) | `Preliminaries.lean` | `integralPairing_eq_iff_restrict`, `integralPairing_eq_iff` |
@@ -167,7 +167,7 @@ statement discrepancies in the source are documented in `## Formalization Notes`
 - **Note**: When `G_A ≠ G_B`, composing two operators whose integration domain is `G`
   integrates the intermediate variable over `G`, not over `G_A` or `G_B` (indeed `c_m` and `e_k`
   are only assumed in `L_q(G, μ)`).
-- **Lean counterexample**: `Papers.«arxiv-2305.09851».prop1_literal_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2305_09851.prop1_literal_counterexample` in
   `Papers/arxiv-2305.09851/PolynomialExamples.lean` takes `X = ℝ` with Lebesgue measure,
   `p = q = 2`, `G_A = [0, 2]`, `G_B = [0, 1]` (so `G = [0, 1]`), and `a = b = c = e = 1_{[0, 2]}`.
   Both `A` and `B` are nonzero bounded operators on `L^2(ℝ)`, with `Q_G(b, c) = 1` and
@@ -176,8 +176,8 @@ statement discrepancies in the source are documented in `## Formalization Notes`
 - **Formalized statement**: Replacing `Q_{G_A}(b_k, c_m)` and `Q_{G_B}(e_k, a_{i_1})` by
   `Q_G(b_k, c_m)` and `Q_G(e_k, a_{i_1})` (equivalently assuming `G_A = G_B = G`) yields exact
   identities for `AB`, `BA`, and `AB - BA`, proved in
-  `Papers.«arxiv-2305.09851».coeFn_mul_separableKernelCLM` and
-  `Papers.«arxiv-2305.09851».coeFn_commutator_separableKernelCLM`.
+  `Papers.arxiv_2305_09851.coeFn_mul_separableKernelCLM` and
+  `Papers.arxiv_2305_09851.coeFn_commutator_separableKernelCLM`.
 
 ---
 
@@ -198,21 +198,21 @@ statement discrepancies in the source are documented in `## Formalization Notes`
   `θ_{B,1} (θ_n - θ_{A,2}) (1 + δ σ_2 θ_n) ≠ 0`, and the limit operator `Ã` at `θ_n → 1/(δ σ_2)`
   has commutator coefficient `θ_{B,1}(δ θ_{A,2} σ_2 - 1) / δ`, so `Ã B ≠ B Ã` and
   `A_n B - B A_n` does not converge to `0` unless `θ_{B,1}(δ θ_{A,2} σ_2 - 1) = 0`.
-- **Lean counterexample**: `Papers.«arxiv-2305.09851».fam1_printed_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2305_09851.fam1_printed_counterexample` in
   `Papers/arxiv-2305.09851/FourierFamiliesA.lean` takes `p = 2`, `[α, β] = [α_1, β_1] = [0, π]`,
   `ω = 1` (`σ_1 = σ_2 = π / 2 ≠ 0`), `δ = 1`, `θ_{A,1} = 1`, `θ_{A,2} = 0`, `θ_{B,1} = 1`, and
   `θ_n = 2 / π - 1 / (n + 2) → 1 / (δ σ_2)`, verifying every hypothesis of the theorem and
   refuting (i) the printed commutator formula in item 1, (ii) `A_n B = δ B A_n^2` for every `n`,
   and (iii) both `Ã B = B Ã` and `A_n B - B A_n → 0` in item 2.
-- **Formalized statement**: Proved in `Papers.«arxiv-2305.09851».fam1_cov_rel`,
-  `Papers.«arxiv-2305.09851».fam1_seq_right_cov_rel`,
-  `Papers.«arxiv-2305.09851».fam1_commutator_eq_zero`,
-  `Papers.«arxiv-2305.09851».fam1_seq_left_defect`,
-  `Papers.«arxiv-2305.09851».fam1_tendsto_left_limit` (giving exact necessary and sufficient
+- **Formalized statement**: Proved in `Papers.arxiv_2305_09851.fam1_cov_rel`,
+  `Papers.arxiv_2305_09851.fam1_seq_right_cov_rel`,
+  `Papers.arxiv_2305_09851.fam1_commutator_eq_zero`,
+  `Papers.arxiv_2305_09851.fam1_seq_left_defect`,
+  `Papers.arxiv_2305_09851.fam1_tendsto_left_limit` (giving exact necessary and sufficient
   conditions `θ_{B,1}(δ θ_{A,2} σ_2 - 1) = 0` for `Ã B = B Ã` and `A_n B - B A_n → 0`),
-  `Papers.«arxiv-2305.09851».fam1_tendsto_left_eq` (convergence `A_n → A` and `A_n B - B A_n → 0`
-  when `θ_n → θ_{A,2}`), `Papers.«arxiv-2305.09851».fam1_tendsto_right`, and
-  `Papers.«arxiv-2305.09851».fam1_tendsto_commutator_param`.
+  `Papers.arxiv_2305_09851.fam1_tendsto_left_eq` (convergence `A_n → A` and `A_n B - B A_n → 0`
+  when `θ_n → θ_{A,2}`), `Papers.arxiv_2305_09851.fam1_tendsto_right`, and
+  `Papers.arxiv_2305_09851.fam1_tendsto_commutator_param`.
 
 ---
 
@@ -228,13 +228,13 @@ statement discrepancies in the source are documented in `## Formalization Notes`
   does not commute with `A` when `θ_{A,1} θ_{B,3} ≠ 0` (the commutator has coefficient
   `θ_{A,1} θ_{B,3} σ_1 ≠ 0`). Notice the paper's own proof at line 1366 cancels the
   `θ_{B,3} sin(ωt) sin(ωs)` term in `B_n - B̃`, confirming that the intended limit retains it.
-- **Lean counterexample**: `Papers.«arxiv-2305.09851».fam2_printed_Btilde_counterexample` in
+- **Lean counterexample**: `Papers.arxiv_2305_09851.fam2_printed_Btilde_counterexample` in
   `Papers/arxiv-2305.09851/FourierFamiliesC.lean` takes `p = 2`, `[α, β] = [α_1, β_1] = [0, π]`,
   `ω = 1`, `δ = 1`, `θ_{A,1} = θ_{B,1} = θ_{B,3} = 1`, and constant sequence `ς_n = π / 4`,
   refuting both `B_n → B̃_printed` and `A B̃_printed = B̃_printed A`.
 - **Formalized statement**: Restoring `+ θ_{B,3} sin(ωt) sin(ωs)` in `B̃`, both norm convergence
   `B_n → B̃`, commutator convergence `A B_n - B_n A → 0`, and `A B̃ = B̃ A` hold unconditionally;
-  proved in `Papers.«arxiv-2305.09851».fam2_tendsto_right`.
+  proved in `Papers.arxiv_2305_09851.fam2_tendsto_right`.
 
 ---
 
@@ -259,25 +259,25 @@ statement discrepancies in the source are documented in `## Formalization Notes`
      `(BA)x = θ_{B,2} (1 / δ) cos·cos + θ_{B,2} σ_2 θ_{A,4} cos·sin`, so the true commutator
      coefficient is `- θ_{A,4} σ_2 θ_{B,2}`, not `+ θ_{A,4} σ_2 θ_{B,2}`.
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2305.09851».fam6_printed_sign_and_An_counterexample` in
+  - `Papers.arxiv_2305_09851.fam6_printed_sign_and_An_counterexample` in
     `Papers/arxiv-2305.09851/FourierFamiliesD.lean` (`p = 2`, `[α, β] = [α_1, β_1] = [0, π]`,
     `ω = 1`, `δ = 1`, `θ_{A,4} = θ_{B,2} = 1`, `θ_n = 1 / (n + 1)`, which satisfies both
     inclusion orders) refutes the positive sign in item 1, refutes `A_n B = δ B A_n^2` for the
     printed `A_n`, and refutes `A_n → Ã` for the printed `A_n`.
-  - `Papers.«arxiv-2305.09851».fam6_reversed_interval_counterexample` in
+  - `Papers.arxiv_2305_09851.fam6_reversed_interval_counterexample` in
     `Papers/arxiv-2305.09851/FourierFamiliesD.lean` (`p = 2`, `α_1 = 0`, `α = 0`, `β = π / 2`,
     `β_1 = π`, `ω = 1`, `δ = 1`, `θ_{A,4} = θ_{B,2} = 1`) satisfies the printed reversed inclusion
     `α_1 ≤ α`, `β_1 ≥ β` and refutes `A B = δ B A^2`.
 - **Formalized statement**: Restoring `α ≤ α_1`, `β_1 ≤ β`, restoring `- 1 / (δ σ_1)` and `+ θ_n` in
   `A_n`, and correcting the commutator sign to `- θ_{A,4} σ_2 θ_{B,2}`, all five items of the
-  theorem hold unconditionally and are proved in `Papers.«arxiv-2305.09851».fam6_cov_rel`,
-  `Papers.«arxiv-2305.09851».fam6_commutator`,
-  `Papers.«arxiv-2305.09851».coeFn_fam6_commutator`,
-  `Papers.«arxiv-2305.09851».fam6_tendsto_zero`,
-  `Papers.«arxiv-2305.09851».fam6_tendsto_B_zero`,
-  `Papers.«arxiv-2305.09851».fam6_tendsto_seq_commutator`,
-  `Papers.«arxiv-2305.09851».fam6_tendsto_commutator`, and
-  `Papers.«arxiv-2305.09851».fam6_tendsto_commutator_apply`.
+  theorem hold unconditionally and are proved in `Papers.arxiv_2305_09851.fam6_cov_rel`,
+  `Papers.arxiv_2305_09851.fam6_commutator`,
+  `Papers.arxiv_2305_09851.coeFn_fam6_commutator`,
+  `Papers.arxiv_2305_09851.fam6_tendsto_zero`,
+  `Papers.arxiv_2305_09851.fam6_tendsto_B_zero`,
+  `Papers.arxiv_2305_09851.fam6_tendsto_seq_commutator`,
+  `Papers.arxiv_2305_09851.fam6_tendsto_commutator`, and
+  `Papers.arxiv_2305_09851.fam6_tendsto_commutator_apply`.
 
 ---
 

@@ -59,7 +59,7 @@ The following notes record typographical and numerical discrepancies and boundar
 
 ## Mathematical Scope
 
-Every formalizable mathematical definition, identity, inequality, and recursion from the compiled source (`SenateBD.tex`, `arXiv:2302.09643v1`, lines 1–409) is formalized inside `namespace Papers.«arxiv-2302.09643»`:
+Every formalizable mathematical definition, identity, inequality, and recursion from the compiled source (`SenateBD.tex`, `arXiv:2302.09643v1`, lines 1–409) is formalized inside `namespace Papers.arxiv_2302_09643`:
 
 1. **Coincidence independence and conditional day occupancies (Section 1)**:
    - Pairwise independence of distinct pair-match events $A_{i,j} = \{f(i) = f(j)\}$ (`indepSet_pairMatchEvent`, `indepSet_pairMatchEvent_fin`), contrasted with the failure of three-way mutual independence (`not_iIndepSet_pairMatchEvent_triangle`).

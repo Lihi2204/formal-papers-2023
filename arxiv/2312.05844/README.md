@@ -150,7 +150,7 @@ conjecture hypotheses.
 
 ## Section-to-Module Mapping
 
-All paper-specific declarations live inside `namespace Papers.«arxiv-2312.05844»`.
+All paper-specific declarations live inside `namespace Papers.arxiv_2312_05844`.
 
 | Paper Section (`JRMS.tex`, `arXiv:2312.05844v1`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |

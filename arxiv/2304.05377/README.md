@@ -98,7 +98,7 @@ The notes below record mathematical statement discrepancies identified while for
 | §3.2, App. A.2 (Lemmas 6.9, 3.3(2), Theorem 6.11(2)) | Repaired `1/√λ` kernel step/path bounds + Note 2 counterexample | [`PathLengthsKernel.lean`](Papers/arxiv_2304_05377/PathLengthsKernel.lean) | `kernelPathBound`, `kernelLinearPathBound`, `lemma_kernel_shrinking_difference`, `thm_path_length_bounds_kernel`, `erratum_kernel_path_lengths_counterexample` |
 | §2.4, §3.1–3.2 (Theorems 2.2, 2.3, 3.1, 6.10, Corollary 3.2) | End-to-end regret bounds & convergence for $\ell_2$, kernel, CI, and unconditional empirical CI (`ciAmbiguitySetSeq`) | [`OnlineRegretBounds.lean`](Papers/arxiv_2304_05377/OnlineRegretBounds.lean) | `th_regret_bound_l2`, `thm_regret_conv_l2`, `th_regret_bound_kernel`, `thm_regret_conv_kernel`, `th_regret_bound_ci`, `thm_path_length_bounds_ci_seq`, `thm_regret_conv_ci_seq`, `lem_conv_of_distr_ci_seq`, `thm_asymp_consis_ci_seq`, `thm_soln_conv_ci_seq` |
 | §4.1–4.2.1 | MIQP benchmark, network design, shortest-path route choice + joint witnesses | [`Applications.lean`](Papers/arxiv_2304_05377/Applications.lean) | `miqpObj`, `NetworkDesignProblem`, `routeChoiceSet`, `pathIndicator`, `exists_miqp_witness_fin_two`, `exists_networkDesign_witness_fin_four`, `exists_routeChoice_dro_witness` |
-| Umbrella module | Public import of all paper formalization modules | [`../arxiv-2304.05377.lean`](Papers/arxiv_2304_05377/) | Exports the entire `Papers.«arxiv-2304.05377»` API |
+| Umbrella module | Public import of all paper formalization modules | [`../arxiv-2304.05377.lean`](Papers/arxiv_2304_05377/) | Exports the entire `Papers.arxiv_2304_05377` API |
 
 ## Summary of Repaired Discrepancies
 

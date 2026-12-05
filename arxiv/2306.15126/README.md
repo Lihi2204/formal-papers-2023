@@ -70,7 +70,7 @@ This formalization covers every definition, proposition, theorem, example, and r
      and Proposition 1 (`only_prop`,
      `isPolynomiallyTamed_iff_exists_transverseLinearSlice_veroneseDelta`).
 
-2. **Stacked saddle-center bridge flows (`Papers.«arxiv-2306.15126»`)**:
+2. **Stacked saddle-center bridge flows (`Papers.arxiv_2306_15126`)**:
    - **Example 1 (`first_example`) & Remark 2 (`extended`)**: 3D linear
      saddle-center generator `saddleCenterGen3` (`ẋ = y, ẏ = x, ż = 0`) and smooth stacked bridge
      surfaces `Σ^l` (`bridgeEmbed l : ℝ^2 → ℝ^3` for `l ≥ 2`) and `Σ^∞` (`bridgeEmbedInf`),
@@ -125,7 +125,7 @@ This formalization covers every definition, proposition, theorem, example, and r
   (`claim`) for all `k ≥ 2` and `n ≥ 0` (`exists_globalSuperLinearizing_isolatedEquilibria`),
   and full paper synthesis (`arxiv_2306_15126_main_results`).
 
-## Key Formalized Statements (`namespace Papers.«arxiv-2306.15126»`)
+## Key Formalized Statements (`namespace Papers.arxiv_2306_15126`)
 
 | Source Result (`bridge.tex`) | Lean Declaration |
 |:--- |:--- |

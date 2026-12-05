@@ -12,7 +12,7 @@
 
 ## Overview & Scope
 
-This formalization is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper definitions, lemmas, theorems, and counterexamples live inside `namespace Papers.«arxiv-2301.01492»`.
+This formalization is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper definitions, lemmas, theorems, and counterexamples live inside `namespace Papers.arxiv_2301_01492`.
 
 The formalization covers all analytical definitions, integral formulas, stochastic noise and orthogonality identities, transmission sequence designs, and matrix detection models in `arXiv:2301.01492v1` (with source statement discrepancies disproved by formal counterexamples and proved in repaired form; see `## Formalization Notes` below):
 
@@ -30,30 +30,30 @@ Empirical Monte Carlo bit-error-rate curves and numerical quadrature plots in th
 
 ## Formalization Notes
 
-All items below refer to the compiled LaTeX source of Pavel Loskot, *"A Pulse-Shape Binary Multiplex Modulation"* (`arXiv:2301.01492v1`, `main3.tex`). Each statement discrepancy is accompanied by a machine-checked counterexample under standard Lean axioms and a proof of the repaired identity inside `namespace Papers.«arxiv-2301.01492»`:
+All items below refer to the compiled LaTeX source of Pavel Loskot, *"A Pulse-Shape Binary Multiplex Modulation"* (`arXiv:2301.01492v1`, `main3.tex`). Each statement discrepancy is accompanied by a machine-checked counterexample under standard Lean axioms and a proof of the repaired identity inside `namespace Papers.arxiv_2301_01492`:
 
 1. **Alternating sign in the quarter-symbol RRC overlap integral (Section 4, Lemma 1, Eq. (33), `main3.tex:338–350`, `arXiv:2301.01492v1`)**:
    For odd integers $n > 1$, Eq. (33) states $\int_{-\infty}^{\infty} \mathrm{rrc}_1(t)\,\mathrm{rrc}_1(t - n/4)\,dt = \frac{8}{\pi (n - 2) n (n + 2)}$. By Parseval's identity applied to $\mathrm{RRC}_1(f) = \mathbf{1}_{[-1, 1]}(f)\cos(\pi f / 2)$, the exact value for odd $n \ge 1$ is $\frac{(-1)^{(n + 1)/2} \cdot 8}{\pi (n - 2) n (n + 2)}$, which matches at $n = 1, 3$ but is negative for odd $n \equiv 1 \pmod 4$ with $n > 1$ (e.g., $n = 5, 9, \ldots$). The even-$n$ cases ($n = 0 \mapsto 1$, $n = 2 \mapsto 1/2$, even $n > 2 \mapsto 0$) are exact, so Eqs. (23) and (37) are unaffected.
-   - *Counterexamples*: `Papers.«arxiv-2301.01492».erratum_lemma1_n5_sign_discrepancy` and `Papers.«arxiv-2301.01492».integral_rrc1Pulse_quarter_five_ne_unsigned` (at $n = 5$, yielding $-\frac{8}{105\pi} < 0 < \frac{8}{105\pi}$).
-   - *Repaired statement*: `Papers.«arxiv-2301.01492».integral_rrc1Pulse_quarter_shift`.
+   - *Counterexamples*: `Papers.arxiv_2301_01492.erratum_lemma1_n5_sign_discrepancy` and `Papers.arxiv_2301_01492.integral_rrc1Pulse_quarter_five_ne_unsigned` (at $n = 5$, yielding $-\frac{8}{105\pi} < 0 < \frac{8}{105\pi}$).
+   - *Repaired statement*: `Papers.arxiv_2301_01492.integral_rrc1Pulse_quarter_shift`.
 
 2. **Coherent pilot combining sum in the alternating pilot-data frame (Section 4.2, `main3.tex:506–516`, `arXiv:2301.01492v1`)**:
    The length-$(2N + 1)$ frame $(-\mathsf{p}, \mathsf{d}_1, \mathsf{p}, \mathsf{d}_2, \ldots, \mathsf{d}_N, (-1)^{N+1}\mathsf{p})$ contains $N + 1$ pilot symbols (at $0$-based indices $0, 2, \ldots, 2N$). Summing only over the first $N$ pilot indices leaves an uncanceled interference term $\frac{1}{2}(-1)^N h \mathsf{d}_{N-1}$ from the final data symbol, whereas summing over all $N + 1$ pilot positions cancels every data symbol completely and yields $(N + 1) h \mathsf{p}$ with noise variance $(N + 1)\sigma_w^2$.
-   - *Counterexamples*: `Papers.«arxiv-2301.01492».alternatingPilotData_literal_N_pilot_sum_false`, `Papers.«arxiv-2301.01492».erratum_alternating_pilot_sum_discrepancy`, and `Papers.«arxiv-2301.01492».erratum_alternating_pilot_sum_pos_discrepancy`.
-   - *Repaired statements*: `Papers.«arxiv-2301.01492».alternatingPilotData_pilot_sum`, `Papers.«arxiv-2301.01492».alternatingPilotData_pilot_sum_truncated`, and `Papers.«arxiv-2301.01492».alternatingPilotData_noise_variance`.
+   - *Counterexamples*: `Papers.arxiv_2301_01492.alternatingPilotData_literal_N_pilot_sum_false`, `Papers.arxiv_2301_01492.erratum_alternating_pilot_sum_discrepancy`, and `Papers.arxiv_2301_01492.erratum_alternating_pilot_sum_pos_discrepancy`.
+   - *Repaired statements*: `Papers.arxiv_2301_01492.alternatingPilotData_pilot_sum`, `Papers.arxiv_2301_01492.alternatingPilotData_pilot_sum_truncated`, and `Papers.arxiv_2301_01492.alternatingPilotData_noise_variance`.
 
 3. **Orthogonal spreading scaling, cross-stream ISI, and correlator noise variance (Section 4.3, `main3.tex:550–577`, `arXiv:2301.01492v1`)**:
    - Without $1/N$ normalization, sequences of energy $\sum_{n=0}^{N-1} |c_n^{(i)}|^2 = N$ yield desired signal term $N \mathsf{d}_i$ (matching the $N^2$ numerator in the SNR expression at `main3.tex:576`).
    - By Eq. (34), the matched-filter sample at odd slot $2n - 1$ (0-based $2n$) involves the preceding and current symbols of stream $b$, not the current and next symbols.
-   - Zero-lag orthogonality $\sum_{n=0}^{N-1} c_n^{(1)} \overline{c_n^{(2)}} = 0$ does not eliminate the unit-shift cross-ISI sum $\frac{1}{2}\mathsf{d}_2 \sum_{n=0}^{N-2} c_n^{(2)} \overline{c_{n+1}^{(1)}}$; for binary $\{\pm 1\}$ codes of length $N \ge 1$, the two sums have opposite parities and cannot vanish simultaneously (`Papers.«arxiv-2301.01492».rademacher_lag0_lag1_parity`), though constant-envelope complex pairs do exist (`Papers.«arxiv-2301.01492».complex_spreading_lag0_lag1_witness`).
+   - Zero-lag orthogonality $\sum_{n=0}^{N-1} c_n^{(1)} \overline{c_n^{(2)}} = 0$ does not eliminate the unit-shift cross-ISI sum $\frac{1}{2}\mathsf{d}_2 \sum_{n=0}^{N-2} c_n^{(2)} \overline{c_{n+1}^{(1)}}$; for binary $\{\pm 1\}$ codes of length $N \ge 1$, the two sums have opposite parities and cannot vanish simultaneously (`Papers.arxiv_2301_01492.rademacher_lag0_lag1_parity`), though constant-envelope complex pairs do exist (`Papers.arxiv_2301_01492.complex_spreading_lag0_lag1_witness`).
    - Because each stream correlator samples the received sequence at stride $2$, adjacent noise samples are separated by lag $2$ and are uncorrelated under Eq. (37); hence the correlator noise variance is $N \sigma_w^2$ (giving SNR proportional to $N^2 / N = N$) rather than $(2N - 1)\sigma_w^2$ (SNR proportional to $N^2 / (2N - 1)$ at `main3.tex:576`) for all $N \ge 2$.
-   - *Counterexamples*: `Papers.«arxiv-2301.01492».erratum_spreading_correlator_discrepancy`, `Papers.«arxiv-2301.01492».erratum_spreading_snr_variance_discrepancy`, and `Papers.«arxiv-2301.01492».erratum_spreading_snr_variance_witness`.
-   - *Repaired statements*: `Papers.«arxiv-2301.01492».spreading_correlator_stream1`, `Papers.«arxiv-2301.01492».spreading_correlator_stream2`, `Papers.«arxiv-2301.01492».spreading_correlator_exact_of_lag0_lag1`, and `Papers.«arxiv-2301.01492».spreading_correlator_noise_variance`.
+   - *Counterexamples*: `Papers.arxiv_2301_01492.erratum_spreading_correlator_discrepancy`, `Papers.arxiv_2301_01492.erratum_spreading_snr_variance_discrepancy`, and `Papers.arxiv_2301_01492.erratum_spreading_snr_variance_witness`.
+   - *Repaired statements*: `Papers.arxiv_2301_01492.spreading_correlator_stream1`, `Papers.arxiv_2301_01492.spreading_correlator_stream2`, `Papers.arxiv_2301_01492.spreading_correlator_exact_of_lag0_lag1`, and `Papers.arxiv_2301_01492.spreading_correlator_noise_variance`.
 
 4. **Binomial indexing in the random-spreading orthogonality probabilities (Section 4.3, Eqs. (43a)–(43b), `main3.tex:582–598`, `arXiv:2301.01492v1`)**:
    For independent uniform $\{\pm 1\}$ vectors of length $N$, the inner product $S = \sum_{n=0}^{N-1} c_n^{(1)} c_n^{(2)}$ takes integer values $n \in [-N, N]$ with $N + n$ even and probability $\binom{N}{(N + n)/2} 2^{-N}$. In Eq. (43a), $\mathbb{P}(S = 0) = \binom{N}{N/2} 2^{-N}$ holds for even $N$ while $\mathbb{P}(S = 0) = 0$ for odd $N$. In Eq. (43b), the summand is printed as $\binom{N}{n} 2^{-N}$ over $-M \le n \le M$ (lower-tail coefficients) rather than $\binom{N}{(N + n)/2} 2^{-N}$ over $n \in [-M, M] \cap [-N, N]$ with $N + n$ even.
-   - *Counterexample*: `Papers.«arxiv-2301.01492».erratum_orthogonality_prob_discrepancy` (at $N = 4, M = 1$, exact probability is $3/8 \neq 5/16$; at $N = 3$, exact orthogonality probability is $0 \neq 3/8$).
-   - *Repaired statements*: `Papers.«arxiv-2301.01492».rademacherInner_prob_eq`, `Papers.«arxiv-2301.01492».rademacher_exact_orthogonality_prob`, `Papers.«arxiv-2301.01492».rademacher_near_orthogonality_prob`, and `Papers.«arxiv-2301.01492».rademacher_exact_orthogonality_prob_tendsto_zero` (together with their `TauCeti.Probability.rademacherMeasure` counterparts).
+   - *Counterexample*: `Papers.arxiv_2301_01492.erratum_orthogonality_prob_discrepancy` (at $N = 4, M = 1$, exact probability is $3/8 \neq 5/16$; at $N = 3$, exact orthogonality probability is $0 \neq 3/8$).
+   - *Repaired statements*: `Papers.arxiv_2301_01492.rademacherInner_prob_eq`, `Papers.arxiv_2301_01492.rademacher_exact_orthogonality_prob`, `Papers.arxiv_2301_01492.rademacher_near_orthogonality_prob`, and `Papers.arxiv_2301_01492.rademacher_exact_orthogonality_prob_tendsto_zero` (together with their `TauCeti.Probability.rademacherMeasure` counterparts).
 
 5. **Typographical index notes handled directly in definitions**:
    - In Section 3, Eq. (17) (`main3.tex:287`), the diagonal signal term in $r_n$ is printed $s_k \tilde{p}_0$ for $s_n \tilde{p}_0$ (`multipath_matched_filter_isi_decomposition`).

@@ -194,7 +194,7 @@ the exact compiled source location, describes the mathematical adjustment made i
 
 ## Mathematical Scope and Canonical Carriers
 
-Every declaration lives inside `namespace Papers.«arxiv-2306.14244»` and is stated directly on
+Every declaration lives inside `namespace Papers.arxiv_2306_14244` and is stated directly on
 shared canonical mathematical carriers:
 
 - **Order-$k$ real tensors**: `Hypermatrix k V ℝ`, reusing `Hypermatrix.IsSymmetric`,

@@ -11,7 +11,7 @@ Source inspected: `main.tex` (`arXiv:2308.04045v1`, August 8, 2023).
   > For each $\beta \in \mathbb{R}$, the parametric curve $\gamma_\beta(\theta) := (\cos(\theta), \cos(\theta+\beta), \cos(\theta+2\beta))$, $\theta \in [0, 2\pi)$, is an ellipse embedded in $\mathbb{R}^3$.
 
   When $\beta \in \pi \mathbb{Z}$ (in particular at $\beta = 0$, which lies inside the interval $[0, \pi/2)$ appearing in the next sentence of Lemma 1), $\sin \beta = 0$, so the linear map $\Phi_\beta : \mathbb{R}^2 \to \mathbb{R}^3$ has rank $1$ rather than $2$, its smaller singular value $\sigma_1(\beta) = \sqrt{1 - \cos(2\beta)}$ vanishes, and $\gamma_\beta$ folds the circle two-to-one onto a closed line segment of zero enclosed area (for $\beta = 0$, the segment $\{ t(1, 1, 1) : t \in [-1, 1] \}$). Consequently $\gamma_\beta|_{[0, 2\pi)}$ is neither injective nor an embedded non-degenerate ellipse. Note that the Methods proof itself remarks at $\beta = 0$ that one obtains a "degenerate ellipse (a line segment) passing through the origin in the direction $[1, 1, 1]$."
-- **Lean counterexamples** (`Papers/arxiv-2308.04045/DelayEmbedding.lean`, `Papers.«arxiv-2308.04045»`):
+- **Lean counterexamples** (`Papers/arxiv-2308.04045/DelayEmbedding.lean`, `Papers.arxiv_2308_04045`):
   - `range_gammaCurve_zero`: proves $\mathrm{range}(\gamma_0) = \{ t(1, 1, 1) : t \in [-1, 1] \}$.
   - `not_injOn_gammaCurve_zero` and `not_injOn_gammaCurve_of_sin_eq_zero`: proves $\gamma_0(\pi/3) = \gamma_0(5\pi/3)$ (and non-injectivity on $[0, 2\pi)$ whenever $\sin \beta = 0$).
   - `singularValues_phiMap_zero_one` and `phiMap_injective_iff_sin_ne_zero`: proves the second singular value of $\Phi_0$ is $0$ and $\Phi_\beta$ is injective if and only if $\sin \beta \neq 0$.
@@ -37,7 +37,7 @@ This directory formalizes the mathematical definitions, idealized non-autonomous
 
 ## Section-to-Module Mapping
 
-| Source section (`main.tex`) | Lean module | Main declarations (`Papers.«arxiv-2308.04045»`) |
+| Source section (`main.tex`) | Lean module | Main declarations (`Papers.arxiv_2308_04045`) |
 |:--- |:--- |:--- |
 | Model M & Model A (Eq. (1), lines 105–139) | [`NonautonomousModels.lean`](Papers/arxiv_2308_04045/NonautonomousModels.lean) | `modelMMap`, `modelMVectorField`, `modelMObs`, `modelAObs`, `iterate_modelMMap`, `iterate_modelMMap_linearDrift` |
 | Model F (Results, "Model F", Eq. (2), lines 141–167) | [`NonautonomousModels.lean`](Papers/arxiv_2308_04045/NonautonomousModels.lean) | `fDelta`, `fDeltaIcc`, `unitIccMeasure`, `measurePreserving_fDelta`, `condProb_switch_left_to_right`, `volume_Icc_left_inter_preimage_fDelta_Icc_left`, `volume_Icc_right_inter_preimage_fDelta_Icc_right`, `switchingWeight`, `modelFMap`, `measurePreserving_modelFMap` |
@@ -53,6 +53,6 @@ This directory formalizes the mathematical definitions, idealized non-autonomous
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2308.04045»'
-lake exe axioms --module 'Papers.«arxiv-2308.04045»'
+lake exe module-system 'Papers.arxiv_2308_04045'
+lake exe axioms --module 'Papers.arxiv_2308_04045'
 ```

@@ -38,19 +38,19 @@ counterexample on genuine carriers and the sharp amended theorem.
   $\alpha^{(l)} \neq 0$"*) already state the universal condition over *every* $l$ with
   $\alpha^{(l)} \neq 0$.
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2308.16731».counterexample_cor_descentmeasure_or`
+  - `Papers.arxiv_2308_16731.counterexample_cor_descentmeasure_or`
     ([`DescentPaths.lean`](Papers/arxiv_2308_16731/DescentPaths.lean))
-  - `Papers.«arxiv-2308.16731».counterexample_thm_globalmin_exists`
+  - `Papers.arxiv_2308_16731.counterexample_thm_globalmin_exists`
     ([`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))
 - **Sharp amended statements**:
-  - `Papers.«arxiv-2308.16731».isMinOn_measureMixtureSet_two_iff_forall_isTVLocalMinOn`,
-    `Papers.«arxiv-2308.16731».measurePolyObj_scaledProductMeasure_eq_sInf_of_isMinOn`, and
-    `Papers.«arxiv-2308.16731».exists_isTVLocalMinOn_scaledProductMeasure_of_isMinOn`
+  - `Papers.arxiv_2308_16731.isMinOn_measureMixtureSet_two_iff_forall_isTVLocalMinOn`,
+    `Papers.arxiv_2308_16731.measurePolyObj_scaledProductMeasure_eq_sInf_of_isMinOn`, and
+    `Papers.arxiv_2308_16731.exists_isTVLocalMinOn_scaledProductMeasure_of_isMinOn`
     ([`DescentPaths.lean`](Papers/arxiv_2308_16731/DescentPaths.lean))
-  - `Papers.«arxiv-2308.16731».isMinOn_momentImageSet_two_iff_isLocalMinOn_of_singleSlot`,
-    `Papers.«arxiv-2308.16731».isMinOn_momentImageSet_two_iff_forall_isLocalMinOn`,
-    `Papers.«arxiv-2308.16731».isMinOn_momentReformFeasible_two_iff` (`L = 2`), and
-    `Papers.«arxiv-2308.16731».isMinOn_momentReformFeasible_iff_forall_localMin` (`L ≥ 2`)
+  - `Papers.arxiv_2308_16731.isMinOn_momentImageSet_two_iff_isLocalMinOn_of_singleSlot`,
+    `Papers.arxiv_2308_16731.isMinOn_momentImageSet_two_iff_forall_isLocalMinOn`,
+    `Papers.arxiv_2308_16731.isMinOn_momentReformFeasible_two_iff` (`L = 2`), and
+    `Papers.arxiv_2308_16731.isMinOn_momentReformFeasible_iff_forall_localMin` (`L ≥ 2`)
     ([`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))
 
 ---
@@ -74,13 +74,13 @@ counterexample on genuine carriers and the sharp amended theorem.
   `Optimization.SumOfSquares.IsFlatMomentMatrix L 1`), the tail bound holds even without the
   prefactor $d + 1$.
 - **Lean counterexample**:
-  - `Papers.«arxiv-2308.16731».hankelMatrix_nonflat_counterexample`
+  - `Papers.arxiv_2308_16731.hankelMatrix_nonflat_counterexample`
     ([`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean))
 - **Sharp amended statements**:
-  - `Papers.«arxiv-2308.16731».abs_integral_poly_sub_setIntegral_Icc_le_sharp` (bound without
-    $d + 1$), `Papers.«arxiv-2308.16731».abs_integral_poly_sub_setIntegral_Icc_le` (with the
+  - `Papers.arxiv_2308_16731.abs_integral_poly_sub_setIntegral_Icc_le_sharp` (bound without
+    $d + 1$), `Papers.arxiv_2308_16731.abs_integral_poly_sub_setIntegral_Icc_le` (with the
     $d + 1$ prefactor), and
-    `Papers.«arxiv-2308.16731».exists_atomic_tail_truncation_of_isFlatMomentMatrix`
+    `Papers.arxiv_2308_16731.exists_atomic_tail_truncation_of_isFlatMomentMatrix`
     ([`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean)).
 
 ---
@@ -101,11 +101,11 @@ counterexample on genuine carriers and the sharp amended theorem.
   $w_l = \frac{1}{2}$ yields $2$ rather than $1$. Dividing each coordinate by its own zeroth moment
   $\mu^{(l)}_{i,1} / \mu^{(l)}_{i,0}$ recovers $x_i^*$ whenever $\prod_{j=1}^D \mu^{(l)}_{j,0} \neq 0$.
 - **Lean counterexample**:
-  - `Papers.«arxiv-2308.16731».extractPoint_unnormalized_counterexample`
+  - `Papers.arxiv_2308_16731.extractPoint_unnormalized_counterexample`
     ([`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean))
 - **Sharp amended statements**:
-  - `Papers.«arxiv-2308.16731».extractCoord_eq_of_scaled_dirac` and
-    `Papers.«arxiv-2308.16731».extractPoint_zero_eq_of_unit_tail_dirac`
+  - `Papers.arxiv_2308_16731.extractCoord_eq_of_scaled_dirac` and
+    `Papers.arxiv_2308_16731.extractPoint_zero_eq_of_unit_tail_dirac`
     ([`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean)).
 
 ---
@@ -120,10 +120,10 @@ counterexample on genuine carriers and the sharp amended theorem.
   entry formula immediately above it (`main.tex` line 1039) includes the exact $\frac{1}{2}$
   prefactor.
 - **Lean counterexample**:
-  - `Papers.«arxiv-2308.16731».chebyshevProduct_missing_half_counterexample`
+  - `Papers.arxiv_2308_16731.chebyshevProduct_missing_half_counterexample`
     ([`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean))
 - **Sharp amended statement**:
-  - `Papers.«arxiv-2308.16731».chebyshevMomentMatrix_integral_eq`
+  - `Papers.arxiv_2308_16731.chebyshevMomentMatrix_integral_eq`
     ([`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean)), proved from
     `Polynomial.Chebyshev.eval_T_mul_eval_T_nat_real`
     ($T_m(x) T_n(x) = \frac{1}{2}(T_{m+n}(x) + T_{|m-n|}(x))$).
@@ -176,21 +176,21 @@ counterexample on genuine carriers and the sharp amended theorem.
      but line 909 writes $\lambda_{\mathrm{current}} + \gamma \sum_{k=1}^K c_k^2(\mu, \{R_i^{(l)}, S_i^{(l)}\})$,
      replacing the vector gradient $c \in \mathbb{R}^K$ by the scalar $\sum_{k=1}^K c_k^2$.
 - **Lean counterexamples**:
-  - `Papers.«arxiv-2308.16731».bmUnnormalized_unbounded_counterexample` and
-    `Papers.«arxiv-2308.16731».bmAugLag_unbounded_below_counterexample`
+  - `Papers.arxiv_2308_16731.bmUnnormalized_unbounded_counterexample` and
+    `Papers.arxiv_2308_16731.bmAugLag_unbounded_below_counterexample`
     ([`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean))
 - **Sharp amended statements**:
-  - `Papers.«arxiv-2308.16731».IsBurerMonteiroFeasible`,
-    `Papers.«arxiv-2308.16731».bmEqConstraints`,
-    `Papers.«arxiv-2308.16731».bmMomentBox`,
-    `Papers.«arxiv-2308.16731».bmEqConstraints_eq_zero_subset_bmMomentBox`,
-    `Papers.«arxiv-2308.16731».image_momentReformObj_bmEqConstraints_eq`,
-    `Papers.«arxiv-2308.16731».sInf_momentReformObj_bmEqConstraints_eq_polyMinValue`,
-    `Papers.«arxiv-2308.16731».isGlobalMinOn_of_saddlePoint_eqAugLag`,
-    `Papers.«arxiv-2308.16731».isGlobalMin_momentReformObj_of_saddlePoint_bmAugLag`,
-    `Papers.«arxiv-2308.16731».isGlobalMin_momentReformObj_of_saddlePoint_bmAugLag_bmMomentBox`,
-    `Papers.«arxiv-2308.16731».exists_saddlePoint_bmAugLag_bmMomentBox_dimThree`, and
-    `Papers.«arxiv-2308.16731».eqAugLag_dualStep`
+  - `Papers.arxiv_2308_16731.IsBurerMonteiroFeasible`,
+    `Papers.arxiv_2308_16731.bmEqConstraints`,
+    `Papers.arxiv_2308_16731.bmMomentBox`,
+    `Papers.arxiv_2308_16731.bmEqConstraints_eq_zero_subset_bmMomentBox`,
+    `Papers.arxiv_2308_16731.image_momentReformObj_bmEqConstraints_eq`,
+    `Papers.arxiv_2308_16731.sInf_momentReformObj_bmEqConstraints_eq_polyMinValue`,
+    `Papers.arxiv_2308_16731.isGlobalMinOn_of_saddlePoint_eqAugLag`,
+    `Papers.arxiv_2308_16731.isGlobalMin_momentReformObj_of_saddlePoint_bmAugLag`,
+    `Papers.arxiv_2308_16731.isGlobalMin_momentReformObj_of_saddlePoint_bmAugLag_bmMomentBox`,
+    `Papers.arxiv_2308_16731.exists_saddlePoint_bmAugLag_bmMomentBox_dimThree`, and
+    `Papers.arxiv_2308_16731.eqAugLag_dualStep`
     ([`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean)).
 
 ## Source & Attribution
@@ -205,7 +205,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 
 ## Mathematical Scope
 
-- **Root umbrella**: [`Papers/arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/) (`Papers.«arxiv-2308.16731»`).
+- **Root umbrella**: [`Papers/arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/) (`Papers.arxiv_2308_16731`).
 - **Mathematical coverage**:
   - **Sections 1–2 & Appendix A ([`Defs.lean`](Papers/arxiv_2308_16731/Defs.lean), [`MeasureExtension.lean`](Papers/arxiv_2308_16731/MeasureExtension.lean), [`DescentPaths.lean`](Papers/arxiv_2308_16731/DescentPaths.lean), [`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))**: All mathematical definitions, classical functional-analytic and univariate sum-of-squares pillars (Powers–Reznick / Fekete, Marcel Riesz cone extension, compact Hausdorff Riesz–Markov–Kakutani existence and uniqueness, bounded linear extension, Stone–Weierstrass polynomial density), product-measure moment extension (Proposition 2.1), total-variation continuity and surjectivity of the truncated moment map $\zeta : \mathcal{S}_L \to \mathcal{F}_L$ (Proposition A.6), moment-versus-measure global and local equivalence (Corollary A.7), global minimum equivalence between $\min_{[-1,1]^D} p$ and the semidefinite product-moment reformulation (Theorem 2.2), factorized measure-space descent paths (Proposition A.8), and local-to-global optimality characterizations on $\mathcal{S}_2$ (Corollary A.9), on $\mathcal{F}_2$, and on the finite-dimensional product-moment parameter space for both $L = 2$ (Theorem 2.3) and $L \ge 2$.
   - **Section 3 & Appendix B ([`Examples.lean`](Papers/arxiv_2308_16731/Examples.lean), [`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean), [`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean), [`GlobalOptimality.lean`](Papers/arxiv_2308_16731/GlobalOptimality.lean))**: Exact analytic global minimizers and uniqueness on $[-1, 1]^D$ for every dimension $D \ge 1$ on both non-convex Chebyshev benchmark families $f_D$ (Numerical Example 1, exact minimum $-2$ at $0$) and $g_D$ (Numerical Example 2, exact minimum at $t_* = (-3 - \sqrt{2057}) / 64 \in (-0.75555, -0.75553)$ with value in $(-1.3912, -1.3911)$), end-to-end instantiations of Theorem 2.3 on both $f_D$ and $g_D$, full-rank Burer–Monteiro factorization equivalence ($A \succeq 0 \iff \exists R,\, A = R R^\top$), normalized rescaling and full-problem equivalence between the product-moment SDP reformulation and the $K = L \cdot D ((d+1)^2 + d^2 + 1) + 1$ equality-constrained Burer–Monteiro system (including unboundedness when the unit-mass constraint $\sum_l \mu^{(l)}_{1,0} = 1$ is omitted and containment inside `bmMomentBox`), equality-constrained augmented Lagrangian saddle-point optimality over any primal domain containing the feasible locus (with an explicit $D = 3$ unbounded-below counterexample on the unconstrained space and a non-degenerate $D = 3$ saddle-point witness on `bmMomentBox`) and dual gradient-ascent step, unique-minimizer location extraction, the tail-moment truncation bound (with Curto–Fialkow flat moment specialization), and Hankel-plus-Toeplitz Chebyshev moment matrices.
@@ -223,7 +223,7 @@ counterexample on genuine carriers and the sharp amended theorem.
 | [`Examples.lean`](Papers/arxiv_2308_16731/Examples.lean) | 662 | Sec. 3.1–3.2 (Numerical Examples 1 & 2) | Benchmark polynomials $f_D$ and $g_D$ in `MvPolynomial (Fin D) ℝ`, degree bounds, trigonometric/algebraic expansions, and unique global minimizers on $[-1, 1]^D$ for all $D \ge 1$ |
 | [`AlgorithmDetails.lean`](Papers/arxiv_2308_16731/AlgorithmDetails.lean) | 1,466 | App. B.1 (Algorithm & Optimal Location) | Burer–Monteiro $R R^\top$ & full-problem equivalence, `bmMomentBox`, domain-restricted augmented Lagrangian saddle-point optimality, $D = 3$ unboundedness counterexample & saddle-point witness, and optimal location extraction |
 | [`TailAndChebyshev.lean`](Papers/arxiv_2308_16731/TailAndChebyshev.lean) | 530 | App. B.2 (Constraint Simplification & Polynomial Basis) | Sharp tail-moment truncation bound, Curto–Fialkow flat specialization, non-flat Hankel witness, and Hankel-plus-Toeplitz Chebyshev moment matrices |
-| [`../arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/) | 201 | Umbrella | Re-exports all seven modules under `namespace Papers.«arxiv-2308.16731»` |
+| [`../arxiv-2308.16731.lean`](Papers/arxiv_2308_16731/) | 201 | Umbrella | Re-exports all seven modules under `namespace Papers.arxiv_2308_16731` |
 
 ## Reused Mathematical Infrastructure
 
@@ -236,6 +236,6 @@ counterexample on genuine carriers and the sharp amended theorem.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.«arxiv-2308.16731»'
-lake exe axioms --module 'Papers.«arxiv-2308.16731»'
+lake exe module-system 'Papers.arxiv_2308_16731'
+lake exe axioms --module 'Papers.arxiv_2308_16731'
 ```

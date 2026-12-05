@@ -46,12 +46,12 @@ gives $\omega_I(S, I)\,\partial_1 \Psi(I, H_{\mathrm{SIR}}(S, I)) = -1/I$ and sa
 
 #### Lean Declarations (`Papers/arxiv-2302.10053/SIRModel.lean`)
 
-- **Printed formula and disproofs**: `Papers.«arxiv-2302.10053».sirLiftIPrinted`, `Papers.«arxiv-2302.10053».not_isLiftingSolutionAt_sirLiftIPrinted_lambertW`, `Papers.«arxiv-2302.10053».not_isTimeDomainSymmetryAt_sirLiftIPrinted_lambertW`, `Papers.«arxiv-2302.10053».not_isLiftingSolutionAt_sirLiftIPrinted_lambertWNeg`, `Papers.«arxiv-2302.10053».not_isTimeDomainSymmetryAt_sirLiftIPrinted_lambertWNeg`, and concrete witness `Papers.«arxiv-2302.10053».fig3_lift_and_erratum_witnesses` ($\rho = 1$, $S = 2$, $I = 1$, $I_0 = 1/2$).
-- **Corrected formula and proofs**: `Papers.«arxiv-2302.10053».sirLiftI`, `Papers.«arxiv-2302.10053».isLiftingSolutionAt_sirLiftI_lambertW`, `Papers.«arxiv-2302.10053».isTimeDomainSymmetryAt_sirLiftI_lambertW`, `Papers.«arxiv-2302.10053».isLiftingSolutionAt_sirLiftI_lambertWNeg`, and `Papers.«arxiv-2302.10053».isTimeDomainSymmetryAt_sirLiftI_lambertWNeg`.
+- **Printed formula and disproofs**: `Papers.arxiv_2302_10053.sirLiftIPrinted`, `Papers.arxiv_2302_10053.not_isLiftingSolutionAt_sirLiftIPrinted_lambertW`, `Papers.arxiv_2302_10053.not_isTimeDomainSymmetryAt_sirLiftIPrinted_lambertW`, `Papers.arxiv_2302_10053.not_isLiftingSolutionAt_sirLiftIPrinted_lambertWNeg`, `Papers.arxiv_2302_10053.not_isTimeDomainSymmetryAt_sirLiftIPrinted_lambertWNeg`, and concrete witness `Papers.arxiv_2302_10053.fig3_lift_and_erratum_witnesses` ($\rho = 1$, $S = 2$, $I = 1$, $I_0 = 1/2$).
+- **Corrected formula and proofs**: `Papers.arxiv_2302_10053.sirLiftI`, `Papers.arxiv_2302_10053.isLiftingSolutionAt_sirLiftI_lambertW`, `Papers.arxiv_2302_10053.isTimeDomainSymmetryAt_sirLiftI_lambertW`, `Papers.arxiv_2302_10053.isLiftingSolutionAt_sirLiftI_lambertWNeg`, and `Papers.arxiv_2302_10053.isTimeDomainSymmetryAt_sirLiftI_lambertWNeg`.
 
 ## Mathematical Scope
 
-This formalization covers all sections (Sections 2–4) and mathematical content of Figures 1–3 of `arXiv:2302.10053v2` inside `namespace Papers.«arxiv-2302.10053»`, built on Mathlib's ordinary differential equation (`IsIntegralCurve`, `IsIntegralCurveOn`, `IsIntegralCurveAt`), polar-coordinate (`polarCoord`), and parametric interval-integral libraries together with the real Lambert $W$ branches `Real.lambertW` ($W_0$) and `Real.lambertWNeg` ($W_{-1}$):
+This formalization covers all sections (Sections 2–4) and mathematical content of Figures 1–3 of `arXiv:2302.10053v2` inside `namespace Papers.arxiv_2302_10053`, built on Mathlib's ordinary differential equation (`IsIntegralCurve`, `IsIntegralCurveOn`, `IsIntegralCurveAt`), polar-coordinate (`polarCoord`), and parametric interval-integral libraries together with the real Lambert $W$ branches `Real.lambertW` ($W_0$) and `Real.lambertWNeg` ($W_{-1}$):
 
 1. **Autonomous Planar ODEs and Lie Symmetries (`PlanarODE.lean`, `LieSymmetry.lean`)**:
    - Autonomous two-state systems $\dot{u} = \omega_u(u, v)$, $\dot{v} = \omega_v(u, v)$ (`eq:sys_auto`), equivalence with `IsIntegralCurve` on $\mathbb{R} \times \mathbb{R}$, and reduction to the phase-plane ODE $v'(u) = \omega_v(u, v)/\omega_u(u, v)$ (`eq:sys_phase_plane`).
@@ -90,5 +90,5 @@ Build and audit under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.«arxiv-2302.10053»'
+lake env .lake/build/bin/module-system 'Papers.arxiv_2302_10053'
 ```

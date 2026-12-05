@@ -28,7 +28,7 @@ All results in this formalization are proved completely under **standard Lean ax
 
 Four concrete source-text discrepancies (swapped $\rho_3/\rho_4$ norm weights and an extra $\delta$ weight in the System 2 inner product; naive decoupled operator domains and $H^3 \cap H_0^1$ vs. $\mathcal{D}(A^{3/2})$; the false identity $\|A^{-1/2}\psi_x\| = \|\psi\|$; and a $\beta_2$/$\beta_3$ typo in the $A^{1/2}z$ Gevrey estimate `Eq01ParaA12z` at `DWCNTsFredy.tex:1440` together with omitted $\|F\|^2$ terms in `Gevrey001`–`Gevrey003` at `DWCNTsFredy.tex:1446–1458`) are documented in [Formalization Notes](#formalization-notes) and formally disproved on genuine carriers in `ErrataCounterexamples.lean`, with the repaired definitions and proofs establishing all main theorems.
 
-## Module Map (`namespace Papers.«arxiv-2309.04906»`)
+## Module Map (`namespace Papers.arxiv_2309_04906`)
 
 | Module | Contents |
 |---|---|
@@ -49,7 +49,7 @@ Four concrete source-text discrepancies (swapped $\rho_3/\rho_4$ norm weights an
 
 ## Paper-to-Lean Correspondence
 
-| Paper Reference (`DWCNTsFredy.tex`) | Lean Declaration (`Papers.«arxiv-2309.04906».*`) |
+| Paper Reference (`DWCNTsFredy.tex`) | Lean Declaration (`Papers.arxiv_2309_04906.*`) |
 |---|---|
 | Section 2, Remark 1 (`DWCNTsFredy.tex:334–339`) | `dirichletLaplacian`, `fracPow`, `fracNegPowCLM`, `fracSubmodule_mono`, `fracSubmodule_half_eq_h1Zero` |
 | Theorem 16 (Lions' Interpolation) | `lions_interpolation` |
@@ -86,9 +86,9 @@ This file records four concrete mathematical discrepancies observed in the compi
   1. In both equation (53) (`DWCNTsFredy.tex:389`) and equation (89) (`DWCNTsFredy.tex:686`), the displayed norm formulas swap the velocity weights $\rho_3$ and $\rho_4$, writing $\rho_3\|w\|^2 + \rho_4\|s\|^2$ instead of the $\rho_3\|s\|^2 + \rho_4\|w\|^2$ dictated by the PDEs (`DWCNTsFredy.tex:291-294`, `630-633`) and the inner products (`DWCNTsFredy.tex:383`, `680`).
   2. In the System 2 inner product (`DWCNTsFredy.tex:682`), the thermal component carries the extra factor $\delta$, writing $+\rho_5\delta\langle\theta_1,\theta_2\rangle$, whereas the System 2 norm (89) (`DWCNTsFredy.tex:686`) has $+\rho_5\|\theta\|^2$. Under the inner product with $+\rho_5\delta\langle\theta_1,\theta_2\rangle$, the cross-coupling terms between the fourth and ninth equations fail to cancel whenever $\delta \neq 1$, and the generator $\mathbb{B}_2$ ceases to be dissipative.
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.04906».paperNormSq1_ne_norm_sq_of_ne` and `Papers.«arxiv-2309.04906».paperNormSq1_ne_norm_sq`: for any parameters with $\rho_3 \neq \rho_4$ (e.g., $\rho_3 = 1, \rho_4 = 2$) and the first sine mode placed in the $s$-slot, equation (53) disagrees with the squared norm induced by the System 1 inner product.
-  - `Papers.«arxiv-2309.04906».paperNormSq2_ne_norm_sq_of_ne` and `Papers.«arxiv-2309.04906».paperNormSq2_ne_norm_sq`: analogous disproof for equation (89).
-  - `Papers.«arxiv-2309.04906».wrong_system2_inner_breaks_dissipativity`: for concrete positive parameters with $\delta = 2, K = 1$ and $U \in \mathcal{D}(\mathbb{B}_2)$ supported on the first sine mode with $v = -10 e_0$ and $\theta = e_0$, the literal `DWCNTsFredy.tex:682` inner product gives $\mathrm{Re}\langle \mathbb{B}_2 U, U\rangle_{\text{L682}} > 0$.
+  - `Papers.arxiv_2309_04906.paperNormSq1_ne_norm_sq_of_ne` and `Papers.arxiv_2309_04906.paperNormSq1_ne_norm_sq`: for any parameters with $\rho_3 \neq \rho_4$ (e.g., $\rho_3 = 1, \rho_4 = 2$) and the first sine mode placed in the $s$-slot, equation (53) disagrees with the squared norm induced by the System 1 inner product.
+  - `Papers.arxiv_2309_04906.paperNormSq2_ne_norm_sq_of_ne` and `Papers.arxiv_2309_04906.paperNormSq2_ne_norm_sq`: analogous disproof for equation (89).
+  - `Papers.arxiv_2309_04906.wrong_system2_inner_breaks_dissipativity`: for concrete positive parameters with $\delta = 2, K = 1$ and $U \in \mathcal{D}(\mathbb{B}_2)$ supported on the first sine mode with $v = -10 e_0$ and $\theta = e_0$, the literal `DWCNTsFredy.tex:682` inner product gives $\mathrm{Re}\langle \mathbb{B}_2 U, U\rangle_{\text{L682}} > 0$.
 - **Repair**: Use the physically consistent energy weights $\rho_3\|s\|^2 + \rho_4\|w\|^2$ in both phase spaces and $+\rho_5\langle\theta_1,\theta_2\rangle$ in `PhaseSpace2`, restoring exact cancellation and dissipativity (`dissipative_opB1`, `dissipative_opB2`).
 
 ---
@@ -100,9 +100,9 @@ This file records four concrete mathematical discrepancies observed in the compi
   1. Both equation (54) and equation (90) list decoupled $H^2 \cap H_0^1$ regularity on the individual displacement/thermal components alongside $A^{\tau_j}$ or $A^{\beta_j}$ velocity damping (and thermal coupling $\kappa_1\varphi + \gamma_1 A^{\beta_1-1}u$, $b_1\psi - \delta\theta$, $K\theta + \delta v$, etc.). When the damping exponent equals $1$ (e.g., $\tau_1 = 1$ in System 1) or for the Fourier heat coupling $A(K\theta + \delta v)$ in System 2, requiring individual $H^2 \cap H_0^1$ membership forces $u \in H^2 \cap H_0^1$ or $v \in H^2 \cap H_0^1$, which prevents $-\mathbb{B}_1$ and $-\mathbb{B}_2$ from mapping onto data with $f^1, f^3 \in H_0^1 \setminus H^2$ and therefore breaks $0 \in \rho(\mathbb{B}_i)$ / surjectivity.
   2. In equation (54) (`DWCNTsFredy.tex:394`), the thermal regularity is written as $\theta \in H^3(0,l) \cap H_0^1(0,l)$. However, $\mathbb{B}_1 U \in \mathcal{H}_1$ requires the thermal component of $\mathbb{B}_1 U$ (involving $A\theta = -\theta_{xx}$) to lie in $H_0^1(0,l)$, i.e., $\theta \in \mathcal{D}(A^{3/2}) = \{\theta \in H^3 \cap H_0^1 : \theta_{xx}(0) = \theta_{xx}(l) = 0\}$, which is strictly smaller than $H^3 \cap H_0^1$.
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.04906».naive_decoupled_domain2_not_surjective`: exhibits $f_3 \in H_0^1(0,1) \setminus (H^2 \cap H_0^1)$ for which no $U \in \mathcal{D}(\mathbb{B}_2)$ with $\theta \in H^2 \cap H_0^1$ satisfies $-\mathbb{B}_2 U = (0,0,f_3,0,0,0,0,0,0)$.
-  - `Papers.«arxiv-2309.04906».naive_decoupled_domain1_not_surjective`: exhibits $f_1 \in H_0^1(0,1) \setminus (H^2 \cap H_0^1)$ for which, when $\tau_1 = 1$, no $U \in \mathcal{D}(\mathbb{B}_1)$ with $\varphi, u \in H^2 \cap H_0^1$ satisfies $-\mathbb{B}_1 U = (f_1,0,\dots,0)$.
-  - `Papers.«arxiv-2309.04906».h3_inter_h1Zero_not_h2_laplacian` and `Papers.«arxiv-2309.04906».cubicBoundaryL2_not_mem_three_halves`: the smooth function $\theta(x) = x^2(1-x)$ belongs to $C^\infty([0,1]) \cap H_0^1(0,1) \subset H^3(0,1) \cap H_0^1(0,1)$ and to $\mathcal{D}(A)$, yet $A\theta(x) = 6x - 2 \notin H_0^1(0,1)$, so $\theta \notin \mathcal{D}(A^{3/2})$.
+  - `Papers.arxiv_2309_04906.naive_decoupled_domain2_not_surjective`: exhibits $f_3 \in H_0^1(0,1) \setminus (H^2 \cap H_0^1)$ for which no $U \in \mathcal{D}(\mathbb{B}_2)$ with $\theta \in H^2 \cap H_0^1$ satisfies $-\mathbb{B}_2 U = (0,0,f_3,0,0,0,0,0,0)$.
+  - `Papers.arxiv_2309_04906.naive_decoupled_domain1_not_surjective`: exhibits $f_1 \in H_0^1(0,1) \setminus (H^2 \cap H_0^1)$ for which, when $\tau_1 = 1$, no $U \in \mathcal{D}(\mathbb{B}_1)$ with $\varphi, u \in H^2 \cap H_0^1$ satisfies $-\mathbb{B}_1 U = (f_1,0,\dots,0)$.
+  - `Papers.arxiv_2309_04906.h3_inter_h1Zero_not_h2_laplacian` and `Papers.arxiv_2309_04906.cubicBoundaryL2_not_mem_three_halves`: the smooth function $\theta(x) = x^2(1-x)$ belongs to $C^\infty([0,1]) \cap H_0^1(0,1) \subset H^3(0,1) \cap H_0^1(0,1)$ and to $\mathcal{D}(A)$, yet $A\theta(x) = 6x - 2 \notin H_0^1(0,1)$, so $\theta \notin \mathcal{D}(A^{3/2})$.
 - **Repair**: Define `opB1Domain` and `opB2Domain` via the maximal coupled regularity conditions ($\kappa_1\varphi + \gamma_1 A^{\tau_1-1}u \in \mathcal{D}(A)$, etc., and $\theta \in \mathcal{D}(A^{3/2})$ in System 1; $K\theta + \delta v \in \mathcal{D}(A)$ and $b_1\psi - \delta\theta \in \mathcal{D}(A)$ in System 2). On these coupled domains, both operators agree with the formal PDE expressions whenever the individual terms are smooth (`opB1_eq_termwise_of_mem`, `opB2_eq_termwise_of_mem`), are densely defined and dissipative, satisfy $0 \in \rho(\mathbb{B}_i)$ (`zero_mem_resolventSet_opB1`, `zero_mem_resolventSet_opB2`), and generate contraction $C_0$-semigroups.
 
 ---
@@ -112,8 +112,8 @@ This file records four concrete mathematical discrepancies observed in the compi
 - **Source locations**: `DWCNTsFredy.tex:1315` and `DWCNTsFredy.tex:1364`.
 - **Discrepancy**: In the proof of Theorem 26, the paper asserts $\|A^{-1/2}\psi_x\|^2 = \langle -A^{-1/2}\psi_{xx}, A^{-1/2}\psi\rangle = \|\psi\|^2$ (and similarly $\|A^{-1/2}z_x\|^2 = \|z\|^2$). This equality fails because the weak derivative $\partial_x$ does not commute with the Dirichlet Laplacian $A$ (it maps sine modes to cosine modes, which do not satisfy homogeneous Dirichlet boundary conditions).
 - **Formal counterexamples**:
-  - `Papers.«arxiv-2309.04906».norm_fracNegPow_half_weakDeriv_le_half_of_first_mode` and `Papers.«arxiv-2309.04906».norm_fracNegPow_half_weakDeriv_lt_of_first_mode`: for any $l > 0$ and the first Dirichlet eigenfunction $\psi(x) = \sqrt{2/l}\sin(\pi x/l)$, one has $\|A^{-1/2}\psi_x\| \le \frac{1}{2}\|\psi\| < \|\psi\|$.
-- **Repair**: Only the upper bound $\|A^{-1/2}\psi_x\| \le \|\psi\|$ is needed for the Gevrey resolvent estimates. This bound is true and proved by duality in `Papers.«arxiv-2309.04906».norm_fracPow_half_weakDeriv_neg_half_le` (since for every $v \in \mathcal{D}(A^{1/2})$, $|\langle \psi_x, A^{-1/2}v\rangle| = |\langle \psi, (A^{-1/2}v)_x\rangle| \le \|\psi\|\,\|A^{1/2}A^{-1/2}v\| = \|\psi\|\,\|v\|$).
+  - `Papers.arxiv_2309_04906.norm_fracNegPow_half_weakDeriv_le_half_of_first_mode` and `Papers.arxiv_2309_04906.norm_fracNegPow_half_weakDeriv_lt_of_first_mode`: for any $l > 0$ and the first Dirichlet eigenfunction $\psi(x) = \sqrt{2/l}\sin(\pi x/l)$, one has $\|A^{-1/2}\psi_x\| \le \frac{1}{2}\|\psi\| < \|\psi\|$.
+- **Repair**: Only the upper bound $\|A^{-1/2}\psi_x\| \le \|\psi\|$ is needed for the Gevrey resolvent estimates. This bound is true and proved by duality in `Papers.arxiv_2309_04906.norm_fracPow_half_weakDeriv_neg_half_le` (since for every $v \in \mathcal{D}(A^{1/2})$, $|\langle \psi_x, A^{-1/2}v\rangle| = |\langle \psi, (A^{-1/2}v)_x\rangle| \le \|\psi\|\,\|A^{1/2}A^{-1/2}v\| = \|\psi\|\,\|v\|$).
 
 ---
 
@@ -126,5 +126,5 @@ This file records four concrete mathematical discrepancies observed in the compi
      When $\beta_3 < \beta_2$, the literal inequality with $\beta_2$ fails uniformly as $|\lambda| \to \infty$.
   2. When combining the component bounds into the intermediate summed estimates `Gevrey001` and `Gevrey003` (`DWCNTsFredy.tex:1446, 1454`), the paper drops the $|\lambda|^{-2\phi/(1+\phi)}\|F\|^2$ (or $|\lambda|^{-1}\|F\|^2$) terms before summing and absorbing $\|U\|$.
 - **Formal counterexample**:
-  - `Papers.«arxiv-2309.04906».paper_eq01ParaA12z_false_of_coeffs` and `Papers.«arxiv-2309.04906».paper_eq01ParaA12z_false`: for parameters with $(\beta_1,\beta_2,\beta_3) = (1,1,0)$, testing on the single-mode family $U_k = (0,0,0,0,0,0,e_k,i\lambda_k e_k,0)$ with $\lambda_k = \sqrt{\mu_k + 1}$ yields a left-hand side growing as $\mu_k^{3/2}$ while the literal `Eq01ParaA12z` right-hand side grows only as $\mu_k$, refuting the existence of any uniform constant $C > 0$.
+  - `Papers.arxiv_2309_04906.paper_eq01ParaA12z_false_of_coeffs` and `Papers.arxiv_2309_04906.paper_eq01ParaA12z_false`: for parameters with $(\beta_1,\beta_2,\beta_3) = (1,1,0)$, testing on the single-mode family $U_k = (0,0,0,0,0,0,e_k,i\lambda_k e_k,0)$ with $\lambda_k = \sqrt{\mu_k + 1}$ yields a left-hand side growing as $\mu_k^{3/2}$ while the literal `Eq01ParaA12z` right-hand side grows only as $\mu_k$, refuting the existence of any uniform constant $C > 0$.
 - **Repair**: Use $\beta_3$ from `gevrey_w_estimate` together with `lemma82_iii_reduction` to control $|\lambda|^{2\phi/(1+\phi)}\|A^{1/2}z\|^2$, and retain the $|\lambda|^{-1}\|F\|^2$ term through the sum over all ten energy components before applying Young's inequality. This yields the exact resolvent bound (147) (`gevrey_resolvent_bound`) and Gevrey regularity (`tGevreyC`).

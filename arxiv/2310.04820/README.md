@@ -41,7 +41,7 @@ Two compiled claims in `arXiv:2310.04820v1` do not hold as stated under the pape
 
 ## Overview
 
-This directory formalizes the compiled mathematical results and proofs of Haihua Deng, Hexiang Huang, Guobiao Weng, and Qing Xiang (*"The BCH Family of Storage Codes on Triangle-Free Graphs is of Unit Rate"*, `arXiv:2310.04820v1`, `main.tex`) in Lean 4 inside `namespace Papers.«arxiv-2310.04820»`.
+This directory formalizes the compiled mathematical results and proofs of Haihua Deng, Hexiang Huang, Guobiao Weng, and Qing Xiang (*"The BCH Family of Storage Codes on Triangle-Free Graphs is of Unit Rate"*, `arXiv:2310.04820v1`, `main.tex`) in Lean 4 inside `namespace Papers.arxiv_2310_04820`.
 
 All declarations are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

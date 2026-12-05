@@ -26,10 +26,10 @@ Source audited: Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Ow
   the standing assumption $n \ge 5$ (and $|\mathrm{Sort}_3(123, 321)| = 4$ matches line 789 and
   Table 2).
 - **Counterexample and formalization**:
-  - `Papers.«arxiv-2308.09344».counterexample_lemma_end_fin3`
+  - `Papers.arxiv_2308_09344.counterexample_lemma_end_fin3`
     (`Papers/arxiv-2308.09344/Machine123And321Bounds.lean`): proves
     `perm213_fin3 ∈ pairMachineSortable 3 perm123 perm321` and `(perm213_fin3 2).val = 2`.
-  - `Papers.«arxiv-2308.09344».last_val_mem_of_mem_sort123_321`
+  - `Papers.arxiv_2308_09344.last_val_mem_of_mem_sort123_321`
     (`Papers/arxiv-2308.09344/Machine123And321Bounds.lean`): proves the sharp amended bound
     `(ω ⟨n - 1, _⟩).val ∈ {0, 1}` for all $n \ge 1$ with $n \neq 3$.
 
@@ -77,7 +77,7 @@ Source audited: Christopher Bao, Giulio Cerbai, Yunseo Choi, Katelyn Gan, and Ow
 
 ## Mathematical Scope & Verification
 
-All definitions, lemmas, propositions, theorems, corollaries, and bijective constructions of `arXiv:2308.09344v1` are formalized inside `namespace Papers.«arxiv-2308.09344»` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero conditional hypotheses on the proved results:
+All definitions, lemmas, propositions, theorems, corollaries, and bijective constructions of `arXiv:2308.09344v1` are formalized inside `namespace Papers.arxiv_2308_09344` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero conditional hypotheses on the proved results:
 
 1. **The $(132, 321)$-machine and Theorem 1.1**:
    - Characterizes $(132, 321)$-sortable permutations as $\mathrm{Sort}_n(132, 321) = \mathrm{Av}_n(123, 132^*)$ via left-to-right minimum persistence in the $(132, 321)$-stack (`sort132_321_eq_avoids_perm123_perm132Star`).
@@ -111,4 +111,4 @@ All definitions, lemmas, propositions, theorems, corollaries, and bijective cons
 - `Machine123And321Swap.lean`: Section 4 Lemmas 4.4–4.5, Corollary 4.6 ($\mathrm{swap}$-invariance for $n \ge 5$), and $n = 4$ sharpness witness $3241$.
 - `Machine123And321Enum.lean`: Section 4 Proposition 4.7 ($\mathrm{inc}_{n+1}$ characterization), doubling recursion, Theorem 1.2, and Section 5 Conjecture 5.1 analysis.
 - `MainTheorem.lean`: End-to-end synthesis of Theorem 1.1 (recurrence, Dyck-path count, `PowerSeries.posSqrt` closed form, and Table 2 values) and Theorem 1.2.
-- `Papers/arxiv-2308.09344.lean`: Top-level umbrella re-exporting all modules of `Papers.«arxiv-2308.09344»`.
+- `Papers/arxiv-2308.09344.lean`: Top-level umbrella re-exporting all modules of `Papers.arxiv_2308_09344`.

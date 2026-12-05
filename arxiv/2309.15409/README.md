@@ -71,7 +71,7 @@ theorems.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2309.15409v1` (*The Sierpiński Domination Number* by Michael A. Henning, Sandi Klavžar, Elżbieta Kleszcz, and Monika Pilśniak). Every compiled definition, observation, claim, subclaim, proposition, theorem, corollary, and proof in `main.tex` (including the circulant family $C_{k(2p+1)+1}\langle [p] \rangle \in \mathcal{H}_k$ and the explicit $C_{18} \otimes_f C_7$ construction in the Concluding remarks, as well as counterexamples and adjusted formulations for two minor formalization notes documented in `## Formalization Notes`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.«arxiv-2309.15409»` on canonical `SimpleGraph`, `SimpleGraph.cycleGraph`, `SimpleGraph.pathGraph`, `SimpleGraph.circulantGraph`, `SimpleGraph.deleteVertex`, `SimpleGraph.IsDominatingSet`, `SimpleGraph.dominationNumber`, and `SimpleGraph.subsetDominationNumber` carriers.
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2309.15409v1` (*The Sierpiński Domination Number* by Michael A. Henning, Sandi Klavžar, Elżbieta Kleszcz, and Monika Pilśniak). Every compiled definition, observation, claim, subclaim, proposition, theorem, corollary, and proof in `main.tex` (including the circulant family $C_{k(2p+1)+1}\langle [p] \rangle \in \mathcal{H}_k$ and the explicit $C_{18} \otimes_f C_7$ construction in the Concluding remarks, as well as counterexamples and adjusted formulations for two minor formalization notes documented in `## Formalization Notes`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2309_15409` on canonical `SimpleGraph`, `SimpleGraph.cycleGraph`, `SimpleGraph.pathGraph`, `SimpleGraph.circulantGraph`, `SimpleGraph.deleteVertex`, `SimpleGraph.IsDominatingSet`, `SimpleGraph.dominationNumber`, and `SimpleGraph.subsetDominationNumber` carriers.
 
 ## Module Structure
 
@@ -87,7 +87,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:
 
 ## Paper-to-Lean Correspondence
 
-| Paper Reference | Label / Location | Description | Lean Declaration(s) in `Papers.«arxiv-2309.15409»` | Module |
+| Paper Reference | Label / Location | Description | Lean Declaration(s) in `Papers.arxiv_2309_15409` | Module |
 |:--- |:--- |:--- |:--- |:--- |
 | Section 1 | `main.tex:97-105` | Sierpiński product $G \otimes_f H$, type-1 / type-2 edges, $H$-layers, connecting vertices | `sierpinskiProduct`, `IsType1Edge`, `IsType2Edge`, `hLayer`, `IsConnectingVertex` | `Defs.lean` |
 | Section 1 | `main.tex:107-114` | Lower and upper Sierpiński domination numbers $\gamma_{\mathrm{S}}(G, H)$ and $\Gamma_{\mathrm{S}}(G, H)$ | `sierpinskiDominationNumber`, `upperSierpinskiDominationNumber` | `Defs.lean` |

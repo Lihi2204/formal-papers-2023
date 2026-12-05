@@ -7,7 +7,7 @@ Weijun Liu, and Peng-Li Zhang** (`arXiv:2310.19370v1`, 2023).
 
 All definitions, propositions, lemmas, theorems, corollaries, and concrete examples in Sections 1–4
 of `arXiv:2310.19370v1` are formalized in `Papers/arxiv-2310.19370/` (`namespace
-Papers.«arxiv-2310.19370»`) and exported via `Papers/arxiv-2310.19370.lean`, verified under
+Papers.arxiv_2310_19370`) and exported via `Papers/arxiv-2310.19370.lean`, verified under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems and zero open-conjecture hypotheses.
 
@@ -39,23 +39,23 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
      connectedness is part of the hypothesis. Taking $S = \{(1, 1, a), (1, a, 1), (1, a, a)\}$
      ($a \neq 1$) in the index-$2$ subgroup $\{1\} \times \mathbb{Z}_2^2 \le \mathbb{Z}_2^3$ gives a
      disconnected cubic Cayley sum graph isomorphic to $2 K_4$
-     (`Papers.«arxiv-2310.19370».exists_not_connected_cayleySumGraph_card_three_zmod_two_cube`,
-     `Papers.«arxiv-2310.19370».not_forall_connected_cayleySumGraph_card_three_zmod_two_cube`).
+     (`Papers.arxiv_2310_19370.exists_not_connected_cayleySumGraph_card_three_zmod_two_cube`,
+     `Papers.arxiv_2310_19370.not_forall_connected_cayleySumGraph_card_three_zmod_two_cube`).
    - *Vacuity on $\mathbb{Z}_4$*: On `Multiplicative (ZMod 4)`, the set of non-squares $\{g, g^3\}$
      is nonempty and square-free, while no square-free subset of size $3$ exists
-     (`Papers.«arxiv-2310.19370».not_exists_isSquareFreeSet_card_three_zmod_four`), so the size-$3$
-     quantification holds vacuously (`Papers.«arxiv-2310.19370».exists_nonempty_isSquareFreeSet_and_vacuous_zmod_four`),
+     (`Papers.arxiv_2310_19370.not_exists_isSquareFreeSet_card_three_zmod_four`), so the size-$3$
+     quantification holds vacuously (`Papers.arxiv_2310_19370.exists_nonempty_isSquareFreeSet_and_vacuous_zmod_four`),
      refuting the literal universally quantified biconditional
-     (`Papers.«arxiv-2310.19370».not_lemma_4_3_literal`).
+     (`Papers.arxiv_2310_19370.not_lemma_4_3_literal`).
    - *Sharp repaired statements (`Papers/arxiv-2310.19370/AbelianCayleySum.lean`)*:
      Assuming $G$ admits a connected cubic Cayley sum graph, every connected cubic Cayley sum graph
      of $G$ is integral iff $G \cong \mathbb{Z}_2^2, \mathbb{Z}_2^3, \mathbb{Z}_6,$ or
-     $\mathbb{Z}_8$ (`Papers.«arxiv-2310.19370».forall_connected_cayleySumGraph_card_three_isIntegral_iff`,
-     `Set` form `Papers.«arxiv-2310.19370».forall_connected_cayleySumGraph_card_three_set_isIntegral_iff`).
+     $\mathbb{Z}_8$ (`Papers.arxiv_2310_19370.forall_connected_cayleySumGraph_card_three_isIntegral_iff`,
+     `Set` form `Papers.arxiv_2310_19370.forall_connected_cayleySumGraph_card_three_set_isIntegral_iff`).
      Assuming $G$ admits a size-$3$ square-free subset, every cubic Cayley sum graph of $G$ is
      connected and integral iff $G \cong \mathbb{Z}_2^2, \mathbb{Z}_6,$ or $\mathbb{Z}_8$
-     (`Papers.«arxiv-2310.19370».forall_cayleySumGraph_card_three_connected_and_isIntegral_iff`,
-     `Set` form `Papers.«arxiv-2310.19370».forall_cayleySumGraph_card_three_set_connected_and_isIntegral_iff`).
+     (`Papers.arxiv_2310_19370.forall_cayleySumGraph_card_three_connected_and_isIntegral_iff`,
+     `Set` form `Papers.arxiv_2310_19370.forall_cayleySumGraph_card_three_set_connected_and_isIntegral_iff`).
      Because Theorem 4.6 handles elementary abelian $2$-groups in Case 1 and
      groups without size-$3$ square-free subsets ($\mathbb{Z}_4$) in Case 2, its Case 3 reduction to
      $\mathbb{Z}_6$ and $\mathbb{Z}_8$ and its main conclusion hold unchanged.
@@ -66,17 +66,17 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
    $\alpha : a \mapsto a,\, b \mapsto a^n b$.
    - *Counterexample at $n = 2$*: At $n = 2$ ($T_8 \cong Q_8$, `QuaternionGroup 2`), $a^4 = 1$ gives
      $a^4 b = b$, so $\{b, a^2 b, a^4 b\} = \{b, a^2 b\}$ has cardinality $2$ rather than $3$
-     (`Papers.«arxiv-2310.19370».quaternionGroupTwo_card_xa_zero_two_four_eq_two`). Moreover, every
+     (`Papers.arxiv_2310_19370.quaternionGroupTwo_card_xa_zero_two_four_eq_two`). Moreover, every
      cubic generalized Cayley graph of $Q_8$ is isomorphic to $Q_3$ (`hypercubeGraph 3`) and is
-     therefore connected (`Papers.«arxiv-2310.19370».not_exists_disconnected_cubic_genCayleyGraph_quaternionGroup_two`,
+     therefore connected (`Papers.arxiv_2310_19370.not_exists_disconnected_cubic_genCayleyGraph_quaternionGroup_two`,
      matching Case 2 of Theorem 4.10), directly refuting the literal universal statement for all
-     $n \ge 2$ (`Papers.«arxiv-2310.19370».not_lemma_4_7_literal`).
+     $n \ge 2$ (`Papers.arxiv_2310_19370.not_lemma_4_7_literal`).
    - *Sharp repaired statement (`Papers/arxiv-2310.19370/NonAbelianInfiniteFamilies.lean`)*:
      For every integer $n \ge 3$ (covering all orders $T_{12}, T_{20}, T_{24}$ used in Proposition 4.9
      and Theorem 4.10), $\{b, a^2 b, a^4 b\}$ has cardinality $3$ and induces a disconnected cubic
      generalized Cayley graph on `QuaternionGroup n`
-     (`Papers.«arxiv-2310.19370».exists_disconnected_cubic_genCayleyGraph_quaternionGroup`,
-     `Set` form `Papers.«arxiv-2310.19370».exists_disconnected_cubic_genCayleyGraph_set_quaternionGroup`).
+     (`Papers.arxiv_2310_19370.exists_disconnected_cubic_genCayleyGraph_quaternionGroup`,
+     `Set` form `Papers.arxiv_2310_19370.exists_disconnected_cubic_genCayleyGraph_set_quaternionGroup`).
 
 3. **Section 4, Proof of Theorem 4.10, Case 7 (`some-properties-of-generalized-cayley-graphs.tex:813-814`, `arXiv:2310.19370v1`)**:
    For $D_{10} \times \mathbb{Z}_3$, Case 7 defines the involutory automorphism
@@ -85,13 +85,13 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
    - *Counterexample*: Since $a$ has odd order $5$ in $D_{10}$, $g = (a^3, 0)$ gives
      $\alpha_{11}(g^{-1}) g = (a, 0) \in \omega_{\alpha_{11}}(D_{10} \times \mathbb{Z}_3)$, so
      $S_{11}$ is not a generalized Cayley subset under Definition 1.1
-     (`Papers.«arxiv-2310.19370».not_isGenCayleySet_dihedralGroup_five_prod_zmod_three_rotation_set`).
+     (`Papers.arxiv_2310_19370.not_isGenCayleySet_dihedralGroup_five_prod_zmod_three_rotation_set`).
    - *Repaired construction (`Papers/arxiv-2310.19370/NonAbelianCaseWitnesses.lean`)*:
      Replacing $a$ with the $\alpha_{11}$-fixed reflection $a b = b a^4$ gives the generalized
      Cayley subset $S'_{11} = \{(ab, 0), (ab, 1), (ab, 2)\}$ of size $3$ under the same
      $\alpha_{11}$, generating a proper subgroup of order $6 < 30$ and yielding a disconnected cubic
      generalized Cayley graph on `DihedralGroup 5 × Multiplicative (ZMod 3)`
-     (`Papers.«arxiv-2310.19370».exists_disconnected_cubic_genCayleyGraph_dihedralGroup_five_prod_zmod_three`).
+     (`Papers.arxiv_2310_19370.exists_disconnected_cubic_genCayleyGraph_dihedralGroup_five_prod_zmod_three`).
 
 4. **Omitted EPS figure assets in source bundle**:
    The arXiv source directory `arXiv:2310.19370` contains only the LaTeX manuscript
@@ -113,7 +113,7 @@ classification theorem (Theorem 4.6 or Theorem 4.10) is affected in its conclusi
 
 ## Module Map
 
-| Module | Source Coverage (`arXiv:2310.19370v1`) | Key Declarations (`namespace Papers.«arxiv-2310.19370»`) |
+| Module | Source Coverage (`arXiv:2310.19370v1`) | Key Declarations (`namespace Papers.arxiv_2310_19370`) |
 | :--- | :--- | :--- |
 | `Defs.lean` | Section 1: involutory automorphisms, square-free sets, $\omega_\alpha / \Omega_\alpha / \mho_\alpha$ partition | `IsInvolutory`, `invAut`, `IsSquareFreeSet`, `omegaElem`, `genCayleyOmega`, `genCayleyBigOmega`, `genCayleyMho`, `genCayleyOmega_union_bigOmega_union_mho` |
 | `GenCayleyGraph.lean` | Section 1, Definition 1.1, odd-degree parity remark, Cayley sum graphs $Cay^+(G, S)$ | `IsGenCayleySet`, `genCayleyGraph`, `genCayleyGraph_one`, `IsGenCayleySet.inter_genCayleyBigOmega_nonempty_of_odd`, `cayleySumGraph`, `cayleySumGraph_eq_genCayleyGraph_invAut` |

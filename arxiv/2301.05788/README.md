@@ -21,7 +21,7 @@ Paper: Seung-Hyeok Kye, *Exposedness of elementary positive maps between matrix 
 
 ## Scope
 
-All definitions, propositions, lemmas, corollaries, and theorems from `main.tex` (`arXiv:2301.05788v1`), including both alternative proofs of Marciniak's theorem (via Choi matrices in Section 3 and via Woronowicz's method in Section 4) and the direct Woronowicz analyses of the block embedding $S$ and compression $T$, are formalized completely inside `namespace Papers.«arxiv-2301.05788»` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, propositions, lemmas, corollaries, and theorems from `main.tex` (`arXiv:2301.05788v1`), including both alternative proofs of Marciniak's theorem (via Choi matrices in Section 3 and via Woronowicz's method in Section 4) and the direct Woronowicz analyses of the block embedding $S$ and compression $T$, are formalized completely inside `namespace Papers.arxiv_2301_05788` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -36,7 +36,7 @@ All definitions, propositions, lemmas, corollaries, and theorems from `main.tex`
 
 ## Main Statement Index
 
-| Paper Item | Source Reference | Lean Declaration (`Papers.«arxiv-2301.05788».*`) |
+| Paper Item | Source Reference | Lean Declaration (`Papers.arxiv_2301_05788.*`) |
 | --- | --- | --- |
 | Proposition 2.1 | `main.tex:295` (`prop-dual-exposed`) | `prop_dual_exposed` |
 | Lemma 3.1 | `main.tex:417` (`2x2_block_pos`) | `lemma_2x2_block_pos` |

@@ -12,9 +12,9 @@ Notes on mathematical discrepancies and typographical slips observed while forma
   $$\|S + T\| \le \frac{1}{2}(\|S\| + \|T\|) + \frac{1}{2}\min_{t>0}\sqrt{(\|S\| - \|T\|)^2 + \left\|\frac{1}{t} f_1(|S|)g_1(|T|) + t f_2(|S|)g_2(|T|)\right\|^2}.$$
 - **Note**: The minimum over $t > 0$ need not be attained when one of the two products $f_1(|S|)g_1(|T|)$ and $f_2(|S|)g_2(|T|)$ is $0$ while the other is nonzero.
 - **Concrete counterexample**: On $\mathscr{H} = \mathbb{C}^2$ (`EuclideanSpace ℂ (Fin 2)`), take $S = I$, $T = 0$, $f_1(x) = 1$, $f_2(x) = x$, $g_1(x) = x$, and $g_2(x) = 1$. All hypotheses of Theorem 2.3 hold (including nonnegativity of $f_1, f_2, g_1, g_2$), while $f_1(|S|)g_1(|T|) = 0$ and $f_2(|S|)g_2(|T|) = I$. For every $t > 0$, the expression under the minimum equals $\sqrt{1 + t^2} > 1$, so the infimum $1$ is not attained at any $t_0 > 0$.
-  - Formalized disproof: `Papers.«arxiv-2301.10029».exists_not_min_attained_norm_add` in `Papers/arxiv-2301.10029/NormInequalities.lean`.
+  - Formalized disproof: `Papers.arxiv_2301_10029.exists_not_min_attained_norm_add` in `Papers/arxiv-2301.10029/NormInequalities.lean`.
 - **Formalized statement**: Replacing $\min_{t>0}$ with $\inf_{t>0}$ (`sInf` over `Set.Ioi 0`), or stating the inequality universally for all $t > 0$, restores unconditional validity.
-  - Formalized repairs: `Papers.«arxiv-2301.10029».norm_add_le_sInf_of_isStarNormal` and `Papers.«arxiv-2301.10029».norm_add_le_of_isStarNormal_of_pos`.
+  - Formalized repairs: `Papers.arxiv_2301_10029.norm_add_le_sInf_of_isStarNormal` and `Papers.arxiv_2301_10029.norm_add_le_of_isStarNormal_of_pos`.
   - Note: In Corollary 2.5 (`main.tex` lines 287–300), where $S, T$ are additionally assumed invertible and $f, g$ strictly positive, both operator products are invertible and hence nonzero on nontrivial spaces, so the minimum over $t > 0$ is genuinely attained (`exists_isMinOn_norm_add_of_isUnit_of_isStarNormal`, `exists_isMinOn_rpow_norm_add_of_isUnit_of_isStarNormal`).
 
 ### 2. Formalization Notes (Typographical & Proof Gaps, True Statements)

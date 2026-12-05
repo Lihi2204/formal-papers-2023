@@ -5,7 +5,7 @@
 The following statement discrepancies were identified while formalizing the compiled source
 `SIAMRevMaintex-arxiv.tex` (`arXiv:2308.09655`, SIAM Review,
 2024). Each item is accompanied by a compiling Lean counterexample inside
-`Papers.«arxiv-2308.09655»` together with the amended statement.
+`Papers.arxiv_2308_09655` together with the amended statement.
 
 ### 1. Sign of the nonzero global-coupling Laplacian eigenvalue (Section 4, line 821)
 
@@ -214,7 +214,7 @@ The following statement discrepancies were identified while formalizing the comp
 
 ## Scope
 
-All declarations in `Papers.«arxiv-2308.09655»` are proved **under standard Lean axioms**
+All declarations in `Papers.arxiv_2308_09655` are proved **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no extra axioms, and no
 assumed open conjectures.
 
@@ -232,7 +232,7 @@ documented with counterexamples and amended statements in `## Formalization Note
 
 | Module | Source Coverage | Summary |
 |:--- |:--- |:--- |
-| [`Papers.«arxiv-2308.09655»`](Papers/arxiv_2308_09655/) | Root export | Re-exports all eight paper modules |
+| [`Papers.arxiv_2308_09655`](Papers/arxiv_2308_09655/) | Root export | Re-exports all eight paper modules |
 | [`PwlModels`](Papers/arxiv_2308_09655/PwlModels.lean) | Section 2, Appendices A–C | Two-zone PWL orbits, Filippov convexification, five planar PWL models (including 4-piece PWL Morris–Lecar), Fréchet saltation proof, planar Floquet exponents |
 | [`IsochronsIsostables`](Papers/arxiv_2308_09655/IsochronsIsostables.lean) | Section 3, Appendix D | Adjoint iPRC/iIRC equations, saltation jump conservation, second-order $\mathcal{B}(t)/\mathcal{C}(t)$ normalizations and jump laws |
 | [`PhaseNetworks`](Papers/arxiv_2308_09655/PhaseNetworks.lean) | Section 4 | Weakly coupled phase networks, splay relative equilibrium and continuum limit, biharmonic structure–function coherence, dead zones, continuous 3-piece McKean model |

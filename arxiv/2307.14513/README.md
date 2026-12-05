@@ -18,7 +18,7 @@ None.
 
 This formalization covers all definitions, theorems, motivating examples, counterexamples,
 remarks, and cited literature steps in `main.tex` (`arXiv:2307.14513`,
-dated 2023-07-26). Every theorem and construction in `Papers.«arxiv-2307.14513»` is verified with
+dated 2023-07-26). Every theorem and construction in `Papers.arxiv_2307_14513` is verified with
 zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`), without custom axioms or external axiomatized pillars.
 
@@ -31,7 +31,7 @@ $V(Rx) \neq \emptyset$ and $\dim(R/Rx) = 1$; the Lean statements
 `localCohomologyZeroQuotEquivHom` and `annihilator_localCohomology_one_eq_bot_of_no_mcm` only
 require `x ≠ 0`.
 
-## Module Map (`namespace Papers.«arxiv-2307.14513»`)
+## Module Map (`namespace Papers.arxiv_2307_14513`)
 
 - [`Papers/arxiv-2307.14513.lean`](Papers/arxiv_2307_14513/): Public umbrella re-exporting all six
   paper modules.

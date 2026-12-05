@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalization of S. H. Saker, A. I. Saied, and R. P. Agarwal,
 *"Discrete Rubio de Francia extrapolation theorem via factorization of weights and iterated
-algorithms"* (`arXiv:2304.14250v1`), inside `namespace Papers.«arxiv-2304.14250»` and exported via
+algorithms"* (`arXiv:2304.14250v1`), inside `namespace Papers.arxiv_2304_14250` and exported via
 `Papers/arxiv-2304.14250.lean`.
 
 ## Formalization Notes
@@ -30,11 +30,11 @@ axioms.
   $[w_1]_{\mathcal{A}_2}, [w_2]_{\mathcal{A}_2} \ge 25/16$, while $w_1^{1/2} w_2^{1/2} \equiv 1$
   has $[w_1^{1/2} w_2^{1/2}]_{\mathcal{A}_2} = 1 < 25/16$.
 - **Counterexample declarations**:
-  `Papers.«arxiv-2304.14250».counterexample_lemma1_2_part2_lt` and
-  `Papers.«arxiv-2304.14250».counterexample_lemma1_2_part2_eq` in `WeightStructure.lean`.
+  `Papers.arxiv_2304_14250.counterexample_lemma1_2_part2_lt` and
+  `Papers.arxiv_2304_14250.counterexample_lemma1_2_part2_eq` in `WeightStructure.lean`.
 - **Amended declarations**:
-  `Papers.«arxiv-2304.14250».IsPrefixAp.mul_rpow_one_sub` and
-  `Papers.«arxiv-2304.14250».prefixApNorm_mul_rpow_one_sub_le` in `WeightStructure.lean` (replacing
+  `Papers.arxiv_2304_14250.IsPrefixAp.mul_rpow_one_sub` and
+  `Papers.arxiv_2304_14250.prefixApNorm_mul_rpow_one_sub_le` in `WeightStructure.lean` (replacing
   $=$ by $\le$ for $0 \le \alpha \le 1$).
 
 ---
@@ -74,23 +74,23 @@ axioms.
      $f = \delta_1$, where $\sum_{k=1}^\infty |f(k)|^{3/2} w(k) = 1$ while
      $\sum_{k=1}^\infty |\mathcal{M}f(k)|^{3/2} w(k) = \sum_{k=1}^\infty \frac{1}{k} = \infty$.
 - **Counterexample declarations** (in `Applications.lean`):
-  - `Papers.«arxiv-2304.14250».counterexample_theorem3_3_endpoint_one`
-  - `Papers.«arxiv-2304.14250».counterexample_theorem3_3_power_const_up`
-  - `Papers.«arxiv-2304.14250».counterexample_theorem3_3_power_const_down`
-  - `Papers.«arxiv-2304.14250».counterexample_theorem3_4_printed_exponent`
+  - `Papers.arxiv_2304_14250.counterexample_theorem3_3_endpoint_one`
+  - `Papers.arxiv_2304_14250.counterexample_theorem3_3_power_const_up`
+  - `Papers.arxiv_2304_14250.counterexample_theorem3_3_power_const_down`
+  - `Papers.arxiv_2304_14250.counterexample_theorem3_4_printed_exponent`
 - **Repaired declarations** (in `Extrapolation.lean`):
   - Norm-level full-range extrapolation (`1 ≤ p₀ < ∞`, `1 < p < ∞`, preserving the printed
     $\varphi_p$ formulas for $p < p_0$ and $p > p_0$ and adding $\varphi_{p_0}([w]_{\mathcal{A}_p})$
-    at $p = p_0$): `Papers.«arxiv-2304.14250».weightedLpENorm_le_extrapolationNormConst`,
-    `Papers.«arxiv-2304.14250».weightedLpNorm_le_extrapolationNormConst`,
-    `Papers.«arxiv-2304.14250».operator_weightedLpENorm_le_extrapolationNormConst`, and
-    `Papers.«arxiv-2304.14250».operator_weightedLpNorm_le_extrapolationNormConst`.
+    at $p = p_0$): `Papers.arxiv_2304_14250.weightedLpENorm_le_extrapolationNormConst`,
+    `Papers.arxiv_2304_14250.weightedLpNorm_le_extrapolationNormConst`,
+    `Papers.arxiv_2304_14250.operator_weightedLpENorm_le_extrapolationNormConst`, and
+    `Papers.arxiv_2304_14250.operator_weightedLpNorm_le_extrapolationNormConst`.
   - Power-sum full-range extrapolation (`1 ≤ p₀ < ∞`, `1 < p < ∞`, with `extrapolationPowerConst`
     and target exponent $p$):
-    `Papers.«arxiv-2304.14250».weightedPowerSum_le_extrapolationPowerConst`,
-    `Papers.«arxiv-2304.14250».tsum_weighted_rpow_le_extrapolationPowerConst`,
-    `Papers.«arxiv-2304.14250».operator_weightedPowerSum_le_extrapolationPowerConst`, and
-    `Papers.«arxiv-2304.14250».operator_tsum_rpow_le_extrapolationPowerConst`.
+    `Papers.arxiv_2304_14250.weightedPowerSum_le_extrapolationPowerConst`,
+    `Papers.arxiv_2304_14250.tsum_weighted_rpow_le_extrapolationPowerConst`,
+    `Papers.arxiv_2304_14250.operator_weightedPowerSum_le_extrapolationPowerConst`, and
+    `Papers.arxiv_2304_14250.operator_tsum_rpow_le_extrapolationPowerConst`.
 
 ---
 
@@ -111,17 +111,17 @@ axioms.
   least $1/2$ while $\left(\frac{1}{n}\sum_{k=1}^n w(k)^{-1/(p-1)}\right)^{p-1} \ge e^n / n^{p-1}
   \to \infty$ as $m \to \infty$ for every $p > 1$, so $w \notin \bigcup_{p > 1} \mathcal{A}_p$.
 - **Counterexample declarations**:
-  `Papers.«arxiv-2304.14250».dyadicExpSpikeWeight`,
-  `Papers.«arxiv-2304.14250».isPrefixAInfty_dyadicExpSpikeWeight`,
-  `Papers.«arxiv-2304.14250».not_isPrefixAp_dyadicExpSpikeWeight`, and
-  `Papers.«arxiv-2304.14250».counterexample_theorem3_5_part3` in `WeightStructure.lean`.
+  `Papers.arxiv_2304_14250.dyadicExpSpikeWeight`,
+  `Papers.arxiv_2304_14250.isPrefixAInfty_dyadicExpSpikeWeight`,
+  `Papers.arxiv_2304_14250.not_isPrefixAp_dyadicExpSpikeWeight`, and
+  `Papers.arxiv_2304_14250.counterexample_theorem3_5_part3` in `WeightStructure.lean`.
 - **Amended declarations**:
-  `Papers.«arxiv-2304.14250».iUnion_isPrefixAp_subset_isPrefixAInfty` (proving the containment
+  `Papers.arxiv_2304_14250.iUnion_isPrefixAp_subset_isPrefixAInfty` (proving the containment
   $\bigcup_{p > 1} \mathcal{A}_p \subseteq \mathcal{A}_\infty$),
-  `Papers.«arxiv-2304.14250».tendsto_prefixApNorm_atTop_of_isPrefixAp` (proving the Hruščev limit
+  `Papers.arxiv_2304_14250.tendsto_prefixApNorm_atTop_of_isPrefixAp` (proving the Hruščev limit
   $\lim_{p \to \infty} [w]_{\mathcal{A}_p} = [w]_{\mathcal{A}_\infty}$ for every
   $w \in \bigcup_{p > 1} \mathcal{A}_p$) in `WeightStructure.lean`, and
-  `Papers.«arxiv-2304.14250».IsPrefixAInfty.exists_factorization_isPrefixAp` (factoring every
+  `Papers.arxiv_2304_14250.IsPrefixAInfty.exists_factorization_isPrefixAp` (factoring every
   $w \in \mathcal{A}_\infty$ as $w = v \cdot \sigma$ with $v \in \mathcal{A}_q$ and bounded
   logarithmic prefix averages of $1/\sigma$) in `Applications.lean`.
 
@@ -153,16 +153,16 @@ axioms.
      explicit constant `aInftyExtrapolationConst p₀ p φ [w]_{A_∞}` via the dyadic-shell
      factorization $w = v \cdot \sigma$ (`IsPrefixAInfty.exists_factorization_isPrefixAp`).
 - **Counterexample declarations** (in `Applications.lean`):
-  `Papers.«arxiv-2304.14250».counterexample_corollary3_1_same_const`,
-  `Papers.«arxiv-2304.14250».counterexample_corollary3_1_endpoint`, and
-  `Papers.«arxiv-2304.14250».counterexample_corollary3_2_same_const`.
+  `Papers.arxiv_2304_14250.counterexample_corollary3_1_same_const`,
+  `Papers.arxiv_2304_14250.counterexample_corollary3_1_endpoint`, and
+  `Papers.arxiv_2304_14250.counterexample_corollary3_2_same_const`.
 - **Repaired declarations** (in `Applications.lean`):
-  `Papers.«arxiv-2304.14250».corollary3_1_weightedPowerSum_le`,
-  `Papers.«arxiv-2304.14250».corollary3_1_const_weightedPowerSum_le`,
-  `Papers.«arxiv-2304.14250».corollary3_1_tsum_weighted_rpow_le`,
-  `Papers.«arxiv-2304.14250».corollary3_2_weightedPowerSum_le`,
-  `Papers.«arxiv-2304.14250».corollary3_2_const_weightedPowerSum_le`, and
-  `Papers.«arxiv-2304.14250».corollary3_2_tsum_weighted_rpow_le`.
+  `Papers.arxiv_2304_14250.corollary3_1_weightedPowerSum_le`,
+  `Papers.arxiv_2304_14250.corollary3_1_const_weightedPowerSum_le`,
+  `Papers.arxiv_2304_14250.corollary3_1_tsum_weighted_rpow_le`,
+  `Papers.arxiv_2304_14250.corollary3_2_weightedPowerSum_le`,
+  `Papers.arxiv_2304_14250.corollary3_2_const_weightedPowerSum_le`, and
+  `Papers.arxiv_2304_14250.corollary3_2_tsum_weighted_rpow_le`.
 
 ## Source & Attribution
 

@@ -22,7 +22,7 @@ Lean 4 formalization of the mathematical models, optimization formulations, and 
 
 ## Scope
 
-All formal definitions and theorems in `Papers.«arxiv-2308.02676»` are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. The Section III signal-estimation protocol narrative, the Section IV.C asymptotic KKT convergence remark for repeated $(\mathcal{P}_9)$ iterations (citing an unpublished Ph.D. thesis) and heuristic complexity orders ($\mathcal{O}(J_0 J_1 J_2 N^2)$ vs. $\mathcal{O}(N^{6.5})$), and the Section V numerical Monte Carlo simulation plots (Figures 5–13) lie outside the formal theorem scope.
+All formal definitions and theorems in `Papers.arxiv_2308_02676` are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. The Section III signal-estimation protocol narrative, the Section IV.C asymptotic KKT convergence remark for repeated $(\mathcal{P}_9)$ iterations (citing an unpublished Ph.D. thesis) and heuristic complexity orders ($\mathcal{O}(J_0 J_1 J_2 N^2)$ vs. $\mathcal{O}(N^{6.5})$), and the Section V numerical Monte Carlo simulation plots (Figures 5–13) lie outside the formal theorem scope.
 
 ## Module Map
 

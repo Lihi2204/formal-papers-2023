@@ -68,7 +68,7 @@ Three reusable Layer 3 modules (under standard Lean axioms) (with matching Stack
 
 ## Layer 4 Paper Modules (`Papers/arxiv-2312.04925/`)
 
-Umbrella module: [`Papers/arxiv-2312.04925.lean`](Papers/arxiv_2312_04925/) (`'Papers.«arxiv-2312.04925»'`).
+Umbrella module: [`Papers/arxiv-2312.04925.lean`](Papers/arxiv_2312_04925/) (`'Papers.arxiv_2312_04925'`).
 
 | Module | Scope |
 |:--- |:--- |

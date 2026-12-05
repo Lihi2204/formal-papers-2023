@@ -16,13 +16,13 @@ Complete, `sorry`-free Lean 4 formalization of Ismail Laraiedh and Sergei Silves
 
 All definitions, intermediate propositions, main theorems, repaired classifications, and compiling counterexamples across Sections 2–4 of `main.tex` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-General coordinate-free Hom-algebra, $\mathbb{Z}$-graded multiplicativity, and averaging operator theory are built on top of `Mathlib`, `TauCeti.QuantumGroups.QuantumInteger.Basic` (`TauCeti.quantumInteger`, `TauCeti.IsGenericQuantumParameter`), and `PaperLib.Algebra.NonAssociative.HomAlgebra.{Basic,Graded,Averaging}`. All paper-specific constructions and proofs live inside `namespace Papers.«arxiv-2304.00662».QDeformedWitt`.
+General coordinate-free Hom-algebra, $\mathbb{Z}$-graded multiplicativity, and averaging operator theory are built on top of `Mathlib`, `TauCeti.QuantumGroups.QuantumInteger.Basic` (`TauCeti.quantumInteger`, `TauCeti.IsGenericQuantumParameter`), and `PaperLib.Algebra.NonAssociative.HomAlgebra.{Basic,Graded,Averaging}`. All paper-specific constructions and proofs live inside `namespace Papers.arxiv_2304_00662.QDeformedWitt`.
 
 ## Module Map
 
 | Module | Mathematical Content | Source Correspondence |
 | :--- | :--- | :--- |
-| [`Papers.«arxiv-2304.00662»`](Papers/arxiv_2304_00662/) | Public module entry point re-exporting all nine paper submodules | Sections 2–4 |
+| [`Papers.arxiv_2304_00662`](Papers/arxiv_2304_00662/) | Public module entry point re-exporting all nine paper submodules | Sections 2–4 |
 | [`QNumbers.lean`](Papers/arxiv_2304_00662/QNumbers.lean) | Asymmetric $\{n\}_q$ (`qBrace`, bridged to `QAnalogue.signedQInt`) and symmetric $[n]_q$ (`qBracket`, bridged to `TauCeti.quantumInteger`), uniform factorization $[n]_q = q^{1-n}\{n\}_{q^2}$, vanishing/periodicity laws, and Hom-Jacobi scalar cancellation | Example 2.7, Example 2.9 |
 | [`DeformedWitt.lean`](Papers/arxiv_2304_00662/DeformedWitt.lean) | $\mathbb{Z}$-graded $q$-deformed Witt Hom-Lie algebra $\mathcal{V}^q$ on `WittSpace K` ($\mathbb{Z} \to_0 K$), `wittBracket`, and degree-$k$ twist `wittTwistDeg` | Example 2.7, Example 2.8 |
 | [`DeformedW22.lean`](Papers/arxiv_2304_00662/DeformedW22.lean) | Rank-two $\mathbb{Z}$-graded $q$-deformed $W(2,2)$ Hom-Lie algebra $\mathcal{W}^q$ on `W22Space K` ($(\mathbb{Z} \oplus \mathbb{Z}) \to_0 K$), `w22Bracket`, and degree-$k$ twist `w22TwistDeg` | Example 2.9, Example 2.10 |
@@ -45,7 +45,7 @@ Every discrepancy below was checked directly against the compiled TeX source (ex
 
 - **Compiled claim**: Equation (2.2) states $\{m\} = 0 \Leftrightarrow q^m = 1$ without excluding $q = 1$.
 - **Discrepancy**: When $q = 1$, $\{m\}_1 = m$ vanishes only at $m = 0$, whereas $1^m = 1$ holds for every $m \in \mathbb{Z}$.
-- **Counterexample**: `Papers.«arxiv-2304.00662».QDeformedWitt.qBrace_one_two_ne_zero` in [`QNumbers.lean`](Papers/arxiv_2304_00662/QNumbers.lean) proves `qBrace (1 : K) 2 ≠ 0 ∧ (1 : K) ^ (2 : ℤ) = 1` over any field of characteristic zero.
+- **Counterexample**: `Papers.arxiv_2304_00662.QDeformedWitt.qBrace_one_two_ne_zero` in [`QNumbers.lean`](Papers/arxiv_2304_00662/QNumbers.lean) proves `qBrace (1 : K) 2 ≠ 0 ∧ (1 : K) ^ (2 : ℤ) = 1` over any field of characteristic zero.
 - **Repaired formalization**: `qBrace_eq_zero_iff` proves `qBrace q m = 0 ↔ q ^ m = 1` under `hq : q ≠ 1`, `qBrace_one_eq_zero_iff` proves `qBrace (1 : K) m = 0 ↔ m = 0`, and `qBrace_eq_zero_iff_all` combines both regimes unconditionally.
 
 ### 2. Section 2.1 (`main.tex:485–693`): degree-$k$ multiplicativity of $\mathcal{V}^q$ and $\mathcal{W}^q$

@@ -15,7 +15,7 @@ Lean 4 formalization of Fredric D. Ancel, *A Pythagorean Theorem for Volume* (`a
 
 ## Scope & Foundational Assumptions
 
-- **Namespace**: All paper-specific definitions, lemmas, and theorems live inside `namespace Papers.«arxiv-2305.08068»`.
+- **Namespace**: All paper-specific definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2305_08068`.
 - **Canonical Carriers**: Parallelism of affine subspaces uses Mathlib's `AffineSubspace.Parallel` (`V ∥ W`), coordinate projections agree with Mathlib's `Submodule.orthogonalProjectionOnto` and `Submodule.starProjection`, exterior powers use Mathlib's `⋀[ℝ]^k` (`OrthonormalBasis.exteriorPower`), and $k$-dimensional volume uses Mathlib/TauCeti `volume` and `μHE[k]` (`MeasureTheory.Measure.euclideanHausdorffMeasure`), with `exists_nondegenerate_product_formula_witness` witnessing all main-theorem hypotheses simultaneously on two distinct strictly parallel non-coordinate 2D affine planes in $\mathbb{E}^3$.
 - **Generality & Formalization Notes**:
   - **Dimension parameter $k$**: The source preprint states results for integers $1 \le k \le n$ (and swaps $y_1, y_2$ in Section 4 to align determinant signs, which requires $k \ge 2$). The formalization establishes the volume formulas for all $k \in \mathbb{N}$ (proving both index swapping for $k \ge 2$ and negation $y_1 \mapsto -y_1$ for $k = 1$, alongside direct absolute-value formulations).
@@ -24,9 +24,9 @@ Lean 4 formalization of Fredric D. Ancel, *A Pythagorean Theorem for Volume* (`a
 
 ## Section-to-Module Mapping
 
-| Source Section | `Pythag-volume.tex` | Lean Module | Key Declarations (`Papers.«arxiv-2305.08068».*`) |
+| Source Section | `Pythag-volume.tex` | Lean Module | Key Declarations (`Papers.arxiv_2305_08068.*`) |
 |:--- |:--- |:--- |:--- |
-| Umbrella export | Entire paper | `Papers.«arxiv-2305.08068»` | Re-exports `LinearPrelims`, `MeasurePrelims`, `BinetCauchy`, `Parallelepiped`, `ProductFormula` |
+| Umbrella export | Entire paper | `Papers.arxiv_2305_08068` | Re-exports `LinearPrelims`, `MeasurePrelims`, `BinetCauchy`, `Parallelepiped`, `ProductFormula` |
 | Abstract (Product Formula & Pythagorean Theorem for Volume) | Lines 56–73 | `ProductFormula` | `product_formula_volume`, `product_formula_volume_ambient`, `product_formula_volume_euclideanHausdorff`, `pythagorean_theorem_volume`, `pythagorean_theorem_volume_ambient`, `pythagorean_theorem_volume_euclideanHausdorff`, `pythagorean_theorem_volume_real`, `exists_nondegenerate_product_formula_witness` |
 | Section 1 (Introduction: inner-product expansion, length formulas) | Lines 75–116 | `LinearPrelims`, `ProductFormula` | `inner_eq_sum_orthonormalBasis`, `product_formula_length_euclideanHausdorff`, `pythagorean_theorem_length_euclideanHausdorff`, `product_formula_length_segment`, `pythagorean_theorem_length_segment` |
 | Section 2 (Linear algebraic preliminaries: translations, affine subspaces, exterior powers, coordinate matrices) | Lines 117–272 | `LinearPrelims` | `translation`, `parallel_iff_exists_translation`, `parallel_iff_direction_eq`, `translation_submodule_eq_iff`, `linearMap_comp_translation`, `coordSubspace`, `coordProj`, `coordProjAmbient`, `coordProj_eq_orthogonalProjectionOnto`, `coordProjAmbient_eq_starProjection`, `coordSubspaceBasis`, `span_range_ιMulti_eq_top`, `liftBilinExteriorPower`, `existsUnique_bilin_exteriorPower`, `inner_exteriorPower_ιMulti`, `basis_exteriorPower_apply`, `orthonormalBasis_exteriorPower_apply`, `finrank_exteriorPower_eq_choose`, `coordMatrixTuple`, `coordMatrixLinear`, `coordMatrixTuple_map`, `coordMatrixTuple_map_self` |

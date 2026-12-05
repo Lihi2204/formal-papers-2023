@@ -103,8 +103,8 @@ lake build \
 lake exe runLinter --no-build \
   'PaperLib.Analysis.Matrix.TraceNormDuality' \
   'PaperLib.InformationTheory.QuantumChannel.HermitianPreserving'
-lake exe module-system 'Papers.«arxiv-2312.02031»' \
+lake exe module-system 'Papers.arxiv_2312_02031' \
   'PaperLib.Analysis.Matrix.TraceNormDuality' \
   'PaperLib.InformationTheory.QuantumChannel.HermitianPreserving'
-lake exe axioms --module 'Papers.«arxiv-2312.02031»'
+lake exe axioms --module 'Papers.arxiv_2312_02031'
 ```

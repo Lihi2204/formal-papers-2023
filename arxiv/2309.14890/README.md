@@ -9,13 +9,13 @@ DOI: [`10.1007/s00332-025-10136-9`](https://doi.org/10.1007/s00332-025-10136-9).
 
 ## Overview
 
-This development formalizes the mathematical definitions, analytical estimates, rational-time revival representations, irrational-time regularity/fractalization results, classical zeta/beta series evaluations, and non-polynomial/nonlocal dispersion analyses of `arXiv:2309.14890` inside `namespace Papers.«arxiv-2309.14890»`, backed by a reusable Dirichlet–Jordan pointwise Fourier convergence theorem in `PaperLib`.
+This development formalizes the mathematical definitions, analytical estimates, rational-time revival representations, irrational-time regularity/fractalization results, classical zeta/beta series evaluations, and non-polynomial/nonlocal dispersion analyses of `arXiv:2309.14890` inside `namespace Papers.arxiv_2309_14890`, backed by a reusable Dirichlet–Jordan pointwise Fourier convergence theorem in `PaperLib`.
 
 ### Module Architecture
 
 - **Reusable `PaperLib` module:**
   - `PaperLib.Analysis.Fourier.Summability.PeriodicDirichletJordan` — Uniform Dirichlet sine-integral and bounded-variation multiplier estimates, one-sided limits, and Dirichlet–Jordan pointwise Fourier convergence on `AddCircle T` and `ℝ`.
-- **Paper modules (`Papers.«arxiv-2309.14890»`):**
+- **Paper modules (`Papers.arxiv_2309_14890`):**
   - [`Papers/arxiv-2309.14890.lean`](Papers/arxiv_2309_14890/) — Root export module importing all 14 paper modules.
   - [`Papers/arxiv-2309.14890/Defs.lean`](Papers/arxiv_2309_14890/Defs.lean) — Periodic Fourier coefficients, Dirichlet midpoint averages, symmetric Fourier partial sums, step initial data ($\sigma$, $\tilde{\sigma}$), subinterval indicator functions, integral polynomials, linear beam primitives, iterated antiderivatives, $Q_N$ kernels, and periodic convolutions.
   - [`Papers/arxiv-2309.14890/DirichletBounds.lean`](Papers/arxiv_2309_14890/DirichletBounds.lean) — Uniform Abel/Dirichlet partial-sum bounds on compact subintervals.
@@ -64,7 +64,7 @@ Every compiled claim in `fkoqy.tex` (`arXiv:2309.14890`) is formalized under sta
 
 ## Paper Correspondence Table
 
-| Source Item | Location (`fkoqy.tex`) | Lean Declaration(s) (`Papers.«arxiv-2309.14890».*`) |
+| Source Item | Location (`fkoqy.tex`) | Lean Declaration(s) (`Papers.arxiv_2309_14890.*`) |
 |---|---|---|
 | Periodic Fourier setup & step data `(2.2)` | `234-251` | `periodicFourierCoeff`, `periodicMean`, `dirichletMidpoint`, `symmFourierPartialSum`, `HasSymmFourierSum`, `HasOneSidedSum`, `stepDatum`, `unitStepDatum`, `boxFun` (`Defs`) |
 | Lemma 2.1 (`(2.3)`) | `254-259`, `341-365` | `beamTermI`, `beamTermII`, `beamII`, `beamPartialSum`, `beamDtPartialSum`, `summable_beamTermII`, `beamPartialSum_pde_periodic`, `lemma_beam_solut_initial` (`LinearBeam`) |

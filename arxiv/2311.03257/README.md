@@ -4,7 +4,7 @@ Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`,
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing Vladimir Gurvich and Mariya Naumova, *"GM-rule and its applications to impartial games"*, `arXiv:2311.03257` (`arXiv:2311.03257v1`, 2023-11-06; `main.tex`). Every item below affects the compiled text prior to `\end{document}` under the paper's standing assumptions (`n ≥ 1`, `ℓ ≥ 2`, monotone `x`, and `HasMultipleOf ℓ x` except in Remark 1 where multiple-free vectors are explicitly discussed) and is paired with a compiling counterexample and a sharp amended theorem in `namespace Papers.«arxiv-2311.03257»`.
+The notes below record statement discrepancies identified while formalizing Vladimir Gurvich and Mariya Naumova, *"GM-rule and its applications to impartial games"*, `arXiv:2311.03257` (`arXiv:2311.03257v1`, 2023-11-06; `main.tex`). Every item below affects the compiled text prior to `\end{document}` under the paper's standing assumptions (`n ≥ 1`, `ℓ ≥ 2`, monotone `x`, and `HasMultipleOf ℓ x` except in Remark 1 where multiple-free vectors are explicitly discussed) and is paired with a compiling counterexample and a sharp amended theorem in `namespace Papers.arxiv_2311_03257`.
 
 ---
 
@@ -14,7 +14,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 - **Note**:
   1. Under the fallback rule that keeps `x_n` unchanged (`gmMove ℓ`), reaching an entry divisible by `ℓ` within `ℓ - 1` moves and forward irreturnability both require `2 ≤ n`: when `n = 1` and `ℓ = 2`, `x = (1)` keeps its unique coordinate at every step (`gmSeq 2 ![1] k = ![1]` for all `k`). By contrast, the reduce-all fallback (`gmMoveReduceAll ℓ`) reaches a multiple of `ℓ` within `ℓ - 1` moves and is forward-irreturnable for all `n ≥ 1`.
   2. Regarding *"no GM-move can enter it"*: no move from a vector already containing a multiple of `ℓ` can ever produce a multiple-free vector (`not_gmMove_eq_of_hasMultipleOf`, `not_gmMoveReduceAll_eq_of_hasMultipleOf`), and at `ℓ = 2` no move from *any* vector `y` can enter a multiple-free vector `x` (`not_gmMove_two_eq_of_not_hasMultipleOf` for `2 ≤ n`, `not_gmMoveReduceAll_two_eq_of_not_hasMultipleOf` for `1 ≤ n`). For `ℓ ≥ 3`, however, a fallback step from another multiple-free monotone vector `y` can enter `x` (e.g., at `n = 2, ℓ = 3`, `gmMove 3 ![2, 4] = ![1, 4]` and `gmMoveReduceAll 3 ![2, 5] = ![1, 4]`).
-- **Lean counterexamples**: `Papers.«arxiv-2311.03257».remark1_keep_last_n_eq_one_counterexample` and `Papers.«arxiv-2311.03257».remark1_predecessor_ell_three_counterexample` (`Papers/arxiv-2311.03257/Basic.lean`).
+- **Lean counterexamples**: `Papers.arxiv_2311_03257.remark1_keep_last_n_eq_one_counterexample` and `Papers.arxiv_2311_03257.remark1_predecessor_ell_three_counterexample` (`Papers/arxiv-2311.03257/Basic.lean`).
 - **Amended Lean theorems**: `exists_le_pred_hasMultipleOf_gmSeq`, `exists_le_pred_hasMultipleOf_gmMoveReduceAll`, `gmSeq_ne_self_of_two_le`, `iterate_gmMoveReduceAll_ne_self`, `not_gmMove_eq_of_hasMultipleOf`, `not_gmMove_two_eq_of_not_hasMultipleOf`, and `not_gmMoveReduceAll_two_eq_of_not_hasMultipleOf` (`Papers/arxiv-2311.03257/Basic.lean`).
 
 ---
@@ -23,7 +23,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 
 - **Source statement (`arXiv:2311.03257v1`, `main.tex` lines 400–403 and 420–423)**: When introducing periodic words in `{s, r}`, lines 400–403 specify *"By default we assume that `p` is minimal. Any interval `P` of `p` successive symbols will be called a period. We will say that `p = |P|` is its length"*, and Theorem 1(2) states that *"All infinite words `W_i, i ∈ [n],` are equivalent and periodic; their common period `P` is of length `p = n ℓ`."*
 - **Note**: Under `vecRange x ≤ ℓ`, `n * ℓ` is always a common period of every column word `W_i`, and every window of length `n * ℓ` contains `ℓ` occurrences of `s` and `(n - 1) * ℓ` occurrences of `r`; however, the common **minimal** period divides `n * ℓ` and can be strictly smaller than `n * ℓ`. For instance, in the paper's Section 2.5 trajectory at `n = 5, ℓ = 2`, the state `x^5 = (14, 14, 15, 15, 16)` has period word `W(P) = (s, r^4, s, r^4)` of minimal period `5 < 10 = 5 * 2`.
-- **Lean counterexample**: `Papers.«arxiv-2311.03257».theorem1_part2_minWordPeriod_lt_period_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `halfPeriodVec = ![14, 14, 15, 15, 16]` (`n = 5, ℓ = 2`).
+- **Lean counterexample**: `Papers.arxiv_2311_03257.theorem1_part2_minWordPeriod_lt_period_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `halfPeriodVec = ![14, 14, 15, 15, 16]` (`n = 5, ℓ = 2`).
 - **Amended Lean theorems**: `isWordPeriodicWith_gmWord`, `areWordsEquivalentAt_gmWord`, `minWordPeriod_gmWord_eq`, `minWordPeriod_gmWord_dvd`, `areWordsEquivalentAt_minWordPeriod_gmWord`, `count_s_wordWindow_gmWord`, and `count_r_wordWindow_gmWord` (`Papers/arxiv-2311.03257/MainTheorem.lean`).
 
 ---
@@ -32,7 +32,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 
 - **Source statement (`arXiv:2311.03257v1`, `main.tex` lines 425–426)**: *"The length of a maximal sequence of successive `r`'s in `W_i` is a multiple of `ℓ`."*
 - **Note**: In the one-sided infinite word `W_i = (l(i, j))_{j ≥ 0}`, any maximal run of `r`'s bounded on both sides by `s` (as well as any maximal run of `r`'s inside an `n * ℓ` period window anchored at an occurrence of `s`) has length divisible by `ℓ`. However, an **initial prefix** run of `r`'s starting at `j = 0` — before coordinate `i` has first served as pivot — can have length not divisible by `ℓ`. In Table 1, subtable 1 (`main.tex` lines 496–498, `x^0 = (15, 15, 17, 18)` with `n = 4, ℓ = 3`), the third coordinate (`2 : Fin 4` in `0`-based indexing) begins with `r, r, s`, a maximal initial `r`-run of length `2`, which is not a multiple of `3`.
-- **Lean counterexample**: `Papers.«arxiv-2311.03257».theorem1_part3_initial_r_run_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `benchmarkVec = ![15, 15, 17, 18]` (`n = 4, ℓ = 3`).
+- **Lean counterexample**: `Papers.arxiv_2311_03257.theorem1_part3_initial_r_run_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `benchmarkVec = ![15, 15, 17, 18]` (`n = 4, ℓ = 3`).
 - **Amended Lean theorems**: `ell_dvd_internalRRun_gmWord` and `ell_dvd_rRun_in_anchored_periodWindow` (`Papers/arxiv-2311.03257/MainTheorem.lean`).
 
 ---
@@ -41,7 +41,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 
 - **Source statement (`arXiv:2311.03257v1`, `main.tex` lines 428–430 and 439–442)**: Theorem 1(4) states *"The length of a maximal sequence of successive `s`' in `W_i` is at most `ℓ`"*, and line 439 remarks *"Note that Theorem 1 holds even for `n = 1`."*
 - **Note**: When `n = 1`, the unique coordinate is pivotal at every step `j ≥ 0`, so `W_1 = (s, s, s, …)` consists entirely of `s` symbols and has arbitrarily long contiguous `s`-runs exceeding `ℓ`. For all `n ≥ 2`, the Left Shift Lemma moves the pivot cyclically by `-1 mod n` (which has no fixed points for `n ≥ 2`), ensuring that every contiguous run of `s`'s in `W_i` has length at most `ℓ`.
-- **Lean counterexample**: `Papers.«arxiv-2311.03257».theorem1_part4_n_eq_one_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `![0] : Fin 1 → ℤ` (`n = 1, ℓ = 2`).
+- **Lean counterexample**: `Papers.arxiv_2311_03257.theorem1_part4_n_eq_one_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `![0] : Fin 1 → ℤ` (`n = 1, ℓ = 2`).
 - **Amended Lean theorem**: `s_run_length_le_ell_of_two_le` (`Papers/arxiv-2311.03257/MainTheorem.lean`).
 
 ---
@@ -62,7 +62,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 
 - **Source statement (`arXiv:2311.03257v1`, `main.tex` lines 728–733)**: *"Let `i` be the pivot in row `j` but not in row `j + 1`. Then, `i` becomes the pivot again after `c ℓ` GM-moves, that is, in row `j + c ℓ`."*
 - **Note**: Because `i` is kept unchanged during the move `x^j → x^{j+1}`, `x_i^{j+1}` is still the same multiple `a * ℓ` and is first decremented during `x^{j+1} → x^{j+2}`. Reaching `(a - c) * ℓ` (`c ≥ 1`) therefore requires `c * ℓ` moves starting from row `j + 1`, so `i` first becomes pivotal again at row `j + c * ℓ + 1` (after `c * ℓ` consecutive `r`'s in rows `j + 1, …, j + c * ℓ`), as calculated in the paper's proof (`main.tex` lines 759–762, writing `x_i^{j + j' + 1} = (a - c) ℓ` with `j' = c ℓ`) and exhibited by the paper's own `n = 5, ℓ = 7` example `(5, 5, 7, 8, 9)` (`main.tex` lines 739–741), where coordinate `3` is pivotal at row `0` and next pivotal at the ninth vector `x^8 = (-3, 0, 0, 1, 4)` (`8 = 0 + 1 * 7 + 1`).
-- **Lean counterexample**: `Papers.«arxiv-2311.03257».lemma3_row_off_by_one_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `returnExampleVec = ![5, 5, 7, 8, 9]` (`n = 5, ℓ = 7`).
+- **Lean counterexample**: `Papers.arxiv_2311_03257.lemma3_row_off_by_one_counterexample` (`Papers/arxiv-2311.03257/MainTheorem.lean`) on `returnExampleVec = ![5, 5, 7, 8, 9]` (`n = 5, ℓ = 7`).
 - **Amended Lean theorems**: `exists_c_eq_add_mul_ell_add_one_of_first_return`, `exists_first_return_gmPivot_of_le` (`Papers/arxiv-2311.03257/MainTheorem.lean`), and the unconditional version `exists_first_return_gmPivot` (`Papers/arxiv-2311.03257/Racing.lean`).
 
 ---
@@ -116,7 +116,7 @@ The notes below record statement discrepancies identified while formalizing Vlad
 
 Given integers `n ≥ 1` (`[NeZero n]`) and `ℓ ≥ 2`, together with a monotone integer vector `x : Fin n → ℤ` possessing an entry divisible by `ℓ`, the **GM-rule** keeps the rightmost minimal multiple of `ℓ` unchanged (`gmPivot ℓ x`) and decrements all remaining `n - 1` coordinates by `1` (`gmMove ℓ x`), generating an infinite deterministic sequence `gmSeq ℓ x : ℕ → Fin n → ℤ`.
 
-All definitions, lemmas, theorems, worked trajectory examples, and multiplayer game analyses originating in `arXiv:2311.03257v1` are formalized under standard Lean axioms inside `namespace Papers.«arxiv-2311.03257»`, with zero custom axioms or imported megatheorems:
+All definitions, lemmas, theorems, worked trajectory examples, and multiplayer game analyses originating in `arXiv:2311.03257v1` are formalized under standard Lean axioms inside `namespace Papers.arxiv_2311_03257`, with zero custom axioms or imported megatheorems:
 
 - **Carriers**: Integer vectors `Fin n → ℤ`, stone-count vectors `Fin n → ℕ`, cyclic index arithmetic on `Fin n` bridged to `ZMod n`, impartial normal-play game digraphs `Digraph (Fin n → ℕ)` with `Digraph.height`, `Digraph.remoteness`, `Digraph.IsPPosition`, and `Digraph.IsNPosition`, and multiplayer normal-form equilibria via `GameTheory.IsNashEquilibrium`.
 - **Scope disclosures**:

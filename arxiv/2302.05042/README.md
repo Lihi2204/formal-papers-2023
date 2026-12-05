@@ -4,7 +4,7 @@ Lean 4 formalization of Senping Luo and Juncheng Wei, *"On lattice hexagonal cry
 
 ## Formalization Notes
 
-The notes below record literal-statement discrepancies identified during formal verification of Senping Luo and Juncheng Wei, *"On lattice hexagonal crystallization for non-monotone potentials"* (`arXiv:2302.05042v1`, compiled TeX source `Lattice-Hex-2023-02-09.tex`). Every item below is accompanied by a compiling genuine-carrier counterexample under the stated source assumptions and a verified amended formulation inside `namespace Papers.«arxiv-2302.05042»`, proved under standard Lean axioms.
+The notes below record literal-statement discrepancies identified during formal verification of Senping Luo and Juncheng Wei, *"On lattice hexagonal crystallization for non-monotone potentials"* (`arXiv:2302.05042v1`, compiled TeX source `Lattice-Hex-2023-02-09.tex`). Every item below is accompanied by a compiling genuine-carrier counterexample under the stated source assumptions and a verified amended formulation inside `namespace Papers.arxiv_2302_05042`, proved under standard Lean axioms.
 
 ### Section 1, Section 2, and Section 3 (Theorem 1.3, Jacobi Theta Quotients, and Horizontal Monotonicity)
 
@@ -127,8 +127,8 @@ The notes below record literal-statement discrepancies identified during formal 
 
 ## Scope
 
-- **Axiom footprint**: Every definition, intermediate lemma, main theorem, and counterexample in `Papers.«arxiv-2302.05042»` (as well as the supporting `PaperLib.NumberTheory.ModularForms.JacobiTheta.*` modules) is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
-- **Namespace isolation**: All paper declarations live inside `namespace Papers.«arxiv-2302.05042»`.
+- **Axiom footprint**: Every definition, intermediate lemma, main theorem, and counterexample in `Papers.arxiv_2302_05042` (as well as the supporting `PaperLib.NumberTheory.ModularForms.JacobiTheta.*` modules) is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
+- **Namespace isolation**: All paper declarations live inside `namespace Papers.arxiv_2302_05042`.
 - **Statement discrepancies & repairs**: Where literal formulas or parameter ranges in the compiled preprint require additional hypotheses or corrected prefactors/tail bounds (notably $a > 1$ in Theorem 1.3 Part 1, $\alpha > 1$ for strict inequality in Theorem 3.4, the sharpness limit $Y \to k/2$ in Lemma 2.7, the $\epsilon_{c,4} \le 1.25 \cdot 10^{-5}$ bound in Lemma 4.14, and several intermediate Section 3–4 estimates), explicit genuine-carrier counterexamples and amended formulations are proved and cataloged in `## Formalization Notes`. Unproved open questions and remarks in Section 1 are historical motivation and are not formalized as theorems.
 
 ## Overview of Formalized Results

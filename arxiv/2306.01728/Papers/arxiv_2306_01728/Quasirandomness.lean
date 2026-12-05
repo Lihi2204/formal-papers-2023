@@ -1,14 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Lucas Arag\~ao, Maur\'icio Collares,
-   Gabriel Dahia, Jo\~ao Pedro Marciano, "The diameter of randomly twisted hypercubes",
-   arXiv:2306.01728 (v2), https://arxiv.org/abs/2306.01728v2 (DOI:
-   https://doi.org/10.1016/j.ejc.2024.104078). Original paper copyright (c) 2023-2024 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Lucas Aragão, Maurício Collares, Gabriel
+   Dahia, and João Pedro Marciano, "The diameter of randomly twisted hypercubes", arXiv:2306.01728
+   (v2), https://arxiv.org/abs/2306.01728v2 (DOI: https://doi.org/10.1016/j.ejc.2024.104078).
+   Original paper copyright (c) 2023-2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2306_01728.Subcubes

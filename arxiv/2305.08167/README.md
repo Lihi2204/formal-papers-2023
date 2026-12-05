@@ -3,7 +3,7 @@
 Lean 4 formalization of the mathematical definitions, constructive proofs, filter-bank reconstruction
 results, and finite-field examples from Lasha Ephremidze and Ilya Spitkovsky, *Random Generator of
 Orthogonal Matrices in Finite Fields* (`arXiv:2305.08167v1`), organized inside the namespace
-`Papers.«arxiv-2305.08167»`.
+`Papers.arxiv_2305_08167`.
 
 ## Formalization Notes
 

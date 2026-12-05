@@ -24,7 +24,7 @@ the formalization is proved using the sharp amended statement.
   (alongside discrete-grid squared-gradient lower bounds). However, the Appendix F calculus
   proofs differentiate $(R_j^{(l)}(\tilde{\theta}(t)))^{-1}$ and apply $R_j^{(l)}(\tilde{\theta}(t)) \ge R$
   at all interior times $t \in [t_m, t_{m+1}]$ along the trajectory.
-- **Counterexample**: `Papers.«arxiv-2309.00079».erratum_discrete_grid_r_lower_insufficient`
+- **Counterexample**: `Papers.arxiv_2309_00079.erratum_discrete_grid_r_lower_insufficient`
   constructs a smooth 1D mini-batch loss $E_0(\theta) = \sin(\theta_0)$, $E_k(\theta) = -100\theta_0$
   ($k \ge 1$) and a genuine piecewise modified ODE trajectory $\tilde{\theta}$ on $[0, 1]$
   ($T = h = 1/2$, $N = 1$, $\rho = 1/2$, $\varepsilon = 10$, $R = 1/20$) satisfying all literal
@@ -47,13 +47,13 @@ the formalization is proved using the sharp amended statement.
   $$-\frac{2 (R_j^{(n)})'}{(R_j^{(n)} + \varepsilon)^3 R_j^{(n)}} - \frac{(R_j^{(n)})'}{(R_j^{(n)} + \varepsilon)^2 (R_j^{(n)})^2}.$$
   In Lemma F.3, the second denominator of $C_{16}$ is printed as $(R + \varepsilon)^4$ instead
   of $R^2 (R + \varepsilon)^2$, which underestimates the second term whenever $R < R + \varepsilon$.
-- **Counterexample**: `Papers.«arxiv-2309.00079».erratum_constC16_bound_false` constructs the
+- **Counterexample**: `Papers.arxiv_2309_00079.erratum_constC16_bound_false` constructs the
   smooth 1D full-batch loss $E(\theta) = 2\theta_0 + \frac{1}{2}\sin(\theta_0)$ with
   $\rho = 1/2$, $\varepsilon = 100$, $T = 1$, $h = 1/1000$, $R = 1$, and a genuine piecewise
   modified ODE solution satisfying all hypotheses of `RMSPropOutsideAssumptions`, where the
   actual derivative magnitude at $t = 0$ strictly exceeds `paperConstC16` (the literal formula in
   Lemma F.3).
-- **Formalization**: `Papers.«arxiv-2309.00079».constC16` in `UnifiedEngine.lean` replaces the second
+- **Formalization**: `Papers.arxiv_2309_00079.constC16` in `UnifiedEngine.lean` replaces the second
   denominator $(R + \varepsilon)^4$ with $R^2 (R + \varepsilon)^2$, restoring Lemma F.3 and
   all downstream Appendix F/G and local/global error bounds.
 
@@ -66,7 +66,7 @@ the formalization is proved using the sharp amended statement.
   $|a^2 - b^2 - 2 b K h| \le 2|b||a - b - K h| + 2|K| h |a - b - K h| + (a - b - K h)^2$.
   Additionally, the subsequent assembly in the proof uses $h^2 < h$ without stating $h < 1$
   as an assumption.
-- **Counterexample**: `Papers.«arxiv-2309.00079».erratum_sq_diff_ineq_false` refutes the printed
+- **Counterexample**: `Papers.arxiv_2309_00079.erratum_sq_diff_ineq_false` refutes the printed
   inequality in Lemma G.4 with $a = 1$, $b = 0$, $K = 1$, $h = 1$ (giving $1 \le 0$).
 - **Formalization**: `LocalError.lean` proves `gen_grad_e_squared_second_order` and
   `lem_grad_e_squared_second_order` via the exact algebraic identity
@@ -88,7 +88,7 @@ the formalization is proved using the sharp amended statement.
 
 ## Overview & Scope
 
-This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, examples, and theorems of *On the Implicit Bias of Adam* (`arXiv:2309.00079v4`) by Matias D. Cattaneo, Jason M. Klusowski, and Boris Shigida, built in `namespace Papers.«arxiv-2309.00079»` on top of canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin p)`, `Optimization.adamRollout`, `Optimization.heavyBallIter`, and `IsPicardLindelof.of_time_independent`).
+This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, examples, and theorems of *On the Implicit Bias of Adam* (`arXiv:2309.00079v4`) by Matias D. Cattaneo, Jason M. Klusowski, and Boris Shigida, built in `namespace Papers.arxiv_2309_00079` on top of canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin p)`, `Optimization.adamRollout`, `Optimization.heavyBallIter`, and `IsPicardLindelof.of_time_independent`).
 
 - **Axioms**: Every theorem is proved under standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conjecture axioms.
 - **Mathematical coverage**: Formalizes all theoretical results in `main.tex` (main text and Appendices A–G):
@@ -118,7 +118,7 @@ This directory contains a Lean 4 formalization of the mathematical definitions, 
 
 ## Key Formalized Results
 
-| Source Label (`arXiv:2309.00079v4`) | Lean Declaration (`Papers.«arxiv-2309.00079»`) |
+| Source Label (`arXiv:2309.00079v4`) | Lean Declaration (`Papers.arxiv_2309_00079`) |
 |:--- |:--- |
 | Remark 1.2 (`main.tex`) | `remark_inv_sqrt_deriv_bound` |
 | Full-batch Adam / RMSProp asymptotic bias (`main.tex`, Section 2; Appendices B.1, C.1) | `tendsto_adamInsideODEVec_fullBatch`, `tendsto_rmspropInsideODEVec_fullBatch`, `tendsto_rmspropOutsideODEVec_fullBatch_zero` |

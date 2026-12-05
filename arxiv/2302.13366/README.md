@@ -25,7 +25,7 @@ Non-vacuity of the joint standing hypotheses and main theorem is verified explic
 
 ## Module Map
 
-| Module | Paper Section / Results | Key Declarations (`namespace Papers.«arxiv-2302.13366»`) |
+| Module | Paper Section / Results | Key Declarations (`namespace Papers.arxiv_2302_13366`) |
 | --- | --- | --- |
 | `Papers/arxiv-2302.13366/Defs.lean` | Section 1: Sobolev spaces, boundary traces (1.2), (1.4), PDE (1.1)–(1.3), Neumann space $\mathfrak{H}$ (1.5), relative capacity | `HasWeakMGradientLoc`, `MemW1pZeroRel`, `EqOnCompactTrace`, `HasBoundaryTrace`, `IsDirichletPLaplaceSolution`, `MemNeumannHarmonicSpace`, `compactRelCapacity`, `relCapacity`, `manifoldRelCapacity` |
 | `Papers/arxiv-2302.13366/TraceAndCapacity.lean` | Section 1: Proposition 1.1 & Capacity Properties (a)–(c) | `hasBoundaryTrace_iff_forall_isCompact_eqOnCompactTrace`, `compactRelCapacity_mono`, `relCapacity_mono`, `manifoldRelCapacity_mono`, `compactRelCapacity_smul`, `relCapacity_smul`, `compactRelCapacity_add_rpow_inv_le`, `relCapacity_add_rpow_inv_le` |

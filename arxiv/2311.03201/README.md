@@ -4,7 +4,7 @@
 - **Title**: *Spatial Process Approximations: Assessing Their Necessity*
 - **Source**: `arXiv:2311.03201v1` (`JRSSB.tex`, submitted 2023-11-06)
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
-- **Top-level Lean module**: `Papers.«arxiv-2311.03201»` (`Papers/arxiv-2311.03201.lean`)
+- **Top-level Lean module**: `Papers.arxiv_2311_03201` (`Papers/arxiv-2311.03201.lean`)
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Formalization Notes
@@ -14,7 +14,7 @@
      $$0 < E|Y(s) - \tilde{Y}(s)|^2 - E|Y(s) - \hat{Y}(s)|^2 \le \|\boldsymbol{\alpha}(s)\|_2^2 \, \lambda_{n, k+1},$$
      where $\hat{Y}(s) = \boldsymbol{\alpha}(s)^\top \mathbf{Y}$ is the exact Kriging predictor and $\tilde{Y}(s) = \Pi[Y(s) \mid Z_1, \dots, Z_k]$ is the rank-$k$ pseudo-Kriging predictor.
    - **Note**: The lower inequality is non-strict ($0 \le E|Y(s) - \tilde{Y}(s)|^2 - E|Y(s) - \hat{Y}(s)|^2$), not strict, even when $1 \le k < n$, $V_n$ is strictly positive definite, and $s \in D \setminus \{s_1, \dots, s_n\}$ is an interior point disjoint from the sampling locations. Specifically, the exact MSE difference equals $\sum_{i = k}^{n-1} \lambda_{n,i} \langle \boldsymbol{\alpha}(s), \mathbf{u}_i \rangle^2$, which vanishes whenever $\mathbf{k}(s) = V_n \boldsymbol{\alpha}(s)$ lies in $\mathrm{span}\{\mathbf{u}_0, \dots, \mathbf{u}_{k-1}\}$ (for instance, whenever $s$ is a sampling site $s_j$ with $k = n$, or at an interior symmetry point whose covariance vector is a top eigenvector of $V_n$).
-   - **Formal counterexample**: `Papers.«arxiv-2311.03201».theorem2_strict_inequality_counterexample` in `Papers/arxiv-2311.03201/ExamplesAndErrata.lean` instantiates `CenteredSpatialProcess` on $D = [0, 1]$ with the rescaled Brownian-bridge covariance $K(x, y) = \min(t(x), t(y)) - t(x) t(y)$ ($t(x) = (1 + x_0)/3$), $n = 2$ sampling sites $s_0 = 0, s_1 = 1$ (for which $V_2 = \begin{pmatrix} 2/9 & 1/9 \\ 1/9 & 2/9 \end{pmatrix}$ is strictly positive definite), rank $k = 1$, and $s_{\mathrm{pred}} = 1/2 \in D \setminus \{s_0, s_1\}$, where $\boldsymbol{\alpha}(1/2) = (1/2, 1/2)$ and $E|Y(1/2) - \tilde{Y}(1/2)|^2 - E|Y(1/2) - \hat{Y}(1/2)|^2 = 0$.
+   - **Formal counterexample**: `Papers.arxiv_2311_03201.theorem2_strict_inequality_counterexample` in `Papers/arxiv-2311.03201/ExamplesAndErrata.lean` instantiates `CenteredSpatialProcess` on $D = [0, 1]$ with the rescaled Brownian-bridge covariance $K(x, y) = \min(t(x), t(y)) - t(x) t(y)$ ($t(x) = (1 + x_0)/3$), $n = 2$ sampling sites $s_0 = 0, s_1 = 1$ (for which $V_2 = \begin{pmatrix} 2/9 & 1/9 \\ 1/9 & 2/9 \end{pmatrix}$ is strictly positive definite), rank $k = 1$, and $s_{\mathrm{pred}} = 1/2 \in D \setminus \{s_0, s_1\}$, where $\boldsymbol{\alpha}(1/2) = (1/2, 1/2)$ and $E|Y(1/2) - \tilde{Y}(1/2)|^2 - E|Y(1/2) - \hat{Y}(1/2)|^2 = 0$.
    - **Formalized statement**: Formalized in `Papers/arxiv-2311.03201/PseudoKriging.lean` as:
      - `CenteredSpatialProcess.pseudoKriging_mse_diff_eq`: exact identity $E|Y(x) - \tilde{Y}(x)|^2 - E|Y(x) - \hat{Y}(x)|^2 = \sum_{i = k}^{n-1} \lambda_{n,i} \langle \boldsymbol{\alpha}(x), \mathbf{u}_i \rangle^2$;
      - `CenteredSpatialProcess.pseudoKriging_mse_diff_bounds`: two-sided bound $0 \le E|Y(x) - \tilde{Y}(x)|^2 - E|Y(x) - \hat{Y}(x)|^2 \le \|\boldsymbol{\alpha}(x)\|_2^2 \, \lambda_{n,k}$;

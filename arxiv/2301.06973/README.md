@@ -13,12 +13,12 @@ All items below refer to the compiled text of `main.tex` (`arXiv:2301.06973`, DO
   1. $X_1, \dots, X_d$ are linearly dependent over $\mathbb{C}$;
   2. for every $a, b \in \mathbb{R}$, the real random variables $a \mathrm{Re}(X_1) + b \mathrm{Im}(X_1), \dots, a \mathrm{Re}(X_d) + b \mathrm{Im}(X_d)$ are linearly dependent over $\mathbb{R}$.
 - **Note**:
-  - The implication $(2) \implies (1)$ holds unconditionally for all $d$, and in fact a finite set of real ratios $(1, k)$ for $0 \le k \le d$ already suffices (`Papers.«arxiv-2301.06973».linearDep_complex_of_fin_real_comb` and `Papers.«arxiv-2301.06973».linearDep_complex_of_forall_real_comb` in [`NonDegeneracy.lean`](Papers/arxiv_2301_06973/NonDegeneracy.lean)).
+  - The implication $(2) \implies (1)$ holds unconditionally for all $d$, and in fact a finite set of real ratios $(1, k)$ for $0 \le k \le d$ already suffices (`Papers.arxiv_2301_06973.linearDep_complex_of_fin_real_comb` and `Papers.arxiv_2301_06973.linearDep_complex_of_forall_real_comb` in [`NonDegeneracy.lean`](Papers/arxiv_2301_06973/NonDegeneracy.lean)).
   - The forward implication $(1) \implies (2)$ holds when $d = 1$ (since $\alpha_1 X_1 = 0$ with $\alpha_1 \neq 0$ gives $X_1 = 0$ a.s.), but it fails for $d \ge 2$ even for $(a, b) = (1, 0)$. The obstruction is that a nontrivial $\mathbb{C}$-linear dependence $\sum_{j=1}^d \alpha_j X_j = 0$ allows non-real complex coefficients $\alpha_j$, whose real and imaginary parts couple $\mathrm{Re}(X_j)$ and $\mathrm{Im}(X_j)$ with distinct weights; knowing $X_1, \dots, X_d$ are $\mathbb{C}$-linearly dependent does not force each fixed real projection $a \mathrm{Re}(X_j) + b \mathrm{Im}(X_j)$ to satisfy a real linear relation with coefficients independent of whether we test $\mathrm{Re}$ or $\mathrm{Im}$.
-- **Formalized counterexample**: `Papers.«arxiv-2301.06973».not_forall_real_comb_linearDep_of_linearDep_complex` in [`NonDegeneracy.lean`](Papers/arxiv_2301_06973/NonDegeneracy.lean). On the two-point uniform probability space $(\{\mathrm{false}, \mathrm{true}\}, \frac{1}{2}(\delta_{\mathrm{false}} + \delta_{\mathrm{true}}))$, define measurable $Z : \{\mathrm{false}, \mathrm{true}\} \to \mathbb{C}$ by $Z(\mathrm{false}) = 1$ and $Z(\mathrm{true}) = i$, and set $X = (Z, i Z) \in \mathbb{C}^2$.
+- **Formalized counterexample**: `Papers.arxiv_2301_06973.not_forall_real_comb_linearDep_of_linearDep_complex` in [`NonDegeneracy.lean`](Papers/arxiv_2301_06973/NonDegeneracy.lean). On the two-point uniform probability space $(\{\mathrm{false}, \mathrm{true}\}, \frac{1}{2}(\delta_{\mathrm{false}} + \delta_{\mathrm{true}}))$, define measurable $Z : \{\mathrm{false}, \mathrm{true}\} \to \mathbb{C}$ by $Z(\mathrm{false}) = 1$ and $Z(\mathrm{true}) = i$, and set $X = (Z, i Z) \in \mathbb{C}^2$.
   - $X$ satisfies condition $(1)$: $i X_0 - X_1 = 0$ everywhere with $(i, -1) \neq (0, 0)$.
   - Condition $(2)$ fails at $(a, b) = (1, 0)$: $\mathrm{Re}(X)(\mathrm{false}) = (1, 0)$ and $\mathrm{Re}(X)(\mathrm{true}) = (0, -1)$, each with probability $1/2$, so $\gamma_0 \mathrm{Re}(X_0) + \gamma_1 \mathrm{Re}(X_1) = 0$ a.s. implies $\gamma_0 = \gamma_1 = 0$.
-- **Amended statement & impact on downstream results**: Replacing the "iff" equivalence in Lemma 2.2 by the one-way implication $(2) \implies (1)$ (and its strengthened finite form `linearDep_complex_of_fin_real_comb`) yields `Papers.«arxiv-2301.06973».exists_real_comb_isNonDegenerate`, which is the sole consequence used in the proof of Proposition 2.1. All subsequent propositions, lemmas, and main theorems (Theorems 1.1 and 1.2) hold unconditionally as stated.
+- **Amended statement & impact on downstream results**: Replacing the "iff" equivalence in Lemma 2.2 by the one-way implication $(2) \implies (1)$ (and its strengthened finite form `linearDep_complex_of_fin_real_comb`) yields `Papers.arxiv_2301_06973.exists_real_comb_isNonDegenerate`, which is the sole consequence used in the proof of Proposition 2.1. All subsequent propositions, lemmas, and main theorems (Theorems 1.1 and 1.2) hold unconditionally as stated.
 
 ## Source & Attribution
 
@@ -32,7 +32,7 @@ All items below refer to the compiled text of `main.tex` (`arXiv:2301.06973`, DO
 
 ## Scope
 
-- **Scope**: Covers the complete compiled text of `main.tex` (lines 1–647 ending at `\end{document}`, excluding the three `\if{...}\fi` draft blocks) and formalizes every definition, theorem, proposition, lemma, and applicable remark in `namespace Papers.«arxiv-2301.06973»`.
+- **Scope**: Covers the complete compiled text of `main.tex` (lines 1–647 ending at `\end{document}`, excluding the three `\if{...}\fi` draft blocks) and formalizes every definition, theorem, proposition, lemma, and applicable remark in `namespace Papers.arxiv_2301_06973`.
 - **Discrepancies**: See `## Formalization Notes` for a minor statement discrepancy in Lemma 2.2: the `(1) ⇒ (2)` direction can fail for `d ≥ 2`, while `(2) ⇒ (1)`—the only direction used in Proposition 2.1 and all main results—holds unconditionally.
 
 ## Modules & Source Correspondence
@@ -54,5 +54,5 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.«arxiv-2301.06973»'
+lake exe axioms --module 'Papers.arxiv_2301_06973'
 ```

@@ -6,7 +6,7 @@ module
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See Papers/arxiv_2307_00029/README.md. -/
+   authors is implied. See README.md. -/
 
 public import Papers.arxiv_2307_00029.TreeEvolution
 public import Mathlib.Data.List.Lex

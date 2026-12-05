@@ -98,7 +98,7 @@ for Euler, Lagrange, and Kowalevski tops*, `arXiv:2309.11746` (DOI: `10.7566/JPS
 
 ## Scope
 
-- **Root module**: [`Papers/arxiv-2309.11746.lean`](Papers/arxiv_2309_11746/) (`Papers.«arxiv-2309.11746»`, namespace `Papers.arxiv_2309_11746.RigidBody`).
+- **Root module**: [`Papers/arxiv-2309.11746.lean`](Papers/arxiv_2309_11746/) (`Papers.arxiv_2309_11746`, namespace `Papers.arxiv_2309_11746.RigidBody`).
 - **Mathematical scope**: This formalization covers all analytical and algebraic definitions, equations, conservation laws, explicit solver formulas, and symmetry properties in Sections 1–3 of `dKgeneric.tex` (up to `\end{document}`). Numerical trajectory plots (Figures 1–4, generated with GSL over 50,000 steps) and the informal outlook remarks in Section 4 are not replicated as numerical simulations, though Yoshida's initial condition (Section 3.2.1) and rigorous bounds on its Kowalevski constant $k^2 \approx 9.000003$ are proved formally.
 - **Formalization notes**: Three compiled-source discrepancies (the normalization factor $C$ in the Kowalevski fourth integral in eq. `(1.7)`, a typographical index swap in the sixth component of the general discrete Euler–Poisson HK system, and the exact time-reversal symmetry claim for the explicit three-stage hybrid algorithm in Section 3.2.3) are documented with formal counterexamples and adjusted formulations in `## Formalization Notes`.
 

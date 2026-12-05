@@ -4,18 +4,18 @@
 approximation with Gaussian kernels* (`arXiv:2306.14239v1`,
 `main.tex`).
 
-**Root Umbrella**: `Papers/arxiv-2306.14239.lean` (`Papers.«arxiv-2306.14239»`).
+**Root Umbrella**: `Papers/arxiv-2306.14239.lean` (`Papers.arxiv_2306_14239`).
 
-**Namespace**: `Papers.«arxiv-2306.14239»`.
+**Namespace**: `Papers.arxiv_2306_14239`.
 
 ## Formalization Notes
 
 See [Formalization Notes](#formalization-notes) for the `1 / √π` vs. `1 / √(2π)` normalization formalization note in
 Proposition 2 (`main.tex:519`, `arXiv:2306.14239v1`), compiling disproofs
-(`Papers.«arxiv-2306.14239».not_tendsto_sup_abs_cdf_wrong_norm` and
-`Papers.«arxiv-2306.14239».not_tendsto_sup_abs_cdf_wrong_norm_canonical`), and amended statements
-(`Papers.«arxiv-2306.14239».proposition_normal` and
-`Papers.«arxiv-2306.14239».proposition_normal_canonical`).
+(`Papers.arxiv_2306_14239.not_tendsto_sup_abs_cdf_wrong_norm` and
+`Papers.arxiv_2306_14239.not_tendsto_sup_abs_cdf_wrong_norm_canonical`), and amended statements
+(`Papers.arxiv_2306_14239.proposition_normal` and
+`Papers.arxiv_2306_14239.proposition_normal_canonical`).
 
 Source: `main.tex` (`arXiv:2306.14239v1`, A. A. Khartov and
 I. A. Limar, *Asymptotic analysis in multivariate worst case approximation with Gaussian kernels*).
@@ -41,26 +41,26 @@ I. A. Limar, *Asymptotic analysis in multivariate worst case approximation with 
    authors evaluate $\Phi(0) - \Phi(-1)$ using the intended factor $\frac{1}{\sqrt{2\pi}}$.
 3. **Compiling Lean disproof (under standard Lean axioms)**: Committed in
    `Papers/arxiv-2306.14239/NormalLimit.lean`:
-   - `Papers.«arxiv-2306.14239».wrongNormalCdf`: defines the literal `main.tex:519` integral
+   - `Papers.arxiv_2306_14239.wrongNormalCdf`: defines the literal `main.tex:519` integral
      `(Real.sqrt Real.pi)⁻¹ * ∫ u in Set.Iic x, Real.exp (-(u ^ 2 / 2))`.
-   - `Papers.«arxiv-2306.14239».cdf_gaussianReal_zero_one_eq_inv_sqrt_two_pi` and
-     `Papers.«arxiv-2306.14239».wrongNormalCdf_eq_sqrt_two_mul_cdf`: prove
+   - `Papers.arxiv_2306_14239.cdf_gaussianReal_zero_one_eq_inv_sqrt_two_pi` and
+     `Papers.arxiv_2306_14239.wrongNormalCdf_eq_sqrt_two_mul_cdf`: prove
      `wrongNormalCdf x = Real.sqrt 2 * cdf (gaussianReal 0 1) x` for all `x : ℝ`.
-   - `Papers.«arxiv-2306.14239».not_tendsto_sup_abs_cdf_wrong_norm`: proves that for **all**
+   - `Papers.arxiv_2306_14239.not_tendsto_sup_abs_cdf_wrong_norm`: proves that for **all**
      `γ > 0`, **all** sequences `ε d ∈ (0, 1)`, and **all** independent families `U ν`, the uniform
      supremum distance to `wrongNormalCdf` does not tend to `0`.
-   - `Papers.«arxiv-2306.14239».not_tendsto_sup_abs_cdf_wrong_norm_canonical`: instantiates the
+   - `Papers.arxiv_2306_14239.not_tendsto_sup_abs_cdf_wrong_norm_canonical`: instantiates the
      disproof on the canonical product probability space `geomInfSpace` with `γ = 1` and
      `ε d = 1 / (d + 2)`.
 4. **Sharp amended theorem and downstream results**: Committed in
    `Papers/arxiv-2306.14239/NormalLimit.lean` and `Papers/arxiv-2306.14239/MainTheorems.lean`:
-   - `Papers.«arxiv-2306.14239».proposition_normal` and
-     `Papers.«arxiv-2306.14239».proposition_normal_canonical` replace `wrongNormalCdf` with the
+   - `Papers.arxiv_2306_14239.proposition_normal` and
+     `Papers.arxiv_2306_14239.proposition_normal_canonical` replace `wrongNormalCdf` with the
      standard normal cumulative distribution function `ProbabilityTheory.cdf (gaussianReal 0 1)`
      ($\frac{1}{\sqrt{2\pi}} \int_{-\infty}^x e^{-u^2/2}\,\mathrm{d}u$) under the exact original
      hypotheses and prove uniform convergence on `ℝ`.
-   - `Papers.«arxiv-2306.14239».logarithmic_nonfixed_error_theorem` and
-     `Papers.«arxiv-2306.14239».logarithmic_nonfixed_error_theorem_exists` establish Theorem 2
+   - `Papers.arxiv_2306_14239.logarithmic_nonfixed_error_theorem` and
+     `Papers.arxiv_2306_14239.logarithmic_nonfixed_error_theorem_exists` establish Theorem 2
      (`main.tex:246–257`) using the amended Proposition 2.
 
 ## Source & Attribution

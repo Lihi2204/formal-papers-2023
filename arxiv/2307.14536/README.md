@@ -1,6 +1,6 @@
 # Stability of Particle Trajectories of Scalar Conservation Laws and Applications in Bayesian Inverse Problems
 
-Lean 4 formalization of `arXiv:2307.14536v1` in namespace `Papers.«arxiv-2307.14536»`.
+Lean 4 formalization of `arXiv:2307.14536v1` in namespace `Papers.arxiv_2307_14536`.
 
 ## Formalization Notes
 
@@ -10,7 +10,7 @@ conservation laws and applications in Bayesian inverse problems* (`arXiv:2307.14
 `main.tex`). Where literal source statements admit counterexamples, self-contained counterexamples
 are proved under standard Lean axioms in `Papers/arxiv-2307.14536/Errata.lean` or
 `Papers/arxiv-2307.14536/ErrataEulerian.lean`, together with the corresponding repaired positive
-theorems in `namespace Papers.«arxiv-2307.14536»`.
+theorems in `namespace Papers.arxiv_2307_14536`.
 
 ---
 
@@ -23,12 +23,12 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   strictly decreasing (including Lighthill–Whitham–Richards traffic flow in Section 3),
   entropy-admissible shocks satisfy $v(x-, t) < v(x+, t)$ and hence $w(v(x-, t)) > w(v(x+, t))$,
   so the literal interval $[w(v(x-, t)), w(v(x+, t))]$ is empty along every shock.
-- **Counterexample**: `Papers.«arxiv-2307.14536».erratum_filippov_concave_interval_empty`
+- **Counterexample**: `Papers.arxiv_2307_14536.erratum_filippov_concave_interval_empty`
   (`Errata.lean`) verifies on the Greenshields flux $f(\rho) = \rho(1 - \rho)$ with $w(\rho) =
   1 - \rho$ and stationary compressive Kružkov shock $\rho_0(x) = \tfrac{1}{4}\mathbf{1}_{(-\infty,
   0)}(x) + \tfrac{3}{4}\mathbf{1}_{[0, \infty)}(x)$ that `literalConcaveFilippovSet w ρ t 0 = ∅`
   for all $t > 0$.
-- **Formalized statement**: `Papers.«arxiv-2307.14536».filippovVelSet` (`Defs.lean`) defines the
+- **Formalized statement**: `Papers.arxiv_2307_14536.filippovVelSet` (`Defs.lean`) defines the
   Filippov velocity interval with ordered endpoints
   $[\min\{w(v(x-, t)), w(v(x+, t))\}, \max\{w(v(x-, t)), w(v(x+, t))\}]$, which coincides with
   $[w(v(x-, t)), w(v(x+, t))]$ in the convex case (`filippovVelSet_eq_Icc_laxOleinik_convex`) and
@@ -44,18 +44,18 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   Assumptions 2.5 (`as:genw`, bounded, continuous, monotone). Two distinct Peano-type branching
   phenomena arise at centered rarefaction fans when either local Lipschitz regularity of $w$ or
   local uniform convexity/concavity of $f$ is omitted:
-  1. **Non-Lipschitz velocity $w$**: `Papers.«arxiv-2307.14536».erratum_uniq_trajectory_nonLipschitz_w`
+  1. **Non-Lipschitz velocity $w$**: `Papers.arxiv_2307_14536.erratum_uniq_trajectory_nonLipschitz_w`
      (`Errata.lean`) shows that for uniformly convex Burgers flux $f(v) = v^2 / 2$ ($f'' \equiv 1$),
      bounded Riemann datum $v_0 = \mathbf{1}_{[0, \infty)}$, and bounded continuous monotone
      velocity $w(s) = \sqrt{\max(0, \min(1, s))}$, both $z_1(t) = 0$ and $z_2(t) = (\sqrt{t} - 1)^2$
      are Filippov trajectories from $(t_0, x_0) = (1, 0)$ on $[1, \infty)$ with $z_1(4) \ne z_2(4)$.
   2. **Degenerate strict convexity ($f''(0) = 0$)**:
-     `Papers.«arxiv-2307.14536».erratum_uniq_trajectory_nonUniformConvex_f` (`Errata.lean`) shows
+     `Papers.arxiv_2307_14536.erratum_uniq_trajectory_nonUniformConvex_f` (`Errata.lean`) shows
      that for smooth strictly convex flux $f(v) = v^4 / 4$, $1$-Lipschitz bounded monotone velocity
      $w(s) = \max(-1, \min(1, s))$, and centered rarefaction solution $v(t, x) = \max(0, \min(1,
      x/t))^{1/3}$, both $z_1(t) = 0$ and $z_2(t) = \max(0, t^{2/3} - 1)^{3/2}$ are Filippov
      trajectories from $(t_0, x_0) = (1, 0)$ on $[1, \infty)$ with $z_1(8) \ne z_2(8)$.
-- **Formalized statement**: `Papers.«arxiv-2307.14536».exists_unique_filippovTrajectoryFrom_convex`,
+- **Formalized statement**: `Papers.arxiv_2307_14536.exists_unique_filippovTrajectoryFrom_convex`,
   `exists_unique_filippovTrajectoryFrom_concave`, and `exists_unique_filippovTrajectoryFrom_gen`
   (`Trajectories.lean`) prove global existence, uniqueness, and initial-position stability on
   $[t_0, \infty)$ ($t_0 > 0$) under local uniform convexity/concavity of $f \in C^2$ on
@@ -74,19 +74,19 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
      \mathbf{1}_{(-\infty, 0]}(s) + (1 - \tfrac{1}{2}e^{-s})\mathbf{1}_{(0, \infty)}(s)$). No
      measurable function bounded below a.e. by $m_\rho > 0$ belongs to $L^1(\mathbb{R})$, and
      $F \circ 0 \equiv \tfrac{1}{2} \notin L^1(\mathbb{R})$.
-     - **Counterexamples**: `Papers.«arxiv-2307.14536».erratum_l1_inter_positive_lower_bound_empty`
-       and `Papers.«arxiv-2307.14536».erratum_essInf_zero_of_l1_nonneg_and_sigmoid_not_l1`
+     - **Counterexamples**: `Papers.arxiv_2307_14536.erratum_l1_inter_positive_lower_bound_empty`
+       and `Papers.arxiv_2307_14536.erratum_essInf_zero_of_l1_nonneg_and_sigmoid_not_l1`
        (`Errata.lean`).
   2. **Spatial centering of the domain-of-dependence window**: The initial-error estimate
      (`eq:ini_err_rho`, `main.tex:673`) and approximate observation map (`e:TrafG_N(u)`,
      `main.tex:1330`) integrate the initial-datum error over the origin-centered interval
      $[-2 L_w T, 3 L_w T]$ (corresponding to $x_0 = 0$) while allowing arbitrary initial particle
      position $x_0 \in \mathbb{R}$.
-     - **Counterexample**: `Papers.«arxiv-2307.14536».erratum_rate_traffic_uncentered_cone`
+     - **Counterexample**: `Papers.arxiv_2307_14536.erratum_rate_traffic_uncentered_cone`
        (`Errata.lean`) exhibits two profiles in $BV(\mathbb{R}; [1/4, 1])$ that coincide on
        $[-2 L_w T, 3 L_w T] = [-2, 3]$ while generating distinct trajectories from $(t_0, x_0) =
        (1/2, 10)$ with $|z(1) - \bar{z}(1)| = 1/8$.
-- **Amended formulations**: `Papers.«arxiv-2307.14536».traffic_trajectory_l1_lipschitz_stability`
+- **Amended formulations**: `Papers.arxiv_2307_14536.traffic_trajectory_l1_lipschitz_stability`
   and `traffic_trajectory_holder_stability` (`TrafficStability.lean`), together with
   `bayesian_posterior_rate_traffic_init`, `trafficSigmoid_comp_memBV_bounds`, and
   `integrable_trafficSigmoid_moment_of_isGaussian` (`BayesianTraffic.lean`), formulate initial
@@ -104,12 +104,12 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   (and writes $w(\rho)$ in place of $w(\rho_r)$), whereas the displayed expression is the
   post-interaction formula valid after both trajectories have crossed their respective Riemann
   shocks ($t \ge t_0 + \max(\tau, \bar{\tau})$).
-- **Counterexample**: `Papers.«arxiv-2307.14536».erratum_perturbed_riemann_before_crossing`
+- **Counterexample**: `Papers.arxiv_2307_14536.erratum_perturbed_riemann_before_crossing`
   (`Errata.lean`) shows that for two stationary Greenshields shocks at $a = 1$ and $\bar{a} = 2$
   with identical states $(\rho_l, \rho_r) = (1/4, 3/4)$ and $z_0 = \bar{z}_0 = 0$, at $t = 1/2$
   (before either shock is reached) one has $\bar{z}(1/2) - z(1/2) = 0$ whereas the right-hand side
   of the displayed formula (`main.tex`, lines 871–873) equals $2/3$.
-- **Formalized statement**: `Papers.«arxiv-2307.14536».perturbedRiemann_trajectory_diff`
+- **Formalized statement**: `Papers.arxiv_2307_14536.perturbedRiemann_trajectory_diff`
   (`TrafficMass.lean`) proves the exact post-crossing identity for all $t \ge t_0 + \max(\tau,
   \bar{\tau})$ with $w(\rho_r)$, and the global flux-perturbation theorems in
   `TrafficStability.lean` bypass Riemann-fan case splits entirely via Lagrangian mass conservation
@@ -124,11 +124,11 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   t_0)(1 + 2/m_\rho)\|w\|_{\mathrm{Lip}} + \frac{2}{m_\rho}\mathrm{TV}(\rho_0)$ depending only on
   the observation duration $T - t_0$ rather than the total evolution horizon $T$ over which the two
   entropy solutions $\rho$ and $\bar{\rho}$ drift apart on $[0, t_0]$.
-- **Counterexample**: `Papers.«arxiv-2307.14536».erratum_rate_flux_literal_constant_fails`
+- **Counterexample**: `Papers.arxiv_2307_14536.erratum_rate_flux_literal_constant_fails`
   (`Errata.lean`) constructs $w, \bar{w} \in \Lambda$ ($\|w - \bar{w}\| = 10^{-4}$), step datum
   $\rho_0 \in BV(\mathbb{R}; [1/4, 1])$, and $[t_0, T] = [40000, 40001]$ for which
   $|z(T) - \bar{z}(T)| > 1/4 > 21/100 = C_w \varepsilon^{1/2}$.
-- **Formalized statement**: `Papers.«arxiv-2307.14536».traffic_trajectory_flux_lipschitz_stability`,
+- **Formalized statement**: `Papers.arxiv_2307_14536.traffic_trajectory_flux_lipschitz_stability`,
   `traffic_trajectory_flux_holder_stability_of_le_one`, and
   `traffic_trajectory_flux_holder_stability` (`TrafficStability.lean`) prove the global Lipschitz
   bound $|z(t) - \bar{z}(t)| \le \frac{4 T \cdot \mathrm{TV}(\rho_0) + (T - t_0)}{m_\rho}
@@ -151,13 +151,13 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
      perturbed initial data, vanishing viscosity, and standard monotone/front-tracking schemes),
      smooth $BV$-bounded $L^1$-vanishing spikes at $(x_j, t_j)$ with zero shocks violate
      $d_{\mathrm{Hell}}(\mu^N, \mu) \le C \varepsilon$, as shown by
-     `Papers.«arxiv-2307.14536».erratum_eulerian_approx_without_oleinik` (`ErrataEulerian.lean`).
+     `Papers.arxiv_2307_14536.erratum_eulerian_approx_without_oleinik` (`ErrataEulerian.lean`).
   2. **Data-dependent normalization constant $Z(y)$**: Because the posterior Hellinger stability
      prefactor scales inversely with $\sqrt{Z(y)}$ ($Z(y) = \int \exp(-\Phi(u; y))\,d\mu_0$), $C$
      depends on $(J, \gamma, \mu_0, G, y)$ rather than $(J, \gamma)$ alone, as shown by
-     `Papers.«arxiv-2307.14536».erratum_eulerian_approx_constant_depends_on_data`
+     `Papers.arxiv_2307_14536.erratum_eulerian_approx_constant_depends_on_data`
      (`ErrataEulerian.lean`).
-- **Formalized statement**: `Papers.«arxiv-2307.14536».bayesian_posterior_approx_eulerian_of_oleinik`
+- **Formalized statement**: `Papers.arxiv_2307_14536.bayesian_posterior_approx_eulerian_of_oleinik`
   (`BayesianEulerian.lean`) proves `∀ᶠ n in atTop, paperHellingerDist (μ_n n) μ ≤ C * ε` outside
   `largeShockSet` for uniformly convex $C^2$ flux $f$ under uniform a.e. lower Oleĭnik bounds on
   $v_n$, with $C = C(J, \gamma, \mu_0, G, y) > 0$ independent of $\varepsilon$, $v_n$, and $\delta$.
@@ -171,7 +171,7 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   separation condition (Assumptions 2.12, `Ass:shockspeed`) at every shock curve without explicitly
   specifying $C^3$ regularity or local uniform convexity/concavity of $f$ or local Lipschitz
   regularity of $w$.
-- **Formalized statements**: `Papers.«arxiv-2307.14536».exists_viscous_ode_trajectory`,
+- **Formalized statements**: `Papers.arxiv_2307_14536.exists_viscous_ode_trajectory`,
   `tendstoUniformlyOn_vanishingViscosity_trajectory_convex`, and
   `tendstoUniformlyOn_vanishingViscosity_trajectory_concave` (`TrajectoryContinuity.lean`), together
   with `bayesian_posterior_conv_lagrangian_vis` (`BayesianLagrangian.lean`), drop the unnecessary
@@ -188,7 +188,7 @@ theorems in `namespace Papers.«arxiv-2307.14536»`.
   the forward-approximation hypothesis $|G(u) - G^N(u)| \le M(\|u\|_X)\psi(N)$ writes
   $\psi(N) \to \infty$ as $N \to \infty$ while concluding $d_{\mathrm{Hell}}(\mu, \mu^N) \le
   C\psi(N)$ for large $N$.
-- **Formalized statement**: `Papers.«arxiv-2307.14536».hellinger_rate_covMisfitPotential_of_expMoment`
+- **Formalized statement**: `Papers.arxiv_2307_14536.hellinger_rate_covMisfitPotential_of_expMoment`
   (`BayesianGeneral.lean`) repairs the typographical error $\psi(N) \to \infty$ to $\psi(N) \to 0$
   as $N \to \infty$ (with $0 \le \psi(N)$).
 
@@ -266,7 +266,7 @@ functions from discrete Lagrangian or Eulerian observations.
 
 ## Theorem & Declaration Correspondence (`main.tex`, `arXiv:2307.14536v1`)
 
-| Source item (`main.tex`) | Lean declaration(s) in `Papers.«arxiv-2307.14536»` |
+| Source item (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2307_14536` |
 |:--- |:--- |
 | Definition 2.1 (`def:weak_sol`, L210–216) | `IsScalarWeakSol1D`, `IsKruzkovEntropySolution1D.isScalarWeakSol1D` |
 | Definition 2.2 (`def:entropy`, L225–231) | `IsConvexEntropyPair1D`, `IsConvexEntropySol1D`, `IsConvexEntropySol1D.isKruzkovEntropySolution1D`, `IsKruzkovEntropySolution1D.isConvexEntropySol1D` |

@@ -99,4 +99,4 @@ This formalization covers all definitions, equations, lemmas, corollaries, and t
 - Build: `lake build`
 - Lint: `lake exe runLinter --no-build`
 - Module system: `lake exe module-system PaperLib`
-- Axiom audit: `lake exe axioms --module 'Papers.«arxiv-2310.14989»'`
+- Axiom audit: `lake exe axioms --module 'Papers.arxiv_2310_14989'`
