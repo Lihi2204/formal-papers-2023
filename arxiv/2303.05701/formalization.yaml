@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.05701"
+  description: "Lean 4 formalization of \"Quantized Phase-Shift Design of Active IRS for Integrated Sensing and Communications\" (arXiv:2303.05701)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantized Phase-Shift Design of Active IRS for Integrated Sensing and Communications"
+    authors:
+      - "Zahra Esmaeilbeig"
+      - "Arian Eamaz"
+      - "Kumar Vijay Mishra"
+      - "Mojtaba Soltanalian"
+    id: "https://arxiv.org/abs/2303.05701"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.05701"
+    source_category: "arxiv"
+    arxiv: "2303.05701"
+    arxiv_version: "v1"
+    submitted_date: "2023-03-09"
+    updated_date: "2023-05-11"
+    doi: "10.1109/ICASSPW59220.2023.10193039"
+    venue: "2023 IEEE International Conference on Acoustics, Speech, and Signal Processing Workshops (ICASSPW)"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

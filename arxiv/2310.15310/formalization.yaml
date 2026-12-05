@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.15310"
+  description: "Lean 4 formalization of \"A direct solution to the interpolative inverse non-uniform fast Fourier transform problem for spectral analyses of non-equidistant time-series data\" (arXiv:2310.15310)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A direct solution to the interpolative inverse non-uniform fast Fourier transform problem for spectral analyses of non-equidistant time-series data"
+    authors:
+      - "Michael Sorochan Armstrong"
+      - "José Carlos Pérez-Girón"
+      - "José Camacho"
+      - "Regino Zamora"
+    id: "https://arxiv.org/abs/2310.15310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.15310"
+    source_category: "arxiv"
+    arxiv: "2310.15310"
+    arxiv_version: "v3"
+    submitted_date: "2023-10-23"
+    updated_date: "2024-02-27"
+    note: "source_tarball_sha256=215a9b472daff55ecc9209b5e1a2bfe60421735f40affa0be76dff6954b441b4"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

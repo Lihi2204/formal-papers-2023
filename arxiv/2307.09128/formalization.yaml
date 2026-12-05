@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.09128"
+  description: "Lean 4 formalization of \"Structural sensitivity of chaotic dynamics in Hastings-Powell's model\" (arXiv:2307.09128)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structural sensitivity of chaotic dynamics in Hastings-Powell's model"
+    authors:
+      - "Indrajyoti Gaine"
+      - "Swadesh Pal"
+      - "Poulami Chatterjee"
+      - "Malay Banerjee"
+    id: "https://arxiv.org/abs/2307.09128"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.09128"
+    source_category: "arxiv"
+    arxiv: "2307.09128"
+    arxiv_version: "v1"
+    venue: "arXiv math.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero megatheorems."

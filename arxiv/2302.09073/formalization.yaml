@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2302_09073"
+  description: "Lean 4 formalization of `arXiv:2302.09073v1` by Anouar Bahrouni, Hlel Missaoui, and Hichem Ounaies."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the fractional Musielak-Sobolev spaces in R d : Embedding results & applications"
+    authors:
+      - "Anouar Bahrouni"
+      - "Hlel Missaoui"
+      - "Hichem Ounaies"
+    id: "https://arxiv.org/abs/2302.09073"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.09073"
+    source_category: "arxiv"
+    arxiv: "2302.09073"
+    arxiv_version: "v1"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, axioms, and faithfulness checks."

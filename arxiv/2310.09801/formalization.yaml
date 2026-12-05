@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.09801"
+  description: "Lean 4 formalization of \"Radical bound for Zaremba's conjecture\" (arXiv:2310.09801)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Radical bound for Zaremba's conjecture"
+    authors:
+      - "Nikita Shulga"
+    id: "https://arxiv.org/abs/2310.09801"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.09801"
+    source_category: "arxiv"
+    arxiv: "2310.09801"
+    arxiv_version: "v2"
+    submitted_date: "2023-10-15"
+    updated_date: "2023-10-18"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2310_09801.exists_coprime_maxPartialQuotient_le_radical_sub_one"
+      file: "Papers/arxiv_2310_09801/RadicalBound.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2310_09801.exists_coprime_two_pow_mul_three_pow_maxPartialQuotient_le_five"
+      file: "Papers/arxiv_2310_09801/RadicalBound.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2310_09801.hasBoundedZarembaNumerator_prod_pow_mul_pow_two_pow_of_seed"
+      file: "Papers/arxiv_2310_09801/KorobovApplications.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2310_09801.moshchevitin_murphy_shkredov_prod_pow_mul_pow_two_pow_eventually"
+      file: "Papers/arxiv_2310_09801/KorobovApplications.lean"
+      sorry_count: 0
+      literature_dependencies:
+        - statement: "PaperLib.Zaremba.moshchevitin_murphy_shkredov_korobov_bound"
+          source: "N. Moshchevitin, B. Murphy, and I. Shkredov, On Korobov Bound Concerning Zaremba's Conjecture, IMRN Vol. 2026, Issue 6 (2026), rnag048, DOI:10.1093/imrn/rnag048"
+    - declaration: "Papers.arxiv_2310_09801.moshchevitin_murphy_shkredov_prod_pow_mul_pow_two_pow"
+      file: "Papers/arxiv_2310_09801/KorobovApplications.lean"
+      sorry_count: 0
+      literature_dependencies:
+        - statement: "PaperLib.Zaremba.moshchevitin_murphy_shkredov_korobov_bound"
+          source: "N. Moshchevitin, B. Murphy, and I. Shkredov, On Korobov Bound Concerning Zaremba's Conjecture, IMRN Vol. 2026, Issue 6 (2026), rnag048, DOI:10.1093/imrn/rnag048"
+    - declaration: "Papers.arxiv_2310_09801.moshchevitin_murphy_shkredov_pow_two_pow"
+      file: "Papers/arxiv_2310_09801/KorobovApplications.lean"
+      sorry_count: 0
+      literature_dependencies:
+        - statement: "PaperLib.Zaremba.moshchevitin_murphy_shkredov_korobov_bound"
+          source: "N. Moshchevitin, B. Murphy, and I. Shkredov, On Korobov Bound Concerning Zaremba's Conjecture, IMRN Vol. 2026, Issue 6 (2026), rnag048, DOI:10.1093/imrn/rnag048"
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

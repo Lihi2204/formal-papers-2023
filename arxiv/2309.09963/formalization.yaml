@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2309.09963"
+  description: "Lean 4 formalization of \"Power of quantum measurement in simulating unphysical operations\" (arXiv:2309.09963)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Power of quantum measurement in simulating unphysical operations"
+    authors:
+      - "Xuanqiang Zhao"
+      - "Lei Zhang"
+      - "Benchi Zhao"
+      - "Xin Wang"
+    id: "https://arxiv.org/abs/2309.09963"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2309.09963"
+    source_category: "arxiv"
+    arxiv: "2309.09963"
+    arxiv_version: "v2"
+    submitted_date: "2025-05-22"
+    updated_date: "2025-05-23"
+    doi: "10.1103/PhysRevResearch.7.013334"
+    venue: "Phys. Rev. Research 7, 013334 (2025)"
+    note: "source_tarball_sha256=c66d722d213b3896f3de4675bfe799ec2ab058443eb12c29980f9c556918862a"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2311_11733"
+  description: "Lean 4 formalization of \"Linearity Property of Unique Colourings in Random Graphs\" (arxiv:2311.11733)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linearity Property of Unique Colourings in Random Graphs"
+    authors:
+      - "Ghurumuruhan Ganesan"
+    id: "arXiv:2311.11733"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.11733"
+    source_category: "arxiv"
+    arxiv: "2311.11733"
+    arxiv_version: "v1"
+    submitted_date: "2023-11-20"
+    venue: "arXiv math.CO (2023)"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization from LaTeX source in Formal Papers."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "TeX-to-Lean faithfulness audit and kernel/static verification passed."

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2312_14599"
+  description: "Lean 4 formalization of the polarization opinion model of Cyranka and Mucha (arXiv:2312.14599v1), including Lyapunov monotonicity, unconditional 1D quadratic convergence and clustering, pooled-sample stochastic convergence, and standard-Lean-axioms disproofs for Theorem 1 local-max/limit-stationarity claims and literal single-step fixed-S Theorem 2."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Polarization Opinion Model Inspired by Bounded Confidence Communications"
+    authors:
+      - "Jacek Cyranka"
+      - "Piotr B. Mucha"
+    id: "arxiv:2312.14599"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.14599"
+    source_category: "arxiv"
+    arxiv: "2312.14599"
+    arxiv_version: "v1"
+    submitted_date: "2023-12-22"
+    updated_date: "2023-12-22"
+    venue: "arXiv cs.MA (2023)"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cs.MA"
+    - "cs.NA"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.DS"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes and ## Refuted Key Results."
+
+review:
+  status: "agent-reviewed"

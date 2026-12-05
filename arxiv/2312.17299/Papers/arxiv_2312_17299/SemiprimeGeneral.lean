@@ -1,0 +1,803 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Volodymur Bavula, "The minimal primes of
+   localizations of rings", arXiv:2312.17299 (arXiv:2312.17299v1),
+   https://arxiv.org/abs/2312.17299v1, DOI: https://doi.org/10.1016/j.jpaa.2024.107776. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
+-/
+
+public import PaperLib.RingTheory.OreLocalization.NormalElement
+public import Papers.arxiv_2312_17299.SemiprimeRegular
+
+/-!
+# Largest Quotient Ring Embeddings and General Semiprime Localizations (`arXiv:2312.17299v1`)
+
+Largest-quotient-ring preliminaries, product embeddings of $Q_*(R)$, preimage multiplicative sets
+$T_l(\mathfrak{p})$, and minimal primes of localizations of semiprime rings at general left
+denominator sets (`main.tex:1509-1522`, `1775-1815`, `2302-2508`) of V. V. Bavula, *The minimal
+primes of localizations of rings* (`arXiv:2312.17299v1`).
+
+- , , :
+  `largestLeftOre_largestLeftQuotient_eq_units`, `largestLeftQuotientIdempotentEquiv`,
+  `isSemisimple_largestLeftQuotient_tfae`, `largestAssocLeftQuotientEquiv`.
+- : `largestLeftQuotientProdHom_injective`,
+  `largestRightQuotientProdHom_injective`, `largestTwoSidedQuotientProdHom_injective`.
+- : `preimageLargestLeftOre`, `isLeftOreSet_preimageLargestLeftOre_tfae`,
+  `quotientPreimageLargestLeftOreEquiv`, `preimageLargestLeftOreEquiv_of_leftAss_eq`.
+-  (repaired; see `Papers/arxiv_2312_17299/README.md`), ,
+  :
+  `minDisjoint_nonempty`, `isSemiprimeRing_and_minimalPrimes_of_minDisjoint_prime`,
+  `minimalPrimes_eq_minDisjoint_iff_prime_and_antichain`, `minDisjointNormalEquiv`,
+  `minimalPrimes_of_minDisjoint_completelyPrime`, `minimalPrimes_oreLocalization_commSemiprime`.
+-/
+
+public section
+namespace Papers.arxiv_2312_17299
+open scoped nonZeroDivisors
+open OreLocalization
+
+private lemma mem_sInf_twoSidedIdeal_iff {A : Type*} [NonUnitalRing A]
+    {T : Set (TwoSidedIdeal A)} {x : A} : x ∈ sInf T ↔ ∀ I ∈ T, x ∈ I := by
+  have h : ∀ J : TwoSidedIdeal A, x ∈ J ↔ TwoSidedIdeal.span {x} ≤ J := fun J ↦ by
+    rw [TwoSidedIdeal.span_le, Set.singleton_subset_iff]; rfl
+  simp only [h, le_sInf_iff]
+private lemma eq_zero_of_forall_minimalPrimes {R : Type*} [Ring R] [IsSemiprimeRing R] {r : R}
+    (h : ∀ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes, r ∈ P) : r = 0 :=
+  (TwoSidedIdeal.mem_bot R).mp <|
+    (TwoSidedIdeal.sInf_minimalPrimes_bot_eq_bot (R := R)) ▸ mem_sInf_twoSidedIdeal_iff.mpr h
+private lemma mem_mapTwoSidedIdeal_iff_left {A : Type*} [Ring A] (S : Submonoid A) [OreSet S]
+    (I : TwoSidedIdeal A) (h : (mapLeftIdeal S I.asIdeal).IsTwoSided) {w : A[S⁻¹]} :
+    w ∈ mapTwoSidedIdeal S I h ↔ w ∈ mapLeftIdeal S I.asIdeal := by
+  rw [mem_mapTwoSidedIdeal_iff, mem_mapLeftIdeal_iff]; rfl
+private lemma mkRingHom_surjective {A : Type*} [Ring A] (I : TwoSidedIdeal A) :
+    Function.Surjective (TwoSidedIdeal.Quotient.mkRingHom I) := by
+  rw [TwoSidedIdeal.Quotient.coe_mkRingHom]; exact TwoSidedIdeal.Quotient.mk_surjective I
+private noncomputable def unitsHomOfMap {A B : Type*} [Ring A] [Ring B] (S : Submonoid A)
+    (f : A →+* B) (hf : ∀ s : S, IsUnit (f s.1)) : S →* Bˣ :=
+  ⟨⟨fun s ↦ (hf s).unit, Units.ext f.map_one⟩, fun x y ↦ Units.ext (f.map_mul x.1 y.1)⟩
+private noncomputable def liftOreOfUnits {A B : Type*} [Ring A] [Ring B] {S : Submonoid A}
+    [OreSet S] (f : A →+* B) (hf : ∀ s : S, IsUnit (f s.1)) : A[S⁻¹] →+* B :=
+  universalHom f (unitsHomOfMap S f hf) fun s ↦ (hf s).unit_spec.symm
+private lemma liftOreOfUnits_numeratorRingHom {A B : Type*} [Ring A] [Ring B] {S : Submonoid A}
+    [OreSet S] (f : A →+* B) (hf : ∀ s : S, IsUnit (f s.1)) (a : A) :
+    liftOreOfUnits f hf (numeratorRingHom a) = f a :=
+  universalHom_commutes f (unitsHomOfMap S f hf) _
+section LargestQuotientPreliminaries
+variable {R : Type*} [Ring R]
+/-- $S_l(Q_l(R)) = Q_l(R)^\times$ and $S_l(Q_l(R)) \cap R = Q_l(R)^\times \cap R = S_l(R)$. -/
+theorem largestLeftOre_largestLeftQuotient_eq_units :
+    largestLeftOreSubmonoid (LargestLeftQuotientRing R) = IsUnit.submonoid _ ∧
+      (largestLeftOreSubmonoid (LargestLeftQuotientRing R)).comap
+        (largestLeftQuotientRingHom (R := R) : R →* LargestLeftQuotientRing R) =
+        largestLeftOreSubmonoid R ∧
+      (IsUnit.submonoid (LargestLeftQuotientRing R)).comap
+        (largestLeftQuotientRingHom (R := R) : R →* LargestLeftQuotientRing R) =
+        largestLeftOreSubmonoid R :=
+  ⟨largestLeftOreSubmonoid_largestLeftQuotientRing,
+    comap_largestLeftOreSubmonoid_largestLeftQuotientRingHom,
+    comap_isUnitSubmonoid_largestLeftQuotientRingHom⟩
+/-- The unit group $Q_l(R)^\times$ is generated by the canonical unit images of $S_l(R)$. -/
+theorem units_largestLeftQuotient_closure : Subgroup.closure
+    (Set.range (isLeftOreLocalization_largestLeftQuotientRingHom (R := R)).unitMonoidHom) = ⊤ :=
+  subgroupClosure_range_unitMonoidHom_largestLeftQuotientRing
+/-- Fraction characterization $Q_l(R)^\times = \{t /_{\mathrm{o}} s \mid s, t \in S_l(R)\}$. -/
+theorem isUnit_largestLeftQuotient_iff_oreDiv {q : LargestLeftQuotientRing R} :
+    IsUnit q ↔ ∃ s t : largestLeftOreSubmonoid R, q = (t : R) /ₒ s :=
+  isUnit_largestLeftQuotientRing_iff
+/-- Canonical idempotence ring isomorphism $Q_l(Q_l(R)) \simeq+* Q_l(R)$. -/
+noncomputable def largestLeftQuotientIdempotentEquiv :
+    LargestLeftQuotientRing (LargestLeftQuotientRing R) ≃+* LargestLeftQuotientRing R :=
+  largestLeftQuotientRingIdempotentEquiv
+@[simp] theorem largestLeftQuotientIdempotentEquiv_hom (q : LargestLeftQuotientRing R) :
+    largestLeftQuotientIdempotentEquiv (largestLeftQuotientRingHom q) = q := by
+  unfold largestLeftQuotientIdempotentEquiv; exact largestLeftQuotientRingIdempotentEquiv_hom q
+@[simp] theorem largestLeftQuotientIdempotentEquiv_symm_apply (q : LargestLeftQuotientRing R) :
+    largestLeftQuotientIdempotentEquiv.symm q = largestLeftQuotientRingHom q := by
+  unfold largestLeftQuotientIdempotentEquiv
+  exact largestLeftQuotientRingIdempotentEquiv_symm_apply q
+/-- Preimage identity $\pi^{-1}(S_l(R / \mathfrak{a})) = S_{l, \mathfrak{a}}(R)$. -/
+theorem comap_largestLeftOre_quotient_eq (I : TwoSidedIdeal R) :
+    (largestLeftOreSubmonoid (R ⧸ I)).comap (TwoSidedIdeal.Quotient.mkRingHom I) =
+      largestAssocLeftOreSubmonoid I := (largestAssocLeftOreSubmonoid_def I).symm
+/-- Image identity $\pi(S_{l, \mathfrak{a}}(R)) = S_l(R / \mathfrak{a})$. -/
+theorem map_largestAssocLeftOre_eq (I : TwoSidedIdeal R) :
+    (largestAssocLeftOreSubmonoid I).map (TwoSidedIdeal.Quotient.mkRingHom I) =
+      largestLeftOreSubmonoid (R ⧸ I) := map_largestAssocLeftOreSubmonoid I
+/-- Canonical ring isomorphism $Q_{l, \mathfrak{a}}(R) \simeq+* Q_l(R / \mathfrak{a})$. -/
+noncomputable def largestAssocLeftQuotientEquiv {I : TwoSidedIdeal R} (hI : IsLeftAssIdeal R I) :
+    LargestAssocLeftQuotientRing I hI ≃+* LargestLeftQuotientRing (R ⧸ I) :=
+  largestAssocLeftQuotientRingEquiv hI
+@[simp] theorem largestAssocLeftQuotientEquiv_oreDiv_one {I : TwoSidedIdeal R}
+    (hI : IsLeftAssIdeal R I) (r : R) :
+    largestAssocLeftQuotientEquiv hI (@OreLocalization.oreDiv R _ (largestAssocLeftOreSubmonoid I)
+      hI.isLeftDenominatorSet_largestAssocLeftOreSubmonoid.oreSet R _ r 1) =
+      largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk I r) := by
+  unfold largestAssocLeftQuotientEquiv; exact largestAssocLeftQuotientRingEquiv_oreDiv_one hI r
+@[simp] theorem largestAssocLeftQuotientEquiv_symm_hom {I : TwoSidedIdeal R}
+    (hI : IsLeftAssIdeal R I) (r : R) :
+    (largestAssocLeftQuotientEquiv hI).symm
+      (largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk I r)) =
+      @OreLocalization.oreDiv R _ (largestAssocLeftOreSubmonoid I)
+        hI.isLeftDenominatorSet_largestAssocLeftOreSubmonoid.oreSet R _ r 1 := by
+  unfold largestAssocLeftQuotientEquiv; exact largestAssocLeftQuotientRingEquiv_symm_hom hI r
+end LargestQuotientPreliminaries
+section SemisimplicityAndGoldie
+universe u
+variable (R : Type u) [Ring R]
+/-- Five-way equivalence characterizing semisimplicity of $Q_l(R)$ and Goldie's theorem. -/
+theorem isSemisimple_largestLeftQuotient_tfae :
+    List.TFAE [IsSemisimpleRing (LargestLeftQuotientRing R),
+      SatisfiesLeftOre R⁰ ∧ ∃ _ : OreSet R⁰, @IsSemisimpleRing R[R⁰⁻¹] _,
+      ∃ (Q : Type u) (_ : Ring Q) (h : R →+* Q), IsLeftOreLocalization R⁰ h ∧ IsSemisimpleRing Q,
+      IsSemiprimeRing R ∧ IsLeftGoldieRing R,
+      ∀ L : Ideal R, TauCeti.IsEssential L ↔ ∃ c ∈ L, c ∈ R⁰] :=
+  isSemisimpleRing_largestLeftQuotientRing_tfae R
+variable {R}
+/-- Canonical ring isomorphism $Q_l(R) \simeq+* R[(R^0)^{-1}]$ when $R^0$ carries `[OreSet R⁰]`. -/
+noncomputable def largestLeftQuotientEquivClassical [OreSet R⁰] :
+    LargestLeftQuotientRing R ≃+* GoldieQuotient R :=
+  largestLeftQuotientRingEquivGoldieQuotient
+@[simp] theorem largestLeftQuotientEquivClassical_hom [OreSet R⁰] (r : R) :
+    largestLeftQuotientEquivClassical (largestLeftQuotientRingHom r) =
+      (numeratorRingHom r : GoldieQuotient R) := by
+  unfold largestLeftQuotientEquivClassical; exact largestLeftQuotientRingEquivGoldieQuotient_hom r
+/-- If $Q_l(R)$ is semisimple, then $S_l(R) = R^0$ and $Q_l(R) \simeq+* R[(R^0)^{-1}]$. -/
+theorem largestLeftOre_eq_nonZeroDivisors_of_semisimple
+    (hss : IsSemisimpleRing (LargestLeftQuotientRing R)) : largestLeftOreSubmonoid R = R⁰ ∧
+      ∃ hOre : OreSet R⁰, Nonempty (LargestLeftQuotientRing R ≃+* @GoldieQuotient R _ hOre) := by
+  rcases ((isSemisimpleRing_largestLeftQuotientRing_tfae R).out 1 2).mp hss with ⟨_, hOre, _⟩
+  exact ⟨largestLeftOreSubmonoid_eq_nonZeroDivisors_of_isSemisimpleRing hss, hOre,
+    ⟨@largestLeftQuotientEquivClassical R _ hOre⟩⟩
+end SemisimplicityAndGoldie
+section LargestQuotientProductEmbeddings
+private lemma map_satisfiesLeftOre_of_surjective {A B : Type*} [Ring A] [Ring B] {S : Submonoid A}
+    (hl : SatisfiesLeftOre S) {f : A →+* B} (hf : Function.Surjective f) :
+    SatisfiesLeftOre (S.map f) := by
+  rw [satisfiesLeftOre_iff]; rintro b ⟨x, hx⟩
+  rcases Submonoid.mem_map.mp hx with ⟨s, hs, rfl⟩; obtain ⟨a, rfl⟩ := hf b
+  obtain ⟨a', s', heq⟩ := (satisfiesLeftOre_iff.mp hl) a ⟨s, hs⟩
+  exact ⟨f a', ⟨f s'.1, Submonoid.mem_map_of_mem f s'.2⟩, by rw [← map_mul, ← map_mul, heq]⟩
+private lemma map_satisfiesRightOre_of_surjective {A B : Type*} [Ring A] [Ring B] {S : Submonoid A}
+    (hr : SatisfiesRightOre S) {f : A →+* B} (hf : Function.Surjective f) :
+    SatisfiesRightOre (S.map f) := by
+  rw [satisfiesRightOre_iff]; rintro b ⟨x, hx⟩
+  rcases Submonoid.mem_map.mp hx with ⟨s, hs, rfl⟩; obtain ⟨a, rfl⟩ := hf b
+  obtain ⟨a', s', heq⟩ := (satisfiesRightOre_iff.mp hr) a ⟨s, hs⟩
+  exact ⟨f a', ⟨f s'.1, Submonoid.mem_map_of_mem f s'.2⟩, by rw [← map_mul, ← map_mul, heq]⟩
+private def mapOpHom {A B : Type*} [Ring A] [Ring B] (f : A →+* B) : Aᵐᵒᵖ →+* Bᵐᵒᵖ where
+  toFun x := MulOpposite.op (f x.unop)
+  map_one' := by rw [MulOpposite.unop_one, map_one, MulOpposite.op_one]
+  map_mul' _ _ := by rw [MulOpposite.unop_mul, map_mul, MulOpposite.op_mul]
+  map_zero' := by rw [MulOpposite.unop_zero, map_zero, MulOpposite.op_zero]
+  map_add' _ _ := by rw [MulOpposite.unop_add, map_add, MulOpposite.op_add]
+private lemma leftOre_prod_injective {R Q : Type*} [Ring R] [IsSemiprimeRing R] [Ring Q]
+    {S : Submonoid R} {σ : R →+* Q} (hloc : IsLeftOreLocalization S σ)
+    {F : (⊥ : TwoSidedIdeal R).minimalPrimes → Type*} [∀ P, Ring (F P)] (g : ∀ P, Q →+* F P)
+    (σP : ∀ P : (⊥ : TwoSidedIdeal R).minimalPrimes, R ⧸ P.1 →+* F P)
+    (hσP : ∀ P, Function.Injective (σP P))
+    (hcomm : ∀ (P) (r : R), g P (σ r) = σP P (TwoSidedIdeal.Quotient.mk P.1 r)) :
+    Function.Injective (RingHom.pi g) := fun q₁ q₂ h12 ↦ sub_eq_zero.mp <| by
+  obtain ⟨r, s, heq⟩ := hloc.exists_mul_eq (q₁ - q₂)
+  have hr0 : r = 0 := eq_zero_of_forall_minimalPrimes fun P hP ↦ by
+    let Pm : (⊥ : TwoSidedIdeal R).minimalPrimes := ⟨P, hP⟩
+    have hqP : g Pm (q₁ - q₂) = 0 := by rw [map_sub, sub_eq_zero]; exact congr_fun h12 Pm
+    have hP0 := congr_arg (g Pm) heq; rw [map_mul, hqP, mul_zero, hcomm Pm r] at hP0
+    exact TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp (hσP Pm (hP0.symm.trans (map_zero _).symm))
+  rw [hr0, map_zero] at heq; exact (hloc.isUnit s).mul_right_eq_zero.mp heq
+variable {R : Type*} [Ring R] [IsSemiprimeRing R]
+  (hfin : (⊥ : TwoSidedIdeal R).minimalPrimes.Finite)
+include hfin
+/-- $S_l(R) \le \bigcap_{P \in \min(R)} \pi_P^{-1}(S_l(R / P))$. -/
+theorem largestLeftOre_le_biInf_comap : largestLeftOreSubmonoid R ≤
+    ⨅ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes,
+      (largestLeftOreSubmonoid (R ⧸ P)).comap (TwoSidedIdeal.Quotient.mkRingHom P) :=
+  le_iInf₂ fun _ hP ↦ Submonoid.map_le_iff_le_comap.mp (map_largestLeftOre_le_quotient hfin hP)
+/-- Product ring homomorphism $Q_l(R) \to+* \prod_{P \in \min(R)} Q_l(R / P)$. -/
+noncomputable def largestLeftQuotientProdHom : LargestLeftQuotientRing R →+*
+    ∀ P : (⊥ : TwoSidedIdeal R).minimalPrimes, LargestLeftQuotientRing (R ⧸ P.1) :=
+  RingHom.pi fun P ↦ largestLeftQuotientQuotHom hfin P.2
+@[simp] theorem largestLeftQuotientProdHom_apply (q : LargestLeftQuotientRing R)
+    (P : (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    largestLeftQuotientProdHom hfin q P = largestLeftQuotientQuotHom hfin P.2 q := by
+  unfold largestLeftQuotientProdHom; rfl
+/-- `largestLeftQuotientProdHom` is an injective $R$-homomorphism. -/
+theorem largestLeftQuotientProdHom_injective :
+    Function.Injective (largestLeftQuotientProdHom hfin) ∧
+      ∀ (r : R) (P : (⊥ : TwoSidedIdeal R).minimalPrimes),
+        largestLeftQuotientProdHom hfin (largestLeftQuotientRingHom r) P =
+          largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk P.1 r) :=
+  ⟨leftOre_prod_injective isLeftOreLocalization_largestLeftQuotientRingHom
+    (fun P ↦ largestLeftQuotientQuotHom hfin P.2) (fun _ ↦ largestLeftQuotientRingHom)
+    (fun _ ↦ largestLeftQuotientRingHom_injective)
+    (fun P ↦ largestLeftQuotientQuotHom_hom hfin P.2),
+  fun _ _ ↦ by rw [largestLeftQuotientProdHom_apply, largestLeftQuotientQuotHom_hom]⟩
+/-- Inclusion $\pi_P(S_r(R)) \le S_r(R / P)$ for $P \in \min(R)$. -/
+theorem map_largestRightOre_le_quotient {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    (largestRightOreSubmonoid R).map (TwoSidedIdeal.Quotient.mkRingHom P) ≤
+      largestRightOreSubmonoid (R ⧸ P) :=
+  le_largestRightOreSubmonoid_of_isRegular_and_rightOre
+    (isRegularSubmonoid_map_quotient_minimalPrime
+      largestRightOreSubmonoid_isRegularSubmonoid hfin hP)
+    (map_satisfiesRightOre_of_surjective largestRightOreSubmonoid_satisfiesRightOre
+      (mkRingHom_surjective P))
+/-- $S_r(R) \le \bigcap_{P \in \min(R)} \pi_P^{-1}(S_r(R / P))$. -/
+theorem largestRightOre_le_biInf_comap : largestRightOreSubmonoid R ≤
+    ⨅ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes,
+      (largestRightOreSubmonoid (R ⧸ P)).comap (TwoSidedIdeal.Quotient.mkRingHom P) :=
+  le_iInf₂ fun _ hP ↦ Submonoid.map_le_iff_le_comap.mp (map_largestRightOre_le_quotient hfin hP)
+/-- Canonical ring homomorphism $\pi'_P : Q_r(R) \to+* Q_r(R / P)$. -/
+noncomputable def largestRightQuotientQuotHom {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    LargestRightQuotientRing R →+* LargestRightQuotientRing (R ⧸ P) :=
+  mapOpHom <| liftOreOfUnits ((largestLeftQuotientRingHom (R := (R ⧸ P)ᵐᵒᵖ)).comp
+    (mapOpHom (TwoSidedIdeal.Quotient.mkRingHom P))) fun s ↦ by
+    change IsUnit (largestLeftQuotientRingHom
+      (MulOpposite.op (TwoSidedIdeal.Quotient.mkRingHom P s.1.unop)))
+    rw [TwoSidedIdeal.Quotient.coe_mkRingHom, isUnit_largestLeftQuotientRingHom_iff,
+      ← largestRightOreSubmonoid_op, Submonoid.mem_op, MulOpposite.unop_op]
+    refine map_largestRightOre_le_quotient hfin hP (Submonoid.mem_map.mpr ⟨s.1.unop, ?_,
+      congrFun (TwoSidedIdeal.Quotient.coe_mkRingHom P) s.1.unop⟩)
+    rw [← Submonoid.mem_op, largestRightOreSubmonoid_op]; exact s.2
+@[simp] theorem largestRightQuotientQuotHom_hom {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) (r : R) :
+    largestRightQuotientQuotHom hfin hP (largestRightQuotientRingHom r) =
+      largestRightQuotientRingHom (TwoSidedIdeal.Quotient.mk P r) := by
+  rw [largestRightQuotientRingHom_apply, largestRightQuotientRingHom_apply]
+  unfold largestRightQuotientQuotHom mapOpHom
+  refine congr_arg MulOpposite.op <|
+    (liftOreOfUnits_numeratorRingHom _ _ (MulOpposite.op r)).trans ?_
+  rw [RingHom.comp_apply, largestLeftQuotientRingHom_def]
+  change numeratorRingHom (MulOpposite.op (TwoSidedIdeal.Quotient.mkRingHom P r)) = _
+  rw [TwoSidedIdeal.Quotient.coe_mkRingHom]
+/-- Product ring homomorphism $Q_r(R) \to+* \prod_{P \in \min(R)} Q_r(R / P)$. -/
+noncomputable def largestRightQuotientProdHom : LargestRightQuotientRing R →+*
+    ∀ P : (⊥ : TwoSidedIdeal R).minimalPrimes, LargestRightQuotientRing (R ⧸ P.1) :=
+  RingHom.pi fun P ↦ largestRightQuotientQuotHom hfin P.2
+@[simp] theorem largestRightQuotientProdHom_apply (q : LargestRightQuotientRing R)
+    (P : (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    largestRightQuotientProdHom hfin q P = largestRightQuotientQuotHom hfin P.2 q := by
+  unfold largestRightQuotientProdHom; rfl
+/-- `largestRightQuotientProdHom` is an injective $R$-homomorphism. -/
+theorem largestRightQuotientProdHom_injective :
+    Function.Injective (largestRightQuotientProdHom hfin) ∧
+      ∀ (r : R) (P : (⊥ : TwoSidedIdeal R).minimalPrimes),
+        largestRightQuotientProdHom hfin (largestRightQuotientRingHom r) P =
+          largestRightQuotientRingHom (TwoSidedIdeal.Quotient.mk P.1 r) := by
+  refine ⟨fun q₁ q₂ h12 ↦ sub_eq_zero.mp ?_, fun r P ↦ by
+    rw [largestRightQuotientProdHom_apply, largestRightQuotientQuotHom_hom]⟩
+  obtain ⟨r, s, heq⟩ := isRightOreLocalization_largestRightQuotientRingHom.exists_mul_eq (q₁ - q₂)
+  have hr0 : r = 0 := eq_zero_of_forall_minimalPrimes fun P hP ↦ by
+    have hqP : largestRightQuotientQuotHom hfin hP (q₁ - q₂) = 0 := by
+      rw [map_sub, sub_eq_zero]; exact congr_fun h12 ⟨P, hP⟩
+    have hP0 := congr_arg (largestRightQuotientQuotHom hfin hP) heq
+    rw [map_mul, hqP, zero_mul, largestRightQuotientQuotHom_hom] at hP0
+    exact TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp
+      (largestRightQuotientRingHom_injective (hP0.symm.trans (map_zero _).symm))
+  rw [hr0, map_zero] at heq
+  exact (isRightOreLocalization_largestRightQuotientRingHom.isUnit s).mul_left_eq_zero.mp heq
+/-- Inclusion $\pi_P(S_{l,r}(R)) \le S_{l,r}(R / P)$ for $P \in \min(R)$. -/
+theorem map_largestTwoSidedOre_le_quotient {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    (largestTwoSidedOreSubmonoid R).map (TwoSidedIdeal.Quotient.mkRingHom P) ≤
+      largestTwoSidedOreSubmonoid (R ⧸ P) :=
+  le_largestTwoSidedOreSubmonoid_of_isRegular_and_twoSidedOre
+    (isRegularSubmonoid_map_quotient_minimalPrime
+      largestTwoSidedOreSubmonoid_isRegularSubmonoid hfin hP)
+    (map_satisfiesLeftOre_of_surjective largestTwoSidedOreSubmonoid_satisfiesLeftOre
+      (mkRingHom_surjective P))
+    (map_satisfiesRightOre_of_surjective largestTwoSidedOreSubmonoid_satisfiesRightOre
+      (mkRingHom_surjective P))
+/-- $S_{l,r}(R) \le \bigcap_{P \in \min(R)} \pi_P^{-1}(S_{l,r}(R / P))$. -/
+theorem largestTwoSidedOre_le_biInf_comap : largestTwoSidedOreSubmonoid R ≤
+    ⨅ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes,
+      (largestTwoSidedOreSubmonoid (R ⧸ P)).comap (TwoSidedIdeal.Quotient.mkRingHom P) :=
+  le_iInf₂ fun _ hP ↦ Submonoid.map_le_iff_le_comap.mp (map_largestTwoSidedOre_le_quotient hfin hP)
+/-- Canonical ring homomorphism $\pi'_P : Q(R) \to+* Q(R / P)$. -/
+noncomputable def largestTwoSidedQuotientQuotHom {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    LargestTwoSidedQuotientRing R →+* LargestTwoSidedQuotientRing (R ⧸ P) :=
+  liftOreOfUnits ((largestTwoSidedQuotientRingHom (R := R ⧸ P)).comp
+    (TwoSidedIdeal.Quotient.mkRingHom P)) fun s ↦
+    isLeftAndRightOreLocalization_largestTwoSidedQuotientRingHom.1.isUnit
+      ⟨_, map_largestTwoSidedOre_le_quotient hfin hP (Submonoid.mem_map_of_mem _ s.2)⟩
+@[simp] theorem largestTwoSidedQuotientQuotHom_hom {P : TwoSidedIdeal R}
+    (hP : P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes) (r : R) :
+    largestTwoSidedQuotientQuotHom hfin hP (largestTwoSidedQuotientRingHom r) =
+      largestTwoSidedQuotientRingHom (TwoSidedIdeal.Quotient.mk P r) := by
+  rw [largestTwoSidedQuotientRingHom_def]; unfold largestTwoSidedQuotientQuotHom
+  rw [liftOreOfUnits_numeratorRingHom]
+  simp only [RingHom.comp_apply, TwoSidedIdeal.Quotient.coe_mkRingHom]
+/-- Product ring homomorphism $Q(R) \to+* \prod_{P \in \min(R)} Q(R / P)$. -/
+noncomputable def largestTwoSidedQuotientProdHom : LargestTwoSidedQuotientRing R →+*
+    ∀ P : (⊥ : TwoSidedIdeal R).minimalPrimes, LargestTwoSidedQuotientRing (R ⧸ P.1) :=
+  RingHom.pi fun P ↦ largestTwoSidedQuotientQuotHom hfin P.2
+@[simp] theorem largestTwoSidedQuotientProdHom_apply (q : LargestTwoSidedQuotientRing R)
+    (P : (⊥ : TwoSidedIdeal R).minimalPrimes) :
+    largestTwoSidedQuotientProdHom hfin q P = largestTwoSidedQuotientQuotHom hfin P.2 q := by
+  unfold largestTwoSidedQuotientProdHom; rfl
+/-- `largestTwoSidedQuotientProdHom` is an injective $R$-homomorphism. -/
+theorem largestTwoSidedQuotientProdHom_injective :
+    Function.Injective (largestTwoSidedQuotientProdHom hfin) ∧
+      ∀ (r : R) (P : (⊥ : TwoSidedIdeal R).minimalPrimes),
+        largestTwoSidedQuotientProdHom hfin (largestTwoSidedQuotientRingHom r) P =
+          largestTwoSidedQuotientRingHom (TwoSidedIdeal.Quotient.mk P.1 r) :=
+  ⟨leftOre_prod_injective isLeftAndRightOreLocalization_largestTwoSidedQuotientRingHom.1
+    (fun P ↦ largestTwoSidedQuotientQuotHom hfin P.2) (fun _ ↦ largestTwoSidedQuotientRingHom)
+    (fun _ ↦ largestTwoSidedQuotientRingHom_injective)
+    (fun P ↦ largestTwoSidedQuotientQuotHom_hom hfin P.2),
+  fun _ _ ↦ by rw [largestTwoSidedQuotientProdHom_apply, largestTwoSidedQuotientQuotHom_hom]⟩
+end LargestQuotientProductEmbeddings
+section PreimageLargestLeftOre
+variable {R : Type*} [Ring R]
+/-- Preimage submonoid $T_l(\mathfrak{p}) := \pi_{\mathfrak{p}}^{-1}(S_l(R / \mathfrak{p}))$. -/
+def preimageLargestLeftOre (P : TwoSidedIdeal R) : Submonoid R :=
+  (largestLeftOreSubmonoid (R ⧸ P)).comap (TwoSidedIdeal.Quotient.mkRingHom P)
+theorem preimageLargestLeftOre_def (P : TwoSidedIdeal R) : preimageLargestLeftOre P =
+    (largestLeftOreSubmonoid (R ⧸ P)).comap (TwoSidedIdeal.Quotient.mkRingHom P) := by
+  unfold preimageLargestLeftOre; rfl
+@[simp, grind =] theorem mem_preimageLargestLeftOre_iff {P : TwoSidedIdeal R} {r : R} :
+    r ∈ preimageLargestLeftOre P ↔
+      TwoSidedIdeal.Quotient.mk P r ∈ largestLeftOreSubmonoid (R ⧸ P) := by
+  rw [preimageLargestLeftOre_def, Submonoid.mem_comap, TwoSidedIdeal.Quotient.coe_mkRingHom]
+/-- Identity $T_l(P) = (\sigma_P \circ \pi_P)^{-1}(Q_l(R / P)^\times)$. -/
+theorem preimageLargestLeftOre_eq_comap_isUnit (P : TwoSidedIdeal R) :
+    preimageLargestLeftOre P = (IsUnit.submonoid (LargestLeftQuotientRing (R ⧸ P))).comap
+      (((largestLeftQuotientRingHom (R := R ⧸ P)).comp
+        (TwoSidedIdeal.Quotient.mkRingHom P)) : R →* LargestLeftQuotientRing (R ⧸ P)) := by
+  ext r; rw [mem_preimageLargestLeftOre_iff, Submonoid.mem_comap]
+  change _ ↔ IsUnit (largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mkRingHom P r))
+  rw [TwoSidedIdeal.Quotient.coe_mkRingHom, isUnit_largestLeftQuotientRingHom_iff]
+/-- Left associator set $\mathfrak{a}_l(\mathfrak{p}) := \mathrm{ass}_l(T_l(\mathfrak{p}))$. -/
+def leftAssPreimage (P : TwoSidedIdeal R) : Set R := leftTorsionSet (preimageLargestLeftOre P)
+theorem leftAssPreimage_def (P : TwoSidedIdeal R) :
+    leftAssPreimage P = leftTorsionSet (preimageLargestLeftOre P) := by
+  unfold leftAssPreimage; rfl
+@[simp, grind =] theorem mem_leftAssPreimage_iff {P : TwoSidedIdeal R} {r : R} :
+    r ∈ leftAssPreimage P ↔ ∃ t ∈ preimageLargestLeftOre P, t * r = 0 := by
+  rw [leftAssPreimage_def, mem_leftTorsionSet_iff_exists_mem]
+/-- Right associator set $\mathfrak{a}_r(\mathfrak{p}) := \mathrm{ass}_r(T_l(\mathfrak{p}))$. -/
+def rightAssPreimage (P : TwoSidedIdeal R) : Set R := rightTorsionSet (preimageLargestLeftOre P)
+theorem rightAssPreimage_def (P : TwoSidedIdeal R) :
+    rightAssPreimage P = rightTorsionSet (preimageLargestLeftOre P) := by
+  unfold rightAssPreimage; rfl
+@[simp, grind =] theorem mem_rightAssPreimage_iff {P : TwoSidedIdeal R} {r : R} :
+    r ∈ rightAssPreimage P ↔ ∃ t ∈ preimageLargestLeftOre P, r * t = 0 := by
+  rw [rightAssPreimage_def, mem_rightTorsionSet_iff_exists_mem]
+/-- Inclusion $\mathfrak{a}_l(\mathfrak{p}) \subseteq \mathfrak{p}$. -/
+theorem leftAssPreimage_subset (P : TwoSidedIdeal R) : leftAssPreimage P ⊆ (P : Set R) :=
+  fun _ ⟨t, htr⟩ ↦ TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <|
+    (mem_nonZeroDivisors_iff.mp (largestLeftOreSubmonoid_isRegularSubmonoid
+      (mem_preimageLargestLeftOre_iff.mp t.2))).1 _ (by rw [← map_mul, htr, map_zero])
+/-- Inclusion $\mathfrak{a}_r(\mathfrak{p}) \subseteq \mathfrak{p}$. -/
+theorem rightAssPreimage_subset (P : TwoSidedIdeal R) : rightAssPreimage P ⊆ (P : Set R) :=
+  fun _ ⟨t, hrt⟩ ↦ TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <|
+    (mem_nonZeroDivisors_iff.mp (largestLeftOreSubmonoid_isRegularSubmonoid
+      (mem_preimageLargestLeftOre_iff.mp t.2))).2 _ (by rw [← map_mul, hrt, map_zero])
+/-- Zero intersection $\bigcap_{P \in \min(R)} \mathfrak{a}_l(P) = \{0\}$. -/
+theorem biInter_leftAssPreimage_eq_zero [IsSemiprimeRing R] :
+    (⋂ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes, leftAssPreimage P) = {0} :=
+  Set.eq_singleton_iff_unique_mem.mpr
+    ⟨Set.mem_iInter₂.mpr fun _ _ ↦ ⟨1, by rw [OneMemClass.coe_one, mul_zero]⟩, fun _ hr ↦
+      eq_zero_of_forall_minimalPrimes fun P hP ↦
+        leftAssPreimage_subset P (Set.mem_iInter₂.mp hr P hP)⟩
+/-- Zero intersection $\bigcap_{P \in \min(R)} \mathfrak{a}_r(P) = \{0\}$. -/
+theorem biInter_rightAssPreimage_eq_zero [IsSemiprimeRing R] :
+    (⋂ P ∈ (⊥ : TwoSidedIdeal R).minimalPrimes, rightAssPreimage P) = {0} :=
+  Set.eq_singleton_iff_unique_mem.mpr
+    ⟨Set.mem_iInter₂.mpr fun _ _ ↦ ⟨1, by rw [OneMemClass.coe_one, zero_mul]⟩, fun _ hr ↦
+      eq_zero_of_forall_minimalPrimes fun P hP ↦
+        rightAssPreimage_subset P (Set.mem_iInter₂.mp hr P hP)⟩
+/-- Three-way left Ore characterization of $T_l(P)$ for any proper ideal $P \ne \top$. -/
+theorem isLeftOreSet_preimageLargestLeftOre_tfae {P : TwoSidedIdeal R} (hP : P ≠ ⊤) :
+    List.TFAE [IsLeftOreSet (preimageLargestLeftOre P),
+      ∀ s ∈ preimageLargestLeftOre P, ∀ p ∈ P,
+        ∃ s' ∈ preimageLargestLeftOre P, ∃ r' : R, s' * p - r' * s ∈ leftAssPreimage P,
+      ∀ s ∈ preimageLargestLeftOre P, ∀ r : R,
+        ∃ s' ∈ preimageLargestLeftOre P, ∃ r' : R, s' * r - r' * s ∈ leftAssPreimage P] := by
+  have _ : Nontrivial (R ⧸ P) :=
+    ⟨⟨1, 0, fun h10 ↦ hP <| eq_top_iff.mpr fun r _ ↦ TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <|
+      by rw [← mul_one r, map_mul, TwoSidedIdeal.Quotient.mk_one, h10, mul_zero]⟩⟩
+  have h0 : (0 : R) ∉ preimageLargestLeftOre P := by
+    rw [mem_preimageLargestLeftOre_iff, map_zero]
+    exact (isLeftDenominatorSet_largestLeftOreSubmonoid (R := R ⧸ P)).isLeftOreSet.zero_notMem
+  tfae_have 1 → 3 := fun hore s hs r ↦ by
+    obtain ⟨r', s', heq⟩ := (satisfiesLeftOre_iff.mp hore.satisfiesLeftOre) r ⟨s, hs⟩
+    exact ⟨s'.1, s'.2, r', ⟨1, by rw [OneMemClass.coe_one, heq, sub_self, mul_zero]⟩⟩
+  tfae_have 3 → 2 := fun h s hs p _ ↦ h s hs p
+  tfae_have 2 → 1 := fun hp ↦ isLeftOreSet_iff.mpr ⟨h0, satisfiesLeftOre_iff.mpr fun r s ↦ by
+    obtain ⟨q₁, t₁, hqt⟩ := (satisfiesLeftOre_iff.mp
+      (largestLeftOreSubmonoid_satisfiesLeftOre (R := R ⧸ P)))
+      (TwoSidedIdeal.Quotient.mk P r) ⟨_, mem_preimageLargestLeftOre_iff.mp s.2⟩
+    obtain ⟨r₁, rfl⟩ := TwoSidedIdeal.Quotient.mk_surjective P q₁
+    obtain ⟨s₁, hs₁_eq⟩ := TwoSidedIdeal.Quotient.mk_surjective P t₁.1
+    have hs₁ : s₁ ∈ preimageLargestLeftOre P := mem_preimageLargestLeftOre_iff.mpr (hs₁_eq ▸ t₁.2)
+    have hmemP : s₁ * r - r₁ * s.1 ∈ P := TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <| by
+      rw [map_sub, map_mul, map_mul, hs₁_eq]; exact sub_eq_zero.mpr hqt
+    obtain ⟨s', hs', r', hmem_ass⟩ := hp s.1 s.2 _ hmemP
+    obtain ⟨u, hu, hu0⟩ := mem_leftAssPreimage_iff.mp hmem_ass
+    refine ⟨u * s' * r₁ + u * r', ⟨u * s' * s₁, (preimageLargestLeftOre P).mul_mem
+      ((preimageLargestLeftOre P).mul_mem hu hs') hs₁⟩, sub_eq_zero.mp (?_ :
+        u * s' * s₁ * r - (u * s' * r₁ + u * r') * s.1 = 0)⟩
+    have hcalc : u * s' * s₁ * r - (u * s' * r₁ + u * r') * s.1 =
+        u * (s' * (s₁ * r - r₁ * s.1) - r' * s.1) := by
+      simp only [add_mul, mul_sub, sub_add_eq_sub_sub, mul_assoc]
+    exact hcalc.trans hu0⟩
+  tfae_finish
+/-- Left Ore criterion for $T_l(P)$ in terms of $P$ and $\mathfrak{a}_l(P)$. -/
+theorem isLeftOreSet_preimageLargestLeftOre_iff {P : TwoSidedIdeal R} (hP : P ≠ ⊤) :
+    IsLeftOreSet (preimageLargestLeftOre P) ↔
+      ∀ s ∈ preimageLargestLeftOre P, ∀ p ∈ P,
+        ∃ s' ∈ preimageLargestLeftOre P, ∃ r' : R, s' * p - r' * s ∈ leftAssPreimage P :=
+  (isLeftOreSet_preimageLargestLeftOre_tfae hP).out 1 2
+section DenomPreimage
+variable (P : TwoSidedIdeal R) [OreSet (preimageLargestLeftOre P)]
+/-- Canonical localization homomorphism $\iota_P : T_l(P)^{-1}R \to+* Q_l(R / P)$. -/
+noncomputable def preimageLargestLeftOreHom :
+    R[(preimageLargestLeftOre P)⁻¹] →+* LargestLeftQuotientRing (R ⧸ P) :=
+  liftOreOfUnits ((largestLeftQuotientRingHom (R := R ⧸ P)).comp
+    (TwoSidedIdeal.Quotient.mkRingHom P)) fun s ↦ by
+    rw [RingHom.comp_apply, TwoSidedIdeal.Quotient.coe_mkRingHom,
+      isUnit_largestLeftQuotientRingHom_iff]; exact mem_preimageLargestLeftOre_iff.mp s.2
+variable {P}
+theorem preimageLargestLeftOreHom_numerator (r : R) : preimageLargestLeftOreHom P
+    (numeratorRingHom r) = largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk P r) := by
+  unfold preimageLargestLeftOreHom; rw [liftOreOfUnits_numeratorRingHom]
+  simp only [RingHom.comp_apply, TwoSidedIdeal.Quotient.coe_mkRingHom]
+@[simp] theorem preimageLargestLeftOreHom_oreDiv_one (r : R) : preimageLargestLeftOreHom P
+    (r /ₒ 1) = largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk P r) := by
+  rw [← OreLocalization.numeratorRingHom_apply, preimageLargestLeftOreHom_numerator]
+/-- Surjectivity of $\iota_P : T_l(P)^{-1}R \to+* Q_l(R / P)$. -/
+theorem preimageLargestLeftOreHom_surjective :
+    Function.Surjective (preimageLargestLeftOreHom P) := fun q ↦ by
+  induction q using OreLocalization.ind with | _ x u =>
+  obtain ⟨r, rfl⟩ := TwoSidedIdeal.Quotient.mk_surjective P x
+  obtain ⟨s, hs_eq⟩ := TwoSidedIdeal.Quotient.mk_surjective P u.1
+  have hs : s ∈ preimageLargestLeftOre P := mem_preimageLargestLeftOre_iff.mpr (hs_eq ▸ u.2)
+  refine ⟨r /ₒ ⟨s, hs⟩, (isUnit_largestLeftQuotientRingHom_iff.mpr u.2).mul_right_inj.mp ?_⟩
+  have h1 : (numeratorRingHom s : R[(preimageLargestLeftOre P)⁻¹]) * (r /ₒ ⟨s, hs⟩) =
+    numeratorRingHom r := OreLocalization.mul_cancel
+  have h2 : largestLeftQuotientRingHom u.1 * (TwoSidedIdeal.Quotient.mk P r /ₒ u) =
+    largestLeftQuotientRingHom (TwoSidedIdeal.Quotient.mk P r) := OreLocalization.mul_cancel
+  rw [h2, ← hs_eq, ← preimageLargestLeftOreHom_numerator s, ← map_mul, h1,
+    preimageLargestLeftOreHom_numerator]
+/-- Exactness $\ker \iota_P = T_l(P)^{-1}P$. -/
+theorem preimageLargestLeftOreHom_eq_zero_iff (w : R[(preimageLargestLeftOre P)⁻¹]) :
+    preimageLargestLeftOreHom P w = 0 ↔ w ∈ mapLeftIdeal (preimageLargestLeftOre P) P.asIdeal := by
+  induction w using OreLocalization.ind with | _ r s =>
+  have hcan : (numeratorRingHom s.1 : R[(preimageLargestLeftOre P)⁻¹]) * (r /ₒ s) =
+    numeratorRingHom r := OreLocalization.mul_cancel
+  have hs_u : IsUnit (preimageLargestLeftOreHom P (numeratorRingHom s.1)) := by
+    rw [preimageLargestLeftOreHom_numerator, isUnit_largestLeftQuotientRingHom_iff]
+    exact mem_preimageLargestLeftOre_iff.mp s.2
+  have h0_iff : preimageLargestLeftOreHom P (r /ₒ s) = 0 ↔ r ∈ P :=
+    ⟨fun h0 ↦ TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <| largestLeftQuotientRingHom_injective <|
+      by rw [← preimageLargestLeftOreHom_numerator, ← hcan, map_mul, h0, mul_zero, map_zero],
+    fun hrP ↦ hs_u.mul_right_eq_zero.mp <| by
+      rw [← map_mul, hcan, preimageLargestLeftOreHom_numerator,
+        TwoSidedIdeal.Quotient.eq_zero_iff_mem.mpr hrP, map_zero]⟩
+  rw [h0_iff]; refine ⟨fun hrP ↦ oreDiv_mem_mapLeftIdeal hrP s, fun hmem ↦ ?_⟩
+  rcases (mem_comap_mapLeftIdeal_iff (preimageLargestLeftOre P) P.asIdeal).mp
+    (hcan ▸ (mapLeftIdeal _ P.asIdeal).mul_mem_left _ hmem) with ⟨u, hu, hur⟩
+  exact TwoSidedIdeal.Quotient.eq_zero_iff_mem.mp <| (mem_nonZeroDivisors_iff.mp
+    (largestLeftOreSubmonoid_isRegularSubmonoid (mem_preimageLargestLeftOre_iff.mp hu))).1 _
+    (by rwa [← map_mul, TwoSidedIdeal.Quotient.eq_zero_iff_mem])
+/-- When `[OreSet (preimageLargestLeftOre P)]` holds, $T_l(P)^{-1}P$ is two-sided in
+$T_l(P)^{-1}R$. -/
+theorem mapLeftIdeal_preimageLargestLeftOre_isTwoSided :
+    (mapLeftIdeal (preimageLargestLeftOre P) P.asIdeal).IsTwoSided :=
+  ⟨fun {w} z hw ↦ (preimageLargestLeftOreHom_eq_zero_iff (w * z)).mp <| by
+    rw [map_mul, (preimageLargestLeftOreHom_eq_zero_iff w).mpr hw, zero_mul]⟩
+/-- Quotient ring isomorphism $T_l(P)^{-1}R / T_l(P)^{-1}P \simeq+* Q_l(R / P)$. -/
+noncomputable def quotientPreimageLargestLeftOreEquiv :
+    R[(preimageLargestLeftOre P)⁻¹] ⧸ mapTwoSidedIdeal (preimageLargestLeftOre P) P
+        mapLeftIdeal_preimageLargestLeftOre_isTwoSided
+      ≃+* LargestLeftQuotientRing (R ⧸ P) :=
+  let J := mapTwoSidedIdeal (preimageLargestLeftOre P) P
+    mapLeftIdeal_preimageLargestLeftOre_isTwoSided
+  have hker : ∀ w, w ∈ J → preimageLargestLeftOreHom P w = 0 := fun w hw ↦
+    (preimageLargestLeftOreHom_eq_zero_iff w).mpr ((mem_mapTwoSidedIdeal_iff_left _ P _).mp hw)
+  let g := TwoSidedIdeal.Quotient.lift J (preimageLargestLeftOreHom P).toNonUnitalRingHom hker
+  let f : R[(preimageLargestLeftOre P)⁻¹] ⧸ J →+* LargestLeftQuotientRing (R ⧸ P) :=
+    { toFun := g, map_mul' := map_mul g, map_zero' := map_zero g, map_add' := map_add g
+      map_one' := by
+        rw [← TwoSidedIdeal.Quotient.mk_one J, TwoSidedIdeal.Quotient.lift_mk]
+        exact (preimageLargestLeftOreHom P).map_one }
+  RingEquiv.ofBijective f ⟨(injective_iff_map_eq_zero f).mpr fun x hx ↦ by
+      obtain ⟨w, rfl⟩ := TwoSidedIdeal.Quotient.mk_surjective J x
+      exact TwoSidedIdeal.Quotient.eq_zero_iff_mem.mpr <| (mem_mapTwoSidedIdeal_iff_left _ P _).mpr
+        ((preimageLargestLeftOreHom_eq_zero_iff w).mp
+          ((TwoSidedIdeal.Quotient.lift_mk J _ hker w).symm.trans hx)),
+    fun q ↦ let ⟨w, hw⟩ := preimageLargestLeftOreHom_surjective q
+      ⟨TwoSidedIdeal.Quotient.mk J w, (TwoSidedIdeal.Quotient.lift_mk J _ hker w).trans hw⟩⟩
+/-- When $\mathfrak{a}_l(P) = P$, $Q_{l, P}(R) \simeq+* Q_l(R / P) \simeq+* T_l(P)^{-1}R$. -/
+theorem preimageLargestLeftOreEquiv_of_leftAss_eq
+    (hT : IsLeftDenominatorSet (preimageLargestLeftOre P)) (ha : leftAssPreimage P = (P : Set R)) :
+    ∃ hP_ass : IsLeftAssIdeal R P, largestAssocLeftOreSubmonoid P = preimageLargestLeftOre P ∧
+      Nonempty (LargestAssocLeftQuotientRing P hP_ass ≃+* LargestLeftQuotientRing (R ⧸ P)) ∧
+      Nonempty (R[(preimageLargestLeftOre P)⁻¹] ≃+* LargestLeftQuotientRing (R ⧸ P)) := by
+  have ha_id : leftAssocIdeal hT.satisfiesLeftOre = P := by
+    ext r; rw [mem_leftAssocIdeal_iff, ← leftAssPreimage_def, ha]; rfl
+  refine ⟨⟨preimageLargestLeftOre P, hT, ha_id⟩, rfl,
+    ⟨largestAssocLeftQuotientEquiv ⟨preimageLargestLeftOre P, hT, ha_id⟩⟩,
+    ⟨RingEquiv.ofBijective (preimageLargestLeftOreHom P)
+      ⟨(injective_iff_map_eq_zero _).mpr fun w hw ↦ ?_, preimageLargestLeftOreHom_surjective⟩⟩⟩
+  rcases (mem_mapLeftIdeal_iff _).mp ((preimageLargestLeftOreHom_eq_zero_iff w).mp hw) with
+    ⟨r, s, hrP, rfl⟩
+  have hr_ass : r ∈ leftAssPreimage P := by rw [ha]; exact hrP
+  rcases mem_leftAssPreimage_iff.mp hr_ass with ⟨t, ht, htr⟩
+  have hexp : (r /ₒ s : R[(preimageLargestLeftOre P)⁻¹]) = (t * r) /ₒ (⟨t, ht⟩ * s) := by
+    simpa [Submonoid.smul_def] using OreLocalization.expand' r s ⟨t, ht⟩
+  rw [hexp, htr, OreLocalization.zero_oreDiv']
+end DenomPreimage
+end PreimageLargestLeftOre
+section NotNecessarilyRegularSemiprime
+private lemma list_prod_mem_twoSidedIdeal {A : Type*} [Ring A] (I : TwoSidedIdeal A) :
+    ∀ {xs : List A} {x : A}, x ∈ xs → x ∈ I → xs.prod ∈ I
+  | _, _, .head _, hx => I.mul_mem_right _ _ hx
+  | _ :: _, _, .tail _ hm, hx => I.mul_mem_left _ _ (list_prod_mem_twoSidedIdeal I hm hx)
+private lemma list_prod_twoSidedIdeal_le {A : Type*} [Ring A] :
+    ∀ (L : List (TwoSidedIdeal A)) {I : TwoSidedIdeal A}, I ∈ L → L.prod ≤ I
+  | _ :: _, _, .head _ =>
+      TwoSidedIdeal.mul_le.mpr fun a ha b _ ↦ TwoSidedIdeal.mul_mem_right _ a b ha
+  | _ :: tl, _, .tail _ hmem => TwoSidedIdeal.mul_le.mpr fun a _ b hb ↦
+      TwoSidedIdeal.mul_mem_left _ a b (list_prod_twoSidedIdeal_le tl hmem hb)
+section RingGeneralSteps
+variable {R : Type*} [Ring R] {S : Submonoid R} [OreSet S]
+/-- Direction $(1 \Rightarrow 2)$: each $S^{-1}P$ ($P \in \min(R, S)$) has prime quotient ring. -/
+theorem primeQuotient_of_minimalPrimes_eq_minDisjoint
+    (h1 : ∃ h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided,
+      IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+        {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)}) :
+    ∃ h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided,
+      ∀ P (hP : P ∈ minDisjoint R S), IsPrimeRing (R[S⁻¹] ⧸ mapTwoSidedIdeal S P (h2 P hP)) := by
+  rcases h1 with ⟨h2, _, heq⟩
+  exact ⟨h2, fun P hP ↦ TwoSidedIdeal.isPrime_iff_isPrimeRing_quotient.mp <|
+    TwoSidedIdeal.isPrime_of_mem_minimalPrimes ((Set.ext_iff.mp heq _).mpr ⟨P, hP, rfl⟩)⟩
+/-- Under normal left multiples, $S^{-1}P \le S^{-1}Q$ for $P, Q \in \min(R, S)$ forces $P = Q$. -/
+theorem minDisjoint_eq_of_normal_mul (hnorm : ∀ s ∈ S, ∃ t ∈ S, Ring.IsNormalElement (t * s))
+    {P Q : TwoSidedIdeal R} (hP : P ∈ minDisjoint R S) (hQ : Q ∈ minDisjoint R S)
+    (hle : mapLeftIdeal S P.asIdeal ≤ mapLeftIdeal S Q.asIdeal) : P = Q := by
+  have hPQ : P ≤ Q := fun p hp ↦ by
+    rcases (mem_comap_mapLeftIdeal_iff S Q.asIdeal).mp
+      (hle (numeratorRingHom_mem_mapLeftIdeal hp)) with ⟨u, hu, hup⟩
+    obtain ⟨t, ht, hn⟩ := hnorm u hu
+    have hnp : (t * u) * p ∈ Q := by rw [mul_assoc]; exact Q.mul_mem_left t (u * p) hup
+    exact (TwoSidedIdeal.mem_or_mem_of_isNormalElement_of_mul_mem hn
+      (isPrime_of_mem_minDisjoint hQ) hnp).resolve_left fun htuQ ↦
+        Set.disjoint_left.mp (disjoint_of_mem_minDisjoint hQ) htuQ (S.mul_mem ht hu)
+  exact le_antisymm hPQ
+    ((mem_minDisjoint_iff.mp hQ).1.2 ⟨isPrime_of_mem_minDisjoint hP, bot_le⟩ hPQ)
+private lemma mapTwoSidedIdeal_isCompletelyPrime_of_minDisjoint {P : TwoSidedIdeal R}
+    (hP : P ∈ minDisjoint R S) (hc : P.IsCompletelyPrime)
+    (h2 : (mapLeftIdeal S P.asIdeal).IsTwoSided) : (mapTwoSidedIdeal S P h2).IsCompletelyPrime := by
+  have hdisj := disjoint_of_mem_minDisjoint hP
+  have hmem_iff : ∀ (r : R) (s : S), r /ₒ s ∈ mapTwoSidedIdeal S P h2 ↔ r ∈ P := fun r s ↦
+    ⟨fun h ↦ by
+      have hcan : (numeratorRingHom s.1 : R[S⁻¹]) * (r /ₒ s) = numeratorRingHom r :=
+        OreLocalization.mul_cancel
+      rcases (mem_comap_mapLeftIdeal_iff S P.asIdeal).mp
+        (hcan ▸ (mapLeftIdeal S P.asIdeal).mul_mem_left _
+          ((mem_mapTwoSidedIdeal_iff_left S P h2).mp h)) with ⟨u, hu, hur⟩
+      exact (hc.mem_or_mem hur).resolve_left fun huP ↦ Set.disjoint_left.mp hdisj huP hu,
+    fun hr ↦ (mem_mapTwoSidedIdeal_iff_left S P h2).mpr (oreDiv_mem_mapLeftIdeal hr s)⟩
+  refine TwoSidedIdeal.isCompletelyPrime_iff.mpr ⟨fun htop ↦ ?_, fun {w₁ w₂} hw ↦ ?_⟩
+  · exact (mapLeftIdeal_eq_top_iff_not_disjoint S P.asIdeal).mp (eq_top_iff.mpr fun w _ ↦
+      (mem_mapTwoSidedIdeal_iff_left S P h2).mp (htop ▸ TwoSidedIdeal.mem_top R[S⁻¹])) hdisj
+  · induction w₁ using OreLocalization.ind with | _ r₁ s₁ =>
+    induction w₂ using OreLocalization.ind with | _ r₂ s₂ =>
+    rw [OreLocalization.oreDiv_mul_oreDiv, hmem_iff] at hw; rw [hmem_iff, hmem_iff]
+    refine (hc.mem_or_mem hw).imp_left fun hnum ↦ ?_
+    have heq : (oreDenom r₁ s₂ : R) * r₁ ∈ P := by
+      rw [OreLocalization.ore_eq r₁ s₂]; exact P.mul_mem_right _ _ hnum
+    exact (hc.mem_or_mem heq).resolve_left (Set.disjoint_left.mp hdisj · (oreDenom r₁ s₂).2)
+private lemma minDisjoint_eq_of_completelyPrime (hc : ∀ P ∈ minDisjoint R S, P.IsCompletelyPrime)
+    {P₁ P₂ : TwoSidedIdeal R} (hP₁ : P₁ ∈ minDisjoint R S) (hP₂ : P₂ ∈ minDisjoint R S)
+    (hle : mapLeftIdeal S P₁.asIdeal ≤ mapLeftIdeal S P₂.asIdeal) : P₁ = P₂ :=
+  have h12 : P₁ ≤ P₂ := fun _ hp ↦ by
+    rcases (mem_comap_mapLeftIdeal_iff S P₂.asIdeal).mp
+      (hle (numeratorRingHom_mem_mapLeftIdeal hp)) with ⟨_, hu, hup⟩
+    exact ((hc P₂ hP₂).mem_or_mem hup).resolve_left
+      (Set.disjoint_left.mp (disjoint_of_mem_minDisjoint hP₂) · hu)
+  le_antisymm h12 ((mem_minDisjoint_iff.mp hP₂).1.2 ⟨isPrime_of_mem_minDisjoint hP₁, bot_le⟩ h12)
+end RingGeneralSteps
+variable {R : Type*} [Ring R] [IsSemiprimeRing R]
+  (hfin : (⊥ : TwoSidedIdeal R).minimalPrimes.Finite)
+  {S : Submonoid R} (hS : IsLeftDenominatorSet S)
+include hfin hS
+/-- $\min(R, S) \ne \emptyset$ when $|\min(R)| < \infty$ and $S \in \mathrm{Den}_l(R)$. -/
+theorem minDisjoint_nonempty : (minDisjoint R S).Nonempty := by
+  classical
+  by_contra hemp; rw [Set.not_nonempty_iff_eq_empty] at hemp
+  have hex : ∀ P : hfin.toFinset, ∃ s ∈ S, s ∈ P.1 := fun P ↦
+    let ⟨s, hsP, hsS⟩ := Set.not_disjoint_iff.mp fun hd ↦ Set.notMem_empty P.1
+      (hemp ▸ mem_minDisjoint_iff.mpr ⟨hfin.mem_toFinset.mp P.2, hd⟩); ⟨s, hsS, hsP⟩
+  choose s_fn hsS hsP using hex
+  let xs : List R := hfin.toFinset.attach.toList.map s_fn
+  have hprodS : xs.prod ∈ S := S.list_prod_mem fun x hx ↦ by
+    rcases List.mem_map.mp hx with ⟨P, _, rfl⟩; exact hsS P
+  have hprod0 : xs.prod = 0 := eq_zero_of_forall_minimalPrimes fun P hP ↦
+    list_prod_mem_twoSidedIdeal P (List.mem_map.mpr
+      ⟨⟨P, hfin.mem_toFinset.mpr hP⟩, Finset.mem_toList.mpr (Finset.mem_attach _ _), rfl⟩)
+      (hsP ⟨P, hfin.mem_toFinset.mpr hP⟩)
+  exact hS.isLeftOreSet.zero_notMem (hprod0 ▸ hprodS)
+section WithOreSet
+variable [OreSet S]
+/-- Under condition (2), $S^{-1}R$ is semiprime and $\min(S^{-1}R)$ consists of the
+inclusion-minimal members of $\{S^{-1}P \mid P \in \min(R, S)\}$. -/
+theorem isSemiprimeRing_and_minimalPrimes_of_minDisjoint_prime
+    (h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided)
+    (hpr : ∀ P (hP : P ∈ minDisjoint R S), IsPrimeRing (R[S⁻¹] ⧸ mapTwoSidedIdeal S P (h2 P hP))) :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | Minimal (· ∈ {Q' | ∃ P, ∃ hP : P ∈ minDisjoint R S,
+        Q' = mapTwoSidedIdeal S P (h2 P hP)}) Q} := by
+  classical
+  set ℱ : Set (TwoSidedIdeal R[S⁻¹]) :=
+    {Q' | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q' = mapTwoSidedIdeal S P (h2 P hP)}
+  have hℱ_p : ∀ Q ∈ ℱ, Q.IsPrime := fun _ ⟨P, hP, hQ⟩ ↦
+    hQ ▸ TwoSidedIdeal.isPrime_iff_isPrimeRing_quotient.mpr (hpr P hP)
+  have hF_ne : hfin.toFinset.Nonempty := let ⟨P₀, hP₀⟩ := minDisjoint_nonempty hfin hS
+    ⟨P₀, hfin.mem_toFinset.mpr (mem_minDisjoint_iff.mp hP₀).1⟩
+  have hiInf_bot : (⨅ P ∈ hfin.toFinset, P.asIdeal) = (⊥ : Ideal R) :=
+    le_bot_iff.mp fun _ hr ↦ (Submodule.mem_bot R).mpr <| eq_zero_of_forall_minimalPrimes
+      fun P hP ↦ (Ideal.mem_iInf.mp ((Ideal.mem_iInf.mp hr) P)) (hfin.mem_toFinset.mpr hP)
+  have hmap_bot : (⨅ P ∈ hfin.toFinset, mapLeftIdeal S P.asIdeal) = ⊥ := by
+    rw [← mapLeftIdeal_biInf S hfin.toFinset hF_ne (fun P ↦ P.asIdeal), hiInf_bot, mapLeftIdeal_bot]
+  have hsInf_ℱ : sInf ℱ = (⊥ : TwoSidedIdeal R[S⁻¹]) := le_bot_iff.mp fun w hw ↦
+    (TwoSidedIdeal.mem_bot R[S⁻¹]).mpr <| (Submodule.mem_bot R[S⁻¹]).mp <| hmap_bot ▸
+      Ideal.mem_iInf.mpr fun P ↦ Ideal.mem_iInf.mpr fun hPF ↦ by
+        by_cases hPd : P ∈ minDisjoint R S
+        · exact (mem_mapTwoSidedIdeal_iff_left S P (h2 P hPd)).mp
+            (mem_sInf_twoSidedIdeal_iff.mp hw _ ⟨P, hPd, rfl⟩)
+        · rw [(mapLeftIdeal_eq_top_iff_not_disjoint S P.asIdeal).mpr fun hd ↦
+            hPd (mem_minDisjoint_iff.mpr ⟨hfin.mem_toFinset.mp hPF, hd⟩)]; exact Submodule.mem_top
+  have _ : Finite (minDisjoint R S) := (hfin.subset (minDisjoint_subset_minimalPrimes S)).to_subtype
+  have hℱ_fin : ℱ.Finite := (show ℱ = Set.range fun P : minDisjoint R S ↦
+    mapTwoSidedIdeal S P.1 (h2 P.1 P.2) by ext Q; simp [ℱ, eq_comm]) ▸ Set.finite_range _
+  have hL : ∀ Q, Q ∈ hℱ_fin.toFinset.toList ↔ Q ∈ ℱ := fun Q ↦ by
+    rw [Finset.mem_toList, hℱ_fin.mem_toFinset]
+  refine ⟨isSemiprimeRing_iff_isSemiprime_bot.mpr
+    (hsInf_ℱ ▸ TwoSidedIdeal.isSemiprime_sInf fun Q hQ ↦ (hℱ_p Q hQ).isSemiprime), ?_⟩
+  rw [TwoSidedIdeal.minimalPrimes_bot_eq_minimal_of_list_prod_eq_bot
+    (fun Q hQ ↦ hℱ_p Q ((hL Q).mp hQ))
+    (le_bot_iff.mp <| hsInf_ℱ ▸ le_sInf fun Q hQ ↦ list_prod_twoSidedIdeal_le _ ((hL Q).mpr hQ))]
+  ext Q; simp only [Set.mem_ofPred_eq, Minimal, hL]
+/-- Condition (1) holds iff condition (2) holds and $\{S^{-1}P \mid P \in \min(R, S)\}$ is an
+inclusion antichain. -/
+theorem minimalPrimes_eq_minDisjoint_iff_prime_and_antichain :
+    (∃ h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided,
+      IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+        {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)}) ↔
+    ∃ h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided,
+      (∀ P (hP : P ∈ minDisjoint R S), IsPrimeRing (R[S⁻¹] ⧸ mapTwoSidedIdeal S P (h2 P hP))) ∧
+      IsAntichain (· ≤ ·)
+        {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} := by
+  refine ⟨fun h1 ↦ ?_, fun ⟨h2, hpr, hanti⟩ ↦ ?_⟩
+  · rcases primeQuotient_of_minimalPrimes_eq_minDisjoint h1 with ⟨h2, hpr⟩
+    rcases h1 with ⟨_, _, heq⟩; refine ⟨h2, hpr, fun Q₁ h₁ Q₂ h₂ hne hle ↦ hne ?_⟩
+    have h₁' := (Set.ext_iff.mp heq Q₁).mpr h₁; have h₂' := (Set.ext_iff.mp heq Q₂).mpr h₂
+    exact le_antisymm hle (h₂'.2 ⟨TwoSidedIdeal.isPrime_of_mem_minimalPrimes h₁', bot_le⟩ hle)
+  · obtain ⟨hsp, hmin⟩ := isSemiprimeRing_and_minimalPrimes_of_minDisjoint_prime hfin hS h2 hpr
+    refine ⟨h2, hsp, hmin.trans ?_⟩; ext Q
+    exact ⟨fun hQ ↦ hQ.1, fun hQ ↦ ⟨hQ, fun Q' hQ' hle ↦
+      (Classical.em (Q' = Q)).elim (· ▸ le_rfl) fun hne ↦ (hanti hQ' hQ hne hle).elim⟩⟩
+section NormalMultiples
+variable (h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided)
+  (hpr : ∀ P (hP : P ∈ minDisjoint R S), IsPrimeRing (R[S⁻¹] ⧸ mapTwoSidedIdeal S P (h2 P hP)))
+include h2 hpr
+private lemma antichain_and_eq_of_inj (hinj : ∀ ⦃P₁ P₂⦄, P₁ ∈ minDisjoint R S →
+    P₂ ∈ minDisjoint R S → mapLeftIdeal S P₁.asIdeal ≤ mapLeftIdeal S P₂.asIdeal → P₁ = P₂) :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} := by
+  have hanti : IsAntichain (· ≤ ·)
+      {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} := by
+    rintro _ ⟨P₁, hP₁, rfl⟩ _ ⟨P₂, hP₂, rfl⟩ hne hle
+    have heq : P₁ = P₂ := hinj hP₁ hP₂ fun _ hw ↦ (mem_mapTwoSidedIdeal_iff_left S P₂ _).mp
+      (hle ((mem_mapTwoSidedIdeal_iff_left S P₁ _).mpr hw))
+    exact hne (by subst heq; rfl)
+  rcases (minimalPrimes_eq_minDisjoint_iff_prime_and_antichain hfin hS).mpr ⟨h2, hpr, hanti⟩ with
+    ⟨_, hsp, heq⟩; exact ⟨hsp, heq⟩
+private noncomputable def equivOfInj (hinj : ∀ ⦃P₁ P₂⦄, P₁ ∈ minDisjoint R S →
+    P₂ ∈ minDisjoint R S → mapLeftIdeal S P₁.asIdeal ≤ mapLeftIdeal S P₂.asIdeal → P₁ = P₂) :
+    minDisjoint R S ≃ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes :=
+  let heq := (antichain_and_eq_of_inj hfin hS h2 hpr hinj).2
+  Equiv.ofBijective
+    (fun P ↦ ⟨mapTwoSidedIdeal S P.1 (h2 P.1 P.2), (Set.ext_iff.mp heq _).mpr ⟨P.1, P.2, rfl⟩⟩)
+    ⟨fun P₁ P₂ h12 ↦ Subtype.ext <| hinj P₁.2 P₂.2 fun w hw ↦ by
+      have hm : w ∈ mapTwoSidedIdeal S P₁.1 (h2 P₁.1 P₁.2) :=
+        (mem_mapTwoSidedIdeal_iff_left S P₁.1 _).mpr hw
+      rw [show mapTwoSidedIdeal S P₁.1 (h2 P₁.1 P₁.2) = mapTwoSidedIdeal S P₂.1 (h2 P₂.1 P₂.2) from
+        congr_arg Subtype.val h12] at hm; exact (mem_mapTwoSidedIdeal_iff_left S P₂.1 _).mp hm,
+    fun Q ↦ let ⟨P, hP, hQ⟩ := (Set.ext_iff.mp heq Q.1).mp Q.2; ⟨⟨P, hP⟩, Subtype.ext hQ.symm⟩⟩
+/-- Bijection $\min(R, S) \simeq \min(S^{-1}R)$ under condition (2) and normal left multiples. -/
+noncomputable def minDisjointNormalEquiv (hnorm : ∀ s ∈ S, ∃ t ∈ S, Ring.IsNormalElement (t * s)) :
+    minDisjoint R S ≃ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes :=
+  equivOfInj hfin hS h2 hpr fun _ _ ↦ minDisjoint_eq_of_normal_mul hnorm
+@[simp] theorem minDisjointNormalEquiv_apply
+    (hnorm : ∀ s ∈ S, ∃ t ∈ S, Ring.IsNormalElement (t * s)) (P : minDisjoint R S) :
+    (minDisjointNormalEquiv hfin hS h2 hpr hnorm P : TwoSidedIdeal R[S⁻¹]) =
+      mapTwoSidedIdeal S P.1 (h2 P.1 P.2) := by unfold minDisjointNormalEquiv equivOfInj; rfl
+/-- Under condition (2) and normal left multiples, $S^{-1}R$ is semiprime,
+$\min(S^{-1}R) = \{S^{-1}P \mid P \in \min(R, S)\}$, and $|\min(S^{-1}R)| = |\min(R, S)|$. -/
+theorem ncard_minimalPrimes_of_normal_mul (hnorm : ∀ s ∈ S, ∃ t ∈ S, Ring.IsNormalElement (t * s)) :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} ∧
+      ((⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes).ncard = (minDisjoint R S).ncard :=
+  let ⟨hsp, heq⟩ := antichain_and_eq_of_inj hfin hS h2 hpr
+    fun _ _ ↦ minDisjoint_eq_of_normal_mul hnorm
+  ⟨hsp, heq, Set.ncard_congr' (minDisjointNormalEquiv hfin hS h2 hpr hnorm).symm⟩
+/-- Specialization when $S = \mathrm{Submonoid.closure}(T)$ is generated by normal elements. -/
+theorem ncard_minimalPrimes_of_submonoid_closure_normal {T : Set R}
+    (hT : ∀ z ∈ T, Ring.IsNormalElement z) (hST : S = Submonoid.closure T) :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} ∧
+      ((⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes).ncard = (minDisjoint R S).ncard :=
+  ncard_minimalPrimes_of_normal_mul hfin hS h2 hpr fun s hs ↦ ⟨1, S.one_mem, by
+    rw [one_mul]; exact Ring.isNormalElement_of_mem_submonoid_closure hT (hST ▸ hs)⟩
+end NormalMultiples
+section CompletelyPrime
+variable (hc : ∀ P ∈ minDisjoint R S, P.IsCompletelyPrime)
+  (h2 : ∀ P ∈ minDisjoint R S, (mapLeftIdeal S P.asIdeal).IsTwoSided)
+include hc h2
+/-- If every $P \in \min(R, S)$ is completely prime and $S^{-1}P$ is two-sided, then $S^{-1}R$ is
+semiprime and $\min(S^{-1}R) = \{S^{-1}P \mid P \in \min(R, S)\} \subseteq \mathrm{Spec}_c$. -/
+theorem minimalPrimes_of_minDisjoint_completelyPrime :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | ∃ P, ∃ hP : P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (h2 P hP)} ∧
+      ∀ Q ∈ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes, Q.IsCompletelyPrime := by
+  obtain ⟨hsp, heq⟩ := antichain_and_eq_of_inj hfin hS h2
+    (fun P hP ↦ TwoSidedIdeal.isPrime_iff_isPrimeRing_quotient.mp
+      (mapTwoSidedIdeal_isCompletelyPrime_of_minDisjoint hP (hc P hP) (h2 P hP)).isPrime)
+    (fun _ _ ↦ minDisjoint_eq_of_completelyPrime hc)
+  refine ⟨hsp, heq, fun Q hQ ↦ ?_⟩; rcases (Set.ext_iff.mp heq Q).mp hQ with ⟨P, hP, rfl⟩
+  exact mapTwoSidedIdeal_isCompletelyPrime_of_minDisjoint hP (hc P hP) (h2 P hP)
+/-- Bijection $\min(R, S) \simeq \min(S^{-1}R)$ under the completely prime hypothesis. -/
+noncomputable def minDisjointCompletelyPrimeEquiv :
+    minDisjoint R S ≃ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes :=
+  equivOfInj hfin hS h2
+    (fun P hP ↦ TwoSidedIdeal.isPrime_iff_isPrimeRing_quotient.mp
+      (mapTwoSidedIdeal_isCompletelyPrime_of_minDisjoint hP (hc P hP) (h2 P hP)).isPrime)
+    fun _ _ ↦ minDisjoint_eq_of_completelyPrime hc
+/-- Cardinality equality $|\min(S^{-1}R)| = |\min(R, S)|$ under the completely prime hypothesis. -/
+theorem ncard_minimalPrimes_of_minDisjoint_completelyPrime :
+    ((⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes).ncard = (minDisjoint R S).ncard :=
+  Set.ncard_congr' (minDisjointCompletelyPrimeEquiv hfin hS hc h2).symm
+end CompletelyPrime
+end WithOreSet
+end NotNecessarilyRegularSemiprime
+section CommutativeSemiprime
+/-- Over any commutative ring `R`, `mapLeftIdeal S P.asIdeal` is two-sided in `R[S⁻¹]`. -/
+theorem mapLeftIdeal_isTwoSided_comm {R : Type*} [CommRing R] {S : Submonoid R} [OreSet S]
+    (P : TwoSidedIdeal R) : (mapLeftIdeal S P.asIdeal).IsTwoSided := by
+  rw [mapLeftIdeal_isTwoSided_iff_forall_mul_mem]; intro r s hs hrs
+  exact ⟨s, hs, mul_comm s r ▸ hrs⟩
+variable {R : Type*} [CommRing R] [IsSemiprimeRing R]
+  (hfin : (⊥ : TwoSidedIdeal R).minimalPrimes.Finite)
+  {S : Submonoid R} (hS : IsLeftDenominatorSet S) [OreSet S]
+include hfin hS
+/-- For commutative semiprime $R$ with $|\min(R)| < \infty$ and $S \in \mathrm{Den}(R)$, $S^{-1}R$
+is semiprime with $\min(S^{-1}R) = \{S^{-1}P \mid P \in \min(R, S)\}$. -/
+theorem minimalPrimes_oreLocalization_commSemiprime :
+    IsSemiprimeRing R[S⁻¹] ∧ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes =
+      {Q | ∃ P ∈ minDisjoint R S, Q = mapTwoSidedIdeal S P (mapLeftIdeal_isTwoSided_comm P)} := by
+  have h := minimalPrimes_of_minDisjoint_completelyPrime hfin hS
+    (fun _ hP ↦ TwoSidedIdeal.isPrime_iff_isCompletelyPrime.mp (isPrime_of_mem_minDisjoint hP))
+    fun P _ ↦ mapLeftIdeal_isTwoSided_comm P
+  exact ⟨h.1, by rw [h.2.1]; ext Q; simp⟩
+/-- Bijection $\min(R, S) \simeq \min(S^{-1}R)$ for a commutative semiprime ring $R$. -/
+noncomputable def minDisjointCommEquiv :
+    minDisjoint R S ≃ (⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes :=
+  minDisjointCompletelyPrimeEquiv hfin hS
+    (fun _ hP ↦ TwoSidedIdeal.isPrime_iff_isCompletelyPrime.mp (isPrime_of_mem_minDisjoint hP))
+    fun P _ ↦ mapLeftIdeal_isTwoSided_comm P
+/-- Cardinality equality $|\min(S^{-1}R)| = |\min(R, S)|$ for a commutative semiprime ring $R$. -/
+theorem ncard_minimalPrimes_commSemiprime :
+    ((⊥ : TwoSidedIdeal R[S⁻¹]).minimalPrimes).ncard = (minDisjoint R S).ncard :=
+  Set.ncard_congr' (minDisjointCommEquiv hfin hS).symm
+end CommutativeSemiprime
+end Papers.arxiv_2312_17299

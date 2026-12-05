@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.00011"
+  description: "Lean 4 formalization of \"The Bivariate Normal Integral via Owen's T Function as a Modified Euler's Arctangent Series\" (arXiv:2312.00011)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Bivariate Normal Integral via Owen's T Function as a Modified Euler's Arctangent Series"
+    authors:
+      - "Janez Komelj"
+    id: "https://arxiv.org/abs/2312.00011"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.00011"
+    source_category: "arxiv"
+    arxiv: "2312.00011"
+    arxiv_version: "v2"
+    submitted_date: "2025-06-19"
+    updated_date: "2025-06-23"
+    doi: "10.4236/ajcm.2023.134026"
+    venue: "American Journal of Computational Mathematics, 2023, Vol. 13, No. 4, 476-504"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

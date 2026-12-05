@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.10951"
+  description: "Lean 4 formalization of \"A Conic Model for Electrolyzer Scheduling\" (arXiv:2306.10951)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Conic Model for Electrolyzer Scheduling"
+    authors:
+      - "Enrica Raheli"
+      - "Yannick Werner"
+      - "Jalal Kazempour"
+    id: "https://arxiv.org/abs/2306.10951"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.10951"
+    source_category: "arxiv"
+    arxiv: "2306.10951"
+    arxiv_version: "v2"
+    submitted_date: "2023-06-19"
+    updated_date: "2023-09-13"
+    note: "source_tarball_sha256=3fbde31f7e5c1e4dde56ea43910385dec05e2224e85f9d403c1f1905e8ec81df"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,83 @@
+# Formalization of `arXiv:2310.08190v1`
+
+Formalization in Lean 4 of Michel Rouleux, *Tunneling for a semi-classical magnetic Schrödinger operator with symmetries* (`arXiv:2310.08190v1`, `JPCS_QTS12_Rouleux.tex`).
+
+All formalized proofs, repairs, and refutations are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axiom pillars.
+
+**Refutations and Repairs Notice**: Two key results in `arXiv:2310.08190v1` — **Proposition 3** (Eq. (11), `JPCS_QTS12_Rouleux.tex:312-322`) and **Theorem 4** (Eq. (14), `JPCS_QTS12_Rouleux.tex:361-368`) — are mathematically false under all stated standing hypotheses and are formally **refuted** in Lean 4 under standard Lean axioms (`Papers.arxiv_2310_08190.proposition3_disproof`, `Papers.arxiv_2310_08190.proposition3_disproof_even_under_eq8`, `Papers.arxiv_2310_08190.proposition3_disproof_real_weight`, `Papers.arxiv_2310_08190.theorem4_disproof`, `Papers.arxiv_2310_08190.theorem4_full_lhs_disproof`, and `Papers.arxiv_2310_08190.theorem4_exterior_disproof`), alongside formal standing-hypothesis non-vacuity proofs (`Papers.arxiv_2310_08190.prop3_standing_hypotheses_nonvacuous`, `Papers.arxiv_2310_08190.theorem4_standing_hypotheses_nonvacuous`) and a repaired weighted Lavine–O'Carroll identity (`Papers.arxiv_2310_08190.weighted_lavine_ocarroll_repaired`). In addition, **Example (9)** (Eq. (9), `JPCS_QTS12_Rouleux.tex:273-277`) has a factor-of-2 eigenvalue discrepancy (`c(μ) h` printed vs. `2 c(μ) h` true), which is both refuted (`Papers.arxiv_2310_08190.example9_typo_refuted`) and repaired (`Papers.arxiv_2310_08190.example9_groundState`). See [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes) for full mathematical details and the downstream Section 3 claims strictly dependent on the refuted Proposition 3 and Theorem 4.
+
+## Source & Attribution
+
+- **Title**: *Tunneling for a semi-classical magnetic Schrödinger operator with symmetries*
+- **Author(s)**: Michel Rouleux
+- **Copyright**: Copyright © 2023 Michel Rouleux (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2310.08190 (`arXiv:2310.08190v1`); arXiv math-ph (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Refuted Key Results
+
+Two key claims in `arXiv:2310.08190v1` fail under their full standing hypotheses and are formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes) for mathematical details):
+
+- **Refuted result**: Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex:312-322`, `arXiv:2310.08190v1`) — disproved in `Papers.arxiv_2310_08190.proposition3_disproof` (all standing geometric, smoothness, well, normalized Dirichlet ground-state, $u_0 > 0$, factorization $u_A = u_0 v$, and Lipschitz-weight hypotheses on $(M, \Omega) \subset \mathbb{R}^2$), `Papers.arxiv_2310_08190.proposition3_disproof_even_under_eq8` (retaining Eq. (12) and boundary phase alignment $e^{2\Phi/h} = e^{2\Phi_R/h}$), and `Papers.arxiv_2310_08190.proposition3_disproof_real_weight` (constant zero weights $\Phi_R = \Phi_I = 0$ at $\mu = 2$, exposing the omitted $\mu^2$ and $\mu$ factors) under standard Lean axioms; joint standing-hypothesis non-vacuity is proved in `Papers.arxiv_2310_08190.prop3_standing_hypotheses_nonvacuous` (via `Papers.arxiv_2310_08190.prop3_u0_groundState` and `Papers.arxiv_2310_08190.prop3_uA_groundState`), and the corrected weighted Lavine–O'Carroll identity is proved in `Papers.arxiv_2310_08190.weighted_lavine_ocarroll_repaired` and `Papers.arxiv_2310_08190.weighted_lavine_ocarroll_complex_invariance`.
+  - **Dependent downstream claims (depend on refuted Proposition 3; conditional proof wrappers withheld)**: Eq. (3) (`JPCS_QTS12_Rouleux.tex:163-165, 384, 415`) and the perturbative tunneling splitting estimate in Section 3 (`JPCS_QTS12_Rouleux.tex:409-415`).
+
+- **Refuted result**: Theorem 4 (Eq. (14), `JPCS_QTS12_Rouleux.tex:361-368`, `arXiv:2310.08190v1`) — disproved in `Papers.arxiv_2310_08190.theorem4_disproof` (both Eq. (14) and its large-$\mu$ exponential improvement under all standing geometric, spectral, Eq. (12) current-phase orthogonality, global eikonal subsolution, exact $C^1$-path Agmon distance `IsExactAgmonDistanceAt Set.univ`, and WKB boundary-monotonicity hypotheses), `Papers.arxiv_2310_08190.theorem4_full_lhs_disproof` (including the nonnegative kinetic gradient integral), and `Papers.arxiv_2310_08190.theorem4_exterior_disproof` (on the unbounded well complement $\mathbb{R}^2 \setminus \overline{B(0, 1)}$) under standard Lean axioms; joint standing-hypothesis non-vacuity is proved in `Papers.arxiv_2310_08190.theorem4_standing_hypotheses_nonvacuous`.
+  - **Dependent downstream claims (depend on refuted Theorem 4; conditional proof wrappers withheld)**: Section 3 magnetic-dominant tunneling splitting discussion and heuristic estimate (`JPCS_QTS12_Rouleux.tex:382-408`, including Eq. (15) at `lines 392-398`).
+
+## Formalization Notes
+
+1. **Example (9) (Eq. (9), `JPCS_QTS12_Rouleux.tex:273-277`, `arXiv:2310.08190v1`) — Ground-State Eigenvalue Factor of 2**:
+   - **Printed expression**: For $V(x) = \|x\|^2$ and $A(x) = (-x_2/2, x_1/2)$ on $\mathbb{R}^2$, the ground state $u_A(x) = \mathrm{Const}\, \exp(-c(\mu)\|x\|^2/(2h))$ with $c(\mu) = \sqrt{1 + \mu^2/4}$ is stated to have bottom eigenvalue $\lambda_A(h) = c(\mu) h$.
+   - **Repair and verification**: Direct evaluation of $P_A u_A = ((h D_x - \mu A)^2 + V) u_A$ yields $P_A u_A(x) = 2 c(\mu) h\, u_A(x)$, so the bottom eigenvalue is $\lambda_A(h) = 2 c(\mu) h$ for $h > 0$ (matching $2h$ at $\mu = 0$ for the 2D isotropic harmonic oscillator). `Papers.arxiv_2310_08190.example9_well` proves `0` is a non-degenerate magnetic well for all $\mu \in \mathbb{R}$, `Papers.arxiv_2310_08190.example9_groundState` proves that `example9GroundState h μ` is the unique normalized whole-space ground state at eigenvalue $2 c(\mu) h$, and `Papers.arxiv_2310_08190.example9_typo_refuted` proves that for every $h > 0$, $\mu \in \mathbb{R}$, and $\mathrm{Const} \ne 0$, $u_A$ fails the eigenvalue equation and `IsNormalizedWholeSpaceGroundState` at $c(\mu) h$.
+
+2. **Proposition 3 (Eq. (11), `JPCS_QTS12_Rouleux.tex:312-322`, `arXiv:2310.08190v1`) — Weighted Lavine–O'Carroll Identity**:
+   - **Printed identity**: On bounded smooth domains $\Omega \Subset M$ with $u_0 > 0$ solving $(-h^2 \Delta + V) u_0 = \lambda_0 u_0$ on $M$, $u_A = u_0 v$ solving $P_A u_A = \lambda_A u_A$ on $M$, $f = \nabla u_0 / u_0$, and complex Lipschitz weight $\Phi = \Phi_R + i \Phi_I$, Eq. (11) writes boundary weight $e^{2\Phi/h}$ on the first boundary integral, omits $\mu^2$ before $|A(x)|^2$ and $\mu$ before $A(x)$ in $\langle J_v(x), \cdot\rangle$, and includes $-2\nabla\Phi_I(x)$ inside the current inner product.
+   - **Counterexamples and repaired identity**: Combining Proposition 1 (Eq. (4)) with the Lavine–O'Carroll domain identity and the logarithmic-derivative identity shows that all $\Phi_I$ terms cancel pointwise almost everywhere on $\Omega$ (`Papers.arxiv_2310_08190.weighted_lavine_ocarroll_complex_invariance`), giving the repaired identity `Papers.arxiv_2310_08190.weighted_lavine_ocarroll_repaired` with real boundary weight $e^{2\Phi_R/h}$, $\mu^2 |A(x)|^2$, and $-h\mu \langle J_v(x), A(x)\rangle$. Explicit counterexamples on convex disks $M = B(0, 1) \subset \mathbb{R}^2$, $\Omega = B(0, 1/2)$ with $V(x) = \|x\|^2$ establish `Papers.arxiv_2310_08190.proposition3_disproof`, `Papers.arxiv_2310_08190.proposition3_disproof_even_under_eq8` (even when Eq. (12) and $e^{2\Phi/h} = e^{2\Phi_R/h}$ on $\partial\Omega$ hold), and `Papers.arxiv_2310_08190.proposition3_disproof_real_weight` (for $\Phi_R = \Phi_I = 0$ and $\mu = 2$), alongside joint non-vacuity `Papers.arxiv_2310_08190.prop3_standing_hypotheses_nonvacuous`.
+
+3. **Theorem 4 (Eq. (14), `JPCS_QTS12_Rouleux.tex:361-368`, `arXiv:2310.08190v1`) — Exponential Decay in Gauge Weight $\Phi_A$**:
+   - **Printed claim and counterexample**: Under an exact $U(1)$ gauge transformation $A_{\mathrm{gauge}}(x) = A_{\mathrm{ex9}}(x) + \nabla(5\|x\|^2)$ on $\mathbb{R}^2$ with $V(x) = \|x\|^2$, the ground-state modulus $|u_A(x)|$ is unchanged ($\propto \exp(-c(\mu)\|x\|^2/(2h))$) and $\Phi_I(x) = \frac{5}{2}\|x\|^2$ solves Eq. (12) globally, whereas $\mu^2 \|A_{\mathrm{gauge}}(x)\|^2 = \mu^2(100 + \frac{1}{4})\|x\|^2$ makes the radial eikonal weight $\Phi_1$ exceed $\frac{1}{2} c(\mu)\|x\|^2$ on $1 \le \|x\| \le 3$. Thus $2(\Phi_A(x) - \mathrm{Re}\,\Psi_A(x, \mu))$ is bounded below by a strictly positive constant on a nonempty annulus in $\Omega = B(0, 3) \setminus \overline{B(0, 1)}$ and in $\mathbb{R}^2 \setminus \overline{B(0, 1)}$, causing exponential growth as $h \downarrow 0$ against both Eq. (14) and its large-$\mu$ improvement. Joint non-vacuity is proved in `Papers.arxiv_2310_08190.theorem4_standing_hypotheses_nonvacuous`, and the refutations are proved in `Papers.arxiv_2310_08190.theorem4_disproof`, `Papers.arxiv_2310_08190.theorem4_full_lhs_disproof`, and `Papers.arxiv_2310_08190.theorem4_exterior_disproof`.
+
+4. **Exponent Notation and Local WKB Boundary Decay (`JPCS_QTS12_Rouleux.tex:103-105, 268, 279`, `arXiv:2310.08190v1`)**:
+   - Line `279` prints a decay rate of $\mathcal{O}(e^{-\varepsilon_1 h})$ rather than the semiclassical rate $\mathcal{O}(e^{-\varepsilon_1/h})$. `Papers.arxiv_2310_08190.magnetic_agmon_estimate_decay_of_boundary_dominance` (`AgmonEstimates.lean`) proves the stronger bound $C_1 e^{-\varepsilon_1/h}$ for $h \in (0, h_1]$, which implies the printed $\mathcal{O}(e^{-\varepsilon_1 h})$ bound on $(0, \min(h_1, 1)]$.
+   - Prose at `line 268` refers to Eq. (1) (`lines 103-105`) for local boundary decay of $u_A$; this boundary decay hypothesis is formalized directly via `hbdry_fast` in `Papers.arxiv_2310_08190.magnetic_agmon_estimate_decay_of_boundary_dominance`.
+
+5. **Lavine–O'Carroll Formula (Eq. (10), `JPCS_QTS12_Rouleux.tex:290-296`, `arXiv:2310.08190v1`) — Classical $C^1$ Regularity on Drift Field $f$**:
+   - The source preprint states Eq. (10) for locally square-integrable real vector fields $A, f \in L^2_{\mathrm{loc}}(\mathbb{R}^d; \mathbb{R}^d)$ (interpreting $\nabla \cdot f$ in the distributional sense) and test functions $\widetilde{u} \in C^\infty_c(\mathbb{R}^d; \mathbb{C})$.
+   - In `Papers.arxiv_2310_08190.lavine_ocarroll_eq6` (`LavineOCarroll.lean`), we retain $A \in L^2_{\mathrm{loc}}$ and compactly supported $C^1_c$ wavefunctions $\widetilde{u}$, while assuming classical $C^1$ regularity on the drift field $f$ so that its divergence `fderivDivergence f` is defined classically pointwise. This covers all smooth logarithmic-derivative applications $f = \nabla u_0 / u_0$ used in Section 2(4).
+
+## Sound and Repaired Results Formalized
+
+Every well-posed definition, sound theorem, repair, and refutation in `JPCS_QTS12_Rouleux.tex` is formalized under standard Lean axioms:
+
+| Source Section / Equation | Line Range | Formalization Highlights |
+| :--- | :--- | :--- |
+| Section 2 definitions | `173–191`, `223–258`, `325–360` | `magMomentum`, `complexLaplacian`, `magSchrodingerOp`, `quantumCurrent`, `agmonSublevelSet`, `agmonPathLength`, `IsEikonalSubsolution`, `IsExactAgmonDistanceAt`, `IsNonDegenerateWell`, `IsNonDegenerateMagneticWell`, `IsNormalizedDirichletGroundState`, `IsNormalizedWholeSpaceGroundState`, `SolvesCurrentPhaseOrthogonality` (`Defs.lean`). |
+| Proposition 1 (Eq. (4)) | `192–204` | `agmon_identity_prop1`, `agmon_identity_prop1_of_open`, `agmon_identity_prop1_re`, `agmon_identity_prop1_smoothDomain` (`AgmonIdentities.lean`). |
+| Corollary 2 (Eq. (5)) | `209–219` | `agmon_identity_cor2`, `agmon_identity_cor2_of_open`, `agmon_identity_cor2_re`, `agmon_identity_cor2_smoothDomain` (`AgmonIdentities.lean`). |
+| Standard Agmon estimates (Eqs. (6)–(7)) | `223–250` | `isEikonalSubsolution_min`, `standard_agmon_estimate`, `standard_agmon_estimate_of_groundState`, `standard_agmon_estimate_doubleWell` (`AgmonEstimates.lean`). |
+| Magnetic Agmon estimates (Eq. (8)) & gauge covariance | `253–281`, `325–360` | `magMomentum_gauge_transform`, `magSchrodingerOp_gauge_transform`, `exact_gauge_zero_decay` (`AgmonIdentities.lean`); `magnetic_agmon_estimate`, `magnetic_agmon_estimate_of_well`, `magnetic_agmon_estimate_decay_of_boundary_dominance`, `agmon_identities_nonvacuous` (`AgmonEstimates.lean`). |
+| Example (9) (Eq. (9), repaired & refuted) | `273–277` | `example9_well`, `example9_groundState` (proving existence and uniqueness at the repaired eigenvalue `2 c(μ) h`), and `example9_typo_refuted` (`Example9.lean`). |
+| Lavine–O'Carroll formula (Eq. (10)) & log-derivative identity | `290–304` | `shiftedMagMomentum`, `lavine_ocarroll_domain`, `lavine_ocarroll_eq6`, `contDiffOn_logDeriv`, `logDeriv_potential_identity` (`LavineOCarroll.lean`). |
+| Proposition 3 (Eq. (11), refuted & repaired) | `312–322` | `weighted_lavine_ocarroll_complex_invariance`, `weighted_lavine_ocarroll_repaired` (`LavineOCarroll.lean`); `prop3_u0_groundState` (`Proposition3Counterexample.lean`); `prop3_uA_groundState`, `prop3_standing_hypotheses_nonvacuous`, `proposition3_disproof`, `proposition3_disproof_even_under_eq8`, `proposition3_disproof_real_weight` (`Proposition3Disproof.lean`). |
+| Theorem 4 (Eq. (14), refuted) | `361–368` | `Theorem4Counterexample.lean`; `theorem4_standing_hypotheses_nonvacuous`, `theorem4_disproof`, `theorem4_full_lhs_disproof`, `theorem4_exterior_disproof` (`Theorem4Disproof.lean`). |
+
+## Module Map
+
+- Public barrel: [`Papers/arxiv_2310_08190.lean`](Papers/arxiv_2310_08190/)
+- Metadata manifest: [`formalization.yaml`](formalization.yaml)
+- [`Defs.lean`](Papers/arxiv_2310_08190/Defs.lean) — magnetic operators, $U(1)$ quantum current, eikonal/Agmon distance predicates, well and ground-state predicates, and current-phase orthogonality.
+- [`AgmonIdentities.lean`](Papers/arxiv_2310_08190/AgmonIdentities.lean) — $U(1)$ gauge covariance, Proposition 1, and Corollary 2 on bounded open Gauss–Green boundary domains and `TauCeti.PDE.IsSmoothBoundedDomain`.
+- [`AgmonEstimates.lean`](Papers/arxiv_2310_08190/AgmonEstimates.lean) — single-well and double-well scalar Agmon bounds, magnetic Agmon bounds, exponential decay under boundary dominance, and unit-disk non-vacuity witness.
+- [`Example9.lean`](Papers/arxiv_2310_08190/Example9.lean) — 2D magnetic harmonic oscillator ground state, uniqueness, repair of eigenvalue `2 c(μ) h`, and refutation of `c(μ) h`.
+- [`Theorem4Counterexample.lean`](Papers/arxiv_2310_08190/Theorem4Counterexample.lean) — gauge-transformed 2D magnetic harmonic oscillator data, Eq. (12) solution, and exact $C^1$-path Agmon distances.
+- [`Theorem4Disproof.lean`](Papers/arxiv_2310_08190/Theorem4Disproof.lean) — joint standing-hypothesis non-vacuity and disproofs of Theorem 4 (Eq. (14)).
+- [`LavineOCarroll.lean`](Papers/arxiv_2310_08190/LavineOCarroll.lean) — domain and whole-space Lavine–O'Carroll formulas (Eq. (10)), logarithmic-derivative identity, complex-phase invariance, and repaired weighted Lavine–O'Carroll identity.
+- [`Proposition3Counterexample.lean`](Papers/arxiv_2310_08190/Proposition3Counterexample.lean) — explicit unit-disk harmonic oscillator data and Dirichlet ground state `prop3U0`.
+- [`Proposition3Disproof.lean`](Papers/arxiv_2310_08190/Proposition3Disproof.lean) — Dirichlet magnetic ground state `prop3UA`, joint standing-hypothesis non-vacuity, and disproofs of Proposition 3 (Eq. (11)).
+- Reusable library prerequisite added in [`PaperLib/Analysis/Sobolev/LipschitzGaussGreen/Weighted.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/Sobolev/LipschitzGaussGreen/Weighted.lean): Gauss–Green integration by parts for Lipschitz scalar weights paired with $C^1$ vector fields on bounded open Gauss–Green boundary domains, canonical Gauss–Green bundles for `TauCeti.PDE.IsSmoothBoundedDomain`, and specializations to Euclidean balls.
+
+## Verification
+
+- All modules build cleanly with zero `sorry`s, pass Lean linters and module-system checks, and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2308.07396"
+  description: "Lean 4 formalization of \"Extremal solutions for Network Flow with Differential Constraints -- A Generalization of Spanning Trees\" (arxiv:2308.07396)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extremal solutions for Network Flow with Differential Constraints -- A Generalization of Spanning Trees"
+    authors:
+      - "René Brandenberg"
+      - "Paul Stursberg"
+    id: "arxiv:2308.07396"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.07396"
+    source_category: "arxiv"
+    arxiv: "2308.07396"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-14"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three minor repairable source discrepancies (Section 2 bullet 4, lem:rank_min_tree_size, thm:rep_prop_hard bounds) documented with counterexamples and sharp repairs in README.md under Formalization Notes."
+
+review:
+  status: "agent-reviewed"

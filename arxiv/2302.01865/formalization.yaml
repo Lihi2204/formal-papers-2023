@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.01865"
+  description: "Lean 4 formalization of \"On a Weighted Series of the Hurwitz Zeta Function\" (arXiv:2302.01865)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a Weighted Series of the Hurwitz Zeta Function"
+    authors:
+      - "Matthew Fox"
+      - "Chaitanya Karamchedu"
+    id: "https://arxiv.org/abs/2302.01865"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.01865"
+    source_category: "arxiv"
+    arxiv: "2302.01865"
+    arxiv_version: "v1"
+    submitted_date: "2023-02-03"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Lerch first parameter lambda=-1 repaired to lambda=1/2 in Lemma 7 and Theorem 4; pointwise vs supremum strictness in Eq. (5); p=0 parity notes and witnesses for Proposition 3, Lemma 2, and Proposition 4; domain guard 0 < k + x in Lemma 1 excluding k = 0, x = 0."
+
+review:
+  status: "agent-reviewed"

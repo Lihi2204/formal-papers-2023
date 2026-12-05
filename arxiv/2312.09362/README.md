@@ -1,0 +1,90 @@
+# The $S$-Relative Pólya Groups and $S$-Ostrowski Quotients of Number Fields
+
+Lean 4 (`v4.36.0`, `module` system) formalization of **arXiv:2312.09362v1** (*"The $S$-relative P\'olya groups and $S$-Ostrowski quotients of number fields"* by Ehsan Shahoseini and Abbas Maarefparvar). The Lake build target is `Papers.«arxiv-2312.09362»`, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`. All sound definitions, propositions, lemmas, theorems, corollaries, and remarks in Sections 1 and 2 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); **Corollary 2.14 is formally refuted** (`Papers.arxiv_2312_09362.corollary_2_14_false`, `Papers.arxiv_2312_09362.corollary_2_14_false_mul`; see `## Refuted Key Results` and `## Formalization Notes`), and its sharp valid kernel replacement is proved in `Applications.lean`.
+
+## Source & Attribution
+
+- **Title**: *The $S$-relative P\'olya groups and $S$-Ostrowski quotients of number fields*
+- **Author(s)**: Ehsan Shahoseini, Abbas Maarefparvar
+- **Copyright**: Copyright © 2023 Ehsan Shahoseini, Abbas Maarefparvar (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2312.09362 (`arXiv:2312.09362v1`); arXiv math.NT (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Formalization Notes
+
+All sound definitions, propositions, lemmas, theorems, corollaries, and remarks in `main.tex` (`arXiv:2312.09362v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three source-statement discrepancies in `main.tex` are addressed via formal counterexamples, repairs, and a refutation:
+
+1. **Minor repairable source defect — Ambient class group of $\mathrm{Po}(K/F)_S$ (Definition 2.3, `main.tex:319-324`, `arXiv:2312.09362v1`):**
+   Definition 2.3 literally places $\mathrm{Po}(K/F)_S$ as a subgroup of $\mathrm{Cl}(K)$ (`literalSRelPolyaGroup`), whereas Corollary 2.6 (`main.tex:376-381`) and Definitions 2.7–2.8 require $\mathrm{Po}(K/F)_S \le \mathrm{Cl}(K)_S$ (`sRelPolyaGroup`, related by `sRelPolyaGroup_eq_map_literalSRelPolyaGroup`). For $K = \mathbb{Q}(\sqrt{-5})$, $F = \mathbb{Q}$, and $S = S_\infty \cup \{(3)\}$, `Papers.arxiv_2312_09362.def_2_3_literal_ne_transgressive_on_sqrt_neg_five` (`Counterexamples.lean`) proves under standard Lean axioms that `literalSRelPolyaGroup ℚ K S` is nontrivial while $\mathrm{Cl}(K)_S$ and $(\mathrm{Cl}(K)_S)^G_{\mathrm{trans}}$ are trivial. All downstream results in the paper use the repaired $\mathrm{Cl}(K)_S$-ambient `sRelPolyaGroup`.
+
+2. **Minor repairable source defect — Generator indexing of $(I(K)_S)^G$ (Theorem 2.5, `main.tex:344-350`, `arXiv:2312.09362v1`):**
+   Theorem 2.5 literally writes $\{\Pi_{\mathfrak{p}^f}(K/F) : \mathfrak{p} \in \mathbb{P}_F \setminus S,\, f \in \mathbb{N}\}$ for a set of free generators of $(I(K)_S)^G$. Allowing every $f \ge 1$ includes trivial ideals $\Pi_{\mathfrak{p}^f}(K/F) = 1$ whenever $f \neq f_{\mathfrak{p}(K/F)}$, violating linear independence (`theorem_2_5_literal_not_linearIndependent` and `theorem_2_5_literal_not_linearIndependent_cyclotomic4` in `Counterexamples.lean`). The sharp repair restricts to $f = f_{\mathfrak{p}(K/F)}$ and establishes the free $\mathbb{Z}$-basis in `sFractionalFixedBasis` and `linearIndependent_sRelOstrowskiIdeal` (`FreeGenerators.lean`), used in the proof of Corollary 2.6 and Theorem 2.11.
+
+3. **Irreparably false key corollary — Cohomological identification $H^2(G, U_{K,S}) \simeq \mathrm{Coker}(\epsilon_{K/F,S})$ (Corollary 2.14, `main.tex:516-518`, `arXiv:2312.09362v1`):**
+   Corollary 2.14 asserts that for every finite cyclic extension $K/F$ unramified outside $S$ with $S_\infty \subseteq S$, $H^2(G, U_{K,S}) \simeq \mathrm{Coker}(\epsilon_{K/F,S})$. The proof step (`main.tex:527`) claiming $H^1(G, P(K)_S) \simeq H^2(G, U_{K,S})$ overlooks that the connecting map $H^1(G, P(K)_S) \to H^2(G, U_{K,S})$ lands only in $\mathrm{Ker}(H^2(G, U_{K,S}) \to H^2(G, K^\times))$, and $H^2(G, K^\times)$ need not vanish. Formally refuted on $K = \mathbb{Q}(i)$, $F = \mathbb{Q}$, $S = S_\infty \cup \{(2)\}$ by `Papers.arxiv_2312_09362.corollary_2_14_false` and `Papers.arxiv_2312_09362.corollary_2_14_false_mul` (`Counterexamples.lean`, see `## Refuted Key Results` below); its true sharp replacement `cokerSCapitulationEquivKerH2_of_isUnramifiedOutside` (identifying $\mathrm{Coker}(\epsilon_{K/F,S})$ with $\mathrm{Ker}(H^2(G, U_{K,S}) \to H^2(G, K^\times))$) is proved in `Applications.lean`.
+
+## Refuted Key Results
+
+- **Corollary 2.14** (`main.tex:516-518`, `arXiv:2312.09362v1`): Refuted under all standing and local hypotheses of the corollary (finite cyclic number field extension $K/F$, finite $S \supseteq S_\infty$, unramified outside $S$) on $F = \mathbb{Q}$, $K = \mathbb{Q}(i)$, and $S = S_\infty \cup \{(2)\}$ by `Papers.arxiv_2312_09362.corollary_2_14_false` (additive group isomorphism) and `Papers.arxiv_2312_09362.corollary_2_14_false_mul` (multiplicative group isomorphism) in `Papers/arxiv_2312_09362/Counterexamples.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). On this instance $\mathrm{Coker}(\epsilon_{K/\mathbb{Q},S})$ is trivial (since $h_{\mathbb{Q}(i)} = 1$), whereas the cocycle of $-1 \in U_{K,S}$ defines a nontrivial element of $H^2(G, U_{K,S})$ (because $-1$ is not a local norm at the infinite place, nor a global norm in $\mathbb{Q}(i)/\mathbb{Q}$).
+
+Dependent downstream claims affected by refuted Corollary 2.14: None (every other claim in `arXiv:2312.09362v1` is independent of Corollary 2.14 and is formalized in full).
+
+## Non-Vacuity Witnesses
+
+Standing and local hypotheses of Section 2 are jointly witnessed in `Papers/arxiv_2312_09362/Counterexamples.lean`:
+- `Papers.arxiv_2312_09362.nonvacuity_galois_S_extension` ($K = \mathbb{Q}(i)$, $F = \mathbb{Q}$, $S = S_\infty \cup \{(2)\}$, finite cyclic and unramified outside $S$, with nontrivial $S$-unit group);
+- `Papers.arxiv_2312_09362.nonvacuity_ramified_outside_S_extension` ($K = \mathbb{Q}(i)$, $F = \mathbb{Q}$, $S = S_\infty$, ramified outside $S$).
+
+## Module Inventory
+
+- `Papers/arxiv-2312.09362.lean`: root barrel module exporting all 9 formalization modules.
+- `Papers/arxiv-2312.09362/Defs.lean`: Ostrowski ideals (reusing `PaperLib.NumberTheory.BhargavaFactorial.OstrowskiIdeal`), relative Pólya groups, Ostrowski quotients, places, unramifiedness outside $S$, and canonical $S$-arithmetic carriers (`sIntegers`, `sIntegersAbove`, `sUnits`, `sUnitsAbove`, `sFractionalIdeals`, `sPrincipalIdeals`, `sClassGroup`).
+- `Papers/arxiv-2312.09362/SCarriers.lean`: Galois actions, integrality of $\mathcal{O}_{K,S}/\mathcal{O}_{F,S}$, $S$-capitulation map $\epsilon_{K/F,S}$, $S$-relative Ostrowski ideals, `literalSRelPolyaGroup`, `sRelPolyaGroup`, `sOstrowskiQuotient`, and $S = S_\infty$ archimedean equivalences.
+- `Papers/arxiv-2312.09362/TowerFiltration.lean`: Remark 1.3 ($\mathrm{Po}(K/\mathbb{Q}) = \mathrm{Po}(K)$, $\mathrm{Po}(K/K) = \mathrm{Cl}(K)$, tower filtrations when $K/M$ is Galois including $K_Z \subseteq K_T$), Definition 1.5 specializations, Remark 2.4 antitonicity in $S$, and Definition 2.7 $S = S_\infty$ identification.
+- `Papers/arxiv-2312.09362/FreeGenerators.lean`: Theorem 2.5 free $\mathbb{Z}$-basis of $(I(K)_S)^G$, cokernel identification $(I(K)_S)^G / I(F)_S \simeq \bigoplus_{\mathfrak{p} \in R_{K/F}\setminus S} \mathbb{Z}/e_{\mathfrak{p}(K/F)}\mathbb{Z}$, and Remarks 1.6 and 2.8.
+- `Papers/arxiv-2312.09362/AvilesCohomology.lean`: Proposition 2.1 exact sequences (Eqs. (2.2)–(2.4)), transgression map, transgressive ambiguous classes, and $(P(K)_S)^G / P(F)_S \simeq H^1(G, U_{K,S})$.
+- `Papers/arxiv-2312.09362/LocalUnitsCohomology.lean`: Lemma 2.10 ($\mathbb{Z}/e_{\mathfrak{p}(K/F)}\mathbb{Z} \simeq H^1(G_{\mathfrak{P}}, U_{K_{\mathfrak{P}}})$) and global-to-local valuation compatibility on $(P(K)_S)^G$.
+- `Papers/arxiv_2312_09362/Counterexamples.lean`: joint non-vacuity witnesses, counterexamples to literal Definition 2.3 and literal Theorem 2.5, and formal refutation of Corollary 2.14.
+- `Papers/arxiv-2312.09362/SBrzSequence.lean`: Equation (2.6), Corollary 2.6, Equation (2.7), Proposition 2.9, Theorem 2.11, Remark 2.12 (`S-BRZ`), Theorem 1.4 (`BRZ`), and Remark 1.6.
+- `Papers/arxiv-2312.09362/Applications.lean`: Theorems 2.13, 2.15, 2.16, and 2.17 ($S$-Hilbert 94) plus the sharp companion to Corollary 2.14.
+
+## Paper-to-Lean Fidelity Table
+
+| Paper Ref | Source Location | Paper Statement | Status | Lean Declaration(s) | Module | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Eq. (1.1), Def. 1.1 | `main.tex:96-102` | Ostrowski ideals $\Pi_{p^f}(K)$ and Pólya group $\mathrm{Po}(K)$ | Formalized | `ostrowskiIdeal`, `polyaGroup`, `IsPolyaField` | `Defs.lean` | Reuses `IsDedekindDomain.ostrowskiProduct` & `NumberField.polyaSubgroup` |
+| Def. 1.2, Eq. (1.2) | `main.tex:112-118` | Relative Ostrowski ideals $\Pi_{\mathfrak{p}^f}(K/F)$ and $\mathrm{Po}(K/F)$ | Formalized | `relOstrowskiIdeal`, `relPolyaGroup` | `Defs.lean` | Canonical `ClassGroup (𝓞 K)` |
+| Remark 1.3 | `main.tex:120-131` | $\mathrm{Po}(K/\mathbb{Q}) = \mathrm{Po}(K)$, $\mathrm{Po}(K/K) = \mathrm{Cl}(K)$, $K/M$-Galois tower filtrations & $K_Z \subseteq K_T$ | Formalized | `relPolyaGroup_rat_eq`, `relPolyaGroup_self_eq_top`, `relPolyaGroup_filtration`, `relPolyaGroup_decomposition_inertia_filtration` | `TowerFiltration.lean` | Uses `decompositionSubfield`, `inertiaSubfield` |
+| Thm. 1.4 (`BRZ`) | `main.tex:136-143` | Exact sequence $0 \to \mathrm{Ker}(\epsilon_{K/F}) \to H^1(G, U_K) \to \bigoplus_{\mathfrak{p}} \mathbb{Z}/e_{\mathfrak{p}}\mathbb{Z} \to \mathrm{Po}(K/F)/\epsilon(\mathrm{Cl}(F)) \to 0$ | Formalized | `brzKerToH1Units_injective`, `exact_brzKerToH1Units_brzH1UnitsToAllPrimesQuot`, `exact_brzH1UnitsToAllPrimesQuot_brzAllPrimesQuotToRelPolyaQuot`, `brzAllPrimesQuotToRelPolyaQuot_surjective` | `SBrzSequence.lean` | Derived from `S-BRZ` at $S = S_\infty$ |
+| Def. 1.5, Eq. (1.3) | `main.tex:197-203` | Ostrowski quotient $\mathrm{Ost}(K/F)$ and specializations $F=\mathbb{Q}$, $K=F$ | Formalized | `ostrowskiQuotient`, `IsOstrowskiExtension`, `ostrowskiQuotient_rat_equiv`, `isOstrowskiExtension_self` | `Defs.lean`, `TowerFiltration.lean` | Full generality |
+| Remark 1.6 | `main.tex:205-211` | $\epsilon_{K/F}(\mathrm{Cl}(F)) \subseteq \mathrm{Po}(K/F)$ and $\mathrm{Ost}(K/F)$ form of `BRZ` | Formalized | `capitulationMap_range_le_relPolyaGroup`, `exact_brzH1UnitsToAllPrimesQuot_brzAllPrimesQuotToOstrowski`, `brzAllPrimesQuotToOstrowski_surjective` | `FreeGenerators.lean`, `SBrzSequence.lean` | Exactness & surjectivity |
+| §2 Notations, Eq. (2.1) | `main.tex:235-283` | $S$-integers, $S$-units, $S$-ideals, $S$-class groups, $\epsilon_{K/F,S}$ | Formalized | `sIntegers`, `sIntegersAbove`, `sUnits`, `sUnitsAbove`, `sFractionalIdeals`, `sPrincipalIdeals`, `sClassGroup`, `sCapitulationMap` | `Defs.lean`, `SCarriers.lean` | Canonical `TauCeti` `S.integer`/`S.unit` carriers |
+| Prop. 2.1, Eqs. (2.2)–(2.4) | `main.tex:286-295` | Exactness of $(P(K)_S)^G \to (I(K)_S)^G \to (\mathrm{Cl}(K)_S)^G_{\mathrm{trans}} \to 0$, transgressive classes, and $H^1(G, P(K)_S) \to H^2(G, U_{K,S}) \to H^2(G, K^\times)$ | Formalized | `exact_sPrincipalFixedIncl_sFractionalFixedToTransgressive`, `exact_transgressive_sClassFixedToH1Principal`, `sH1PrincipalToH2Units_injective`, `exact_sH1PrincipalToH2Units_sH2UnitsToH2FieldUnits` | `AvilesCohomology.lean` | Full Avilés cohomology |
+| Remark 2.2, Eqs. (2.5)–(2.6) | `main.tex:298-309` | Transgression map $\mathrm{trans}_{K/F,S}$ and $\mathrm{Po}(K/F) \simeq (\mathrm{Cl}(K)_{S_\infty})^G_{\mathrm{trans}}$ | Formalized | `sTransgressionMap`, `sTransgressiveAmbiguousSubgroup`, `relPolyaGroupEquivTransgressiveArchimedean` | `AvilesCohomology.lean`, `SBrzSequence.lean` | Exact at $S = S_\infty$ |
+| Def. 2.3 | `main.tex:319-324` | $S$-relative Pólya group $\mathrm{Po}(K/F)_S$ | Repaired | `sRelPolyaGroup`, `literalSRelPolyaGroup`, `sRelPolyaGroup_eq_map_literalSRelPolyaGroup`, `def_2_3_literal_ne_transgressive_on_sqrt_neg_five` | `SCarriers.lean`, `Counterexamples.lean` | Repaired ambient group $\mathrm{Cl}(K)_S$ |
+| Remark 2.4 | `main.tex:328-338` | Antitonicity $\mathrm{Po}(K/F)_{S_2} \subseteq \mathrm{Po}(K/F)_{S_1}$ and $S_\infty$ maximality | Formalized | `literalSRelPolyaGroup_antitone`, `literalSRelPolyaGroup_archimedeanPlaces`, `sRelPolyaGroup_map_of_subset` | `TowerFiltration.lean` | Covers both literal and $\mathrm{Cl}(K)_S$ forms |
+| Thm. 2.5 | `main.tex:344-350` | Free $\mathbb{Z}$-basis of $(I(K)_S)^G$ | Repaired | `sFractionalFixedBasis`, `linearIndependent_sRelOstrowskiIdeal`, `theorem_2_5_literal_not_linearIndependent`, `theorem_2_5_literal_not_linearIndependent_cyclotomic4` | `FreeGenerators.lean`, `Counterexamples.lean` | Restricted to $f = f_{\mathfrak{p}(K/F)}$ |
+| Cor. 2.6, Eq. (2.7) | `main.tex:376-381` | $\mathrm{Po}(K/F)_S = (\mathrm{Cl}(K)_S)^G_{\mathrm{trans}}$ | Formalized | `sRelPolyaGroup_eq_sTransgressiveAmbiguousClassSubgroup`, `sRelPolyaGroupEquivTransgressive` | `SBrzSequence.lean` | On canonical $\mathrm{Cl}(K)_S$ |
+| Def. 2.7, Eq. (2.8) | `main.tex:392-399` | $S$-relative Ostrowski quotient $\mathrm{Ost}(K/F)_S$ and $S$-Ostrowski extensions | Formalized | `sOstrowskiQuotient`, `IsSOstrowskiExtension`, `sOstrowskiQuotientArchimedeanEquiv`, `isSOstrowskiExtension_archimedeanPlaces_iff` | `SCarriers.lean`, `TowerFiltration.lean` | Includes $S = S_\infty$ equivalence |
+| Remark 2.8, Eqs. (2.9)–(2.10) | `main.tex:401-418` | $\epsilon_{K/F,S}(\mathrm{Cl}(F)_S) \subseteq (\mathrm{Cl}(K)_S)^G_{\mathrm{trans}} = \mathrm{Po}(K/F)_S$ and $\mathrm{Ost}(K/F)_S \simeq \mathrm{Coker}(\epsilon'_{K/F,S})$ | Formalized | `sCapitulationHom_range_le_sRelPolyaGroup`, `sCapitulationMap_range_le_sTransgressiveAmbiguousSubgroup`, `sOstrowskiQuotientEquivCokerPrime` | `FreeGenerators.lean`, `SBrzSequence.lean` | Exact cokernel identification |
+| Prop. 2.9 | `main.tex:425-435` | Exactness of $0 \to \mathrm{Ost}(K/F)_S \to \mathrm{Coker}(\epsilon_{K/F,S}) \to H^1(G, P(K)_S) \to 0$ and $S = S_\infty$ case | Formalized | `sOstrowskiToCokerSCapitulation_injective`, `cokerSCapitulationToH1Principal_surjective`, `exact_sOstrowskiToCoker_cokerToH1Principal`, `exact_ostrowskiToCoker_cokerToH1Principal` | `SBrzSequence.lean` | Both general $S$ and $S = S_\infty$ |
+| Lemma 2.10 | `main.tex:439-451` | $\mathbb{Z}/e_{\mathfrak{p}(K/F)}\mathbb{Z} \simeq H^1(G_{\mathfrak{P}}, U_{K_{\mathfrak{P}}})$ | Formalized | `localUnitH1EquivZMod`, `zmodEquivLocalUnitH1` | `LocalUnitsCohomology.lean` | Plus global-to-local compatibility |
+| Thm. 2.11, Eq. (2.11) | `main.tex:464-472` | Avilés local-$H^1$ exact sequence (`localUnitsH1DirectSum`) | Formalized | `sBrzKerToH1SUnits_injective`, `exact_sBrzKerToH1SUnits_sBrzH1SUnitsToLocalH1`, `exact_sBrzH1SUnitsToLocalH1_sBrzLocalH1ToOstrowski`, `sBrzLocalH1ToOstrowski_surjective` | `SBrzSequence.lean` | Full 4-term exactness |
+| Remark 2.12 (`S-BRZ`) | `main.tex:478-487` | $0 \to \mathrm{Ker}(\epsilon_{K/F,S}) \to H^1(G, U_{K,S}) \to \bigoplus_{\mathfrak{p} \in R_{K/F}\setminus S} \mathbb{Z}/e_{\mathfrak{p}}\mathbb{Z} \to \mathrm{Ost}(K/F)_S \to 0$ | Formalized | `exact_sBrzKerToH1SUnits_sBrzH1SUnitsToRamifiedQuot`, `exact_sBrzH1SUnitsToRamifiedQuot_sBrzRamifiedQuotToOstrowski`, `sBrzRamifiedQuotToOstrowski_surjective` | `SBrzSequence.lean` | Full 4-term exactness |
+| Thm. 2.13 | `main.tex:503-510` | If $K/F$ is unramified outside $S$, then $\mathrm{Ker}(\epsilon_{K/F,S}) \simeq H^1(G, U_{K,S})$ and $\mathrm{Ost}(K/F)_S = 0$ | Formalized | `sKerSCapitulationEquivH1SUnits`, `sKerSCapitulationMulEquivH1SUnits`, `subsingleton_sOstrowskiQuotient_of_isUnramifiedOutside`, `isSOstrowskiExtension_of_isUnramifiedOutside` | `Applications.lean` | Generalizes Iwasawa–Khare–Prasad |
+| Cor. 2.14 | `main.tex:516-518` | Claims $H^2(G, U_{K,S}) \simeq \mathrm{Coker}(\epsilon_{K/F,S})$ for cyclic $K/F$ unramified outside $S \supseteq S_\infty$ | Refuted | `corollary_2_14_false`, `corollary_2_14_false_mul`; sharp companion `cokerSCapitulationEquivKerH2_of_isUnramifiedOutside` | `Counterexamples.lean`, `Applications.lean` | Counterexample $K=\mathbb{Q}(i)$, $S=S_\infty \cup \{(2)\}$ |
+| Thm. 2.15 | `main.tex:534-540` | If $F^{\mathfrak{m}} \subseteq K$ and $K/F$ unramified outside $S$, then $H^1(\mathrm{Gal}(K/F), U_{K,S}) \simeq \mathrm{Cl}(F)_S$ | Formalized | `h1SUnitsEquivSClassGroup`, `mulH1SUnitsEquivSClassGroup` | `Applications.lean` | Uses Hilbert Principal Ideal Theorem |
+| Thm. 2.16 | `main.tex:554-560` | Surjection $\mathrm{Gal}(F^{\mathfrak{m}}/F) \twoheadrightarrow H^1(\mathrm{Gal}(F^{\mathfrak{m}}/F), U_{F^{\mathfrak{m}},S})$ | Formalized | `rayClassGalToH1SUnits`, `rayClassGalToH1SUnits_surjective` | `Applications.lean` | Uses Artin reciprocity & Thm. 2.15 |
+| Thm. 2.17 | `main.tex:582-609` | $S$-Hilbert 94: $(\prod_{v \in S} |G_w|) \cdot |\mathrm{Ker}(\epsilon_{K/F,S})| = (U_{F,S} : N_{K/F}(U_{K,S})) \cdot [K:F]$ | Formalized | `PlaceLiesOver`, `placeDecompositionGroup`, `sUnitsNormHom`, `sHilbert94` | `Applications.lean` | Uses Herbrand quotient of $S$-units |
+
+## Build and Verification
+
+Note that `'Papers.«arxiv-2312.09362»'` is the Lake build target, while all Lean declarations live in the namespace `Papers.arxiv_2312_09362`.
+
+```bash
+lake build
+lake exe runLinter --no-build
+lake env .lake/build/bin/module-system 'Papers.«arxiv-2312.09362»'
+```

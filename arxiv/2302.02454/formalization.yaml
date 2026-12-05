@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2302_02454"
+  description: "Lean 4 formalization of \"On low-depth algorithms for quantum phase estimation\" (arxiv:2302.02454)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On low-depth algorithms for quantum phase estimation"
+    authors:
+      - "Hongkang Ni"
+      - "Haoya Li"
+      - "Lexing Ying"
+    id: "arxiv:2302.02454"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.02454"
+    source_category: "arxiv"
+    arxiv: "2302.02454"
+    arxiv_version: "v3"
+    doi: "10.22331/q-2023-11-06-1165"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); Quantum-accepted version (accepted 2023-10-28)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

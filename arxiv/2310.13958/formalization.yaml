@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.13958"
+  description: "Lean 4 formalization of \"Joseph Carter Corbin: Arkansas's \"Profound Mathematician''\" (arXiv:2310.13958)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Joseph Carter Corbin: Arkansas's \"Profound Mathematician''"
+    authors:
+      - "Jesse Leo Kass"
+    id: "https://arxiv.org/abs/2310.13958"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.13958"
+    source_category: "arxiv"
+    arxiv: "2310.13958"
+    arxiv_version: "v1"
+    submitted_date: "2023-10-21"
+    updated_date: "2024-02-06"
+    doi: "10.1090/noti2612"
+    venue: "Notices Amer. Math. Soc. 70 (2023), no. 2, 293-300"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

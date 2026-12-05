@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2311_09631"
+  description: "Lean 4 formalization of \"On the Pauli Spectrum of QAC0\" (arxiv:2311.09631)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Pauli Spectrum of QAC0"
+    authors:
+      - "Shivam Nadimpalli"
+      - "Natalie Parham"
+      - "Francisca Vasconcelos"
+      - "Henry Yuen"
+    id: "arxiv:2311.09631"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.09631"
+    source_category: "arxiv"
+    arxiv: "2311.09631"
+    arxiv_version: "v2"
+    submitted_date: "2023-11-16"
+    updated_date: "2024-07-17"
+    doi: "10.1145/3618260.3649662"
+    venue: "STOC 2024: Proceedings of the 56th Annual ACM Symposium on Theory of Computing, 1498-1506"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

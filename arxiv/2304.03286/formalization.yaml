@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.03286"
+  description: "Lean 4 formalization of \"Semantic Information in a model of Resource Gathering Agents\" (arXiv:2304.03286)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Semantic Information in a model of Resource Gathering Agents"
+    authors:
+      - "Damian R Sowinski"
+      - "Jonathan Carroll-Nellenback"
+      - "Robert N Markwick"
+      - "Jordi Piñero"
+      - "Marcelo Gleiser"
+      - "Artemy Kolchinsky"
+      - "Gourab Ghoshal"
+      - "Adam Frank"
+    id: "https://arxiv.org/abs/2304.03286"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.03286"
+    source_category: "arxiv"
+    arxiv: "2304.03286"
+    arxiv_version: "v2"
+    submitted_date: "2023-04-06"
+    updated_date: "2023-10-17"
+    doi: "10.1103/PRXLife.1.023003"
+    venue: "PRX Life 1, 023003 (2023)"
+    note: "source_tarball_sha256=1a0b510a2fc6e1adcb5faf142ba3370aa3063ea5a83f6b159ed2c5edd76b02cd"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "cs.IT"
+    - "math.IT"
+    - "nlin.CG"
+    - "physics.bio-ph"
+    - "q-bio.QM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

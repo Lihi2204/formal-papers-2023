@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.07952"
+  description: "Lean 4 formalization of \"Capturing vertical information in radially symmetric flow using hyperbolic shallow water moment equations\" (arXiv:2302.07952v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Capturing vertical information in radially symmetric flow using hyperbolic shallow water moment equations"
+    authors:
+      - "Rik Verbiest"
+      - "Julian Koellermeier"
+    id: "https://arxiv.org/abs/2302.07952"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.07952"
+    source_category: "arxiv"
+    arxiv: "2302.07952"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-02"
+    updated_date: "2025-04-03"
+    doi: "10.4208/cicp.OA-2024-0047"
+    note: "source_tarball_sha256=b05bfd924c9297e4e0e29f1498fbcc50c05df6908de283b5172913188226c1de"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

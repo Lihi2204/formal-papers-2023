@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.04023"
+  description: "Lean 4 formalization of \"Only long edges can erase the subcritical annulus-crossing phase of weight-dependent random connection models\" (arXiv:2311.04023)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Only long edges can erase the subcritical annulus-crossing phase of weight-dependent random connection models"
+    authors:
+      - "Emmanuel Jacob"
+    id: "https://arxiv.org/abs/2311.04023"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.04023"
+    source_category: "arxiv"
+    arxiv: "2311.04023"
+    arxiv_version: "v2"
+    submitted_date: "2023-11-07"
+    updated_date: "2024-12-09"
+    note: "source_tarball_sha256=dce6f1da3fd97be3c8ff6ed5548a85049f8cb159639cb0b4ad845712e9ef4db8"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

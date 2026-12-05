@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2310_08190"
+  description: "Lean 4 formalization of \"Tunneling for a semi-classical magnetic Schrödinger operator with symmetries\" (arxiv:2310.08190)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tunneling for a semi-classical magnetic Schrödinger operator with symmetries"
+    authors:
+      - "Michel Rouleux"
+    id: "arxiv:2310.08190"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.08190"
+    source_category: "arxiv"
+    arxiv: "2310.08190"
+    arxiv_version: "v1"
+    submitted_date: "2023-10-12"
+    updated_date: "2023-10-12"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

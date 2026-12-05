@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.17541"
+  description: "Lean 4 formalization of \"Nonlinear Approximation with Subsampled Rank-1 Lattices\" (arXiv:2303.17541)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Nonlinear Approximation with Subsampled Rank-1 Lattices"
+    authors:
+      - "Felix Bartel"
+      - "Fabian Taubert"
+    id: "https://arxiv.org/abs/2303.17541"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.17541"
+    source_category: "arxiv"
+    arxiv: "2303.17541"
+    arxiv_version: "v2"
+    submitted_date: "2023-03-30"
+    updated_date: "2023-06-05"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem III.2 and Theorem III.3 hold as stated via Fubini-Parseval and L^2-Minkowski; minor compiled proof/statement issues (slice-L^2 step in paper_expand.tex:740-753, reversed inequality and p_k in (0, 1) in lines 675-678, and t = 1,...,d index typos in lines 314 & 334) are documented in README.md."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.00221"
+  description: "Lean 4 formalization of \"Codes with Biochemical Constraints and Single Error Correction for DNA-Based Data Storage\" (arXiv:2307.00221)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Codes with Biochemical Constraints and Single Error Correction for DNA-Based Data Storage"
+    authors:
+      - "Shu Liu"
+      - "Chaoping Xing"
+      - "Yaqian Zhang"
+    id: "https://arxiv.org/abs/2307.00221"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.00221"
+    source_category: "arxiv"
+    arxiv: "2307.00221"
+    arxiv_version: "v1"
+    submitted_date: "2023-07-01"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2307.00221/README.md (Formalization Notes and Refuted Key Results): Table I / Lemma 2 growth-rate approximations and Remark 1's Table I rate formula are refuted (with exact recurrence and true growth base mu_3 proved for m = 3); Example 1's |f(4, 100)| ~ 2^43 and 5*rho^n prefactor approximations are refuted against exact counts and tight prefactor bounds; Theorem 1's unguarded n = 1 edge case is refuted and repaired with n >= 2 (forcing n >= 9)."
+
+review:
+  status: "agent-reviewed"

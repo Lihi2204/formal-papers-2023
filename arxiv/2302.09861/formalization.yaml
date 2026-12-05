@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.09861"
+  description: "Lean 4 formalization of \"Effort Discrimination and Curvature of Contest Technology in Conflict Networks\" (arXiv:2302.09861)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Effort Discrimination and Curvature of Contest Technology in Conflict Networks"
+    authors:
+      - "Xiang Sun"
+      - "Jin Xu"
+      - "Junjie Zhou"
+    id: "https://arxiv.org/abs/2302.09861"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.09861"
+    source_category: "arxiv"
+    arxiv: "2302.09861"
+    arxiv_version: "v2"
+    submitted_date: "2023-02-20"
+    updated_date: "2023-10-29"
+    note: "source_tarball_sha256=83275a8f538b2460cfb11118176e3bd0aff9d10835a41c0a17d15a242b91fd88"
+
+classification:
+  arxiv:
+    - "econ.TH"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

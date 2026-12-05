@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.02280"
+  description: "Lean 4 formalization of \"Assessing the Impact of Mutations and Horizontal Gene Transfer on the AMR Control: A Mathematical Model\" (arXiv:2302.02280)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Assessing the Impact of Mutations and Horizontal Gene Transfer on the AMR Control: A Mathematical Model"
+    authors:
+      - "Alissen Peterson"
+      - "Jhoana P. Romero-Leiton"
+      - "Pablo Aguirre"
+      - "Kamal R. Acharya"
+      - "Bouchra Nasri"
+    id: "https://arxiv.org/abs/2302.02280"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.02280"
+    source_category: "arxiv"
+    arxiv: "2302.02280"
+    arxiv_version: "v1"
+    submitted_date: "2023-02-04"
+    updated_date: "2023-06-08"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

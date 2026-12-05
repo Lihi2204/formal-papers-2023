@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.15169"
+  description: "Lean 4 formalization of \"The Cooperative Maximal Covering Location Problem with ordered partial attractions\" (arXiv:2305.15169)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Cooperative Maximal Covering Location Problem with ordered partial attractions"
+    authors:
+      - "Concepción Domínguez"
+      - "Ricardo Gázquez"
+      - "Juan Miguel Morales"
+      - "Salvador Pineda"
+    id: "https://arxiv.org/abs/2305.15169"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.15169"
+    source_category: "arxiv"
+    arxiv: "2305.15169"
+    submitted_date: "2023-05-24"
+    updated_date: "2024-09-09"
+    doi: "10.1016/j.cor.2024.106782"
+    venue: "Dom\\'inguez, C., G\\'azquez, R., Morales, J. M., & Pineda, S. (2024). The Cooperative Maximal Covering Location Problem with ordered partial attractions. Computers & Operations Research, 170, 106782"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms only (propext, Classical.choice, Quot.sound)."

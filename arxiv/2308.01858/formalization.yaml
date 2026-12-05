@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.01858"
+  description: "Lean 4 formalization of \"Introducing $n$-Magic Groups and Characterizing $3$-Magic Finitely Generated Abelian Groups\" (arXiv:2308.01858)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Introducing $n$-Magic Groups and Characterizing $3$-Magic Finitely Generated Abelian Groups"
+    authors:
+      - "Danielle Bowerman"
+      - "Nicholas Fleece"
+      - "Matt Insall"
+    id: "https://arxiv.org/abs/2308.01858"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.01858"
+    source_category: "arxiv"
+    arxiv: "2308.01858"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-03"
+    updated_date: "2026-01-30"
+    doi: "10.32037/agta-2025-014"
+    note: "source_tarball_sha256=520af148642821cfc12a82af56fe101781da96cd0b7b0474abf29173b3f887e1"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

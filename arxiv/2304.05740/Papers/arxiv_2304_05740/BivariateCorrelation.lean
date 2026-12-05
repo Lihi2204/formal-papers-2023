@@ -1,0 +1,630 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Leonardo Cella, Ryan Martin,
+   "Possibility-theoretic statistical inference offers performance and probativeness
+   assurances", arXiv:2304.05740, https://arxiv.org/abs/2304.05740, DOI:
+   https://doi.org/10.1016/j.ijar.2023.109060. Original paper copyright (c) 2023 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2304_05740.LikelihoodIM
+public import PaperLib.Probability.Distributions.BivariateGaussian.Basic
+
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Constructions.Pi
+
+/-!
+# Bivariate Normal Correlation Inferential Model (Section 5.3)
+
+Formalization of Section 5.3 of Cella and Martin,
+*Possibility-theoretic statistical inference offers performance and probativeness assurances*
+(`arXiv:2304.05740`):
+
+1. **Canonical i.i.d. model and sufficient statistics**: `bivNormModel`, `bivNormS11`,
+   `bivNormS22`, `bivNormS12`, and Cauchy–Schwarz (`bivNormS12_sq_le`).
+2. **Correlation likelihood and product density**: `bivNormLikelihood`,
+   `bivNormSampleLikelihood`, `bivNormLikelihood_pos`,
+   `bivNormLikelihood_le_rpow`, and `prod_bivariateStdGaussianPDF_eq`.
+3. **MLE existence on non-collinear samples**: `exists_isMLE_bivNorm`, `bivNormMLE`, and
+   `isMLE_bivNormMLE` for $0 < n$ and $s_{12}(y)^2 < s_{11}(y) s_{22}(y)$.
+4. **Almost-sure non-collinearity, possibility contour, and strong validity ($n \ge 2$)**:
+   `bivNormModel_ae_strict_cs`, `bivNormRelLikelihood`, `bivNormContour`,
+   `isPossibilityContour_bivNormContour`, `aemeasurable_bivNormRelLikelihood`,
+   `isStronglyCalibratedContour_bivNormContour`, and `bivNormContour_strong_validity`.
+5. **Efron $n = 15$ witness**: `efronSampleWitness`, `efronSampleWitness_strict_cs`,
+   `efronSampleWitness_isMLE`, and `efronSampleWitness_isPossibilityContour`.
+
+## Source correspondence
+
+- `extended3.tex` Section 5.3 (`\label{SS:corr}`, lines 740–758;
+  Efron $n = 15$ sample size at line 749, Figure `\label{fig:cor}`).
+
+## Formalization Notes
+
+None for Section 5.3.
+-/
+
+public section
+
+namespace Papers.arxiv_2304_05740
+
+open MeasureTheory ProbabilityTheory Real Set
+open scoped BigOperators ENNReal
+
+section ModelAndSufficientStatistics
+
+/-- Canonical i.i.d. model for $n$ pairs from `bivariateStdNormal ρ.1` (Section 5.3,
+line 743). -/
+noncomputable def bivNormModel (n : ℕ) (ρ : ↥(Ioo (-1 : ℝ) 1)) : Measure (Fin n → ℝ × ℝ) :=
+  Measure.pi fun _ : Fin n ↦ bivariateStdNormal ρ.1
+
+/-- Definitional unfolding of `bivNormModel`. -/
+lemma bivNormModel_def (n : ℕ) :
+    bivNormModel n = fun ρ ↦ Measure.pi fun _ : Fin n ↦ bivariateStdNormal ρ.1 := by rfl
+
+/-- Evaluation of `bivNormModel`. -/
+@[simp] lemma bivNormModel_apply (n : ℕ) (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    bivNormModel n ρ = Measure.pi fun _ : Fin n ↦ bivariateStdNormal ρ.1 := by rfl
+
+/-- `bivNormModel n ρ` is a probability measure. -/
+instance instIsProbabilityMeasureBivNormModel (n : ℕ) (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    IsProbabilityMeasure (bivNormModel n ρ) := by rw [bivNormModel_apply]; infer_instance
+
+/-- First sample sum of squares $s_{11}(y) = \sum_{i=1}^n y_{1,i}^2$. -/
+def bivNormS11 {n : ℕ} (y : Fin n → ℝ × ℝ) : ℝ := ∑ i : Fin n, (y i).1 ^ 2
+
+/-- Definitional unfolding of `bivNormS11`. -/
+lemma bivNormS11_def (n : ℕ) :
+    (bivNormS11 : (Fin n → ℝ × ℝ) → ℝ) = fun y ↦ ∑ i : Fin n, (y i).1 ^ 2 := by rfl
+
+/-- Evaluation of `bivNormS11`. -/
+@[simp] lemma bivNormS11_apply {n : ℕ} (y : Fin n → ℝ × ℝ) :
+    bivNormS11 y = ∑ i : Fin n, (y i).1 ^ 2 := by rfl
+
+/-- Second sample sum of squares $s_{22}(y) = \sum_{i=1}^n y_{2,i}^2$. -/
+def bivNormS22 {n : ℕ} (y : Fin n → ℝ × ℝ) : ℝ := ∑ i : Fin n, (y i).2 ^ 2
+
+/-- Definitional unfolding of `bivNormS22`. -/
+lemma bivNormS22_def (n : ℕ) :
+    (bivNormS22 : (Fin n → ℝ × ℝ) → ℝ) = fun y ↦ ∑ i : Fin n, (y i).2 ^ 2 := by rfl
+
+/-- Evaluation of `bivNormS22`. -/
+@[simp] lemma bivNormS22_apply {n : ℕ} (y : Fin n → ℝ × ℝ) :
+    bivNormS22 y = ∑ i : Fin n, (y i).2 ^ 2 := by rfl
+
+/-- Sample cross-product sum $s_{12}(y) = \sum_{i=1}^n y_{1,i} y_{2,i}$. -/
+def bivNormS12 {n : ℕ} (y : Fin n → ℝ × ℝ) : ℝ := ∑ i : Fin n, (y i).1 * (y i).2
+
+/-- Definitional unfolding of `bivNormS12`. -/
+lemma bivNormS12_def (n : ℕ) :
+    (bivNormS12 : (Fin n → ℝ × ℝ) → ℝ) = fun y ↦ ∑ i : Fin n, (y i).1 * (y i).2 := by rfl
+
+/-- Evaluation of `bivNormS12`. -/
+@[simp] lemma bivNormS12_apply {n : ℕ} (y : Fin n → ℝ × ℝ) :
+    bivNormS12 y = ∑ i : Fin n, (y i).1 * (y i).2 := by rfl
+
+/-- Nonnegativity of $s_{11}(y)$. -/
+lemma bivNormS11_nonneg {n : ℕ} (y : Fin n → ℝ × ℝ) : 0 ≤ bivNormS11 y :=
+  Finset.sum_nonneg fun i _ ↦ sq_nonneg (y i).1
+
+/-- Nonnegativity of $s_{22}(y)$. -/
+lemma bivNormS22_nonneg {n : ℕ} (y : Fin n → ℝ × ℝ) : 0 ≤ bivNormS22 y :=
+  Finset.sum_nonneg fun i _ ↦ sq_nonneg (y i).2
+
+/-- Sample Cauchy–Schwarz inequality $s_{12}(y)^2 \le s_{11}(y) s_{22}(y)$. -/
+theorem bivNormS12_sq_le {n : ℕ} (y : Fin n → ℝ × ℝ) :
+    bivNormS12 y ^ 2 ≤ bivNormS11 y * bivNormS22 y :=
+  Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i ↦ (y i).1) (fun i ↦ (y i).2)
+
+/-- Borel measurability of `bivNormS11`. -/
+@[fun_prop] lemma measurable_bivNormS11 (n : ℕ) : Measurable (bivNormS11 (n := n)) := by
+  rw [bivNormS11_def]; exact (by fun_prop : Continuous _).measurable
+
+/-- Borel measurability of `bivNormS22`. -/
+@[fun_prop] lemma measurable_bivNormS22 (n : ℕ) : Measurable (bivNormS22 (n := n)) := by
+  rw [bivNormS22_def]; exact (by fun_prop : Continuous _).measurable
+
+/-- Borel measurability of `bivNormS12`. -/
+@[fun_prop] lemma measurable_bivNormS12 (n : ℕ) : Measurable (bivNormS12 (n := n)) := by
+  rw [bivNormS12_def]; exact (by fun_prop : Continuous _).measurable
+
+end ModelAndSufficientStatistics
+
+section LikelihoodAndDensity
+
+/-- Bivariate normal correlation likelihood for $n$ standardized pairs (Section 5.3,
+line 743). -/
+noncomputable def bivNormLikelihood (n : ℕ) (s11 s22 s12 ρ : ℝ) : ℝ :=
+  (1 - ρ ^ 2) ^ (-(n : ℝ) / 2) * Real.exp (-(s11 - 2 * ρ * s12 + s22) / (2 * (1 - ρ ^ 2)))
+
+/-- Definitional unfolding of `bivNormLikelihood`. -/
+lemma bivNormLikelihood_def (n : ℕ) (s11 s22 s12 : ℝ) :
+    bivNormLikelihood n s11 s22 s12 = fun ρ ↦
+      (1 - ρ ^ 2) ^ (-(n : ℝ) / 2) *
+        Real.exp (-(s11 - 2 * ρ * s12 + s22) / (2 * (1 - ρ ^ 2))) := by rfl
+
+/-- Evaluation of `bivNormLikelihood`. -/
+@[simp] lemma bivNormLikelihood_apply (n : ℕ) (s11 s22 s12 ρ : ℝ) :
+    bivNormLikelihood n s11 s22 s12 ρ =
+      (1 - ρ ^ 2) ^ (-(n : ℝ) / 2) *
+        Real.exp (-(s11 - 2 * ρ * s12 + s22) / (2 * (1 - ρ ^ 2))) := by rfl
+
+/-- Sample-indexed bivariate normal correlation likelihood on $\rho \in (-1, 1)$. -/
+noncomputable def bivNormSampleLikelihood (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) : ℝ :=
+  bivNormLikelihood n (bivNormS11 y) (bivNormS22 y) (bivNormS12 y) ρ.1
+
+/-- Definitional unfolding of `bivNormSampleLikelihood`. -/
+lemma bivNormSampleLikelihood_def (n : ℕ) (y : Fin n → ℝ × ℝ) :
+    bivNormSampleLikelihood n y =
+      fun ρ ↦ bivNormLikelihood n (bivNormS11 y) (bivNormS22 y) (bivNormS12 y) ρ.1 := by rfl
+
+/-- Evaluation of `bivNormSampleLikelihood`. -/
+@[simp] lemma bivNormSampleLikelihood_apply (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    bivNormSampleLikelihood n y ρ =
+      bivNormLikelihood n (bivNormS11 y) (bivNormS22 y) (bivNormS12 y) ρ.1 := by rfl
+
+private lemma bivNormQuadForm_nonneg {s11 s22 s12 ρ : ℝ} (hρ : ρ ∈ Ioo (-1 : ℝ) 1)
+    (hs11 : 0 ≤ s11) (hs22 : 0 ≤ s22) (hcs : s12 ^ 2 ≤ s11 * s22) :
+    0 ≤ s11 - 2 * ρ * s12 + s22 := by
+  have h1ρ : 0 < 1 - ρ ^ 2 := by nlinarith [hρ.1, hρ.2]
+  rcases hs11.lt_or_eq with hs11_pos | rfl
+  · have hid : s11 * (s11 - 2 * ρ * s12 + s22) =
+        (s11 - ρ * s12) ^ 2 + (1 - ρ ^ 2) * s12 ^ 2 + (s11 * s22 - s12 ^ 2) := by ring
+    exact nonneg_of_mul_nonneg_right
+      (hid ▸ by nlinarith [sq_nonneg (s11 - ρ * s12), sq_nonneg s12]) hs11_pos
+  · have hs12_zero : s12 = 0 := by nlinarith [sq_nonneg s12]
+    rw [hs12_zero]; linarith
+
+/-- Strict positivity $L_y(\rho) > 0$ on $\rho \in (-1, 1)$. -/
+theorem bivNormLikelihood_pos (n : ℕ) {s11 s22 s12 ρ : ℝ} (hρ : ρ ∈ Ioo (-1 : ℝ) 1) :
+    0 < bivNormLikelihood n s11 s22 s12 ρ := by
+  have h1ρ : 0 < 1 - ρ ^ 2 := by nlinarith [hρ.1, hρ.2]
+  rw [bivNormLikelihood_apply]
+  exact mul_pos (Real.rpow_pos_of_pos h1ρ _) (Real.exp_pos _)
+
+/-- Upper bound $L_y(\rho) \le (1 - \rho^2)^{-n/2}$ on $(-1, 1)$ under Cauchy–Schwarz. -/
+theorem bivNormLikelihood_le_rpow (n : ℕ) {s11 s22 s12 ρ : ℝ} (hρ : ρ ∈ Ioo (-1 : ℝ) 1)
+    (hs11 : 0 ≤ s11) (hs22 : 0 ≤ s22) (hcs : s12 ^ 2 ≤ s11 * s22) :
+    bivNormLikelihood n s11 s22 s12 ρ ≤ (1 - ρ ^ 2) ^ (-(n : ℝ) / 2) := by
+  have h1ρ : 0 < 1 - ρ ^ 2 := by nlinarith [hρ.1, hρ.2]
+  have hexp_nonpos : -(s11 - 2 * ρ * s12 + s22) / (2 * (1 - ρ ^ 2)) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (bivNormQuadForm_nonneg hρ hs11 hs22 hcs))
+      (by linarith)
+  rw [bivNormLikelihood_apply]
+  exact mul_le_of_le_one_right (Real.rpow_pos_of_pos h1ρ _).le
+    (Real.exp_le_one_iff.mpr hexp_nonpos)
+
+/-- Exact factorization of the product of $n$ standard bivariate normal densities as
+$(2\pi)^{-n} L_y(\rho)$ for $\rho \in (-1, 1)$. -/
+theorem prod_bivariateStdGaussianPDF_eq (n : ℕ) (y : Fin n → ℝ × ℝ) {ρ : ℝ}
+    (hρ : ρ ∈ Ioo (-1 : ℝ) 1) :
+    ∏ i : Fin n, bivariateStdGaussianPDF (y i).1 (y i).2 ρ =
+      (2 * Real.pi) ^ (-(n : ℝ)) *
+        bivNormLikelihood n (bivNormS11 y) (bivNormS22 y) (bivNormS12 y) ρ := by
+  have h1ρ : 0 < 1 - ρ ^ 2 := by nlinarith [hρ.1, hρ.2]
+  have h2π : 0 < 2 * Real.pi := by positivity
+  simp_rw [bivariateStdGaussianPDF_of_abs_lt_one (abs_lt.mpr hρ), Finset.prod_mul_distrib,
+    Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Real.exp_sum]
+  rw [bivNormLikelihood_apply]
+  have hconst : ((2 * Real.pi * √(1 - ρ ^ 2))⁻¹) ^ n =
+      (2 * Real.pi) ^ (-(n : ℝ)) * (1 - ρ ^ 2) ^ (-(n : ℝ) / 2) := by
+    rw [mul_inv, mul_pow, ← Real.rpow_natCast (2 * Real.pi)⁻¹,
+      Real.inv_rpow h2π.le, ← Real.rpow_neg h2π.le]
+    congr 1
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_neg h1ρ.le, ← Real.rpow_natCast, ← Real.rpow_mul h1ρ.le]
+    congr 1; ring
+  have hexp : (∑ i : Fin n,
+      -((y i).1 ^ 2 - 2 * ρ * (y i).1 * (y i).2 + (y i).2 ^ 2) / (2 * (1 - ρ ^ 2))) =
+      -(bivNormS11 y - 2 * ρ * bivNormS12 y + bivNormS22 y) / (2 * (1 - ρ ^ 2)) := by
+    rw [← Finset.sum_div, Finset.sum_neg_distrib]
+    congr 1
+    rw [bivNormS11_apply, bivNormS12_apply, bivNormS22_apply]
+    simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_assoc (2 * ρ), ← Finset.mul_sum]
+  rw [hconst, hexp, mul_assoc]
+
+/-- Continuity of `bivNormLikelihood n s11 s22 s12` on `Ioo (-1 : ℝ) 1`. -/
+lemma continuousOn_bivNormLikelihood (n : ℕ) (s11 s22 s12 : ℝ) :
+    ContinuousOn (bivNormLikelihood n s11 s22 s12) (Ioo (-1 : ℝ) 1) := by
+  rw [bivNormLikelihood_def]
+  exact ContinuousOn.mul
+    (ContinuousOn.rpow_const (by fun_prop) fun ρ hρ ↦ Or.inl (by nlinarith [hρ.1, hρ.2]))
+    (Real.continuous_exp.comp_continuousOn
+      (ContinuousOn.div (by fun_prop) (by fun_prop) fun ρ hρ ↦ by nlinarith [hρ.1, hρ.2]))
+
+/-- Measurability of `Y ↦ bivNormSampleLikelihood n Y ρ` for fixed $\rho \in (-1, 1)$. -/
+@[fun_prop] lemma measurable_bivNormSampleLikelihood (n : ℕ) (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    Measurable fun Y : Fin n → ℝ × ℝ ↦ bivNormSampleLikelihood n Y ρ := by
+  simp_rw [bivNormSampleLikelihood_apply, bivNormLikelihood_apply]; fun_prop
+
+end LikelihoodAndDensity
+
+section MLEExistence
+
+private lemma strict_quad_lower_bound {s11 s22 s12 : ℝ} (hs11 : 0 ≤ s11) (hs22 : 0 ≤ s22)
+    (hcs : s12 ^ 2 < s11 * s22) : 0 < s11 + s22 - 2 * |s12| := by
+  have hsum_pos : 0 < s11 + s22 := by nlinarith [sq_nonneg s12]
+  have hid : (s11 + s22) ^ 2 - (2 * |s12|) ^ 2 =
+      (s11 - s22) ^ 2 + 4 * (s11 * s22 - s12 ^ 2) := by rw [mul_pow, sq_abs]; ring
+  have hsq : (2 * |s12|) ^ 2 < (s11 + s22) ^ 2 := by nlinarith [sq_nonneg (s11 - s22)]
+  nlinarith [abs_nonneg s12]
+
+private lemma bivNormLikelihood_tail_bound (n : ℕ) {s11 s22 s12 ρ : ℝ}
+    (hs11 : 0 ≤ s11) (hs22 : 0 ≤ s22) (hcs : s12 ^ 2 < s11 * s22)
+    (hρ : ρ ∈ Ioo (-1 : ℝ) 1) :
+    bivNormLikelihood n s11 s22 s12 ρ ≤
+      (((n + 1).factorial : ℝ) * (2 / (s11 + s22 - 2 * |s12|)) ^ (n + 1)) * (1 - ρ ^ 2) := by
+  set c : ℝ := s11 + s22 - 2 * |s12|
+  have hc : 0 < c := strict_quad_lower_bound hs11 hs22 hcs
+  set t : ℝ := 1 - ρ ^ 2
+  have ht_pos : 0 < t := by nlinarith [hρ.1, hρ.2]
+  have ht_le : t ≤ 1 := by nlinarith [sq_nonneg ρ]
+  have hquad : c ≤ s11 - 2 * ρ * s12 + s22 := by
+    have habs : ρ * s12 ≤ |s12| := (le_abs_self _).trans <| by
+      rw [abs_mul]; exact (mul_le_mul_of_nonneg_right (abs_lt.mpr hρ).le (abs_nonneg s12)).trans_eq
+        (one_mul _)
+    dsimp [c]; linarith
+  have hexp_le : Real.exp (-(s11 - 2 * ρ * s12 + s22) / (2 * t)) ≤ Real.exp (-c / (2 * t)) :=
+    Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (neg_le_neg hquad) (by linarith))
+  have hu : 0 < c / (2 * t) := by positivity
+  have hexp_inv : Real.exp (-c / (2 * t)) ≤
+      (((n + 1).factorial : ℝ) * (2 / c) ^ (n + 1)) * t ^ (n + 1) := by
+    rw [show -c / (2 * t) = -(c / (2 * t)) by ring, Real.exp_neg]
+    refine (inv_anti₀ (div_pos (pow_pos hu (n + 1)) (by positivity))
+      (Real.pow_div_factorial_le_exp (c / (2 * t)) hu.le (n + 1))).trans_eq ?_
+    rw [div_pow, div_pow, mul_pow]; field_simp [hc.ne', ht_pos.ne']
+  have hrpow_le : t ^ (-(n : ℝ) / 2) ≤ (t ^ n)⁻¹ := by
+    have h1 := Real.rpow_le_rpow_of_exponent_ge ht_pos ht_le (by linarith : -(n : ℝ) ≤ -(n : ℝ) / 2)
+    rwa [Real.rpow_neg ht_pos.le, Real.rpow_natCast] at h1
+  have hprod : bivNormLikelihood n s11 s22 s12 ρ ≤
+      (t ^ n)⁻¹ * ((((n + 1).factorial : ℝ) * (2 / c) ^ (n + 1)) * t ^ (n + 1)) := by
+    rw [bivNormLikelihood_apply]
+    exact mul_le_mul hrpow_le (hexp_le.trans hexp_inv) (Real.exp_pos _).le (by positivity)
+  refine hprod.trans_eq ?_
+  rw [pow_succ t n]; field_simp [ht_pos.ne']
+
+/-- Existence of a global MLE $\hat{\rho} \in (-1, 1)$ for non-collinear sufficient
+statistics ($s_{11}, s_{22} \ge 0$ and $s_{12}^2 < s_{11} s_{22}$). -/
+theorem exists_isMLE_bivNorm (n : ℕ) {s11 s22 s12 : ℝ} (hs11 : 0 ≤ s11) (hs22 : 0 ≤ s22)
+    (hcs : s12 ^ 2 < s11 * s22) :
+    ∃ ρhat : ↥(Ioo (-1 : ℝ) 1),
+      ∀ ρ : ↥(Ioo (-1 : ℝ) 1),
+        bivNormLikelihood n s11 s22 s12 ρ.1 ≤ bivNormLikelihood n s11 s22 s12 ρhat.1 := by
+  set c : ℝ := s11 + s22 - 2 * |s12|
+  have hc : 0 < c := strict_quad_lower_bound hs11 hs22 hcs
+  set M : ℝ := ((n + 1).factorial : ℝ) * (2 / c) ^ (n + 1)
+  have hM : 0 < M := by positivity
+  set L0 : ℝ := bivNormLikelihood n s11 s22 s12 0
+  have hL0 : 0 < L0 := bivNormLikelihood_pos n (by norm_num)
+  set δ : ℝ := min (1 / 2 : ℝ) (L0 / (2 * M))
+  set r : ℝ := 1 - δ / 2
+  have hδ_pos : 0 < δ := lt_min (by norm_num) (by positivity)
+  have hr_pos : 0 < r := by dsimp [r]; linarith [min_le_left (1 / 2 : ℝ) (L0 / (2 * M))]
+  have hr_lt_one : r < 1 := by dsimp [r]; linarith
+  have hsub : Icc (-r) r ⊆ Ioo (-1 : ℝ) 1 := fun ρ hρ ↦ ⟨by linarith [hρ.1], by linarith [hρ.2]⟩
+  have h0_mem : (0 : ℝ) ∈ Icc (-r) r := ⟨by linarith, by linarith⟩
+  obtain ⟨ρhat, hρhat_mem, hρhat_max⟩ := isCompact_Icc.exists_isMaxOn ⟨0, h0_mem⟩
+    ((continuousOn_bivNormLikelihood n s11 s22 s12).mono hsub)
+  refine ⟨⟨ρhat, hsub hρhat_mem⟩, fun ρ ↦ ?_⟩
+  by_cases hmem : ρ.1 ∈ Icc (-r) r
+  · exact hρhat_max hmem
+  · have hlt_r : r < |ρ.1| := by by_contra! hle; exact hmem (abs_le.mp hle)
+    have hsq_gt : r ^ 2 < ρ.1 ^ 2 := by rw [← sq_abs ρ.1]; nlinarith
+    have hr_bound : 1 - r ^ 2 ≤ δ := by dsimp [r]; nlinarith [sq_nonneg δ]
+    have hM_lt : M * (1 - ρ.1 ^ 2) < L0 := by
+      have h1 : M * (1 - ρ.1 ^ 2) ≤ M * δ := mul_le_mul_of_nonneg_left (by linarith) hM.le
+      have h2 : M * δ ≤ L0 / 2 :=
+        (mul_le_mul_of_nonneg_left (min_le_right _ _) hM.le).trans_eq (by field_simp)
+      linarith
+    exact ((bivNormLikelihood_tail_bound n hs11 hs22 hcs ρ.2).trans hM_lt.le).trans
+      (hρhat_max h0_mem)
+
+/-- Concrete MLE $\hat{\rho}_y \in (-1, 1)$ returning an interior maximizer when $0 < n$ and
+$s_{12}(y)^2 < s_{11}(y) s_{22}(y)$, and $0$ otherwise. -/
+noncomputable def bivNormMLE (n : ℕ) (y : Fin n → ℝ × ℝ) : ↥(Ioo (-1 : ℝ) 1) := by
+  classical
+  exact if h : 0 < n ∧ bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y then
+    Classical.choose (exists_isMLE_bivNorm n (bivNormS11_nonneg y) (bivNormS22_nonneg y) h.2)
+  else ⟨0, by norm_num⟩
+
+/-- Characterization of `bivNormMLE` on non-collinear samples with $0 < n$. -/
+lemma bivNormMLE_eq_choose {n : ℕ} {y : Fin n → ℝ × ℝ} (hn : 0 < n)
+    (hcs : bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y) :
+    bivNormMLE n y = Classical.choose
+      (exists_isMLE_bivNorm n (bivNormS11_nonneg y) (bivNormS22_nonneg y) hcs) := by
+  rw [bivNormMLE]; exact dite_eq_left ⟨hn, hcs⟩
+
+/-- Characterization of `bivNormMLE` outside the non-collinear positive-sample locus. -/
+lemma bivNormMLE_eq_zero_of_not {n : ℕ} {y : Fin n → ℝ × ℝ}
+    (hnot : ¬ (0 < n ∧ bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y)) :
+    bivNormMLE n y = ⟨0, by norm_num⟩ := by
+  rw [bivNormMLE]; exact dite_eq_right hnot
+
+/-- `bivNormMLE n y` is an `IsMLE` whenever $0 < n$ and $s_{12}(y)^2 < s_{11}(y) s_{22}(y)$. -/
+theorem isMLE_bivNormMLE (n : ℕ) (y : Fin n → ℝ × ℝ) (hn : 0 < n)
+    (hcs : bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y) :
+    IsMLE (bivNormSampleLikelihood n) y (bivNormMLE n y) := by
+  rw [isMLE_iff]
+  refine ⟨bivNormLikelihood_pos n (bivNormMLE n y).2,
+    fun ρ ↦ ⟨(bivNormLikelihood_pos n ρ.2).le, ?_⟩⟩
+  rw [bivNormSampleLikelihood_apply, bivNormSampleLikelihood_apply, bivNormMLE_eq_choose hn hcs]
+  exact Classical.choose_spec
+    (exists_isMLE_bivNorm n (bivNormS11_nonneg y) (bivNormS22_nonneg y) hcs) ρ
+
+end MLEExistence
+
+section AlmostSureValidity
+
+private lemma lagrange_identity {n : ℕ} (a b : Fin n → ℝ) :
+    2 * ((∑ i : Fin n, a i ^ 2) * (∑ i : Fin n, b i ^ 2) - (∑ i : Fin n, a i * b i) ^ 2) =
+      ∑ i : Fin n, ∑ j : Fin n, (a i * b j - a j * b i) ^ 2 := by
+  have hexp : ∀ i j : Fin n, (a i * b j - a j * b i) ^ 2 =
+      a i ^ 2 * b j ^ 2 + a j ^ 2 * b i ^ 2 - 2 * ((a i * b i) * (a j * b j)) := fun _ _ ↦ by ring
+  simp_rw [hexp, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  have h1 : (∑ i : Fin n, ∑ j : Fin n, a i ^ 2 * b j ^ 2) =
+      (∑ i : Fin n, a i ^ 2) * (∑ j : Fin n, b j ^ 2) := by
+    simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+  have h2 : (∑ i : Fin n, ∑ j : Fin n, a j ^ 2 * b i ^ 2) =
+      (∑ i : Fin n, a i ^ 2) * (∑ j : Fin n, b j ^ 2) := by
+    rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+  have h3 : (∑ i : Fin n, ∑ j : Fin n, 2 * ((a i * b i) * (a j * b j))) =
+      2 * (∑ i : Fin n, a i * b i) ^ 2 := by
+    simp_rw [← Finset.mul_sum, ← Finset.sum_mul]; ring
+  rw [h1, h2, h3]; ring
+
+private lemma strict_cs_compl_subset_eq_cross {n : ℕ} (hn : 2 ≤ n) :
+    {Y : Fin n → ℝ × ℝ | ¬ (bivNormS12 Y ^ 2 < bivNormS11 Y * bivNormS22 Y)} ⊆
+      {Y : Fin n → ℝ × ℝ |
+        (Y ⟨0, by omega⟩).1 * (Y ⟨1, by omega⟩).2 =
+          (Y ⟨1, by omega⟩).1 * (Y ⟨0, by omega⟩).2} := by
+  intro Y hY
+  have hdiff0 : 2 * (bivNormS11 Y * bivNormS22 Y - bivNormS12 Y ^ 2) = 0 := by
+    linarith [not_lt.mp hY, bivNormS12_sq_le Y]
+  rw [bivNormS11_apply, bivNormS22_apply, bivNormS12_apply,
+    lagrange_identity (fun i ↦ (Y i).1) (fun i ↦ (Y i).2)] at hdiff0
+  let i₀ : Fin n := ⟨0, by omega⟩
+  let i₁ : Fin n := ⟨1, by omega⟩
+  have hterm_le :=
+    (Finset.single_le_sum (f := fun j ↦ ((Y i₀).1 * (Y j).2 - (Y j).1 * (Y i₀).2) ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i₁)).trans
+      (Finset.single_le_sum
+        (f := fun i ↦ ∑ j : Fin n, ((Y i).1 * (Y j).2 - (Y j).1 * (Y i).2) ^ 2)
+        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i₀))
+  have hsub0 : (Y i₀).1 * (Y i₁).2 - (Y i₁).1 * (Y i₀).2 = 0 :=
+    sq_eq_zero_iff.mp (le_antisymm (hterm_le.trans_eq hdiff0) (sq_nonneg _))
+  change (Y i₀).1 * (Y i₁).2 = (Y i₁).1 * (Y i₀).2; linarith
+
+private lemma map_pair_pi_eq_prod {n : ℕ} (μ : Measure (ℝ × ℝ)) [IsProbabilityMeasure μ]
+    {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) :
+    (Measure.pi fun _ : Fin n ↦ μ).map (fun Y ↦ (Y i₀, Y i₁)) = μ.prod μ := by
+  symm; refine Measure.prod_eq fun A B hA hB ↦ ?_
+  rw [Measure.map_apply (by fun_prop) (hA.prod hB)]
+  let f : Fin n → Set (ℝ × ℝ) := fun i ↦ if i = i₀ then A else if i = i₁ then B else Set.univ
+  have hpre : ((fun Y : Fin n → ℝ × ℝ ↦ (Y i₀, Y i₁)) ⁻¹' (A ×ˢ B)) = Set.pi Set.univ f := by
+    ext Y; simp only [mem_preimage, mem_prod, mem_univ_pi]
+    refine ⟨fun ⟨h1, h2⟩ i ↦ ?_, fun h ↦ ⟨by simpa [f] using h i₀,
+      by simpa [f, hne.symm] using h i₁⟩⟩
+    by_cases hi0 : i = i₀
+    · subst hi0; simpa [f] using h1
+    · by_cases hi1 : i = i₁
+      · subst hi1; simpa [f, hi0] using h2
+      · simp [f, hi0, hi1]
+  rw [hpre, Measure.pi_pi]
+  have hcompl : ∀ i ∈ Finset.univ, i ∉ ({i₀, i₁} : Finset (Fin n)) → μ (f i) = 1 := by
+    intro i _ hi
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
+    simp [f, hi.1, hi.2, measure_univ]
+  rw [← Finset.prod_subset (Finset.subset_univ ({i₀, i₁} : Finset (Fin n))) hcompl,
+    Finset.prod_pair hne]
+  simp [f, hne.symm]
+
+private lemma volume_prod_cross_eq_zero :
+    ((volume : Measure (ℝ × ℝ)).prod (volume : Measure (ℝ × ℝ)))
+      {p : (ℝ × ℝ) × (ℝ × ℝ) | p.1.1 * p.2.2 = p.2.1 * p.1.2} = 0 := by
+  let S : Set ((ℝ × ℝ) × (ℝ × ℝ)) := {p | p.1.1 * p.2.2 = p.2.1 * p.1.2}
+  have hS : MeasurableSet S := measurableSet_eq_fun (by fun_prop) (by fun_prop)
+  rw [Measure.measure_prod_null hS]
+  have hfst_ne : ∀ᵐ q₁ : ℝ × ℝ ∂(volume : Measure (ℝ × ℝ)), q₁.1 ≠ 0 := by
+    rw [ae_iff]
+    let Z : Set (ℝ × ℝ) := {q₁ | q₁.1 = 0}
+    have hZ : MeasurableSet Z := measurableSet_eq_fun (by fun_prop) measurable_const
+    rw [show {a : ℝ × ℝ | ¬ a.1 ≠ 0} = Z by ext a; simp [Z]]
+    change (volume : Measure (ℝ × ℝ)) Z = 0
+    rw [Measure.volume_eq_prod, Measure.measure_prod_null hZ]
+    filter_upwards [show ∀ᵐ x : ℝ ∂volume, x ≠ 0 by rw [ae_iff]; simp] with x hx
+    rw [show (Prod.mk x ⁻¹' Z : Set ℝ) = ∅ by ext y; simp [Z, hx], measure_empty]; rfl
+  filter_upwards [hfst_ne] with q₁ hq₁
+  let T : Set (ℝ × ℝ) := Prod.mk q₁ ⁻¹' S
+  have hT : MeasurableSet T := hS.preimage (measurable_const.prodMk measurable_id)
+  change (volume : Measure (ℝ × ℝ)) T = 0
+  rw [Measure.volume_eq_prod, Measure.measure_prod_null hT]
+  refine Filter.Eventually.of_forall fun x ↦ ?_
+  have hslice : (Prod.mk x ⁻¹' T : Set ℝ) = {x * q₁.2 / q₁.1} := by
+    ext y; simp only [T, S, mem_preimage, mem_ofPred_eq, mem_singleton_iff]
+    exact ⟨fun h ↦ by field_simp [hq₁]; linarith, fun h ↦ by rw [h]; field_simp [hq₁]⟩
+  dsimp only; rw [hslice, Real.volume_singleton]; rfl
+
+/-- Almost-sure strict Cauchy–Schwarz $s_{12}(Y)^2 < s_{11}(Y) s_{22}(Y)$ under
+`bivNormModel n ρ` for all $n \ge 2$ and $\rho \in (-1, 1)$. -/
+theorem bivNormModel_ae_strict_cs {n : ℕ} (hn : 2 ≤ n) (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    ∀ᵐ Y ∂(bivNormModel n ρ), bivNormS12 Y ^ 2 < bivNormS11 Y * bivNormS22 Y := by
+  rw [ae_iff]
+  let i₀ : Fin n := ⟨0, by omega⟩
+  let i₁ : Fin n := ⟨1, by omega⟩
+  let E : Set ((ℝ × ℝ) × (ℝ × ℝ)) := {p | p.1.1 * p.2.2 = p.2.1 * p.1.2}
+  have hE : MeasurableSet E := measurableSet_eq_fun (by fun_prop) (by fun_prop)
+  have hac : bivariateStdNormal ρ.1 ≪ volume := by
+    rw [bivariateStdGaussian_eq_withDensity (abs_lt.mpr ρ.2)]
+    exact withDensity_absolutelyContinuous _ _
+  have hpre_zero : (bivNormModel n ρ) ((fun Y : Fin n → ℝ × ℝ ↦ (Y i₀, Y i₁)) ⁻¹' E) = 0 := by
+    rw [← Measure.map_apply (by fun_prop) hE, bivNormModel_apply,
+      map_pair_pi_eq_prod (bivariateStdNormal ρ.1) (by simp [i₀, i₁, Fin.ext_iff])]
+    exact (hac.prod hac) volume_prod_cross_eq_zero
+  exact measure_mono_null (strict_cs_compl_subset_eq_cross hn) hpre_zero
+
+/-- Relative likelihood $R(y, \rho) = L_y(\rho) / L_y(\hat{\rho}_y)$ (Section 5.3, line 746). -/
+noncomputable def bivNormRelLikelihood (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) : ℝ :=
+  relativeLikelihood (bivNormSampleLikelihood n) (bivNormMLE n) y ρ
+
+/-- Definitional unfolding of `bivNormRelLikelihood`. -/
+lemma bivNormRelLikelihood_def (n : ℕ) :
+    bivNormRelLikelihood n =
+      relativeLikelihood (bivNormSampleLikelihood n) (bivNormMLE n) := by rfl
+
+/-- Evaluation of `bivNormRelLikelihood`. -/
+@[simp] lemma bivNormRelLikelihood_apply (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    bivNormRelLikelihood n y ρ =
+      relativeLikelihood (bivNormSampleLikelihood n) (bivNormMLE n) y ρ := by rfl
+
+/-- Relative likelihood normalization $R(y, \hat{\rho}_y) = 1$ on non-collinear samples. -/
+lemma bivNormRelLikelihood_mle_eq_one {n : ℕ} {y : Fin n → ℝ × ℝ} (hn : 0 < n)
+    (hcs : bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y) :
+    bivNormRelLikelihood n y (bivNormMLE n y) = 1 :=
+  relativeLikelihood_mle_eq_one (isMLE_bivNormMLE n y hn hcs)
+
+/-- Likelihood-driven IM possibility contour $\pi_y(\rho)$ (Section 5.3, line 746). -/
+noncomputable def bivNormContour (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) : ℝ :=
+  likelihoodContour (bivNormModel n) (bivNormSampleLikelihood n) (bivNormMLE n) y ρ
+
+/-- Definitional unfolding of `bivNormContour`. -/
+lemma bivNormContour_def (n : ℕ) :
+    bivNormContour n =
+      likelihoodContour (bivNormModel n) (bivNormSampleLikelihood n) (bivNormMLE n) := by rfl
+
+/-- Evaluation of `bivNormContour`. -/
+@[simp] lemma bivNormContour_apply (n : ℕ) (y : Fin n → ℝ × ℝ)
+    (ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    bivNormContour n y ρ =
+      likelihoodContour (bivNormModel n) (bivNormSampleLikelihood n) (bivNormMLE n) y ρ := by rfl
+
+/-- Contour normalization $\pi_y(\hat{\rho}_y) = 1$ for $n \ge 2$ and non-collinear $y$. -/
+theorem bivNormContour_mle_eq_one {n : ℕ} (hn : 2 ≤ n) (y : Fin n → ℝ × ℝ)
+    (hcs : bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y) :
+    bivNormContour n y (bivNormMLE n y) = 1 := by
+  have hy := isMLE_bivNormMLE n y (by omega) hcs
+  have hae : ∀ᵐ Y ∂(bivNormModel n (bivNormMLE n y)),
+      IsMLE (bivNormSampleLikelihood n) Y (bivNormMLE n Y) := by
+    filter_upwards [bivNormModel_ae_strict_cs hn (bivNormMLE n y)] with Y hY
+    exact isMLE_bivNormMLE n Y (by omega) hY
+  rw [bivNormContour_apply]
+  exact likelihoodContour_eq_one_of_ae_mle (bivNormModel n)
+    (bivNormSampleLikelihood n) (bivNormMLE n) hy hae
+
+/-- For $n \ge 2$ and non-collinear $y$, `bivNormContour n y` is an `IsPossibilityContour`. -/
+theorem isPossibilityContour_bivNormContour {n : ℕ} (hn : 2 ≤ n) (y : Fin n → ℝ × ℝ)
+    (hcs : bivNormS12 y ^ 2 < bivNormS11 y * bivNormS22 y) :
+    IsPossibilityContour (bivNormContour n y) := by
+  have hbdd : IsBoundedContour (bivNormContour n y) := by
+    rw [bivNormContour_def]
+    exact isBoundedContour_likelihoodContour (bivNormModel n)
+      (bivNormSampleLikelihood n) (bivNormMLE n) y
+  exact hbdd.isPossibilityContour_of_eq_one (bivNormContour_mle_eq_one hn y hcs)
+
+/-- Almost-everywhere measurability of $Y \mapsto R(Y, \rho)$ under `bivNormModel n ρ₀` for
+$n \ge 2$ via rational supremum approximation over $\mathbb{Q} \cap (-1, 1)$. -/
+theorem aemeasurable_bivNormRelLikelihood {n : ℕ} (hn : 2 ≤ n)
+    (ρ₀ ρ : ↥(Ioo (-1 : ℝ) 1)) :
+    AEMeasurable (fun Y : Fin n → ℝ × ℝ ↦ bivNormRelLikelihood n Y ρ) (bivNormModel n ρ₀) := by
+  let Q := {q : ℚ // (q : ℝ) ∈ Ioo (-1 : ℝ) 1}
+  have hneQ : Nonempty Q := ⟨⟨0, by norm_num⟩⟩
+  let supLik : (Fin n → ℝ × ℝ) → ℝ :=
+    fun Y ↦ ⨆ q : Q, bivNormSampleLikelihood n Y ⟨q.1, q.2⟩
+  have hmeas_rel : Measurable (fun Y : Fin n → ℝ × ℝ ↦ bivNormSampleLikelihood n Y ρ / supLik Y) :=
+    (measurable_bivNormSampleLikelihood n ρ).div
+      (Measurable.iSup fun q ↦ measurable_bivNormSampleLikelihood n ⟨q.1, q.2⟩)
+  refine hmeas_rel.aemeasurable.congr ?_
+  filter_upwards [bivNormModel_ae_strict_cs hn ρ₀] with Y hY
+  have hle_mle : ∀ r : ↥(Ioo (-1 : ℝ) 1),
+      bivNormSampleLikelihood n Y r ≤ bivNormSampleLikelihood n Y (bivNormMLE n Y) :=
+    fun r ↦ ((isMLE_iff.mp (isMLE_bivNormMLE n Y (by omega) hY)).2 r).2
+  have hbdd : BddAbove (range fun q : Q ↦ bivNormSampleLikelihood n Y ⟨q.1, q.2⟩) :=
+    ⟨bivNormSampleLikelihood n Y (bivNormMLE n Y),
+      by rintro _ ⟨q, rfl⟩; exact hle_mle ⟨q.1, q.2⟩⟩
+  have hsup_le : supLik Y ≤ bivNormSampleLikelihood n Y (bivNormMLE n Y) :=
+    ciSup_le fun q ↦ hle_mle ⟨q.1, q.2⟩
+  have hle_sup : bivNormSampleLikelihood n Y (bivNormMLE n Y) ≤ supLik Y := by
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    let r₀ := (bivNormMLE n Y).1
+    have hr₀ : r₀ ∈ Ioo (-1 : ℝ) 1 := (bivNormMLE n Y).2
+    have hcont := ((continuousOn_bivNormLikelihood n (bivNormS11 Y) (bivNormS22 Y)
+      (bivNormS12 Y)).continuousWithinAt hr₀).continuousAt (isOpen_Ioo.mem_nhds hr₀)
+    obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hcont ε hε
+    obtain ⟨q, hqa, hqb⟩ := exists_rat_btwn
+      ((max_lt hr₀.1 (by linarith)).trans (lt_min hr₀.2 (by linarith)) :
+        max (-1 : ℝ) (r₀ - δ) < min (1 : ℝ) (r₀ + δ))
+    have hq_mem : (q : ℝ) ∈ Ioo (-1 : ℝ) 1 :=
+      ⟨lt_of_le_of_lt (le_max_left _ _) hqa, lt_of_lt_of_le hqb (min_le_left _ _)⟩
+    have hval := hδ (x := (q : ℝ)) (by
+      rw [Real.dist_eq, abs_lt]
+      exact ⟨by linarith [le_max_right (-1 : ℝ) (r₀ - δ)],
+        by linarith [min_le_right (1 : ℝ) (r₀ + δ)]⟩)
+    rw [Real.dist_eq, abs_lt] at hval
+    have hq_le := le_ciSup hbdd ⟨q, hq_mem⟩
+    rw [bivNormSampleLikelihood_apply] at hq_le ⊢
+    change bivNormLikelihood n (bivNormS11 Y) (bivNormS22 Y) (bivNormS12 Y) r₀ < supLik Y + ε
+    linarith
+  rw [bivNormRelLikelihood_apply, relativeLikelihood_def, le_antisymm hsup_le hle_sup]
+
+/-- Strong calibration of `bivNormContour n` for every $n \ge 2$ (no external measurability or
+MLE hypotheses). -/
+theorem isStronglyCalibratedContour_bivNormContour {n : ℕ} (hn : 2 ≤ n) :
+    IsStronglyCalibratedContour (bivNormModel n) (bivNormContour n) := by
+  rw [bivNormContour_def]
+  exact isStronglyCalibratedContour_likelihoodContour (bivNormModel n)
+    (bivNormSampleLikelihood n) (bivNormMLE n)
+    fun ρ ↦ aemeasurable_bivNormRelLikelihood hn ρ ρ
+
+/-- Strong validity of the bivariate normal correlation IM for $n \ge 2$ and $\alpha \in [0, 1]$
+(Section 5.3, lines 745–746; Theorem 1). -/
+theorem bivNormContour_strong_validity {n : ℕ} (hn : 2 ≤ n) {α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) :
+    (∀ ρ : ↥(Ioo (-1 : ℝ) 1),
+      (bivNormModel n ρ).real {Y : Fin n → ℝ × ℝ | bivNormContour n Y ρ ≤ α} ≤ α) ∧
+    (⨆ ρ : ↥(Ioo (-1 : ℝ) 1),
+      (bivNormModel n ρ).real {Y : Fin n → ℝ × ℝ | bivNormContour n Y ρ ≤ α}) ≤ α := by
+  have hne : Nonempty ↥(Ioo (-1 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
+  have hcal := isStronglyCalibratedContour_bivNormContour hn
+  exact ⟨fun ρ ↦ hcal.measureReal_le hα ρ, ciSup_le fun ρ ↦ hcal.measureReal_le hα ρ⟩
+
+end AlmostSureValidity
+
+section EfronSampleWitness
+
+/-- Concrete non-collinear sample witness of size $n = 15$ matching the Efron law school
+admissions sample size (Section 5.3, line 749). -/
+def efronSampleWitness : Fin 15 → ℝ × ℝ :=
+  fun i ↦ if i = 0 then (0, 1) else (1, 1)
+
+/-- Strict Cauchy–Schwarz $s_{12}^2 < s_{11} s_{22}$ ($14^2 = 196 < 210 = 14 \cdot 15$) on
+`efronSampleWitness`. -/
+theorem efronSampleWitness_strict_cs :
+    bivNormS12 efronSampleWitness ^ 2 <
+      bivNormS11 efronSampleWitness * bivNormS22 efronSampleWitness := by
+  have hs11 : bivNormS11 efronSampleWitness = 14 := by
+    rw [bivNormS11_apply, Fin.sum_univ_succ]; simp [efronSampleWitness]
+  have hs22 : bivNormS22 efronSampleWitness = 15 := by
+    rw [bivNormS22_apply, Fin.sum_univ_succ]; simp [efronSampleWitness]; norm_num
+  have hs12 : bivNormS12 efronSampleWitness = 14 := by
+    rw [bivNormS12_apply, Fin.sum_univ_succ]; simp [efronSampleWitness]
+  rw [hs11, hs22, hs12]; norm_num
+
+/-- `bivNormMLE 15 efronSampleWitness` is a genuine interior MLE on $(-1, 1)$. -/
+theorem efronSampleWitness_isMLE :
+    IsMLE (bivNormSampleLikelihood 15) efronSampleWitness (bivNormMLE 15 efronSampleWitness) :=
+  isMLE_bivNormMLE 15 efronSampleWitness (by norm_num) efronSampleWitness_strict_cs
+
+/-- The IM contour `bivNormContour 15 efronSampleWitness` is an `IsPossibilityContour`. -/
+theorem efronSampleWitness_isPossibilityContour :
+    IsPossibilityContour (bivNormContour 15 efronSampleWitness) :=
+  isPossibilityContour_bivNormContour (by norm_num) efronSampleWitness efronSampleWitness_strict_cs
+
+end EfronSampleWitness
+
+end Papers.arxiv_2304_05740

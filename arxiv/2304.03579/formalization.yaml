@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2304_03579"
+  description: "Lean 4 formalization of \"A lightweight Encryption Method For Privacy-Preserving in Process Mining\" (arXiv:2304.03579v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A lightweight Encryption Method For Privacy-Preserving in Process Mining"
+    authors:
+      - "Mohsen Kazemian"
+      - "Markus Helfert"
+    id: "arxiv:2304.03579"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.03579"
+    source_category: "arxiv"
+    arxiv: "2304.03579"
+    arxiv_version: "v1"
+    doi: "10.1109/DASC/PiCom/CBDCom/Cy59711.2023.10361442"
+    language: "en"
+    note: "arXiv open-access preprint (v1) under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

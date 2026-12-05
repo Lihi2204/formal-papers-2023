@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.13770"
+  description: "Lean 4 formalization of \"Energy-Conserving Neural Network for Turbulence Closure Modeling\" (arXiv:2301.13770)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Energy-Conserving Neural Network for Turbulence Closure Modeling"
+    authors:
+      - "Toby van Gastelen"
+      - "Wouter Edeling"
+      - "Benjamin Sanderse"
+    id: "https://arxiv.org/abs/2301.13770"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.13770"
+    source_category: "arxiv"
+    arxiv: "2301.13770"
+    arxiv_version: "v5"
+    submitted_date: "2023-01-31"
+    updated_date: "2024-03-15"
+    note: "source_tarball_sha256=900efaf251530b9306db754bbd324aefcc8b51e0e4845e802f3e87429ce17c2e"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

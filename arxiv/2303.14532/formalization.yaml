@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.14532"
+  description: "Lean 4 formalization of \"Stringent bounds for the non-zero Bernoulli numbers\" (arXiv:2303.14532)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stringent bounds for the non-zero Bernoulli numbers"
+    authors:
+      - "Yogesh J. Bagul"
+    id: "https://arxiv.org/abs/2303.14532"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.14532"
+    source_category: "arxiv"
+    arxiv: "2303.14532"
+    arxiv_version: "v7"
+    note: "source_tarball_sha256=6e88b5868af043318437ece59210a067cbd559a8364dc0207c4023374918057b"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

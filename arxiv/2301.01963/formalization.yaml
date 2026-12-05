@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.01963"
+  description: "Lean 4 formalization of Pradeep K. Rai, \"Bogomolov multiplier of Lie algebras\" (arXiv:2301.01963v1), covering the cohomological Bogomolov multiplier B_0(L), the five-term exact sequence for B_0, Hopf-type formulas, isoclinism invariance, vanishing for generalized Heisenberg and Heisenberg Lie algebras, Lie algebras with Bogomolov multiplier of arbitrarily large dimension, and counterexamples plus sharp repairs for the two unguarded infinite-dimensional statements."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bogomolov multiplier of Lie algebras"
+    authors:
+      - "Pradeep K. Rai"
+    id: "https://arxiv.org/abs/2301.01963"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.01963"
+    source_category: "arxiv"
+    arxiv: "2301.01963"
+    arxiv_version: "v1"
+    submitted_date: "2023-01-05"
+    updated_date: "2023-01-05"
+    doi: "10.1016/j.laa.2023.04.024"
+    venue: "Linear Algebra and its Applications"
+
+classification:
+  arxiv:
+    - "math.RA"
+  msc2020:
+    - "17B56"
+    - "14E08"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "All definitions, lemmas, propositions, theorems, and corollaries in Sections 1-3 of main.tex (arXiv:2301.01963v1), including compiling counterexamples and sharp repairs for the omitted finite-dimensionality hypotheses in Theorem 2.6 and Theorem 3.1."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2301_01963.bogomolovCohomologyEquivHopfQuotient"
+      file: "Papers/arxiv_2301_01963/HopfFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.bogomolovMultiplierEquivBogomolovCohomology"
+      file: "Papers/arxiv_2301_01963/HopfFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.bogomolov_five_term_exact"
+      file: "Papers/arxiv_2301_01963/HopfFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.bogomolovExactSequence_repaired"
+      file: "Papers/arxiv_2301_01963/ExactSequence.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.subsingleton_bogomolovCohomology_freeClassTwo"
+      file: "Papers/arxiv_2301_01963/Applications.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.subsingleton_bogomolovCohomology_heisenbergLie"
+      file: "Papers/arxiv_2301_01963/Applications.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.exists_finiteDimensional_classTwo_finrank_bogomolov_ge"
+      file: "Papers/arxiv_2301_01963/Applications.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2301_01963.bogomolovMultiplier_iso_of_areIsoclinic"
+      file: "Papers/arxiv_2301_01963/Isoclinism.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Generalizes B_0(L), Lemma 2.2, Theorem 2.3, Lemma 3.4, and Lemma 3.5 to arbitrary (possibly infinite-dimensional) Lie algebras over a field; documents and refutes the omitted finite-dimensionality hypotheses in Theorem 2.6 (erratum_thm9_false) and Theorem 3.1 (erratum_thm0_false), providing both unconditional dual/Hopf formulations and sharp finite-dimensional repairs."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

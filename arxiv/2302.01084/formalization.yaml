@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.01084"
+  description: "Lean 4 formalization of \"Inequality on the optimal constant of Young's convolution inequality for locally compact groups and their closed subgroups\" (arXiv:2302.01084)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inequality on the optimal constant of Young's convolution inequality for locally compact groups and their closed subgroups"
+    authors:
+      - "Takashi Satomi"
+    id: "https://arxiv.org/abs/2302.01084"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.01084"
+    source_category: "arxiv"
+    arxiv: "2302.01084"
+    arxiv_version: "v2"
+    submitted_date: "2023-02-02"
+    updated_date: "2023-08-17"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.AT"
+    - "math.GN"
+    - "math.GR"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "MeasureTheory.bbbf_local_young_connected_interior"
+    - "PaperLib.TopologicalGroup.malcev_iwasawa_connected_locallyCompact"
+    - "TopologicalGroup.knapp_iwasawa_semisimple_finite_center"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.13868"
+  description: "Lean 4 formalization of \"A Graph-Theoretic Model for a Generic Three-Jug Puzzle\" (arXiv:2308.13868)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Graph-Theoretic Model for a Generic Three-Jug Puzzle"
+    authors:
+      - "Suresh Manjanath Hegde"
+      - "Shashanka Kulamarva"
+    id: "https://arxiv.org/abs/2308.13868"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.13868"
+    source_category: "arxiv"
+    arxiv: "2308.13868"
+    arxiv_version: "v4"
+    submitted_date: "2025-10-02"
+    updated_date: "2025-10-03"
+    note: "source_tarball_sha256=f7d155788074e99c92febc6f4b57ef2e797d29ac3e5fd37bac1bbb6522e3e5b0"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "cs.DM"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

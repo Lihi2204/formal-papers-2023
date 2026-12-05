@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.17095"
+  description: "Lean 4 formalization of \"Topologies of open complemented subsets\" (arXiv:2312.17095)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Topologies of open complemented subsets"
+    authors:
+      - "Iosif Petrakis"
+    id: "https://arxiv.org/abs/2312.17095"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.17095"
+    source_category: "arxiv"
+    arxiv: "2312.17095"
+    arxiv_version: "v1"
+    submitted_date: "2023-12-28"
+    note: "source_tarball_sha256=222f110cdfde62462368971a5faba2523558b8fd12d8789637e0acb5975831f1"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

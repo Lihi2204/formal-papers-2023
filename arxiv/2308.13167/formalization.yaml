@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.13167"
+  description: "Lean 4 formalization of \"Almost No Finite Subset of Integers Contains a $q^{th}$ Power Modulo Almost Every Prime\" (arXiv:2308.13167)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Almost No Finite Subset of Integers Contains a $q^{th}$ Power Modulo Almost Every Prime"
+    authors:
+      - "Bhawesh Mishra"
+    id: "https://arxiv.org/abs/2308.13167"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.13167"
+    source_category: "arxiv"
+    arxiv: "2308.13167"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-25"
+    updated_date: "2025-04-01"
+    doi: "10.7169/facm/2122"
+    venue: "Funct. Approximatio, Comment. Math. 70, No. 1, 129-141 (2024)"
+    note: "source_tarball_sha256=a1521aff885524ac813132db358eda118e02469f88f814377ab4a33e347a6dd0"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

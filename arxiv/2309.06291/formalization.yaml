@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2309.06291"
+  description: "Lean 4 formalization of \"Existence and uniqueness of periodic pseudospherical surfaces emanating from Cauchy problems\" (arXiv:2309.06291)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Existence and uniqueness of periodic pseudospherical surfaces emanating from Cauchy problems"
+    authors:
+      - "Nilay Duruk Mutlubas"
+      - "Igor Leite Freire"
+    id: "https://arxiv.org/abs/2309.06291v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2309.06291v1"
+    source_category: "arxiv"
+    arxiv: "2309.06291v1"
+    submitted_date: "2023-09-12"
+    doi: "10.1098/rspa.2023.0670"
+    venue: "arXiv:2309.06291v1 (2023); published in Proc. R. Soc. A., vol. 480, paper 20230670 (2024)"
+
+classification:
+  arxiv:
+    - "math.DG"
+    - "math-ph"
+    - "math.AP"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2309.06291/README.md (## Formalization Notes): coframe locus omega_1 wedge omega_2 != 0 vs literal grad u != 0 in Theorem 1.1; sign/factor typos in (2.3.4), (2.3.9), (5.0.13); non-vanishing hypotheses at main.tex:1053, 1107; and Section 3 domain/index typos."
+
+review:
+  status: "agent-reviewed"

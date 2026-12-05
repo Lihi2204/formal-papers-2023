@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.09737"
+  description: "Lean 4 formalization of \"The Topology of Negatively Associated Distributions\" (arXiv:2304.09737)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Topology of Negatively Associated Distributions"
+    authors:
+      - "Jonathan Root"
+      - "Mark Kon"
+    id: "https://arxiv.org/abs/2304.09737"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.09737"
+    source_category: "arxiv"
+    arxiv: "2304.09737"
+    arxiv_version: "v1"
+    submitted_date: "2023-04-19"
+    updated_date: "2026-03-09"
+    venue: "Probab. Math. Statist. Vol. 44, 2024, pp. 157-178"
+    note: "source_tarball_sha256=22a6130141fd3d40a4f4fc41097daf576ae987231645b3980ece320c84759db0"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,36 @@
+# A Matrix Algebra Approach to Approximate Hessians
+
+Lean 4 formalization of **Warren Hare, Gabriel Jarry-Bolduc, and Chayne Planiden**, *A matrix algebra approach to approximate Hessians* (`arXiv:2304.03222`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2304_03222`.
+
+## Source & Attribution
+
+- **Title**: *A matrix algebra approach to approximate Hessians*
+- **Author(s)**: Warren Hare, Gabriel Jarry-Bolduc, and Chayne Planiden
+- **Copyright**: Copyright © 2023 Warren Hare, Gabriel Jarry-Bolduc, and Chayne Planiden (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2304.03222 (`arXiv:2304.03222`); DOI: https://doi.org/10.1093/imanum/drad056; *IMA Journal of Numerical Analysis* (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All definitions, lemmas, propositions, theorems, and examples of the compiled paper (`main.tex`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or conditional conjecture hypotheses. Remark 2.8 compares floating-point operation counts ($O(n^4)$ vs. $O(n^6)$ flops) in informal complexity prose rather than stating a theorem; all algebraic, analytic, and combinatorial results in Sections 2–5 are formalized in full.
+
+In Theorems 4.2 and 4.3, the regularity assumptions are stated in their natural Fréchet-calculus generality: Theorem 4.2 assumes an $L$-Lipschitz Hessian on $\overline{B}(x^0, \overline{\Delta})$ (`TauCeti.HasLipschitzHessianOn`), which holds in particular whenever $f \in \mathcal{C}^3(B(x^0, \overline{\Delta}))$ has $L$-Lipschitz second derivative on $\overline{B}(x^0, \overline{\Delta})$, and Theorem 4.3 assumes $f \in \mathcal{C}^3(B(x^0, \overline{\Delta}))$ with $L$-Lipschitz third Fréchet derivative on $B(x^0, \overline{\Delta})$, which holds in particular whenever $f \in \mathcal{C}^4(B(x^0, \overline{\Delta}))$ has $L$-Lipschitz third derivative on $\overline{B}(x^0, \overline{\Delta})$.
+
+## Formalization Notes
+
+- **Theorem 4.3(ii) intermediate display**: In the proof of Theorem 4.3(ii), an unnumbered intermediate display writes $\frac{1}{24}$ and $\frac{2}{3}$ in place of $\frac{1}{8}$ and $2$, whereas the theorem statement itself gives the sharp constant $2$. The formalization (`norm_centeredSimplexHessianUnif_sub_projSubspacePairUnif_le` and `norm_projSubspacePairUnif_centeredSimplexHessianUnif_sub_eq_and_le` in `Papers/arxiv_2304_03222/CenteredErrorBounds.lean`) proves the exact theorem statement with constant $2$.
+
+## Section-to-Module Mapping
+
+| Paper Section | Lean Module | Key Formalized Results |
+|:--- |:--- |:--- |
+| Section 2: Preliminaries — GSH, GCSH, determinacy, projections, GSG error bound, order-$N$ accuracy | `Papers/arxiv_2304_03222/Preliminaries.lean` | `colVec`, `sampleDirSet`, `matrixRadius`, `normalizedMatrix`, real Moore–Penrose pseudoinverse identities (`pinv_transpose`, `pinv_smul_real`, full-rank formulas), `simplexDiff`, `simplexGrad`, `simplexHessian`, `simplexHessianUnif`, `centeredSimplexHessian`, `centeredSimplexHessianUnif`, finite-difference recovery on diagonal matrices, `IsSUnderdetermined`–`IsTNondetermined`, `projVec`, Proposition 2.10 (`norm_projVec_simplexGrad_sub_eq`, `norm_simplexGrad_sub_projVec_gradient_le`), `projSubspacePair`, `projSubspacePairUnif`, `hessianMatrix`, `ProvidesOrderNAccuracy` |
+| Section 2: Quadratic models, poisedness, and quadratic interpolation | `Papers/arxiv_2304_03222/QuadraticInterpolation.lean` | `quadraticEval` and its gradient/Hessian calculus, Definition 2.1 (`IsPoisedQuadraticInterp`), affine/linear invariance, Definition 2.2 (`existsUnique_quadraticEval_eq`, `quadInterpConst`, `quadInterpLin`, `quadInterpHess`, `quadInterpFun`), and 6-point planar benchmarks (`unitCircleSixSet`, `originCrossDiagSixSet`) |
+| Section 3: Relation between the GSH and the GCSH | `Papers/arxiv_2304_03222/Relations.lean` | Lemma 3.1 (`centeredSimplexRowDiff`, `centeredSimplexHessianDiff`, `centeredSimplexHessian_eq_pinv_mul`), Lemma 3.2 (`pinv_fromCols_self_neg`, `pinv_symmPairMatrix`), Proposition 3.3 (`simplexHessian_symmPairMatrix`) |
+| Section 4: Projection invariance, GSH error bounds, and transpose duality | `Papers/arxiv_2304_03222/ErrorBounds.lean` | Proposition 4.1 (`projSubspacePair_simplexHessian`, `projSubspacePair_centeredSimplexHessian`, `projSubspacePairUnif_simplexHessianUnif`, `projSubspacePairUnif_centeredSimplexHessianUnif`), Theorem 4.2 (`norm_projSubspacePair_simplexHessian_sub_eq_and_le`, `norm_projSubspacePairUnif_simplexHessianUnif_sub_eq_and_le`), Proposition 4.4 (`simplexHessianUnif_transpose`, `centeredSimplexHessianUnif_transpose`), order-1 accuracy corollaries (`providesOrderOneAccuracy_simplexHessian_full`, `providesOrderOneAccuracy_simplexHessianUnif_self`) |
+| Section 4: GCSH error bounds and order-2 accuracy | `Papers/arxiv_2304_03222/CenteredErrorBounds.lean` | Third-order Taylor remainder bound (`abs_sub_taylor3_ball_le`), Theorem 4.3 (`norm_projSubspacePair_centeredSimplexHessian_sub_eq_and_le`, `norm_projSubspacePairUnif_centeredSimplexHessianUnif_sub_eq_and_le`), order-2 accuracy corollaries (`providesOrderTwoAccuracy_centeredSimplexHessian_full`, `providesOrderTwoAccuracy_centeredSimplexHessianUnif_self`), joint $\mathbb{R}^2$ non-vacuity witness (`exists_quartic_cubic_r2_joint_error_bound_witness`) |
+| Section 5: Minimal poised sets for the GSH | `Papers/arxiv_2304_03222/MinimalPoised.lean` | `gshSampleSet`, `card_gshSampleSet_le`, Definition 5.2 (`IsMinimalPoisedGSH`), Proposition 5.3 (`minimalDirMatrix`, `card_gshSampleSet_minimalDirMatrix_le`, `card_gshSampleSet_minimalDirMatrix_eq`), Definition 5.4 (`canonicalMinMatrix`, `isMinimalPoisedGSH_canonicalMinMatrix`), Proposition 5.5 (`isMinimalPoisedGSH_mul_iff`, `isMinimalPoisedGSH_smul_iff`), Example 5.6 (`gshSampleSet_canonicalMinMatrix_fin2`), Example 5.8 (`nonMinGSHSixSet`, `isPoisedQuadraticInterp_nonMinGSHSixSet`, `not_exists_isMinimalPoisedGSH_nonMinGSHSixSet`) |
+| Section 5: Quadratic interpolation poisedness and explicit parameter formulas | `Papers/arxiv_2304_03222/MinimalPoisedInterp.lean` | Proposition 5.7 (`isPoisedQuadraticInterp_gshSampleSet_minimalDirMatrix`), equality of the GSH and quadratic interpolation Hessian (`simplexHessianUnif_eq_quadInterpHess_of_isPoised`, `simplexHessianUnif_minimalDirMatrix_eq_quadInterpHess`), Proposition 5.9 (`quadInterpHatHess`, `quadInterpBarLin`, `quadInterpHess_gshSampleSet_minimalDirMatrix`, `quadInterpLin_gshSampleSet_minimalDirMatrix`, `quadInterpConst_gshSampleSet_minimalDirMatrix`, `simplexHessianUnif_minimalDirMatrix_eq_explicit`) |
+| Root export | `Papers/arxiv_2304_03222.lean` | Re-exports all seven modules |

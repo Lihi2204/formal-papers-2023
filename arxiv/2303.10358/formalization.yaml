@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.10358"
+  description: "Lean 4 formalization of \"Neural Frailty Machine: Beyond proportional hazard assumption in neural survival regressions\" (arXiv:2303.10358)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Neural Frailty Machine: Beyond proportional hazard assumption in neural survival regressions"
+    authors:
+      - "Ruofan Wu"
+      - "Jiawei Qiao"
+      - "Mingzhe Wu"
+      - "Wen Yu"
+      - "Ming Zheng"
+      - "Tengfei Liu"
+      - "Tianyi Zhang"
+      - "Weiqiang Wang"
+    id: "https://arxiv.org/abs/2303.10358"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.10358"
+    source_category: "arxiv"
+    arxiv: "2303.10358"
+    arxiv_version: "v2"
+    submitted_date: "2023-03-18"
+    updated_date: "2023-10-04"
+    venue: "arXiv cs.LG (2023)"
+    note: "source_tarball_sha256=655eb0300ea2f1d8877ed3daa975224ee94a5b1e77c405d48b879e4016042b70"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.10666"
+  description: "Lean 4 formalization of \"A tight lower bound on the minimal dispersion\" (arXiv:2311.10666)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A tight lower bound on the minimal dispersion"
+    authors:
+      - "Matěj Trödler"
+      - "Jan Volec"
+      - "Jan Vybíral"
+    id: "https://arxiv.org/abs/2311.10666v3"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.10666v3"
+    source_category: "arxiv"
+    arxiv: "2311.10666"
+    arxiv_version: "v3"
+    submitted_date: "2024-03-20"
+    updated_date: "2024-03-20"
+    doi: "10.1016/j.ejc.2024.103945"
+    venue: "European Journal of Combinatorics, 2024"
+    note: "source_tarball_sha256=96cdd58a615f3216ac46b7895477b373bba1353bb33e74c53c9f349283c1a430"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

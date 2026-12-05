@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.16665"
+  description: "Lean 4 formalization of \"Recognizing Trees From Incomplete Decks\" (arXiv:2311.16665v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Recognizing Trees From Incomplete Decks"
+    authors:
+      - "Gabriëlle Zwaneveld"
+    id: "https://arxiv.org/abs/2311.16665"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.16665v1"
+    source_category: "arxiv"
+    arxiv: "2311.16665"
+    arxiv_version: "v1"
+    doi: "10.1002/jgt.23274"
+    note: "Formalizes the 2023 arXiv preprint (arXiv:2311.16665v1); subsequently published in Journal of Graph Theory (2025), DOI 10.1002/jgt.23274."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalizes Sections 1-7 and Appendices A.1-A.2 of main.tex under standard Lean axioms; omits Section 1 historical background Conjecture 2 (external Theorem 3.6 of [bowler2010families]) and Section 7 open Question 41."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor arithmetic/rounding notes documented in Papers/arxiv_2311_16665/README.md under Formalization Notes; Section 1 background Conjecture 2 (referencing external Theorem 3.6 of [bowler2010families]) and Section 7 Question 41 are omitted."
+
+review:
+  status: "agent-reviewed"

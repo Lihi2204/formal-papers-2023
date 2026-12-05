@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.04857"
+  description: "Lean 4 formalization of \"Lie-Poisson gauge theories and $\\kappa$-Minkowski electrodynamics\" (arXiv:2304.04857)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lie-Poisson gauge theories and $\\kappa$-Minkowski electrodynamics"
+    authors:
+      - "V. G. Kupriyanov"
+      - "M. A. Kurkov"
+      - "P. Vitale"
+    id: "https://arxiv.org/abs/2304.04857"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.04857"
+    source_category: "arxiv"
+    arxiv: "2304.04857"
+    arxiv_version: "v2"
+    submitted_date: "2023-04-10"
+    updated_date: "2023-12-01"
+    doi: "10.1007/JHEP11(2023)200"
+    venue: "arXiv hep-th (2023)"
+    note: "source_tarball_sha256=f4847211b22073f8729e44d04bba4a37c3c53411335e79d5265c46c53c9b4041"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

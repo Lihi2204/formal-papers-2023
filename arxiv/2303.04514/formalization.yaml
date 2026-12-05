@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.04514"
+  description: "Lean 4 formalization of \"Lidstone interpolation I. One variable\" (arXiv:2303.04514)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lidstone interpolation I. One variable"
+    authors:
+      - "Michel Waldschmidt"
+    id: "https://arxiv.org/abs/2303.04514"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.04514"
+    source_category: "arxiv"
+    arxiv: "2303.04514"
+    arxiv_version: "v1"
+    submitted_date: "2023-03-08"
+    venue: "Proceedings of the 87th Annual Conference of the Indian Mathematical Society, December 2021. The Mathematics Student, Volume 91 (Nos. 1-2), 2022, 79-95"
+
+classification:
+  arxiv:
+    - "math.CV"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

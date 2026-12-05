@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.14141"
+  description: "Lean 4 formalization of \"On subset sums of $\\mathbb{Z}_n^{\\times}$ which are equally distributed modulo $n$\" (arXiv:2304.14141)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On subset sums of $\\mathbb{Z}_n^{\\times}$ which are equally distributed modulo $n$"
+    authors:
+      - "Konstantinos Gaitanas"
+    id: "https://arxiv.org/abs/2304.14141"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.14141"
+    source_category: "arxiv"
+    arxiv: "2304.14141"
+    arxiv_version: "v1"
+    submitted_date: "2023-04-07"
+    updated_date: "2025-12-02"
+    doi: "10.1007/s00013-023-01853-2"
+    venue: "arXiv math.GM (2023)"
+    note: "source_tarball_sha256=b5a92987bf750b42a9cd300990be485493966cc7d4d60fa1449e7b2c70063f69"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2311.15818"
+  description: "Lean 4 formalization of \"A study on various generalizations of Generalized centers $\\bm{(GC)}$ in Banach spaces\" (arxiv:2311.15818)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A study on various generalizations of Generalized centers $\\bm{(GC)}$ in Banach spaces"
+    authors:
+      - "Syamantak Das"
+      - "Tanmoy Paul"
+    id: "arxiv:2311.15818"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.15818"
+    source_category: "arxiv"
+    arxiv: "2311.15818"
+    arxiv_version: "v2"
+    submitted_date: "2023-11-27"
+    updated_date: "2026-11-20"
+    doi: "10.1080/02331934.2024.2410253#d1e328"
+    note: "source_tarball_sha256=e782fceefae615a94acaeb1092ea1517133ded558cde9c6d0c5e3c2b97c9f6c1"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

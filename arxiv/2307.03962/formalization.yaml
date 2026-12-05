@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.03962"
+  description: "Lean 4 formalization of \"Achieving the Exactly Optimal Privacy-Utility Trade-Off With Low Communication Cost via Shared Randomness\" (arXiv:2307.03962)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Achieving the Exactly Optimal Privacy-Utility Trade-Off With Low Communication Cost via Shared Randomness"
+    authors:
+      - "Seung-Hyun Nam"
+      - "Hyun-Young Park"
+      - "Si-Hyeon Lee"
+    id: "https://arxiv.org/abs/2307.03962"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.03962"
+    source_category: "arxiv"
+    arxiv: "2307.03962"
+    arxiv_version: "v1"
+    doi: "10.1109/tit.2024.3448475"
+    venue: "IEEE Transactions on Information Theory"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems."

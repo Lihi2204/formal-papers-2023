@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.11746"
+  description: "Lean 4 formalization of \"Terminal spaces of monoids\" (arXiv:2304.11746)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Terminal spaces of monoids"
+    authors:
+      - "Amartya Goswami"
+    id: "https://arxiv.org/abs/2304.11746"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.11746"
+    source_category: "arxiv"
+    arxiv: "2304.11746"
+    arxiv_version: "v1"
+    submitted_date: "2023-04-23"
+    updated_date: "2025-04-29"
+    venue: "Commun. Korean Math. Soc., 39(1), (2024), 259-266"
+    note: "source_tarball_sha256=1a8126841b126a28ae86cd62f6f152f1070bf3c2446d5730223b900b70d73b51"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.16971"
+  description: "Lean 4 formalization of \"Sparse joint shift in multinomial classification\" (arXiv:2303.16971)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sparse joint shift in multinomial classification"
+    authors:
+      - "Dirk Tasche"
+    id: "https://arxiv.org/abs/2303.16971"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.16971"
+    source_category: "arxiv"
+    arxiv: "2303.16971"
+    arxiv_version: "v3"
+    submitted_date: "2023-03-29"
+    updated_date: "2024-03-24"
+    doi: "10.3934/fods.2024012"
+    venue: "Foundations of Data Science, 2024, 6(3): 251-277"
+    note: "source_tarball_sha256=01814670248600e1b44d22fe41754f8e470e76359be7111e86282bc1d7f27799"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

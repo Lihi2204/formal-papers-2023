@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.03166"
+  description: "Lean 4 formalization of \"C-open Sets on Topological Spaces\" (arXiv:2305.03166)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "C-open Sets on Topological Spaces"
+    authors:
+      - "M. H. Alqahtani"
+    id: "https://arxiv.org/abs/2305.03166"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.03166"
+    source_category: "arxiv"
+    arxiv: "2305.03166"
+    arxiv_version: "v1"
+    submitted_date: "2023-05-04"
+    venue: "arXiv math.GN (2023)"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.GN"
+  msc2020:
+    - "54A05"
+    - "54C10"
+    - "54D30"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two claims in arXiv:2305.03166v1 do not hold in full generality and are formally refuted under standard Lean axioms together with sharp repaired theorems: (1) the converse of Theorem 22(iv) (Bd^C(K) = empty -> K is C-open) fails on Euclidean R (cantorSet^c) and the Fortissimo sum space (Papers.arxiv_2305_03166.not_isCOpen_of_cBorder_eq_empty), while Bd^C(K) = empty <-> int^C(K) = K holds unconditionally (cBorder_eq_empty_iff_cInterior_eq); (2) Theorem 44 omits surjectivity of h (Papers.arxiv_2305_03166.not_compactSpace_of_cContinuous_cCompactSpace), while Set.range h is compact and surjective h yields CompactSpace Y (isCompact_range_of_cContinuous_cCompactSpace, compactSpace_of_cContinuous_surjective_cCompactSpace)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero sorrys."

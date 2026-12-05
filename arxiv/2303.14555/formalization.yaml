@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.14555"
+  description: "Lean 4 formalization of \"Area formula for spherical polygons via prequantization\" (arXiv:2303.14555)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Area formula for spherical polygons via prequantization"
+    authors:
+      - "Albert Chern"
+      - "Sadashige Ishida"
+    id: "https://arxiv.org/abs/2303.14555"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.14555"
+    source_category: "arxiv"
+    arxiv: "2303.14555"
+    arxiv_version: "v3"
+    updated_date: "2025-12-18"
+    doi: "10.1137/23m1565255"
+    note: "source_tarball_sha256=817e02474d1b2b7b2786d44b72d05892667996518cca41b744d8a66a38e2f29a"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.08334"
+  description: "Lean 4 formalization of \"Improvement of selection formulas of mesh size and truncation numbers for the DE-Sinc approximation and its theoretical error bound\" (arXiv:2303.08334)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Improvement of selection formulas of mesh size and truncation numbers for the DE-Sinc approximation and its theoretical error bound"
+    authors:
+      - "Tomoaki Okayama"
+      - "Shota Ogawa"
+    id: "https://arxiv.org/abs/2303.08334"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.08334"
+    source_category: "arxiv"
+    arxiv: "2303.08334"
+    arxiv_version: "v3"
+    submitted_date: "2023-08-23"
+    updated_date: "2025-07-10"
+    doi: "10.1007/s13160-023-00634-2"
+    venue: "arXiv math.NA (2023)"
+    note: "source_tarball_sha256=677e5c8809679d7d55569dde975b8e1509d934bcf9d8fb017b6a534bf3c86503"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.02754"
+  description: "Lean 4 formalization of \"On Frequency-Based Optimal Portfolio with Transaction Costs\" (arXiv:2301.02754)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Frequency-Based Optimal Portfolio with Transaction Costs"
+    authors:
+      - "Chung-Han Hsieh"
+      - "Yi-Shan Wong"
+    id: "https://arxiv.org/abs/2301.02754"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.02754"
+    source_category: "arxiv"
+    arxiv: "2301.02754"
+    arxiv_version: "v1"
+    submitted_date: "2023-01-07"
+    updated_date: "2026-08-11"
+    doi: "10.1109/LCSYS.2023.3334951"
+    venue: "IEEE Control Systems Letters vol.7, pp. 3489-3494, 2023"
+    note: "source_tarball_sha256=a1da9240045ccd3af0632fdac6e88e239e677e881214334df063e6469e07d129"
+
+classification:
+  arxiv:
+    - "q-fin.PM"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.OC"
+    - "q-fin.CP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

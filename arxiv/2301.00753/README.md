@@ -1,0 +1,64 @@
+# Polynomial Representation of Additive Cyclic Codes and New Quantum Codes (`arXiv:2301.00753v1`)
+
+Lean 4 formalization of Reza Dastbasteh and Khalil Shivji, *"Polynomial representation of additive cyclic codes and new quantum codes"*, `arXiv:2301.00753v1` (2023), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Scope & Mathematical Notes
+
+- **General theory (Sections 2–5)**: All definitions, lemmas, propositions, theorems, and corollaries of Sections 2–4 and Theorem 5.1 of Section 5 are formalized in full generality over prime fields `𝔽_p` (`ZMod p`) and quadratic extensions `𝔽_{p^2}` equipped with a quadratic basis `{1, ω}`, built directly on canonical `TauCeti` and `PaperLib` carriers (`TauCeti.cyclicShift`, `TauCeti.IsCyclicCode`, `TauCeti.cyclicQuotLinearEquiv`, `TauCeti.symplecticForm`, `TauCeti.symplecticDual`, `Set.hammingMinDist`).
+- **Amended statements**: Three statements in `arXiv:2301.00753v1` hold only under additional hypotheses (`p = 2`, odd irreducible factor degrees, or `gcd(n, p - 1) ≤ 2`). Both the sharp general statements and the exact specialized versions are formalized, with compiling counterexamples on genuine carriers in `Papers/arxiv_2301_00753/BinaryQuantumCodes.lean`; see `## Formalization Notes`.
+- **Section 5 concrete computational tables**: All 10 generator polynomial triples `(g(x), k(x), h(x))` of Table 2, all 10 quantum stabilizer codes and distance improvements of Table 1 via Theorem 5.1 (`table1_quantumCode`), Examples 5.2 and 5.3, and the 7 secondary quantum codes derived from Row 7 (`[[52, 24, 8]]_2`) via Theorem 2.2 are formalized over `𝔽_4 = GaloisField 2 2`. For Examples 5.2–5.3 and the 10 codes of Tables 1–2, the finite-field computer-search evaluations of `dim_{𝔽_2}(C)`, `e(C)`, and `min {d(C^{⊥_s}), d(C + C^{⊥_s}) + 1}` for those specific codes are passed as explicit hypotheses rather than re-executed inside the Lean kernel.
+
+## Module Map
+
+| Module | Source Reference (`arXiv:2301.00753v1`) | Main Contents |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2301_00753/SymplecticCodes.lean` | Section 2, Eq. (2.1) | Quadratic basis `{1, ω}`, trace-alternating symplectic inner product, symplectic dual, nearly self-orthogonality parameter `e(C)`, extended minimum distance `WithTop ℕ` |
+| `Papers/arxiv_2301_00753/QuantumStabilizer.lean` | Section 2, Theorems 2.1 & 2.2(1),(3) | Quantum stabilizer codes `[[n, k, d]]_p`, pure stabilizer codes, stabilizer code construction from symplectic self-orthogonal codes, lengthening and subcode secondary constructions |
+| `Papers/arxiv_2301_00753/QuantumConstruction.lean` | Section 2, Theorem 2.2(2) & Section 5, Theorem 5.1 | Puncturing pure quantum stabilizer codes; CSS-type construction from general additive codes over `𝔽_4` (`[[n + r, k + r - n, d]]_2`) |
+| `Papers/arxiv_2301_00753/PolynomialRepresentation.lean` | Section 3, Definition 3.1, Theorem 3.2, Notation 3.3, Eq. (3.2) | Polynomial quotient ring `F[X]/⟨X^n - 1⟩`, `(ZMod p)[X]`-submodule correspondence for additive cyclic codes, PID primary decomposition into minimal two-sided components `N_f` |
+| `Papers/arxiv_2301_00753/IrredComponentStructure.lean` | Section 3, Lemma 3.4 | Basis and dimension `2 deg f` of `N_f`, structure of proper nonzero additive cyclic subcodes of `N_f`, exact subcode count `p^{deg f} + 1` |
+| `Papers/arxiv_2301_00753/CanonicalDecomposition.lean` | Section 3, Remark 3.5, Theorem 3.6, Proposition 3.7, Remark 3.8, Theorem 3.9, Corollaries 3.10–3.11 | Internal direct-sum decomposition `C = ⨁ C_f`, canonical two-generator representation `⟨g + ω k, ω h⟩`, dimension formula, total count of irreducible additive cyclic codes, minimum-distance lower bounds |
+| `Papers/arxiv_2301_00753/SymplecticDualClassification.lean` | Section 4, Remark 4.1 & Theorem 4.2 | Polynomial reciprocity `X ↦ X^{n - 1}`, polynomial formula for symplectic inner products of cyclic shifts, algebraic criterion for symplectic self-orthogonality |
+| `Papers/arxiv_2301_00753/ReciprocalFactor.lean` | Section 3 (linearity remark following Remark 3.8) & Section 4, Lemma 4.3 | Exact characterization of `𝔽_{p^2}`-linearity (with odd-degree specialization), reciprocal irreducible factor involution `f ↦ f*`, and symplectic dual of `N_f` |
+| `Papers/arxiv_2301_00753/SymplecticDualStructure.lean` | Section 4, Lemma 4.4 & Theorem 4.5 | Symplectic dual of irreducible subcodes and canonical generator triples of dual additive cyclic codes |
+| `Papers/arxiv_2301_00753/SelfOrthogonalClassification.lean` | Section 4, Theorem 4.6 & Corollary 4.7 | Classification of symplectic self-orthogonal and self-dual additive cyclic codes |
+| `Papers/arxiv_2301_00753/NearlySelfOrthogonalParameter.lean` | Section 4, Theorem 4.8 & evenness remark | Explicit defect formula for `e(C)` and proof that `e(C)` is always even |
+| `Papers/arxiv_2301_00753/LowDefectClassification.lean` | Section 4, Lemma 4.9 & Theorem 4.10 | Counts of singleton and size-two cyclotomic cosets, classification of additive cyclic codes with `e(C) = 2` (general and `gcd(n, p - 1) ≤ 2` cases) |
+| `Papers/arxiv_2301_00753/BinaryQuantumCodes.lean` | Section 5, Examples 5.2–5.3, Tables 1 & 2, secondary codes | Concrete `𝔽_4 = GaloisField 2 2` (`ω^2 = ω + 1`), all 10 generator triples of Table 2, Table 1 distance bounds, Examples 5.2 & 5.3, 7 secondary codes from `[[52, 24, 8]]_2`, and compiling formalization notes counterexamples |
+| `Papers/arxiv_2301_00753.lean` | Sections 2–5 | Top-level module re-exporting all formalization modules |
+
+## Formalization Notes
+
+The notes below record mathematical discrepancies identified in the compiled LaTeX source (`AdditiveCyclicCodes_Dastbasteh-Shivji.tex`) of Reza Dastbasteh and Khalil Shivji, *"Polynomial representation of additive cyclic codes and new quantum codes"*, `arXiv:2301.00753v1`, together with the sharp amended statements formalized in Lean 4 and compiling counterexamples on genuine mathematical carriers.
+
+### 1. Subcode Count Formula in Lemma 3.4(4) and Proposition 3.7 (`p = 2` vs. General Prime `p`)
+
+- **Source location (`arXiv:2301.00753v1`)**: `AdditiveCyclicCodes_Dastbasteh-Shivji.tex`, Section 3, Lemma 3.4(4) and Proposition 3.7.
+- **Note**: For an irreducible factor $f(x) \mid x^n - 1$ over $\mathbb{F}_p$ of degree $k = \deg f(x)$, the paper states that the minimal two-sided component $N_f$ contains $2^k + 1$ proper nonzero additive cyclic subcodes over $\mathbb{F}_{p^2}$, and consequently that there are $\sum_{i=1}^s (2^{\deg f_i(x)} + 1)$ irreducible additive cyclic codes of length $n$ over $\mathbb{F}_{p^2}$. Over $\mathbb{F}_{p^2}$, the polynomial $s(x) \in \mathbb{F}_p[x]$ with $\deg s(x) < k$ has $p^k$ choices rather than $2^k$, so the exact count in $N_f$ is $p^k + 1$ and the total count is $\sum_{i=1}^s (p^{\deg f_i(x)} + 1)$; the stated formula coincides with the true count only when $p = 2$.
+- **Compiling counterexample**: For $p = 3$, $n = 2$, and $f(x) = x - 1 \in \mathbb{F}_3[x]$ ($\deg f = 1$), $N_f$ over $\mathbb{F}_9$ has $3^1 + 1 = 4$ proper nonzero additive cyclic subcodes rather than $2^1 + 1 = 3$ (see `erratum_lemma3_4_counterexample` in `Papers/arxiv_2301_00753/BinaryQuantumCodes.lean`).
+- **Amended formalization**: `card_irredSubcodeIndex` in `Papers/arxiv_2301_00753/IrredComponentStructure.lean` proves `Fintype.card (IrredSubcodeIndex p f) = p ^ f.natDegree + 1`, and `card_irreducibleAdditiveCyclicCodes` in `Papers/arxiv_2301_00753/CanonicalDecomposition.lean` proves the exact sum `∑ f ∈ irredFactors p n, (p ^ f.natDegree + 1)`.
+
+### 2. Characterization of $\mathbb{F}_{p^2}$-Linearity in Section 3 (Following Remark 3.8)
+
+- **Source location (`arXiv:2301.00753v1`)**: `AdditiveCyclicCodes_Dastbasteh-Shivji.tex`, Section 3, remark following Proposition 3.7 and Remark 3.8.
+- **Note**: The remark asserts that an additive cyclic code $C = \langle g(x) + \omega k(x), \omega h(x) \rangle_{\mathbb{F}_p[x]}$ is $\mathbb{F}_{p^2}$-linear if and only if $g(x) = h(x)$ and $k(x) = 0$. While $g(x) = h(x)$ and $k(x) = 0$ is always sufficient, necessity holds only when every monic irreducible factor $f(x) \mid x^n - 1$ over $\mathbb{F}_p$ has odd degree (equivalently, remains irreducible over $\mathbb{F}_{p^2}$). Whenever $x^n - 1$ has an irreducible factor $f(x) \in \mathbb{F}_p[x]$ of even degree, $f(x)$ splits into two conjugate irreducible factors over $\mathbb{F}_{p^2}$, producing two $\mathbb{F}_{p^2}$-linear single-generator subcodes $\langle (A(x) + \omega)(x^n - 1)/f(x) \rangle_{\mathbb{F}_p[x]} \subsetneq N_f$ (where $\omega^2 = c_0 + c_1 \omega$ with $c_0, c_1 \in \mathbb{F}_p$ and $f(x) \mid c_0 A(x)^2 - c_1 A(x) - 1$) for which $h(x) = 0 \neq g(x)$ and $k(x) \neq 0$.
+- **Compiling counterexample**: For $p = 2$, $n = 3$, and $\mathbb{F}_4 = \mathbb{F}_2[\omega]$ with $\omega^2 = \omega + 1$, the single-generator code $C = \langle (x + \omega)(x - 1) \rangle_{\mathbb{F}_2[x]} = \langle x(x - 1) + \omega(x - 1) \rangle_{\mathbb{F}_2[x]}$ satisfies $\omega \cdot ((x + \omega)(x - 1)) \equiv (x + 1)(x + \omega)(x - 1) \pmod{x^3 - 1}$ and is therefore $\mathbb{F}_4$-linear, yet its canonical triple has $g(x) = x(x - 1) \neq 0 = h(x)$ and $k(x) = x - 1 \neq 0$ (see `erratum_linearityRemark_counterexample` in `Papers/arxiv_2301_00753/BinaryQuantumCodes.lean`).
+- **Amended formalization**: In `Papers/arxiv_2301_00753/ReciprocalFactor.lean`, `isLinearCyclicCode_of_genTriple_eq` proves sufficiency for all $n$, `isLinearCyclicCode_iff_component_condition` establishes the exact componentwise characterization for arbitrary $n$, and `isLinearCyclicCode_iff_canonicalGenTriple_of_odd_natDegree` proves necessity under the hypothesis that every irreducible factor of $x^n - 1$ over $\mathbb{F}_p$ has odd degree.
+
+### 3. Classification of Codes with $e(C) = 2$ in Theorem 4.10 ($\gcd(n, p - 1) > 2$)
+
+- **Source location (`arXiv:2301.00753v1`)**: `AdditiveCyclicCodes_Dastbasteh-Shivji.tex`, Section 4, Theorem 4.10.
+- **Note**: Theorem 4.10 states that $e(C) = 2$ if and only if all components satisfy Theorem 4.6 except one corresponding to (1) a singleton $p$-cyclotomic coset in $B_1$ or (2) a size-two $p$-cyclotomic coset in $B_2$. When $\gcd(n, p - 1) > 2$ (which requires $p \ge 5$), there exist singleton $p$-cyclotomic cosets $Z'_j = \{a\}$ with $-a \not\equiv a \pmod{n}$, forming non-self-negating pairs $(Z'_j, -Z'_j)$ of size $|Z'_j| = 1$ (corresponding to reciprocal pairs $(f_{j1}, f_{j2})$ of degree-1 factors with $f_{j2} = f_{j1}^* \neq f_{j1}$). By Theorem 4.8, placing such a pair in $B_3$ or $B_5$ yields $e(C) = 2|Z'_j| = 2$ without satisfying either (1) or (2).
+- **Compiling counterexample**: For $p = 5$ and $n = 4$ ($\gcd(4, 4) = 4 > 2$), $f_1(x) = x - 2$ and $f_2(x) = x - 3$ are distinct monic irreducible factors of $x^4 - 1$ over $\mathbb{F}_5$ with $f_1^* = f_2 \neq f_1$ and $\deg f_1 = 1$. Setting $C = N_{f_1} \oplus \langle (x^4 - 1)/f_2(x) \rangle_{\mathbb{F}_5[x]}$ gives $e(C) = 2$ via $B_3$ while violating both conditions of Theorem 4.10 (see `erratum_thm4_10_counterexample` in `Papers/arxiv_2301_00753/BinaryQuantumCodes.lean`).
+- **Amended formalization**: In `Papers/arxiv_2301_00753/LowDefectClassification.lean`, `polyNearlySelfOrthogonalParam_eq_two_iff` characterizes $e(C) = 2$ for all primes $p$ (including the $B_3$/$B_5$ degree-1 pair case), and `polyNearlySelfOrthogonalParam_eq_two_iff_of_gcd_le_two` recovers the exact two-case statement whenever $\gcd(n, p - 1) \le 2$ (in particular, for $p \in \{2, 3\}$).
+
+## Source & Attribution
+
+- **Title**: Polynomial representation of additive cyclic codes and new quantum codes
+- **Authors**: Reza Dastbasteh, Khalil Shivji
+- **Source**: [https://arxiv.org/abs/2301.00753](https://arxiv.org/abs/2301.00753) (`arXiv:2301.00753v1`, submitted 2023-01-02)
+- **Copyright**: Original paper copyright © 2023 the author(s), retained under the Creative Commons Attribution 4.0 International License.
+- **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Modification / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2301_00753.lean`, `Papers/arxiv_2301_00753/*.lean`, and `README.md`) is an AI-generated adapted work translating and formalizing the mathematical definitions, statements, and proofs of `arXiv:2301.00753v1` into Lean 4.
+- **Non-Endorsement**: No endorsement of this formalization by the original authors is implied.

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.06096"
+  description: "Lean 4 formalization of \"On quotients of numerical semigroups for almost arithmetic progressions\" (arXiv:2312.06096)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On quotients of numerical semigroups for almost arithmetic progressions"
+    authors:
+      - "Feihu Liu"
+    id: "https://arxiv.org/abs/2312.06096"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.06096"
+    source_category: "arxiv"
+    arxiv: "2312.06096"
+    arxiv_version: "v1"
+    submitted_date: "2023-12-11"
+    updated_date: "2026-04-13"
+    doi: "10.1142/S0218196725500341"
+    note: "source_tarball_sha256=81009860a4acddc41bd281163f26a24f2b68a2687a0be01242b6936c74ef156c"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

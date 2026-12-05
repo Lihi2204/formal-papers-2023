@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2310_14251"
+  description: "Lean 4 formalization of \"FAS-assisted NOMA Short-Packet Communication Systems\" (arXiv:2310.14251)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "FAS-assisted NOMA Short-Packet Communication Systems"
+    authors:
+      - "Jianchao Zheng"
+      - "Tuo Wu"
+      - "Xiazhi Lai"
+      - "Cunhua Pan"
+      - "Maged Elkashlan"
+      - "Kai-Kit Wong"
+    id: "https://arxiv.org/abs/2310.14251"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.14251"
+    source_category: "arxiv"
+    arxiv: "2310.14251"
+    arxiv_version: "v1"
+    submitted_date: "2023-10-22"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

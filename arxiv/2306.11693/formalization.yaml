@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.11693"
+  description: "Lean 4 formalization of \"Structure of deformed $w_{1+\\infty}$ symmetry and topological generalization in Celestial CFT\" (arXiv:2306.11693)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structure of deformed $w_{1+\\infty}$ symmetry and topological generalization in Celestial CFT"
+    authors:
+      - "Pavel Drozdov"
+      - "Taro Kimura"
+    id: "https://arxiv.org/abs/2306.11693"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.11693"
+    source_category: "arxiv"
+    arxiv: "2306.11693"
+    arxiv_version: "v4"
+    submitted_date: "2023-06-20"
+    updated_date: "2023-10-18"
+    doi: "10.1016/j.physletb.2023.138272"
+    venue: "Phys. Lett. B 847 (2023), p. 138272"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "gr-qc"
+    - "hep-th"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero sorrys."

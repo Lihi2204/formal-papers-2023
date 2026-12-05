@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2301_08609"
+  description: "Lean 4 formalization of \"Approximate Quantum Compiling for Quantum Simulation: A Tensor Network based approach\" (arXiv:2301.08609v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Approximate Quantum Compiling for Quantum Simulation: A Tensor Network based approach"
+    authors:
+      - "Niall F. Robertson"
+      - "Albert Akhriev"
+      - "Jiri Vala"
+      - "Sergiy Zhuk"
+    id: "arxiv:2301.08609"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.08609"
+    source_category: "arxiv"
+    arxiv: "2301.08609"
+    arxiv_version: "v2"
+    doi: "10.1145/3731251"
+    language: "en"
+    note: "arXiv preprint (submitted 2023, v2 revised 2024; journal publication year 2025 via DOI 10.1145/3731251), open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

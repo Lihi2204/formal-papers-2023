@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.02121"
+  description: "Lean 4 formalization of \"Fast algorithm for centralized multi-agent maze exploration\" (arXiv:2310.02121)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fast algorithm for centralized multi-agent maze exploration"
+    authors:
+      - "Bojan Crnković"
+      - "Stefan Ivić"
+      - "Mila Zovko"
+    id: "https://arxiv.org/abs/2310.02121"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.02121"
+    source_category: "arxiv"
+    arxiv: "2310.02121"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-28"
+    updated_date: "2026-10-26"
+    doi: "10.3390/math14193613"
+    venue: "Crnković, Bojan, Stefan Ivić, and Mila Zovko. 2026. \"Fast Algorithm for Centralized Multi-Agent Maze Exploration\" Mathematics 14, no. 19: 3613"
+    note: "source_tarball_sha256=e8a5288bec6185545e1774d02d2859cbb3009313729ab6df8615ba84feb8199a"
+
+classification:
+  arxiv:
+    - "cs.RO"
+    - "cs.MA"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

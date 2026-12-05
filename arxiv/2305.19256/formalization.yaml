@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.19256"
+  description: "Lean 4 formalization of \"Ambient Diffusion: Learning Clean Distributions from Corrupted Data\" (arXiv:2305.19256)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ambient Diffusion: Learning Clean Distributions from Corrupted Data"
+    authors:
+      - "Giannis Daras"
+      - "Kulin Shah"
+      - "Yuval Dagan"
+      - "Aravind Gollakota"
+      - "Alexandros G. Dimakis"
+      - "Adam Klivans"
+    id: "https://arxiv.org/abs/2305.19256"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.19256"
+    source_category: "arxiv"
+    arxiv: "2305.19256"
+    arxiv_version: "v1"
+    submitted_date: "2023-05-30"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "cs.CV"
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

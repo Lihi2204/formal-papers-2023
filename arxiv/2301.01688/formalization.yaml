@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.01688"
+  description: "Lean 4 formalization of \"Feedback Stabilization of Tank-Liquid System with Robustness to Surface Tension\" (arXiv:2301.01688)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Feedback Stabilization of Tank-Liquid System with Robustness to Surface Tension"
+    authors:
+      - "Iasson Karafyllis"
+      - "Filippos Vokos"
+      - "Miroslav Krstic"
+    id: "https://arxiv.org/abs/2301.01688"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.01688"
+    source_category: "arxiv"
+    arxiv: "2301.01688"
+    arxiv_version: "v1"
+    submitted_date: "2023-01-04"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.AP"
+    - "physics.class-ph"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None (minor notation normalization in Theorem 1 (35) and generalizations noted in README.md)"
+
+review:
+  status: "agent-reviewed"

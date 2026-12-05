@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.05582"
+  description: "Lean 4 formalization of \"Generalization analysis of an unfolding network for analysis-based Compressed Sensing\" (arXiv:2303.05582)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalization analysis of an unfolding network for analysis-based Compressed Sensing"
+    authors:
+      - "Vicky Kouni"
+      - "Yannis Panagakis"
+    id: "https://arxiv.org/abs/2303.05582"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.05582"
+    source_category: "arxiv"
+    arxiv: "2303.05582"
+    arxiv_version: "v3"
+    submitted_date: "2025-06-10"
+    updated_date: "2025-06-11"
+    doi: "10.1016/j.acha.2025.101787"
+    note: "source_tarball_sha256=1e37f50b34b7cd7afedac7ce58c30ba66017f5c4bb434f6689764f1f4631c9f8"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.IR"
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

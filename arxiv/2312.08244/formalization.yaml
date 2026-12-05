@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2312_08244"
+  description: "Lean 4 formalization of \"Capacity of the treelike sign perceptrons neural networks with one hidden layer – RDT based upper bounds\" (arxiv:2312.08244)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Capacity of the treelike sign perceptrons neural networks with one hidden layer – RDT based upper bounds"
+    authors:
+      - "Mihailo Stojnic"
+    id: "arxiv:2312.08244"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.08244"
+    source_category: "arxiv"
+    arxiv: "2312.08244"
+    arxiv_version: "v1"
+    submitted_date: "2023-12-13"
+    doi: "10.1109/tit.2026.3732615"
+    venue: "IEEE Transactions on Information Theory"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

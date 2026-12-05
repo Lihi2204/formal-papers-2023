@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.03232"
+  description: "Lean 4 formalization of \"Linear Optimal Partial Transport Embedding\" (arXiv:2302.03232)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linear Optimal Partial Transport Embedding"
+    authors:
+      - "Yikun Bai"
+      - "Ivan Medri"
+      - "Rocio Diaz Martin"
+      - "Rana Muhammad Shahroz Khan"
+      - "Soheil Kolouri"
+    id: "https://arxiv.org/abs/2302.03232"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.03232"
+    source_category: "arxiv"
+    arxiv: "2302.03232"
+    arxiv_version: "v5"
+    submitted_date: "2023-02-06"
+    updated_date: "2024-04-23"
+    note: "source_tarball_sha256=10c4e939d7a53e4515b463bae0f28b0a638f7f6a6a62b19d56c1f12492e622a1"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

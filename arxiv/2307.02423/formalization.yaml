@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.02423"
+  description: "Lean 4 formalization of \"Matroids Arising From Nested Sequences of Flats In Projective And Affine Geometries\" (arXiv:2307.02423)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Matroids Arising From Nested Sequences of Flats In Projective And Affine Geometries"
+    authors:
+      - "Matthew Mizell"
+      - "James Oxley"
+    id: "https://arxiv.org/abs/2307.02423"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.02423"
+    source_category: "arxiv"
+    arxiv: "2307.02423"
+    arxiv_version: "v1"
+    updated_date: "2025-07-15"
+    doi: "10.37236/12183"
+    note: "source_tarball_sha256=6d6c8c4fea04ed3c41348c95d3448f25466d4a4559b295bd9723ff0b5394b64b"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

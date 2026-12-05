@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2305.11812"
+  description: "Lean 4 formalization of 'Off-policy evaluation beyond overlap: partial identification through smoothness' (arXiv:2305.11812) in PaperLib."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Off-policy evaluation beyond overlap: partial identification through smoothness"
+    authors:
+      - "Samir Khan"
+      - "Martin Saveski"
+      - "Johan Ugander"
+    id: "https://arxiv.org/abs/2305.11812"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.11812"
+    source_category: "arxiv"
+    arxiv: "2305.11812"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "stat.ME"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Kernel-verified (0 sorry) and audited against upstream TeX source and PaperLib static quality gates."

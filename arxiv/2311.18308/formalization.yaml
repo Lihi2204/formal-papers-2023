@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.18308"
+  description: "Lean 4 formalization of \"Symplectic Representation and Turbulent Global Solutions of Incompressible Navier-Stokes Equations in $\\R^3$\" (arXiv:2311.18308)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Symplectic Representation and Turbulent Global Solutions of Incompressible Navier-Stokes Equations in $\\R^3$"
+    authors:
+      - "Yongqian Han"
+    id: "https://arxiv.org/abs/2311.18308"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.18308"
+    source_category: "arxiv"
+    arxiv: "2311.18308"
+    arxiv_version: "v2"
+    submitted_date: "2023-11-30"
+    updated_date: "2024-07-22"
+    note: "source_tarball_sha256=e5e2fde61b660cae2feef8c462808e569d791f0f8119f811584c0978a5b4621a"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

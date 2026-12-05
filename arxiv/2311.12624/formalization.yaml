@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.12624"
+  description: "Lean 4 formalization of \"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning\" (arXiv:2311.12624)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"
+    authors:
+      - "Boumediene Hamzi"
+      - "Marcus Hutter"
+      - "Houman Owhadi"
+    id: "https://arxiv.org/abs/2311.12624"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.12624"
+    source_category: "arxiv"
+    arxiv: "2311.12624"
+    arxiv_version: "v1"
+    submitted_date: "2023-11-21"
+    updated_date: "2024-04-10"
+    doi: "10.13140/RG.2.2.36344.01285 10.1016/j.physd.2024.134153"
+    venue: "Physica D: Nonlinear Phenomena, 2024, 134153"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.IT"
+    - "math.IT"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

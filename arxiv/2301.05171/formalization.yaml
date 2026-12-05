@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.05171"
+  description: "Lean 4 formalization of \"Segre's theorem on ovals in Desarguesian projective planes\" (arXiv:2301.05171)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Segre's theorem on ovals in Desarguesian projective planes"
+    authors:
+      - "Patrick J. Browne"
+      - "Steven T. Dougherty"
+      - "Padraig Ó Catháin"
+    id: "https://arxiv.org/abs/2301.05171"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.05171"
+    source_category: "arxiv"
+    arxiv: "2301.05171"
+    arxiv_version: "v1"
+    submitted_date: "2023-01-12"
+    updated_date: "2023-01-12"
+    doi: "10.33232/bims.0091.37.47"
+    venue: "Irish Math. Soc. Bull. 91 (2023) 37-47"
+    note: "source_tarball_sha256=ecc7676ceb2ff088bbab5790f396187b79b9617a99c3559669b6e97c5e2ad37d"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.AG"
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

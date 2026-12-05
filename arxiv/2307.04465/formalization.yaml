@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.04465"
+  description: "Lean 4 formalization of \"Tropical convexity in location problems\" (arXiv:2307.04465)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tropical convexity in location problems"
+    authors:
+      - "Andrei Comăneci"
+    id: "https://arxiv.org/abs/2307.04465"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.04465"
+    source_category: "arxiv"
+    arxiv: "2307.04465"
+    arxiv_version: "v1"
+    submitted_date: "2023-07-10"
+    updated_date: "2025-12-30"
+    doi: "10.1007/s00186-024-00869-w"
+    venue: "Mathematical Methods of Operations Research, Volume 100 (2024), pp. 509-534"
+    note: "source_tarball_sha256=99d49beaf444997e4209226c0c4883aed34d036d0f82ba750b6f0d234738bbca"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "math.MG"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

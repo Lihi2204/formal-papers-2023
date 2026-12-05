@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.16481"
+  description: "Lean 4 formalization of \"Quantum-Wajsberg algebras\" (arXiv:2303.16481v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum-Wajsberg algebras"
+    authors:
+      - "Lavinia Corina Ciungu"
+    id: "https://arxiv.org/abs/2303.16481"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.16481"
+    source_category: "arxiv"
+    arxiv: "2303.16481"
+    arxiv_version: "v5"
+    submitted_date: "2025-09-07"
+    updated_date: "2025-09-09"
+    note: "source_tarball_sha256=24ac9422a4ab036a56718ea118b042262d1fc911f10613b6a638c07671b9f3a6"
+
+classification:
+  arxiv:
+    - "math.QA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

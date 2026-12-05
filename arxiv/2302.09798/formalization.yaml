@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2302_09798"
+  description: "Lean 4 formalization of \"Reconstruction of Sequences Distorted by Two Insertions\" (arxiv:2302.09798)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reconstruction of Sequences Distorted by Two Insertions"
+    authors:
+      - "Zuo Ye"
+      - "Xin Liu"
+      - "Xiande Zhang"
+      - "Gennian Ge"
+    id: "arxiv:2302.09798"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.09798v2"
+    source_category: "arxiv"
+    arxiv: "2302.09798v2"
+    submitted_date: "2023-08-01"
+    updated_date: "2023-08-01"
+    doi: "10.1109/tit.2023.3260872"
+    venue: "IEEE Transactions on Information Theory"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.CO"
+    - "math.IT"
+  msc2020:
+    - "94B25"
+    - "94B65"
+    - "68R15"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two minor local discrepancies in RC_2insertion.tex (L848 parity of 2P = 3 ceil(log2 n) + 9 and L1009/L1013 weight vector m^(0) vs m^(1) in h_k) are formally refuted under standard Lean axioms and sharply repaired so all downstream results hold unconditionally; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

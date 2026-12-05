@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.09589"
+  description: "Lean 4 formalization of \"Generalized torsion elements in groups\" (arXiv:2302.09589)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized torsion elements in groups"
+    authors:
+      - "Raimundo Bastos"
+      - "Csaba Schneider"
+      - "Danilo Silveira"
+    id: "https://arxiv.org/abs/2302.09589"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.09589"
+    source_category: "arxiv"
+    arxiv: "2302.09589"
+    arxiv_version: "v1"
+    submitted_date: "2023-02-19"
+    updated_date: "2025-08-28"
+    doi: "10.1007/s00013-023-01931-5"
+    venue: "Arch. Math. 122, 121--131 (2024)"
+    note: "source_tarball_sha256=2ab5ff26b6e84280e3ac216ba8d220e4f72f3aa95cfb17e9c3a94998b79cc505"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

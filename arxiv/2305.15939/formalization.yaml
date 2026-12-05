@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.15939"
+  description: "Lean 4 formalization of \"Weakly turbulent solution to Schrödinger equation on the two-dimensional torus with real potential decaying at infinity\" (arXiv:2305.15939)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weakly turbulent solution to Schrödinger equation on the two-dimensional torus with real potential decaying at infinity"
+    authors:
+      - "Ambre Chabert"
+    id: "https://arxiv.org/abs/2305.15939"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.15939"
+    source_category: "arxiv"
+    arxiv: "2305.15939"
+    arxiv_version: "v2"
+    submitted_date: "2024-04-10"
+    updated_date: "2025-07-30"
+    doi: "10.2140/apde.2025.18.2061"
+    venue: "Analysis & PDE 18 (2025) 2061-2080"
+    note: "source_tarball_sha256=d85319ed96a0d7a2a0060fab5a05b2390c0a5cfc44ffdd56ddb1360cebdf8abe"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

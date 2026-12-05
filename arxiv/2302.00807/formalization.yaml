@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.00807"
+  description: "Lean 4 formalization of \"Deep neural operators can serve as accurate surrogates for shape optimization: A case study for airfoils\" (arXiv:2302.00807)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Deep neural operators can serve as accurate surrogates for shape optimization: A case study for airfoils"
+    authors:
+      - "Khemraj Shukla"
+      - "Vivek Oommen"
+      - "Ahmad Peyvan"
+      - "Michael Penwarden"
+      - "Luis Bravo"
+      - "Anindya Ghoshal"
+      - "Robert M. Kirby"
+      - "George Em Karniadakis"
+    id: "https://arxiv.org/abs/2302.00807"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.00807"
+    source_category: "arxiv"
+    arxiv: "2302.00807"
+    arxiv_version: "v1"
+    submitted_date: "2023-02-01"
+
+classification:
+  arxiv:
+    - "physics.flu-dyn"
+    - "cs.AI"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five compiled-source statement discrepancies disproved and repaired in Papers/arxiv-2302.00807/Errata.lean and documented in Papers/arxiv-2302.00807/README.md"
+
+review:
+  status: "agent-reviewed"

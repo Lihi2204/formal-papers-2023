@@ -1,0 +1,690 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Liran Ron-George, Ariel Yadin, "Groups with
+   finitely many Busemann points", arXiv:2305.02303 (v1), https://arxiv.org/abs/2305.02303.
+   Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2305_02303.GraphHoroboundary
+
+import PaperLib.Geometry.Group.WordMetric
+
+/-!
+# Cayley Graph Horoboundaries, Group Action, Stabilizers, and Open Conjectures
+
+Formalization of the Cayley graph metric bridge, Cayley horoboundary and geodesic limit
+specializations, Proposition 2.1 (`\label{prop:action}`), Proposition 2.2
+(`\label{prop:unbounded horofunctions}`), Proposition 2.3 (`\label{prop:stabilizer}`) and the
+zero-horofunction subgroup `F`, and the open conjectures and questions of Sections 1–2
+(Conjectures 1.1, 1.2, and 1.4, and Question 2.4) from Liran Ron-George and Ariel Yadin,
+*Groups with finitely many Busemann points* (`arXiv:2305.02303v1`,
+`finite_Buseman_boundary-arxiv.tex`).
+
+Helper bridge lemmas (`connected_mulCayley_of_closure_eq_top`, `dist_mulCayley_one_right`,
+`dist_mulCayley_one_left`, and `finite_mulCayley_closedBall`) connect `SimpleGraph.mulCayley` to
+`Group.wordLength` for downstream modules.
+
+All declarations live strictly in `namespace Papers.«arxiv-2305.02303»`.
+-/
+
+public section
+
+namespace Papers.arxiv_2305_02303
+
+open Filter Function Group Set
+open scoped Pointwise Topology
+
+/-! ### 1. Cayley Graph Specialization and Word Metric Bridge -/
+
+section CayleyHoroboundary
+
+variable {G : Type*} [Group G]
+
+/-- When `S⁻¹ = S`, adjacency in `SimpleGraph.mulCayley S` is `x ≠ y ∧ x⁻¹ * y ∈ S`. -/
+theorem mulCayley_adj_of_symm {S : Set G} (hSymm : S⁻¹ = S) (x y : G) :
+    (SimpleGraph.mulCayley S).Adj x y ↔ x ≠ y ∧ x⁻¹ * y ∈ S := by
+  rw [SimpleGraph.mulCayley_adj]
+  refine and_congr_right fun _ ↦ ⟨fun h ↦ h.elim id fun hyx ↦ ?_, Or.inl⟩
+  have hinv : (y⁻¹ * x)⁻¹ ∈ S⁻¹ := Set.inv_mem_inv.mpr hyx
+  simpa only [mul_inv_rev, inv_inv, hSymm] using hinv
+
+/-- Left-multiplication invariance of the graph metric on `SimpleGraph.mulCayley S`. -/
+theorem dist_mulCayley_mul_left (S : Set G) (z x y : G) :
+    (SimpleGraph.mulCayley S).dist (z * x) (z * y) = (SimpleGraph.mulCayley S).dist x y :=
+  (SimpleGraph.mulCayleyLeftIso S z).dist_eq x y
+
+/-- `SimpleGraph.mulCayley S` is connected whenever `Subgroup.closure S = ⊤`. -/
+theorem connected_mulCayley_of_closure_eq_top {S : Set G} (hgen : Subgroup.closure S = ⊤) :
+    (SimpleGraph.mulCayley S).Connected :=
+  SimpleGraph.mulCayley_connected_iff.mpr hgen
+
+/-- Every symmetric generating set `S` yields a connected Cayley graph
+`SimpleGraph.mulCayley S`. -/
+theorem IsSymmetricGeneratingSet.connected_mulCayley {S : Set G}
+    (hS : IsSymmetricGeneratingSet S) : (SimpleGraph.mulCayley S).Connected :=
+  connected_mulCayley_of_closure_eq_top hS.closure_eq_top
+
+/-- **Cayley graph distance equals word length**: when `Subgroup.closure S = ⊤`,
+`(SimpleGraph.mulCayley S).dist x y = Group.wordLength S (x⁻¹ * y)` for all `x, y : G`. -/
+theorem dist_mulCayley_eq_wordLength {S : Set G} (hgen : Subgroup.closure S = ⊤) (x y : G) :
+    (SimpleGraph.mulCayley S).dist x y = wordLength S (x⁻¹ * y) := by
+  let P : Generators G S :=
+    { val := Subtype.val
+      closure_eq_top := by
+        simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using hgen }
+  have hrange : Set.range P.val = S := Subtype.range_coe
+  have hcay : P.mulCayley = SimpleGraph.mulCayley S := by rw [P.mulCayley_def, hrange]
+  rw [← hcay, P.dist_mulCayley, P.wordLength_eq_groupWordLength, hrange]
+
+/-- Distance from `x` to `1` in `SimpleGraph.mulCayley S` equals `Group.wordLength S x`. -/
+theorem dist_mulCayley_one_right {S : Set G} (hgen : Subgroup.closure S = ⊤) (x : G) :
+    (SimpleGraph.mulCayley S).dist x 1 = wordLength S x := by
+  rw [dist_mulCayley_eq_wordLength hgen, mul_one, wordLength_inv]
+
+/-- Distance from `1` to `x` in `SimpleGraph.mulCayley S` equals `Group.wordLength S x`. -/
+theorem dist_mulCayley_one_left {S : Set G} (hgen : Subgroup.closure S = ⊤) (x : G) :
+    (SimpleGraph.mulCayley S).dist 1 x = wordLength S x := by
+  rw [dist_mulCayley_eq_wordLength hgen, inv_one, one_mul]
+
+/-- Closed metric balls around `1` in `SimpleGraph.mulCayley S` are finite when `S` is a finite
+generating set. -/
+theorem finite_mulCayley_closedBall {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    (hfin : S.Finite) (r : ℕ) :
+    {x : G | (SimpleGraph.mulCayley S).dist x 1 ≤ r}.Finite := by
+  simpa only [dist_mulCayley_one_right hgen] using finite_setOf_wordLength_le hgen hfin r
+
+/-- Every group generated by a finite set `S` is countable. -/
+theorem countable_of_closure_eq_top_of_finite {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    (hfin : S.Finite) : Countable G := by
+  have huniv : (Set.univ : Set G) = ⋃ r : ℕ, {x : G | wordLength S x ≤ r} :=
+    Set.ext fun x ↦ ⟨fun _ ↦ Set.mem_iUnion.mpr ⟨wordLength S x, Set.mem_ofPred.mpr le_rfl⟩,
+      fun _ ↦ trivial⟩
+  rw [← Set.countable_univ_iff, huniv]
+  exact Set.countable_iUnion fun r ↦ (finite_setOf_wordLength_le hgen hfin r).countable
+
+/-- `cayleyBusemannBoundary S` is finite if and only if `cayleyBusemannPoints S` is finite. -/
+@[simp, grind =]
+theorem cayleyBusemannBoundary_finite_iff {S : Set G} :
+    (cayleyBusemannBoundary S).Finite ↔ (cayleyBusemannPoints S).Finite := by
+  rw [cayleyBusemannBoundary_def, cayleyBusemannPoints_def]
+  exact busemannBoundary_finite_iff
+
+/-- For any finite generating set `S`, `∂_b Γ(G, S) ⊆ ∂Γ(G, S)`. -/
+theorem cayleyBusemannBoundary_subset_cayleyHoroboundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) :
+    cayleyBusemannBoundary S ⊆ cayleyHoroboundary S := by
+  rw [cayleyBusemannBoundary_def, cayleyHoroboundary_def]
+  exact busemannBoundary_subset_horoboundary_of_finite_balls
+    (connected_mulCayley_of_closure_eq_top hgen) (finite_mulCayley_closedBall hgen hfin)
+
+/-- Every `h ∈ cayleyHorofunctionClosure S` (for finite generating `S`) is a sequential limit. -/
+theorem exists_seq_tendsto_of_mem_cayleyHorofunctionClosure {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) {h : G → ℝ}
+    (hh : h ∈ cayleyHorofunctionClosure S) :
+    ∃ x : ℕ → G, Tendsto (fun n ↦ cayleyBusemannFun S (x n)) atTop (𝓝 h) := by
+  have : Countable G := countable_of_closure_eq_top_of_finite hgen hfin
+  rw [cayleyHorofunctionClosure_def, horofunctionClosure_def] at hh
+  obtain ⟨f, hf_mem, hf_lim⟩ := mem_closure_iff_seq_limit.mp hh
+  choose x hx using hf_mem
+  exact ⟨x, hf_lim.congr fun n ↦ by rw [cayleyBusemannFun_def, hx n]⟩
+
+/-- Every infinite Cayley graph with respect to a finite generating set `S` has an infinite
+geodesic starting at `1`. -/
+theorem exists_cayleyInfiniteGeodesic [Infinite G] {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) :
+    ∃ γ : ℕ → G, IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ ∧ γ 0 = 1 :=
+  exists_isInfiniteGeodesic_of_infinite
+    (connected_mulCayley_of_closure_eq_top hgen) (finite_mulCayley_closedBall hgen hfin)
+
+/-- Along any infinite geodesic `γ` in `SimpleGraph.mulCayley S` (`Subgroup.closure S = ⊤`),
+`cayleyBusemannFun S (γ t)` converges pointwise to `cayleyGeodesicLimit S γ`. -/
+theorem tendsto_cayleyBusemannFun_geodesicLimit {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    {γ : ℕ → G} (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) :
+    Tendsto (fun t ↦ cayleyBusemannFun S (γ t)) atTop (𝓝 (cayleyGeodesicLimit S γ)) := by
+  have hfun : (fun t ↦ cayleyBusemannFun S (γ t)) =
+      fun t ↦ busemannFun (SimpleGraph.mulCayley S) 1 (γ t) :=
+    funext fun t ↦ cayleyBusemannFun_def S (γ t)
+  rw [hfun, cayleyGeodesicLimit_def]
+  exact tendsto_busemannFun_geodesicLimit
+    (connected_mulCayley_of_closure_eq_top hgen) 1 hγ
+
+/-- For every infinite geodesic `γ` in `SimpleGraph.mulCayley S` (`Subgroup.closure S = ⊤`),
+`cayleyGeodesicLimit S γ ∈ cayleyHoroboundary S`. -/
+theorem cayleyGeodesicLimit_mem_cayleyHoroboundary {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    {γ : ℕ → G} (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) :
+    cayleyGeodesicLimit S γ ∈ cayleyHoroboundary S := by
+  rw [cayleyGeodesicLimit_def, cayleyHoroboundary_def]
+  exact geodesicLimit_mem_horoboundary
+    (connected_mulCayley_of_closure_eq_top hgen) 1 hγ
+
+/-- Along any infinite geodesic `γ` in `SimpleGraph.mulCayley S` (`Subgroup.closure S = ⊤`),
+`cayleyGeodesicLimit S γ (γ t) = -(wordLength S (γ t) : ℝ)` eventually. -/
+theorem eventually_cayleyGeodesicLimit_apply_eq_neg_wordLength {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) {γ : ℕ → G}
+    (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) :
+    ∃ t₀ : ℕ, ∀ t ≥ t₀, cayleyGeodesicLimit S γ (γ t) = -(wordLength S (γ t) : ℝ) := by
+  obtain ⟨t₀, ht₀⟩ := eventually_geodesicLimit_apply_eq_neg_dist
+    (connected_mulCayley_of_closure_eq_top hgen) 1 hγ
+  refine ⟨t₀, fun t ht ↦ ?_⟩
+  rw [cayleyGeodesicLimit_def, ← dist_mulCayley_one_right hgen]
+  exact ht₀ t ht
+
+/-- If `γ` is an infinite geodesic in `SimpleGraph.mulCayley S` (`Subgroup.closure S = ⊤`)
+starting at `γ 0 = 1`, then `cayleyGeodesicLimit S γ (γ t) = -(t : ℝ)` for all `t : ℕ`. -/
+theorem cayleyGeodesicLimit_apply_eq_neg_of_zero_eq_one {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) {γ : ℕ → G}
+    (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) (h0 : γ 0 = 1) (t : ℕ) :
+    cayleyGeodesicLimit S γ (γ t) = -(t : ℝ) := by
+  rw [cayleyGeodesicLimit_def]
+  exact geodesicLimit_apply_eq_neg_of_zero_eq
+    (connected_mulCayley_of_closure_eq_top hgen) hγ h0 t
+
+/-! ### 2. Group Action on the Horofunction Compactification (Proposition 2.1) -/
+
+/-- Associativity `(x * y).h = x.(y.h)` of `horofunctionAct`. -/
+@[simp, grind =]
+theorem horofunctionAct_mul (x y : G) (h : G → ℝ) :
+    horofunctionAct (x * y) h = horofunctionAct x (horofunctionAct y h) := by
+  ext z; simp only [horofunctionAct_apply, mul_inv_rev, mul_assoc]; ring
+
+/-- Identity law `1.h = h` for any function normalized by `h 1 = 0`. -/
+theorem horofunctionAct_one_of_apply_one_eq_zero {h : G → ℝ} (hh : h 1 = 0) :
+    horofunctionAct 1 h = h := by
+  ext y; simp [hh]
+
+/-- `horofunctionAct x h` always vanishes at `1`. -/
+@[grind =]
+theorem horofunctionAct_apply_one (x : G) (h : G → ℝ) : horofunctionAct x h 1 = 0 := by
+  simp
+
+/-- For every `x : G`, the action map `h ↦ horofunctionAct x h` is continuous on `G → ℝ` in the
+topology of pointwise convergence. -/
+theorem continuous_horofunctionAct (x : G) :
+    Continuous (horofunctionAct x : (G → ℝ) → (G → ℝ)) := by
+  have hfun : (horofunctionAct x : (G → ℝ) → (G → ℝ)) = fun h y ↦ h (x⁻¹ * y) - h x⁻¹ :=
+    funext fun h ↦ horofunctionAct_def x h
+  rw [hfun]
+  exact continuous_pi fun y ↦ (continuous_apply (x⁻¹ * y)).sub (continuous_apply x⁻¹)
+
+/-- Filter convergence preservation under `horofunctionAct`. -/
+theorem tendsto_horofunctionAct {α : Type*} {l : Filter α} {f : α → G → ℝ} {h : G → ℝ}
+    (x : G) (hf : Tendsto f l (𝓝 h)) :
+    Tendsto (fun a ↦ horofunctionAct x (f a)) l (𝓝 (horofunctionAct x h)) :=
+  (continuous_horofunctionAct x).continuousAt.tendsto.comp hf
+
+/-- Equivariance of Cayley Busemann functions: `x.b_y = b_{x y}` for all `x, y : G`. -/
+@[simp, grind =]
+theorem horofunctionAct_cayleyBusemannFun (S : Set G) (x y : G) :
+    horofunctionAct x (cayleyBusemannFun S y) = cayleyBusemannFun S (x * y) := by
+  ext z
+  simp only [horofunctionAct_apply, cayleyBusemannFun_apply, sub_sub_sub_cancel_right]
+  rw [← dist_mulCayley_mul_left S x y (x⁻¹ * z), ← dist_mulCayley_mul_left S x y x⁻¹,
+    mul_inv_cancel_left, mul_inv_cancel]
+
+/-- `cayleyHorofunctionSpace S` is invariant under `horofunctionAct`. -/
+theorem horofunctionAct_mem_cayleyHorofunctionSpace {S : Set G} (x : G) {h : G → ℝ}
+    (hh : h ∈ cayleyHorofunctionSpace S) : horofunctionAct x h ∈ cayleyHorofunctionSpace S := by
+  rw [mem_cayleyHorofunctionSpace_iff] at hh ⊢
+  refine ⟨horofunctionAct_apply_one x h, fun y z ↦ ?_⟩
+  simp only [horofunctionAct_apply, sub_sub_sub_cancel_right]
+  exact (hh.2 (x⁻¹ * y) (x⁻¹ * z)).trans_eq (by exact_mod_cast dist_mulCayley_mul_left S x⁻¹ y z)
+
+/-- `cayleyHorofunctionClosure S` is invariant under `horofunctionAct`. -/
+theorem horofunctionAct_mem_cayleyHorofunctionClosure {S : Set G} (x : G) {h : G → ℝ}
+    (hh : h ∈ cayleyHorofunctionClosure S) :
+    horofunctionAct x h ∈ cayleyHorofunctionClosure S := by
+  rw [cayleyHorofunctionClosure_def, horofunctionClosure_def] at hh ⊢
+  have himg : horofunctionAct x '' Set.range (busemannFun (SimpleGraph.mulCayley S) 1) ⊆
+      Set.range (busemannFun (SimpleGraph.mulCayley S) 1) := by
+    rintro _ ⟨_, ⟨y, rfl⟩, rfl⟩
+    refine ⟨x * y, ?_⟩
+    rw [← cayleyBusemannFun_def, ← cayleyBusemannFun_def, horofunctionAct_cayleyBusemannFun]
+  exact closure_mono himg
+    (image_closure_subset_closure_image (continuous_horofunctionAct x) ⟨h, hh, rfl⟩)
+
+/-- `cayleyHoroboundary S` is invariant under `horofunctionAct` when
+`Subgroup.closure S = ⊤`. -/
+theorem horofunctionAct_mem_cayleyHoroboundary {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    (x : G) {h : G → ℝ} (hh : h ∈ cayleyHoroboundary S) :
+    horofunctionAct x h ∈ cayleyHoroboundary S := by
+  obtain ⟨hh_cl, hh_not_range⟩ := mem_cayleyHoroboundary_iff.mp hh
+  have hh_cl' : h ∈ horofunctionClosure (SimpleGraph.mulCayley S) 1 :=
+    cayleyHorofunctionClosure_def S ▸ hh_cl
+  have hh_sp := horofunctionClosure_subset_horofunctionSpace
+    (connected_mulCayley_of_closure_eq_top hgen) 1 hh_cl'
+  have hh1 : h 1 = 0 := (mem_horofunctionSpace_iff.mp hh_sp).1
+  refine mem_cayleyHoroboundary_iff.mpr
+    ⟨horofunctionAct_mem_cayleyHorofunctionClosure x hh_cl, fun ⟨y, hy⟩ ↦ ?_⟩
+  have hy' : cayleyBusemannFun S y = horofunctionAct x h := hy
+  refine hh_not_range ⟨x⁻¹ * y, ?_⟩
+  rw [← horofunctionAct_cayleyBusemannFun, hy', ← horofunctionAct_mul,
+    inv_mul_cancel, horofunctionAct_one_of_apply_one_eq_zero hh1]
+
+/-- Left multiplication by `x : G` preserves infinite geodesics in `SimpleGraph.mulCayley S`. -/
+theorem isInfiniteGeodesic_mulCayley_mul_left (S : Set G) (x : G) {γ : ℕ → G}
+    (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) :
+    IsInfiniteGeodesic (SimpleGraph.mulCayley S) (fun t ↦ x * γ t) :=
+  isInfiniteGeodesic_iff.mpr fun m k hmk ↦ by
+    rw [dist_mulCayley_mul_left, isInfiniteGeodesic_iff.mp hγ hmk]
+
+/-- Equivariance of geodesic limits: `x.(γ_∞) = (x γ)_∞` for every infinite geodesic `γ` in
+`SimpleGraph.mulCayley S` (with `Subgroup.closure S = ⊤`). -/
+theorem horofunctionAct_cayleyGeodesicLimit {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    (x : G) {γ : ℕ → G} (hγ : IsInfiniteGeodesic (SimpleGraph.mulCayley S) γ) :
+    horofunctionAct x (cayleyGeodesicLimit S γ) = cayleyGeodesicLimit S (fun t ↦ x * γ t) :=
+  tendsto_nhds_unique
+    ((tendsto_horofunctionAct x (tendsto_cayleyBusemannFun_geodesicLimit hgen hγ)).congr
+      fun t ↦ horofunctionAct_cayleyBusemannFun S x (γ t))
+    (tendsto_cayleyBusemannFun_geodesicLimit hgen (isInfiniteGeodesic_mulCayley_mul_left S x hγ))
+
+/-- `cayleyBusemannPoints S` is invariant under `horofunctionAct`. -/
+theorem horofunctionAct_mem_cayleyBusemannPoints {S : Set G} (x : G) {h : G → ℝ}
+    (hh : h ∈ cayleyBusemannPoints S) :
+    horofunctionAct x h ∈ cayleyBusemannPoints S := by
+  rw [cayleyBusemannPoints_def, mem_busemannPoints_iff] at hh ⊢
+  obtain ⟨γ, hγ, hlim⟩ := hh
+  refine ⟨fun t ↦ x * γ t, isInfiniteGeodesic_mulCayley_mul_left S x hγ, ?_⟩
+  refine (tendsto_horofunctionAct x hlim).congr fun t ↦ ?_
+  rw [← cayleyBusemannFun_def, ← cayleyBusemannFun_def, horofunctionAct_cayleyBusemannFun]
+
+/-- `cayleyBusemannBoundary S` is invariant under `horofunctionAct`. -/
+theorem horofunctionAct_mem_cayleyBusemannBoundary {S : Set G} (x : G) {h : G → ℝ}
+    (hh : h ∈ cayleyBusemannBoundary S) :
+    horofunctionAct x h ∈ cayleyBusemannBoundary S := by
+  rw [cayleyBusemannBoundary_def, busemannBoundary_def] at hh ⊢
+  have himg : horofunctionAct x '' busemannPoints (SimpleGraph.mulCayley S) 1 ⊆
+      busemannPoints (SimpleGraph.mulCayley S) 1 := by
+    rintro _ ⟨ξ, hξ, rfl⟩
+    have hξ' : ξ ∈ cayleyBusemannPoints S := cayleyBusemannPoints_def S ▸ hξ
+    exact cayleyBusemannPoints_def S ▸ horofunctionAct_mem_cayleyBusemannPoints x hξ'
+  exact closure_mono himg
+    (image_closure_subset_closure_image (continuous_horofunctionAct x) ⟨h, hh, rfl⟩)
+
+/-! ### 3. Unboundedness of Horofunctions (Proposition 2.2) -/
+
+/-- If `cayleyBusemannFun S (x n) → h` and `h ∈ cayleyHoroboundary S` for a finite generating set
+`S`, then `wordLength S (x n) → ∞`. -/
+theorem tendsto_wordLength_atTop_of_tendsto_cayleyHoroboundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) {x : ℕ → G} {h : G → ℝ}
+    (hlim : Tendsto (fun n ↦ cayleyBusemannFun S (x n)) atTop (𝓝 h))
+    (hh : h ∈ cayleyHoroboundary S) :
+    Tendsto (fun n ↦ wordLength S (x n)) atTop atTop := by
+  rw [tendsto_atTop_atTop]; intro r; by_contra! hnot
+  have hfreq : ∃ᶠ n in atTop, x n ∈ {g : G | wordLength S g ≤ r} :=
+    frequently_atTop.mpr fun N ↦ let ⟨n, hn, hlt⟩ := hnot N; ⟨n, hn, hlt.le⟩
+  have hball_fin : {g : G | wordLength S g ≤ r}.Finite := finite_setOf_wordLength_le hgen hfin r
+  have hfreq_z : ∃ z ∈ {g : G | wordLength S g ≤ r}, ∃ᶠ n in atTop, x n = z := by
+    by_contra! hall
+    have hev_not : ∀ᶠ n in atTop, x n ∉ {g : G | wordLength S g ≤ r} := by
+      filter_upwards [(eventually_all_finite hball_fin).mpr hall] with n hn hmem
+      exact hn (x n) hmem rfl
+    exact hfreq.and_eventually hev_not |>.exists |> fun ⟨_, h1, h2⟩ ↦ h2 h1
+  obtain ⟨z, -, hz_freq⟩ := hfreq_z
+  have hlim_z : Tendsto (fun n ↦ cayleyBusemannFun S (x n))
+      (atTop ⊓ 𝓟 {n : ℕ | x n = z}) (𝓝 (cayleyBusemannFun S z)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [mem_inf_of_right (mem_principal_self {n : ℕ | x n = z})] with n hn
+    exact congrArg (cayleyBusemannFun S) hn.symm
+  have : NeBot (atTop ⊓ 𝓟 {n : ℕ | x n = z}) := frequently_iff_neBot.mp hz_freq
+  exact (mem_cayleyHoroboundary_iff.mp hh).2
+    ⟨z, (tendsto_nhds_unique (hlim.mono_left inf_le_left) hlim_z).symm⟩
+
+/-- If `cayleyBusemannFun S (x n) → h` and `wordLength S (x n) → ∞` for a finite generating set `S`,
+then for every `r : ℕ` there exists `g : G` such that `wordLength S g = r` and `h g = -(r : ℝ)`. -/
+theorem exists_wordLength_eq_and_apply_eq_neg_of_tendsto_atTop {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) {x : ℕ → G} {h : G → ℝ}
+    (hlim : Tendsto (fun n ↦ cayleyBusemannFun S (x n)) atTop (𝓝 h))
+    (hdiv : Tendsto (fun n ↦ wordLength S (x n)) atTop atTop) (r : ℕ) :
+    ∃ g : G, wordLength S g = r ∧ h g = -(r : ℝ) := by
+  have hfun : (fun n ↦ cayleyBusemannFun S (x n)) =
+      fun n ↦ busemannFun (SimpleGraph.mulCayley S) 1 (x n) :=
+    funext fun n ↦ cayleyBusemannFun_def S (x n)
+  rw [hfun] at hlim
+  have hev_eq := eventually_busemannFun_eq_of_tendsto hlim
+    (finite_setOf_wordLength_le hgen hfin r)
+  obtain ⟨n, hn_eq, hn_ge⟩ := (hev_eq.and (hdiv.eventually (eventually_ge_atTop r))).exists
+  let z : G := x n
+  obtain ⟨γ, hγ, hγ0, hγz⟩ := exists_isFiniteGeodesic
+    (connected_mulCayley_of_closure_eq_top hgen) 1 z
+  have hr_le : r ≤ (SimpleGraph.mulCayley S).dist 1 z :=
+    (dist_mulCayley_one_left hgen z).symm ▸ hn_ge
+  let g : G := γ r
+  have hg_len : wordLength S g = r := by
+    rw [← dist_mulCayley_one_right hgen]
+    simpa only [hγ0, Nat.sub_zero] using (isFiniteGeodesic_iff.mp hγ) (Nat.zero_le r) hr_le
+  refine ⟨g, hg_len, ?_⟩
+  rw [← hn_eq g hg_len.le, busemannFun_apply]
+  have hzg : (SimpleGraph.mulCayley S).dist z g = (SimpleGraph.mulCayley S).dist 1 z - r := by
+    simpa only [hγz] using (isFiniteGeodesic_iff.mp hγ) hr_le le_rfl
+  rw [hzg, (SimpleGraph.mulCayley S).dist_comm (u := z) (v := 1), Nat.cast_sub hr_le]; ring
+
+/-- For every horofunction `h ∈ cayleyHoroboundary S` (with `S` a finite generating set) and every
+`r : ℕ`, there exists `g : G` with `wordLength S g = r` and `h g = -(r : ℝ)`. -/
+theorem exists_wordLength_eq_and_apply_eq_neg_of_mem_cayleyHoroboundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) {h : G → ℝ}
+    (hh : h ∈ cayleyHoroboundary S) (r : ℕ) : ∃ g : G, wordLength S g = r ∧ h g = -(r : ℝ) := by
+  obtain ⟨x, hx⟩ := exists_seq_tendsto_of_mem_cayleyHorofunctionClosure hgen hfin
+    (mem_cayleyHoroboundary_iff.mp hh).1
+  exact exists_wordLength_eq_and_apply_eq_neg_of_tendsto_atTop hgen hfin hx
+    (tendsto_wordLength_atTop_of_tendsto_cayleyHoroboundary hgen hfin hx hh) r
+
+/-- Every horofunction in `cayleyHoroboundary S` (for a finite generating set `S`) is unbounded from
+below. -/
+theorem not_bddBelow_range_of_mem_cayleyHoroboundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : S.Finite) {h : G → ℝ}
+    (hh : h ∈ cayleyHoroboundary S) : ¬ BddBelow (Set.range h) := by
+  rintro ⟨m, hm⟩; obtain ⟨r, _⟩ := exists_nat_gt (-m)
+  obtain ⟨g, -, hg⟩ :=
+    exists_wordLength_eq_and_apply_eq_neg_of_mem_cayleyHoroboundary hgen hfin hh r
+  linarith [hm ⟨g, rfl⟩]
+
+/-! ### 4. Stabilizer Homomorphism and Kernel Subgroups (Proposition 2.3) -/
+
+/-- Whenever `h 1 = 0` (in particular for any `h ∈ cayleyHorofunctionSpace S`),
+`x ∈ horofunctionStabilizer h ↔ horofunctionAct x h = h`. -/
+theorem mem_horofunctionStabilizer_iff {h : G → ℝ} (hh : h 1 = 0) {x : G} :
+    x ∈ horofunctionStabilizer h ↔ horofunctionAct x h = h := by
+  rw [mem_horofunctionStabilizer_raw_iff]
+  simp [hh, funext_iff]
+
+/-- Additivity identity `h (x * y) = h x + h y` for `x ∈ horofunctionStabilizer h` and `y : G`
+whenever `h 1 = 0`. -/
+theorem apply_mul_of_mem_horofunctionStabilizer {h : G → ℝ} (hh : h 1 = 0) {x : G}
+    (hx : x ∈ horofunctionStabilizer h) (y : G) : h (x * y) = h x + h y := by
+  have heq := congrFun ((mem_horofunctionStabilizer_iff hh).mp
+    ((horofunctionStabilizer h).inv_mem hx)) y
+  simp only [horofunctionAct_apply, inv_inv] at heq; linarith
+
+/-- Inversion identity `h x⁻¹ = -h x` for `x ∈ horofunctionStabilizer h` whenever `h 1 = 0`. -/
+theorem apply_inv_of_mem_horofunctionStabilizer {h : G → ℝ} (hh : h 1 = 0) {x : G}
+    (hx : x ∈ horofunctionStabilizer h) : h x⁻¹ = -h x := by
+  have hmul := apply_mul_of_mem_horofunctionStabilizer hh hx x⁻¹
+  rw [mul_inv_cancel, hh] at hmul; linarith
+
+/-- Natural-power linearity `h (x ^ n) = n * h x` for `x ∈ horofunctionStabilizer h` when
+`h 1 = 0`. -/
+theorem apply_pow_of_mem_horofunctionStabilizer {h : G → ℝ} (hh : h 1 = 0) {x : G}
+    (hx : x ∈ horofunctionStabilizer h) (n : ℕ) : h (x ^ n) = (n : ℝ) * h x := by
+  induction n with
+  | zero => simp [hh]
+  | succ n ih =>
+    rw [pow_succ', apply_mul_of_mem_horofunctionStabilizer hh hx, ih, Nat.cast_add, Nat.cast_one]
+    ring
+
+/-- Integer-power linearity `h (x ^ n) = n * h x` for `x ∈ horofunctionStabilizer h` when
+`h 1 = 0`. -/
+theorem apply_zpow_of_mem_horofunctionStabilizer {h : G → ℝ} (hh : h 1 = 0) {x : G}
+    (hx : x ∈ horofunctionStabilizer h) (n : ℤ) : h (x ^ n) = (n : ℝ) * h x := by
+  cases n with
+  | ofNat m => simpa only [Int.ofNat_eq_natCast, zpow_natCast, Int.cast_natCast] using
+      apply_pow_of_mem_horofunctionStabilizer hh hx m
+  | negSucc m =>
+    rw [zpow_negSucc, ← inv_pow,
+      apply_pow_of_mem_horofunctionStabilizer hh ((horofunctionStabilizer h).inv_mem hx),
+      apply_inv_of_mem_horofunctionStabilizer hh hx, Int.cast_negSucc]
+    ring
+
+/-- For any `h ∈ cayleyHorofunctionClosure S` (in particular any `h ∈ cayleyHoroboundary S`) on a
+connected Cayley graph, restricting `h` to `horofunctionStabilizer h` yields an additive group
+homomorphism `Additive ↥(horofunctionStabilizer h) →+ ℤ`. -/
+noncomputable def horofunctionStabilizerIntHom {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    {h : G → ℝ} (hh : h ∈ cayleyHorofunctionClosure S) :
+    Additive (horofunctionStabilizer h) →+ ℤ where
+  toFun x := ⌊h (x.toMul : G)⌋
+  map_zero' := by
+    have hh_cl : h ∈ horofunctionClosure (SimpleGraph.mulCayley S) 1 :=
+      cayleyHorofunctionClosure_def S ▸ hh
+    have hh_sp := horofunctionClosure_subset_horofunctionSpace
+      (connected_mulCayley_of_closure_eq_top hgen) 1 hh_cl
+    have hh1 : h 1 = 0 := (mem_horofunctionSpace_iff.mp hh_sp).1
+    change ⌊h 1⌋ = 0
+    rw [hh1, Int.floor_zero]
+  map_add' x y := by
+    have hh_cl : h ∈ horofunctionClosure (SimpleGraph.mulCayley S) 1 :=
+      cayleyHorofunctionClosure_def S ▸ hh
+    have hh_sp := horofunctionClosure_subset_horofunctionSpace
+      (connected_mulCayley_of_closure_eq_top hgen) 1 hh_cl
+    have hh1 : h 1 = 0 := (mem_horofunctionSpace_iff.mp hh_sp).1
+    obtain ⟨mx, hmx⟩ := mem_range_intCast_of_mem_horofunctionClosure hh_cl (x.toMul : G)
+    obtain ⟨my, hmy⟩ := mem_range_intCast_of_mem_horofunctionClosure hh_cl (y.toMul : G)
+    have hmul : h (((x + y).toMul : horofunctionStabilizer h) : G) = ((mx + my : ℤ) : ℝ) := by
+      rw [toMul_add, Subgroup.coe_mul, apply_mul_of_mem_horofunctionStabilizer hh1 x.toMul.2,
+        ← hmx, ← hmy, Int.cast_add]
+    rw [hmul, ← hmx, ← hmy, Int.floor_intCast, Int.floor_intCast, Int.floor_intCast]
+
+@[simp, grind =]
+theorem intCast_horofunctionStabilizerIntHom_apply {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    {h : G → ℝ} (hh : h ∈ cayleyHorofunctionClosure S) (x : horofunctionStabilizer h) :
+    (horofunctionStabilizerIntHom hgen hh (Additive.ofMul x) : ℝ) = h x.1 := by
+  have hh_cl : h ∈ horofunctionClosure (SimpleGraph.mulCayley S) 1 :=
+    cayleyHorofunctionClosure_def S ▸ hh
+  obtain ⟨m, hm⟩ := mem_range_intCast_of_mem_horofunctionClosure hh_cl x.1
+  dsimp only [horofunctionStabilizerIntHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toMul_ofMul]
+  rw [← hm, Int.floor_intCast]
+
+/-- Multiplicative homomorphism `horofunctionStabilizer h →* Multiplicative ℤ` induced by
+restricting `h ∈ cayleyHorofunctionClosure S` to its stabilizer. -/
+noncomputable def horofunctionStabilizerMulIntHom {S : Set G} (hgen : Subgroup.closure S = ⊤)
+    {h : G → ℝ} (hh : h ∈ cayleyHorofunctionClosure S) :
+    horofunctionStabilizer h →* Multiplicative ℤ :=
+  AddMonoidHom.toMultiplicative (horofunctionStabilizerIntHom hgen hh)
+
+@[simp, grind =]
+theorem intCast_toAdd_horofunctionStabilizerMulIntHom_apply {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) {h : G → ℝ} (hh : h ∈ cayleyHorofunctionClosure S)
+    (x : horofunctionStabilizer h) :
+    (((horofunctionStabilizerMulIntHom hgen hh x).toAdd : ℤ) : ℝ) = h x.1 :=
+  intCast_horofunctionStabilizerIntHom_apply hgen hh x
+
+/-- Membership characterization for `horofunctionPointwiseStabilizer A` when every `h ∈ A`
+satisfies `h 1 = 0`. -/
+theorem mem_horofunctionPointwiseStabilizer_iff {A : Set (G → ℝ)}
+    (h1 : ∀ h ∈ A, h 1 = 0) {x : G} :
+    x ∈ horofunctionPointwiseStabilizer A ↔ ∀ h ∈ A, horofunctionAct x h = h := by
+  simp only [horofunctionPointwiseStabilizer_def, Subgroup.mem_iInf]
+  exact forall₂_congr fun h hh ↦ mem_horofunctionStabilizer_iff (h1 h hh)
+
+/-- Any finite `G`-invariant subset `A ⊆ G → ℝ` of functions vanishing at `1` has finite-index
+pointwise stabilizer `[G : K(A)] < ∞`. -/
+theorem finiteIndex_horofunctionPointwiseStabilizer {A : Set (G → ℝ)} (hfin : A.Finite)
+    (h1 : ∀ h ∈ A, h 1 = 0) (hinv : ∀ x : G, ∀ h ∈ A, horofunctionAct x h ∈ A) :
+    (horofunctionPointwiseStabilizer A).FiniteIndex := by
+  have : Finite ↥A := hfin.to_subtype
+  let act : MulAction G ↥A :=
+    { smul := fun x ξ ↦ ⟨horofunctionAct x ξ.1, hinv x ξ.1 ξ.2⟩
+      one_smul := fun ξ ↦ Subtype.ext (horofunctionAct_one_of_apply_one_eq_zero (h1 ξ.1 ξ.2))
+      mul_smul := fun x y ξ ↦ Subtype.ext (horofunctionAct_mul x y ξ.1) }
+  let φ : G →* Equiv.Perm ↥A := @MulAction.toPermHom G ↥A _ act
+  have hker : φ.ker = horofunctionPointwiseStabilizer A := by
+    ext x; rw [MonoidHom.mem_ker, mem_horofunctionPointwiseStabilizer_iff h1, Equiv.ext_iff]
+    exact ⟨fun hx h hh ↦ congrArg Subtype.val (hx ⟨h, hh⟩),
+      fun hx ⟨h, hh⟩ ↦ Subtype.ext (hx h hh)⟩
+  exact hker ▸ Subgroup.finiteIndex_ker φ
+
+/-- When `cayleyHoroboundary S` is finite, its pointwise stabilizer has finite index in `G`. -/
+theorem finiteIndex_horofunctionPointwiseStabilizer_cayleyHoroboundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : (cayleyHoroboundary S).Finite) :
+    (horofunctionPointwiseStabilizer (cayleyHoroboundary S)).FiniteIndex :=
+  finiteIndex_horofunctionPointwiseStabilizer hfin
+    (fun _ hh ↦ (mem_horofunctionSpace_iff.mp
+      (horoboundary_subset_horofunctionSpace
+        (connected_mulCayley_of_closure_eq_top hgen) 1
+        (cayleyHoroboundary_def S ▸ hh))).1)
+    (horofunctionAct_mem_cayleyHoroboundary hgen)
+
+/-- When `cayleyBusemannBoundary S` is finite, its pointwise stabilizer has finite index in `G`. -/
+theorem finiteIndex_horofunctionPointwiseStabilizer_cayleyBusemannBoundary {S : Set G}
+    (hgen : Subgroup.closure S = ⊤) (hfin : (cayleyBusemannBoundary S).Finite) :
+    (horofunctionPointwiseStabilizer (cayleyBusemannBoundary S)).FiniteIndex :=
+  finiteIndex_horofunctionPointwiseStabilizer hfin
+    (fun _ hh ↦ (mem_horofunctionSpace_iff.mp
+      (horofunctionClosure_subset_horofunctionSpace
+        (connected_mulCayley_of_closure_eq_top hgen) 1
+        (busemannBoundary_subset_horofunctionClosure
+          (connected_mulCayley_of_closure_eq_top hgen) 1
+          (cayleyBusemannBoundary_def S ▸ hh)))).1)
+    horofunctionAct_mem_cayleyBusemannBoundary
+
+/-- The subgroup `F = {x ∈ K : ∀ h ∈ ∂Γ(G, S), h x = 0} ≤ G` of elements fixing every horofunction
+in `cayleyHoroboundary S` and vanishing under every horofunction in `cayleyHoroboundary S`. -/
+noncomputable def horofunctionZeroSubgroup {S : Set G} (hgen : Subgroup.closure S = ⊤) :
+    Subgroup G :=
+  have h1 : ∀ h ∈ cayleyHoroboundary S, h 1 = 0 := fun _ hh ↦ (mem_horofunctionSpace_iff.mp
+    (horoboundary_subset_horofunctionSpace
+      (connected_mulCayley_of_closure_eq_top hgen) 1
+      (cayleyHoroboundary_def S ▸ hh))).1
+  { carrier := {x : G | x ∈ horofunctionPointwiseStabilizer (cayleyHoroboundary S) ∧
+      ∀ h ∈ cayleyHoroboundary S, h x = 0}
+    one_mem' := ⟨Subgroup.one_mem _, h1⟩
+    mul_mem' := fun {a b} ha hb ↦ ⟨Subgroup.mul_mem _ ha.1 hb.1, fun h hh ↦ by
+      have ha_s := (mem_horofunctionStabilizer_iff (h1 h hh)).mpr
+        ((mem_horofunctionPointwiseStabilizer_iff h1).mp ha.1 h hh)
+      rw [apply_mul_of_mem_horofunctionStabilizer (h1 h hh) ha_s, ha.2 h hh, hb.2 h hh, add_zero]⟩
+    inv_mem' := fun {a} ha ↦ ⟨Subgroup.inv_mem _ ha.1, fun h hh ↦ by
+      have ha_s := (mem_horofunctionStabilizer_iff (h1 h hh)).mpr
+        ((mem_horofunctionPointwiseStabilizer_iff h1).mp ha.1 h hh)
+      rw [apply_inv_of_mem_horofunctionStabilizer (h1 h hh) ha_s, ha.2 h hh, neg_zero]⟩ }
+
+/-- Membership characterization for `horofunctionZeroSubgroup`. -/
+@[simp, grind =]
+theorem mem_horofunctionZeroSubgroup_iff {S : Set G} {hgen : Subgroup.closure S = ⊤} {x : G} :
+    x ∈ horofunctionZeroSubgroup hgen ↔
+      x ∈ horofunctionPointwiseStabilizer (cayleyHoroboundary S) ∧
+        ∀ h ∈ cayleyHoroboundary S, h x = 0 := by exact Iff.rfl
+
+end CayleyHoroboundary
+
+/-! ### 5. Open Conjectures and Questions (Sections 1–2) -/
+
+section Conjectures
+
+universe u
+
+/-- Open finite-orbit predicate for an infinite polynomial-growth group `G`: every Cayley graph
+`Γ(G, S)` with respect to a finite symmetric generating set `S` contains a finite `G`-orbit in its
+horofunction boundary `∂Γ(G, S)`. -/
+def PolyGrowthFiniteHoroboundaryOrbitFor (G : Type*) [Group G] : Prop :=
+  Infinite G → HasPolynomialGrowth G → ∀ S : Set G, IsSymmetricGeneratingSet S → S.Finite →
+    ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite
+
+/-- Definitional unfolding of `PolyGrowthFiniteHoroboundaryOrbitFor`. -/
+theorem polyGrowthFiniteHoroboundaryOrbitFor_def (G : Type*) [Group G] :
+    PolyGrowthFiniteHoroboundaryOrbitFor G = (Infinite G → HasPolynomialGrowth G →
+      ∀ S : Set G, IsSymmetricGeneratingSet S → S.Finite →
+        ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite) := by
+  exact rfl
+
+@[simp, grind =]
+theorem polyGrowthFiniteHoroboundaryOrbitFor_iff {G : Type*} [Group G] :
+    PolyGrowthFiniteHoroboundaryOrbitFor G ↔ (Infinite G → HasPolynomialGrowth G →
+      ∀ S : Set G, IsSymmetricGeneratingSet S → S.Finite →
+        ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite) := by
+  exact Iff.rfl
+
+/-- Open conjecture that every infinite finitely generated group of polynomial growth has a finite
+`G`-orbit in the horofunction boundary of every Cayley graph. -/
+def PolyGrowthFiniteHoroboundaryOrbitConjecture : Prop :=
+  ∀ (G : Type u) [Group G], PolyGrowthFiniteHoroboundaryOrbitFor G
+
+/-- Definitional unfolding of `PolyGrowthFiniteHoroboundaryOrbitConjecture`. -/
+theorem polyGrowthFiniteHoroboundaryOrbitConjecture_def :
+    PolyGrowthFiniteHoroboundaryOrbitConjecture.{u} =
+      ∀ (G : Type u) [Group G], PolyGrowthFiniteHoroboundaryOrbitFor G := by
+  exact rfl
+
+/-- Open stretched-exponential gap predicate on a Cayley graph `Γ(G, S)`: if `G` is infinite, `S`
+is a finite symmetric generating set, and closed balls in `Γ(G, S)` grow at most as
+`C * exp (C * r ^ α)` for some `C > 0` and `α < 1 / 2`, then `∂Γ(G, S)` has a finite `G`-orbit. -/
+def WeakGapFiniteHoroboundaryOrbitFor (G : Type*) [Group G] (S : Set G) : Prop :=
+  Infinite G → IsSymmetricGeneratingSet S → S.Finite →
+    (∃ C α : ℝ, 0 < C ∧ α < (1 : ℝ) / 2 ∧
+      ∀ r : ℕ, ({x : G | (SimpleGraph.mulCayley S).dist x 1 ≤ r}.ncard : ℝ) ≤
+        C * Real.exp (C * (r : ℝ) ^ α)) →
+    ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite
+
+/-- Definitional unfolding of `WeakGapFiniteHoroboundaryOrbitFor`. -/
+theorem weakGapFiniteHoroboundaryOrbitFor_def (G : Type*) [Group G] (S : Set G) :
+    WeakGapFiniteHoroboundaryOrbitFor G S = (Infinite G → IsSymmetricGeneratingSet S → S.Finite →
+      (∃ C α : ℝ, 0 < C ∧ α < (1 : ℝ) / 2 ∧
+        ∀ r : ℕ, ({x : G | (SimpleGraph.mulCayley S).dist x 1 ≤ r}.ncard : ℝ) ≤
+          C * Real.exp (C * (r : ℝ) ^ α)) →
+      ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite) := by
+  exact rfl
+
+@[simp, grind =]
+theorem weakGapFiniteHoroboundaryOrbitFor_iff {G : Type*} [Group G] {S : Set G} :
+    WeakGapFiniteHoroboundaryOrbitFor G S ↔ (Infinite G → IsSymmetricGeneratingSet S → S.Finite →
+      (∃ C α : ℝ, 0 < C ∧ α < (1 : ℝ) / 2 ∧
+        ∀ r : ℕ, ({x : G | (SimpleGraph.mulCayley S).dist x 1 ≤ r}.ncard : ℝ) ≤
+          C * Real.exp (C * (r : ℝ) ^ α)) →
+      ∃ h ∈ cayleyHoroboundary S, (Set.range fun g : G ↦ horofunctionAct g h).Finite) := by
+  exact Iff.rfl
+
+/-- Open conjecture that every infinite Cayley graph whose ball growth is bounded by
+`C * exp (C * r ^ α)` for some `C > 0` and `α < 1 / 2` contains a finite `G`-orbit in its
+horofunction boundary. -/
+def WeakGapFiniteHoroboundaryOrbitConjecture : Prop :=
+  ∀ (G : Type u) [Group G] (S : Set G), WeakGapFiniteHoroboundaryOrbitFor G S
+
+/-- Definitional unfolding of `WeakGapFiniteHoroboundaryOrbitConjecture`. -/
+theorem weakGapFiniteHoroboundaryOrbitConjecture_def :
+    WeakGapFiniteHoroboundaryOrbitConjecture.{u} =
+      ∀ (G : Type u) [Group G] (S : Set G), WeakGapFiniteHoroboundaryOrbitFor G S := by
+  exact rfl
+
+/-- Open single-Cayley-graph Busemann-finiteness predicate for `G`: if `G` is an infinite finitely
+generated group admitting some finite symmetric generating set `S` whose Busemann boundary
+`∂_b Γ(G, S)` is finite, then `G` is virtually `ℤ`. -/
+def ExistsFiniteBusemannBoundaryFor (G : Type*) [Group G] : Prop :=
+  Infinite G → Group.FG G →
+    (∃ S : Set G, IsSymmetricGeneratingSet S ∧ S.Finite ∧ (cayleyBusemannBoundary S).Finite) →
+    IsVirtuallyZ G
+
+/-- Definitional unfolding of `ExistsFiniteBusemannBoundaryFor`. -/
+theorem existsFiniteBusemannBoundaryFor_def (G : Type*) [Group G] :
+    ExistsFiniteBusemannBoundaryFor G = (Infinite G → Group.FG G →
+      (∃ S : Set G, IsSymmetricGeneratingSet S ∧ S.Finite ∧ (cayleyBusemannBoundary S).Finite) →
+      IsVirtuallyZ G) := by
+  exact rfl
+
+@[simp, grind =]
+theorem existsFiniteBusemannBoundaryFor_iff {G : Type*} [Group G] :
+    ExistsFiniteBusemannBoundaryFor G ↔ (Infinite G → Group.FG G →
+      (∃ S : Set G, IsSymmetricGeneratingSet S ∧ S.Finite ∧ (cayleyBusemannBoundary S).Finite) →
+      IsVirtuallyZ G) := by
+  exact Iff.rfl
+
+/-- Open conjecture that every infinite finitely generated group admitting at least one Cayley graph
+with finite Busemann boundary is virtually `ℤ`. -/
+def ExistsFiniteBusemannBoundaryConjecture : Prop :=
+  ∀ (G : Type u) [Group G], ExistsFiniteBusemannBoundaryFor G
+
+/-- Definitional unfolding of `ExistsFiniteBusemannBoundaryConjecture`. -/
+theorem existsFiniteBusemannBoundaryConjecture_def :
+    ExistsFiniteBusemannBoundaryConjecture.{u} =
+      ∀ (G : Type u) [Group G], ExistsFiniteBusemannBoundaryFor G := by
+  exact rfl
+
+/-- Open question asking whether `horofunctionZeroSubgroup` is finitely generated whenever
+`cayleyHoroboundary S` is finite. -/
+def HoroboundaryZeroSubgroupFGQuestion : Prop :=
+  ∀ (G : Type u) [Group G] (S : Set G) (hS : IsSymmetricGeneratingSet S),
+    S.Finite → (cayleyHoroboundary S).Finite →
+      Group.FG ↥(horofunctionZeroSubgroup hS.closure_eq_top)
+
+/-- Open question asking whether `horofunctionZeroSubgroup` is finitely generated in every Cayley
+graph of a finitely generated group. -/
+def HoroboundaryZeroSubgroupAlwaysFGQuestion : Prop :=
+  ∀ (G : Type u) [Group G] (S : Set G) (hS : IsSymmetricGeneratingSet S),
+    S.Finite → Group.FG ↥(horofunctionZeroSubgroup hS.closure_eq_top)
+
+end Conjectures
+
+end Papers.arxiv_2305_02303
+
+end

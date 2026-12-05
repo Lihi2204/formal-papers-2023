@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.13403"
+  description: "Lean 4 formalization of \"Sumsets and entropy revisited\" (arXiv:2306.13403v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sumsets and entropy revisited"
+    authors:
+      - "Ben Green"
+      - "Freddie Manners"
+      - "Terence Tao"
+    id: "https://arxiv.org/abs/2306.13403"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.13403"
+    source_category: "arxiv"
+    arxiv: "2306.13403"
+    arxiv_version: "v3"
+    submitted_date: "2026-06-01"
+    updated_date: "2026-06-03"
+    doi: "10.1002/rsa.21252"
+    venue: "Random Struct Alg. (2024) 1-33"
+    note: "source_tarball_sha256=e0c605d1b167233c6585f538559daa08c965ce932607cbe6fafa9c97189cc0fb"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

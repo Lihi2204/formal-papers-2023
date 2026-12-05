@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.19749"
+  description: "Lean 4 formalization of \"Simultaneous perturbed minimization of a convergent sequence of functions\" (arXiv:2310.19749)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Simultaneous perturbed minimization of a convergent sequence of functions"
+    authors:
+      - "Hristina Topalova"
+      - "Nadia Zlateva"
+    id: "https://arxiv.org/abs/2310.19749"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.19749"
+    source_category: "arxiv"
+    arxiv: "2310.19749"
+    arxiv_version: "v1"
+    submitted_date: "2023-10-30"
+    doi: "10.1080/02331934.2024.2386112"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None; all numbered results of arXiv:2310.19749v1 are faithfully formalized without substantive divergences."
+
+review:
+  status: "agent-reviewed"

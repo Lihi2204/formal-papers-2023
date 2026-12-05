@@ -1,0 +1,43 @@
+# Adjoint and Direct Characteristic Equations for Two-Dimensional Compressible Euler Flows (`arXiv:2305.03499v1`)
+
+Lean 4 formalization of the linear-algebraic and differential-form analysis of direct and adjoint characteristic equations for the two-dimensional steady compressible Euler equations by Kevin Ancourt, Jacques Peter, and Olivier Atinault.
+
+## Source & Attribution
+
+- **Title**: *Adjoint and direct characteristic equations for two-dimensional compressible Euler flows*
+- **Author(s)**: Kevin Ancourt, Jacques Peter, Olivier Atinault
+- **Copyright**: Copyright © 2023 Kevin Ancourt, Jacques Peter, Olivier Atinault (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2305.03499 (`arXiv:2305.03499v1`); arXiv physics.flu-dyn (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All formalized definitions and theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry` placeholders:
+
+- **Section 2 (Block Cauchy system, determinants, minor proportionality, and rank structure)**: Schur-complement factorization $|K| = \det(-dx B + dy A)$, equality of direct $(A, B)$ and adjoint $(-A^T, -B^T)$ Cauchy determinants, characteristic dispersion polynomial $(-v\,dx + u\,dy)^2 ((-v\,dx + u\,dy)^2 - c^2(dx^2 + dy^2))$, minor proportionality $K^i_{jx} = -t K^i_{jy}$, rank-7 / rank-1 adjugate structure along acoustic characteristics $C^\pm$ (direct and adjoint), and rank-6 / null adjugate structure along streamtraces $S$ (direct and adjoint).
+- **Section 3 & Appendices A–B (Conservative characteristic equations, streamtrace conservation laws, and primitive equivalence)**: $4 \times 4$ determinant reduction of all $7 \times 7$ minors, explicit polynomial formulas for all 32 Euler cofactors $K^l_{mx}$ and $K^l_{my}$ (§3.2 and Appendix A), exact flux trajectory derivatives $dF_x/ds = A\,dW/ds$ and $dF_y/ds = B\,dW/ds$, normalized compatibility equations `e_drhodx2`–`e_drhoEdx2`, direct and adjoint streamtrace differential forms `e_p2`–`e_p4`, rank-2 independence, conservation of $p/\rho^\gamma$, entropy $S$, and total enthalpy $H$ along streamtraces, quadratic dispersion for $t^\pm = \tan(\phi \pm \beta)$, conservative characteristic form `e_dcpcm`, equivalence between the primitive characteristic equation `ebase` (§3.1 and Appendix B) and `primitiveCharForm` (including the isoenergetic and isentropic specializations), integration of the Prandtl–Meyer ODE `esim` to constant Riemann invariants $k^\pm = \phi \mp \nu(M)$ (`eint`) from Euler Cauchy compatibility, and the $3 \times 3$ potential-flow linear system (§3.1).
+- **Section 4 (Nozzle thrust and characteristic assessment integrals)**: definitions of the nozzle thrust functional and the direct and adjoint characteristic assessment integrals ($\Xi C^\pm$, $\Xi C^\pm_k$, $\Xi_{\mathrm{adj}} S^1$, $\Xi_{\mathrm{adj}} S^2$, $\Xi_{\mathrm{adj}} C^\pm$), additive decomposition into component integrals, vanishing theorems along exact characteristic trajectories and from direct/adjoint Cauchy systems (`e_cbase`, `e_cadj`), and a supersonic air flow witness ($\gamma = 7/5$). (The finite-volume CFD mesh simulations and empirical plots in Section 4 are numerical benchmarks.)
+
+## Formalization Notes
+
+Three minor algebraic and typographical discrepancies in `article_arxiv_v3.tex` (`arXiv:2305.03499v1`) were identified and resolved with exact Lean 4 statements and explicit counterexample theorems:
+
+1. **Overall sign of $K^3_{1x}$ and $K^3_{1y}$ in the $4 \times 4$ cofactor displays (§2.3, `article_arxiv_v3.tex:378,389`, `arXiv:2305.03499v1`)**:
+   Lines 378 and 389 print prefactors $-dx^2 dy$ for $K^3_{1x}$ and $+dx^3$ for $K^3_{1y}$ multiplying $|\mathbf{A}_3 \quad (\mathbf{B}_2 - t\mathbf{A}_2) \quad \mathbf{B}_3 \quad (\mathbf{B}_4 - t\mathbf{A}_4)|$. In the $8 \times 8$ block Cauchy matrix $\mathbf{K}$, deleting row $1$ and column $3$ carries Laplace sign $(-1)^{1+3} = +1$, and moving column $\mathbf{A}_3$ across two columns $(\mathbf{B}_1, \mathbf{B}_2 - t\mathbf{A}_2)$ multiplies by $(-1)^2 = +1$, so the exact prefactors are $+dx^2 dy$ for $K^3_{1x}$ and $-dx^3$ for $K^3_{1y}$ (consistent with §3.2 line 754 and Appendix A line 1204). Formalized in `cauchyMinorY_eq_det_updateCol`, `cauchyMinorX_offDiag_eq_det_updateCol`, `cauchyMinorX_euler_0_2`, `cauchyMinorY_euler_0_2`, and `minorX_0_2_sign_counterexample` ($K^3_{1x} = -8 \neq 8$, $K^3_{1y} = 8 \neq -8$ at $\gamma = 7/5, u = 2, v = 0, H = 11/2, dx = 1, t = 1$).
+2. **Proportionality of the $(d\rho, d(\rho E))$ columns in $\{(\ref{e_p2}), (\ref{e_p3})\}$ at sonic states (§3.3, `article_arxiv_v3.tex:865`, `arXiv:2305.03499v1`)**:
+   Line 865 remarks unconditionally that the $d\rho$ and $d(\rho E)$ columns in `{e_p2, e_p3}` are not linked. The $2 \times 2$ minor of those two columns equals $(E_c - H)((\gamma + 1) E_c - (\gamma - 1) H)$, which vanishes at sonic states $M = 1$ ($2 E_c = c^2$). The rank of `{e_p2, e_p3}` remains $2$ for all physical states with $(u, v) \neq (0, 0)$, because the $(d(\rho u), d(\rho E))$ and $(d(\rho v), d(\rho E))$ minors equal $u(E_c - H)$ and $v(E_c - H)$. Formalized in `streamtraceForm_linearIndependent`, `streamtraceForm_linearIndependent_of_isPhysicalState2D`, and `sonic_streamtrace_minor_counterexample` (at $W = (1, \sqrt{7/5}, 0, 16/5)$, $\gamma = 7/5$, $M = 1$).
+3. **Omitted $(\gamma - 1)$ prefactor in $\rho^\gamma d(p / \rho^\gamma)$ (`e_q1`, §3.3, `article_arxiv_v3.tex:874`, `arXiv:2305.03499v1`)**:
+   Equation (`e_q1`, line 874) prints $\rho^\gamma d(p/\rho^\gamma) = (2E_c - H) d\rho - u\,d(\rho u) - v\,d(\rho v) + d(\rho E)$, omitting the prefactor $(\gamma - 1)$ on the right-hand side. Since $\gamma > 1$, the vanishing condition $d(p/\rho^\gamma) = 0$ is unaffected. Formalized in `hasDerivAt_pressure_div_rpow_density` and `pressure_div_rpow_prefactor_counterexample`.
+
+## Module Map
+
+- [`Papers/arxiv_2305_03499.lean`](Papers/arxiv_2305_03499/): root module exporting all formalization files.
+- [`Papers/arxiv_2305_03499/Defs.lean`](Papers/arxiv_2305_03499/Defs.lean): thermodynamic definitions, 2D Euler fluxes and Jacobians, generic `8 × 8` block Cauchy matrices and `7 × 7` minors, characteristic slopes and differential forms, and nozzle integrals.
+- [`Papers/arxiv_2305_03499/CauchySystem.lean`](Papers/arxiv_2305_03499/CauchySystem.lean): block Cauchy determinants, Euler characteristic dispersion, minor proportionality, direct and adjoint rank-7 / rank-1 adjugate theorems along $C^\pm$, and direct and adjoint rank-6 / null adjugate theorems along streamtraces $S$.
+- [`Papers/arxiv_2305_03499/CofactorFormulas.lean`](Papers/arxiv_2305_03499/CofactorFormulas.lean): generic `4 × 4` block cofactor reduction, Cramer's rule compatibility equations, and explicit polynomial formulas for all 16 $x$-derivative Euler cofactors $K^l_{mx}$.
+- [`Papers/arxiv_2305_03499/StreamtraceEquations.lean`](Papers/arxiv_2305_03499/StreamtraceEquations.lean): explicit polynomial formulas for all 16 $y$-derivative Euler cofactors $K^l_{my}$ (Appendix A), Euler flux derivatives, normalized compatibility equations `e_drhodx2`–`e_drhoEdx2`, direct and adjoint streamtrace differential forms `e_p2`–`e_p4`, rank-2 independence, and constancy of $p/\rho^\gamma$, $S$, and $H$ along streamtraces.
+- [`Papers/arxiv_2305_03499/CharacteristicEquations.lean`](Papers/arxiv_2305_03499/CharacteristicEquations.lean): acoustic slopes $t^\pm$, quadratic dispersion, conservative $C^\pm$ equation `e_dcpcm`, and §3.1 and Appendix B equivalence with `ebase`.
+- [`Papers/arxiv_2305_03499/PotentialFlow.lean`](Papers/arxiv_2305_03499/PotentialFlow.lean): Prandtl–Meyer derivative, constant Riemann invariants $k^\pm$ (`eint`) from Euler Cauchy compatibility, and the $3 \times 3$ potential-flow linear system (§3.1).
+- [`Papers/arxiv_2305_03499/NozzleAssessment.lean`](Papers/arxiv_2305_03499/NozzleAssessment.lean): direct and adjoint nozzle characteristic assessment integrals and Cauchy compatibility derivations (§4.2–§4.3), supersonic physical state witness, and formalization-note counterexamples.

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.12901"
+  description: "Lean 4 formalization of \"A limit of nonplanar 5-body central configurations is nonplanar\" (arXiv:2308.12901)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A limit of nonplanar 5-body central configurations is nonplanar"
+    authors:
+      - "Alain Albouy"
+      - "Antonio Carlos Fernandes"
+    id: "https://arxiv.org/abs/2308.12901"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.12901"
+    source_category: "arxiv"
+    arxiv: "2308.12901"
+    arxiv_version: "v2"
+    submitted_date: "2023-08-24"
+    updated_date: "2023-10-22"
+    doi: "10.1007/s00205-023-01949-7"
+    venue: "Arch. Rational Mech. Anal. (2024) 248:12"
+    note: "source_tarball_sha256=8943d4896bffd85290dfff412803981fe5a6ff109b0fcac01514706a47bd6672"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

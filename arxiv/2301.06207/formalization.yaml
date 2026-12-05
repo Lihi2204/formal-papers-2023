@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2301.06207"
+  description: "Lean 4 formalization of \"The Binary Linearization Complexity of Pseudo-Boolean Functions\" (arxiv:2301.06207)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Binary Linearization Complexity of Pseudo-Boolean Functions"
+    authors:
+      - "Matthias Walter"
+    id: "arxiv:2301.06207"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.06207"
+    source_category: "arxiv"
+    arxiv: "2301.06207"
+    arxiv_version: "v3"
+    submitted_date: "2023-01-15"
+    updated_date: "2024-08-12"
+    note: "source_tarball_sha256=24755d327d89f938c8b4cd6f07f67c2a7c1d67b858c44acba48c35092f63006d"
+
+classification:
+  arxiv:
+    - "cs.DM"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Case-1 notes in README.md (## Formalization Notes): Theorem 8 reverse direction requires affine shifts or purely nonlinear Boolean functions; Proposition 9 \\Theta(NR^2) lower bound requires R >= 3 (R=1,2 are constant); Section 3.2 display ID uses d >= 1 matching (model_bernasconi)/(ip_indicators) rather than d >= 0; Corollary 11 O((N-R)R^2) bound requires R < N (repaired uniformly as O((N-R+1)R^2))."
+
+review:
+  status: "agent-reviewed"

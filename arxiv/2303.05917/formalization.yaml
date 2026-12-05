@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.05917"
+  description: "Lean 4 formalization of \"International Vaccine Allocation: An Optimization Framework\" (arXiv:2303.05917)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "International Vaccine Allocation: An Optimization Framework"
+    authors:
+      - "Abraham Holleran"
+      - "Susan E. Martonosi"
+      - "Michael Veatch"
+    id: "https://arxiv.org/abs/2303.05917"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.05917"
+    source_category: "arxiv"
+    arxiv: "2303.05917"
+    arxiv_version: "v3"
+    submitted_date: "2023-03-08"
+    updated_date: "2024-08-20"
+    note: "source_tarball_sha256=092fb6a9cf87406255256521bb13be349bc71f06e962866ff5f2cee8007f4bb6"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor scaling omission by γ in the displayed Jacobian eigenvalues of Section 3.4 (sn-article-ARXIV-2024_08_20_SIM.tex:750-756, arXiv:2303.05917v3); baseline counterexample, γ⁻¹-rescaling identification, and exact unrescaled stability equivalence (Eq. 18) verified in HerdImmunity.lean and documented in README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

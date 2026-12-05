@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.05834"
+  description: "Lean 4 formalization of \"Bergman kernels of Monomial Polyhedra\" (arXiv:2308.05834)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bergman kernels of Monomial Polyhedra"
+    authors:
+      - "Debraj Chakrabarti"
+      - "Isaac Cinzori"
+      - "Ishani Gaidhane"
+      - "Jonathan Gregory"
+      - "Mary Wright"
+    id: "https://arxiv.org/abs/2308.05834"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.05834"
+    source_category: "arxiv"
+    arxiv: "2308.05834"
+    submitted_date: "2023-08-10"
+    doi: "10.1016/j.jmaa.2023.127723"
+    venue: "Journal of Mathematical Analysis and Applications"
+
+classification:
+  arxiv:
+    - "math.CV"
+  msc2020:
+    - "32A25"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Proposition 3.4 makes explicit det A != 0 (implicit in A^{-1} of Eq. (3.5b)) and Proposition 3.8(2) makes explicit the standing Section 2.3 orientation guard det B > 0 (Eq. (2.7a))."
+
+review:
+  status: "agent-reviewed"

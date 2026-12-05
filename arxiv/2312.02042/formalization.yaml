@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.02042"
+  description: "Lean 4 formalization of \"Kirchhoff Meets Johnson: In Pursuit of Unconditionally Secure Communication\" (arXiv:2312.02042)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Kirchhoff Meets Johnson: In Pursuit of Unconditionally Secure Communication"
+    authors:
+      - "Ertugrul Basar"
+    id: "https://arxiv.org/abs/2312.02042"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.02042"
+    source_category: "arxiv"
+    arxiv: "2312.02042"
+    arxiv_version: "v3"
+    submitted_date: "2023-12-04"
+    updated_date: "2024-06-26"
+    doi: "10.1002/eng2.12958"
+    venue: "Wiley Engineering Reports, 2024"
+    note: "source_tarball_sha256=d161d8b26390c05c779986f2acbcd5d359eaf3b578c773fd35edff8f93468530"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.CR"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

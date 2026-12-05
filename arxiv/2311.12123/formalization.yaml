@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.12123"
+  description: "Lean 4 formalization of \"Simplifying the Type $A$ Argyres-Douglas Landscape\" (arXiv:2311.12123)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Simplifying the Type $A$ Argyres-Douglas Landscape"
+    authors:
+      - "Christopher Beem"
+      - "Mario Martone"
+      - "Matteo Sacchi"
+      - "Palash Singh"
+      - "Jake Stedman"
+    id: "https://arxiv.org/abs/2311.12123"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.12123"
+    source_category: "arxiv"
+    arxiv: "2311.12123"
+    arxiv_version: "v2"
+    submitted_date: "2025-05-05"
+    updated_date: "2025-05-06"
+    venue: "arXiv hep-th (2025)"
+    note: "source_tarball_sha256=70aa568d1a0823e0767e2abcc4e15b2050d3282fc8f54b02f1d7e709e3c2279c"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

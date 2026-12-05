@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.11637"
+  description: "Lean 4 formalization of \"Posetal Diagrams for Logically-Structured Semistrict Higher Categories\" (arXiv:2305.11637)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Posetal Diagrams for Logically-Structured Semistrict Higher Categories"
+    authors:
+      - "Chiara Sarti"
+      - "Jamie Vicary"
+    id: "https://arxiv.org/abs/2305.11637"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.11637"
+    source_category: "arxiv"
+    arxiv: "2305.11637"
+    arxiv_version: "v4"
+    updated_date: "2023-12-14"
+    doi: "10.4204/EPTCS.397.15"
+    venue: "EPTCS 397, 2023, pp. 246-259"
+    note: "source_tarball_sha256=5775d3c6eee0238eb8a68ce75d1bae571c1892d780dec4f9589d573af3cf596a"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

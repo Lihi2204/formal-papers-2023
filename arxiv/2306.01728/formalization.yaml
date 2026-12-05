@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.01728"
+  description: "Lean 4 formalization of \"The diameter of randomly twisted hypercubes\" (arXiv:2306.01728)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The diameter of randomly twisted hypercubes"
+    authors:
+      - "Lucas Aragão"
+      - "Maurício Collares"
+      - "Gabriel Dahia"
+      - "João Pedro Marciano"
+    id: "https://arxiv.org/abs/2306.01728"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.01728"
+    source_category: "arxiv"
+    arxiv: "2306.01728"
+    arxiv_version: "v2"
+    submitted_date: "2023-06-02"
+    updated_date: "2024-10-10"
+    doi: "10.1016/j.ejc.2024.104078"
+    venue: "European J. Combin. 124 (2025) 104078"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

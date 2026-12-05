@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.06687"
+  description: "Lean 4 formalization of \"Root Cross Z-Complementary Pairs with Large ZCZ Width\" (arXiv:2308.06687)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Root Cross Z-Complementary Pairs with Large ZCZ Width"
+    authors:
+      - "Shibsankar Das"
+      - "Adrish Banerjee"
+      - "Zilong Liu"
+    id: "https://arxiv.org/abs/2308.06687"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.06687"
+    source_category: "arxiv"
+    arxiv: "2308.06687"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-13"
+    doi: "10.1109/ISIT50566.2022.9834651"
+    venue: "2022 IEEE International Symposium on Information Theory (ISIT), Espoo, Finland, 2022, pp. 522-527"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes and Refuted Key Results)"
+
+review:
+  status: "agent-reviewed"

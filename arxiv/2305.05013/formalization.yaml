@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.05013"
+  description: "Lean 4 formalization of \"Beyond Diagonal Reconfigurable Intelligent Surfaces Utilizing Graph Theory: Modeling, Architecture Design, and Optimization\" (arXiv:2305.05013)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Beyond Diagonal Reconfigurable Intelligent Surfaces Utilizing Graph Theory: Modeling, Architecture Design, and Optimization"
+    authors:
+      - "Matteo Nerini"
+      - "Shanpu Shen"
+      - "Hongyu Li"
+      - "Bruno Clerckx"
+    id: "https://arxiv.org/abs/2305.05013"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.05013"
+    source_category: "arxiv"
+    arxiv: "2305.05013"
+    arxiv_version: "v2"
+    submitted_date: "2023-05-08"
+    updated_date: "2024-02-20"
+    note: "source_tarball_sha256=bf59d590c53dbeb7764d58625b06f4a035ad00f1b933f98b87301d6386735e9d"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Case-1 boundary/algebraic repairs (Lemma 1 & Proposition 1 generic non-collinearity, Propositions 2-3 rank non-collinearity, Section IV.A global-phase gauge uniqueness, Appendix D row-scaling and sign/j-factor repair) documented in README.md Formalization Notes and proved in Errata.lean, TreeOptimization.lean, and Optimality.lean"
+
+review:
+  status: "agent-reviewed"

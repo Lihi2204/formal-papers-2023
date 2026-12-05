@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.14494"
+  description: "Lean 4 formalization of \"Finding roots of complex analytic functions via generalized colleague matrices\" (arXiv:2307.14494)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Finding roots of complex analytic functions via generalized colleague matrices"
+    authors:
+      - "Hanwen Zhang"
+      - "Vladimir Rokhlin"
+    id: "https://arxiv.org/abs/2307.14494"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.14494"
+    source_category: "arxiv"
+    arxiv: "2307.14494"
+    arxiv_version: "v4"
+    submitted_date: "2026-04-09"
+    updated_date: "2026-04-13"
+    doi: "10.1007/s10444-024-10174-z"
+    venue: "Adv Comput Math 50, 71 (2024)"
+    note: "source_tarball_sha256=8d31719e6aec257d31b25a22af58b7bc23209dd161f333999c557c984bcb3578"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

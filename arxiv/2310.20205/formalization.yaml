@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.20205"
+  description: "Lean 4 formalization of \"The differential properties of certain permutation polynomials over finite fields\" (arXiv:2310.20205)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The differential properties of certain permutation polynomials over finite fields"
+    authors:
+      - "Kirpa Garg"
+      - "Sartaj Ul Hasan"
+      - "Pantelimon Stanica"
+    id: "https://arxiv.org/abs/2310.20205"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.20205"
+    source_category: "arxiv"
+    arxiv: "2310.20205"
+    arxiv_version: "v2"
+    submitted_date: "2025-01-27"
+    updated_date: "2025-01-27"
+    doi: "10.1142/S012905412550008X"
+    venue: "International Journal of Foundations of Computer Science, Vol. 36, No. 08, pp. 1243-1275, 2025"
+    note: "source_tarball_sha256=450e7ebd236c27e68b23c3314db49548d63a0dd717f802590156eb69a9b31944"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero sorry placeholders and zero megatheorems."

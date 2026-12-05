@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.19933"
+  description: "Lean 4 formalization of \"Derivation and travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion\" (arXiv:2310.19933)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Derivation and travelling wave analysis of phenotype-structured haptotaxis models of cancer invasion"
+    authors:
+      - "Tommaso Lorenzi"
+      - "Fiona R. Macfarlane"
+      - "Kevin J. Painter"
+    id: "https://arxiv.org/abs/2310.19933"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.19933"
+    source_category: "arxiv"
+    arxiv: "2310.19933"
+    arxiv_version: "v2"
+    submitted_date: "2023-10-30"
+    updated_date: "2025-03-19"
+    doi: "10.1017/S0956792524000056"
+    venue: "Eur. J. Appl. Math 36 (2025) 231-263"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

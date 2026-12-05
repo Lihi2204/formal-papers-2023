@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.12402"
+  description: "Lean 4 formalization of \"Skew-convex function rings and evaluation of skew rational functions\" (arXiv:2308.12402)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Skew-convex function rings and evaluation of skew rational functions"
+    authors:
+      - "Masood Aryapoor"
+    id: "https://arxiv.org/abs/2308.12402"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.12402"
+    source_category: "arxiv"
+    arxiv: "2308.12402"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-23"
+    updated_date: "2025-11-07"
+    doi: "10.1080/00927872.2024.2324307"
+    venue: "Comm. Algebra 52 (2024), no. 8, 3554--3565"
+    note: "source_tarball_sha256=7aa5a6285b0c1f31f0ffe42e3a3a274c0f8e55877f7c574df529786e7f6a83d6"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

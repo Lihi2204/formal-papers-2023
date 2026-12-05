@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.01310"
+  description: "Lean 4 formalization of \"Knowledge Gradient for Multi-Objective Bayesian Optimization with Decoupled Evaluations\" (arXiv:2302.01310)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Knowledge Gradient for Multi-Objective Bayesian Optimization with Decoupled Evaluations"
+    authors:
+      - "Jack M. Buckingham"
+      - "Sebastian Rojas Gonzalez"
+      - "Juergen Branke"
+    id: "https://arxiv.org/abs/2302.01310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.01310"
+    source_category: "arxiv"
+    arxiv: "2302.01310"
+    arxiv_version: "v3"
+    submitted_date: "2025-03-02"
+    updated_date: "2025-03-04"
+    doi: "10.1007/978-981-96-3538-2_9"
+    venue: "EMO LNCS 15513 (2025) 117-132"
+    note: "source_tarball_sha256=c04797f4b2c450f2eb055ba6ae8c73891b452b97a116c453d6abba1bebb7b7ca"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

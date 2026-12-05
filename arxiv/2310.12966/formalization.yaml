@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2310_12966"
+  description: "A `sorry`-free Lean 4 (`v4.36.0`) formalization of Amine Bahayou, *Bialgebra Structures on Flat Lie Algebras and Their Poisson--Lie Groups* (`arXiv:2310.12966v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), covering Milnor's decomposition, invariant bivectors/trivectors, the Big Bracket and Maurer–Cartan formulation, the 1-cocycle normal form, the co-Jacobi splitting theorem, Yang–Baxter loci, explicit Poisson–Lie group integration, and low-dimensional examples, together with sharp repairs and counterexamples for source discrepancies."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bialgebra Structures on Flat Lie Algebras and Their Poisson--Lie Groups"
+    authors:
+      - "Amine Bahayou"
+    id: "https://arxiv.org/abs/2310.12966"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.12966"
+    source_category: "arxiv"
+    arxiv: "2310.12966"
+    arxiv_version: "v2"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

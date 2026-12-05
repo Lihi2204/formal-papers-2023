@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.01831"
+  description: "Lean 4 formalization of \"Trade-off between predictive performance and FDR control for high-dimensional Gaussian model selection\" (arXiv:2302.01831)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Trade-off between predictive performance and FDR control for high-dimensional Gaussian model selection"
+    authors:
+      - "Perrine Lacroix"
+      - "Marie-Laure Martin"
+    id: "https://arxiv.org/abs/2302.01831"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.01831"
+    source_category: "arxiv"
+    arxiv: "2302.01831"
+    arxiv_version: "v4"
+    submitted_date: "2023-02-03"
+    updated_date: "2024-06-28"
+    note: "source_tarball_sha256=e82457d7f9045d1afa022034a75e62d980fd4d4182a075663319ef0cdb9a2116"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.AP"
+    - "stat.ME"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

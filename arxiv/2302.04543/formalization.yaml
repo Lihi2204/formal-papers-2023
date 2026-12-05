@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2302_04543"
+  description: "Lean 4 formalization of \"Noisy Qudit vs Multiple Qubits : Conditions on Gate Efficiency for Enhancing Fidelity\" (arxiv:2302.04543)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Noisy Qudit vs Multiple Qubits : Conditions on Gate Efficiency for Enhancing Fidelity"
+    authors:
+      - "Denis Janković"
+      - "Jean-Gabriel Hartmann"
+      - "Mario Ruben"
+      - "Paul-Antoine Hervieux"
+    id: "arxiv:2302.04543"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.04543"
+    source_category: "arxiv"
+    arxiv: "2302.04543"
+    arxiv_version: "v4"
+    submitted_date: "2025-05-27"
+    updated_date: "2025-05-28"
+    doi: "10.1038/s41534-024-00829-6"
+    note: "source_tarball_sha256=26c8e7fb17e15d27adb9197774e728053203003ebfce6e11734b28bc2089ed75"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.mes-hall"
+    - "math-ph"
+    - "math.MP"
+    - "physics.atom-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.06149"
+  description: "Lean 4 formalization of \"Generalized inverses, ideals, and projectors in rings\" (arXiv:2304.06149)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized inverses, ideals, and projectors in rings"
+    authors:
+      - "Patricia Mariela Morillas"
+    id: "https://arxiv.org/abs/2304.06149"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.06149"
+    source_category: "arxiv"
+    arxiv: "2304.06149"
+    arxiv_version: "v4"
+    submitted_date: "2023-04-12"
+    updated_date: "2024-11-19"
+    doi: "10.2298/FIL2419715M"
+    venue: "Filomat 38 (19) 6715-6741, 2024"
+    note: "source_tarball_sha256=169eaf070fb6ab05fce8632eb9f5e9d30cecf1f025947047f1c3eca19cf3cd6a"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

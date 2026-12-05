@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.12105"
+  description: "Lean 4 formalization of \"A subgradient method with constant step-size for $\\ell_1$-composite optimization\" (arXiv:2302.12105)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A subgradient method with constant step-size for $\\ell_1$-composite optimization"
+    authors:
+      - "Alessandro Scagliotti"
+      - "Piero Colli Franzone"
+    id: "https://arxiv.org/abs/2302.12105"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.12105"
+    source_category: "arxiv"
+    arxiv: "2302.12105"
+    arxiv_version: "v2"
+    submitted_date: "2023-02-23"
+    updated_date: "2023-07-17"
+    doi: "10.1007/s40574-023-00389-1"
+    venue: "Boll Unione Mat Ital (2023)"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

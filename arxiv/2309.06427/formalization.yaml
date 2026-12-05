@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2309.06427"
+  description: "Lean 4 formalization of \"Symmetric Stair Preconditioning of Linear Systems for Parallel Trajectory Optimization\" (arXiv:2309.06427)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Symmetric Stair Preconditioning of Linear Systems for Parallel Trajectory Optimization"
+    authors:
+      - "Xueyi Bu"
+      - "Brian Plancher"
+    id: "https://arxiv.org/abs/2309.06427"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2309.06427"
+    source_category: "arxiv"
+    arxiv: "2309.06427"
+    arxiv_version: "v2"
+    updated_date: "2024-03-03"
+    venue: "arXiv math.OC (2023)"
+    note: "source_tarball_sha256=03143af130fee7a09ec34bcde63f2baa81c1de9437733a6d5b1c7a377792c68f"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

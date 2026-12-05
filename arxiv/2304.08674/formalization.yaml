@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.08674"
+  description: "Lean 4 formalization of \"Prime Hasse principles via Diophantine second moments\" (arXiv:2304.08674)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Prime Hasse principles via Diophantine second moments"
+    authors:
+      - "Victor Y. Wang"
+    id: "https://arxiv.org/abs/2304.08674"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.08674"
+    source_category: "arxiv"
+    arxiv: "2304.08674"
+    arxiv_version: "v2"
+    updated_date: "2024-07-17"
+    doi: "10.56994/JAMR.003.001.001"
+    venue: "J. Assoc. Math. Res. 3 (2025), no. 1, 1--26"
+    note: "source_tarball_sha256=fef92b3112405fded1ec7400516167696fb8be7ad5efa7f31e18b2db1f2ff65f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

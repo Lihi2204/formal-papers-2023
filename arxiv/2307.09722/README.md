@@ -1,0 +1,53 @@
+# Extension of Switch Point Algorithm to Boundary-Value Problems (`arXiv:2307.09722v1`)
+
+Formalization in Lean 4 of William W. Hager's paper *Extension of Switch Point Algorithm to Boundary-Value Problems* (`arXiv:2307.09722v1`), establishing quantitative nonlinear root existence, terminal-constraint stability, two-mode and general multi-switch stability, and the Hamiltonian-jump formula for the derivative of the terminal cost with respect to every switch point, all verified under standard Lean axioms.
+
+## Source & Attribution
+
+- **Title**: *Extension of Switch Point Algorithm to Boundary-Value Problems*
+- **Author(s)**: William W. Hager
+- **Copyright**: Copyright © 2023 William W. Hager (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2307.09722 (`arXiv:2307.09722v1`); DOI: https://doi.org/10.1007/s10589-023-00530-y; *Computational Optimization and Applications*, 2023
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Structure
+
+All declarations live inside `namespace Papers.arxiv_2307_09722` on arbitrary finite-dimensional real normed spaces `(V, ‖·‖)` equipped with a basis `b : Module.Basis (Fin n) ℝ V` (supporting arbitrary norms on $\mathbb{R}^n$ as required by the paper's Notation and Terminology):
+
+1. [`Papers/arxiv_2307_09722/CoordBlock.lean`](Papers/arxiv_2307_09722/CoordBlock.lean) — Coordinate subspaces `coordSubspace`, canonical bases `coordBasis`, continuous linear projections `coordProj`, inclusions `coordIncl`, matrix subblocks `coordBlock`, dual bases `dualBasis`, dual coordinate blocks `dualCoordBlock`, and disjoint support annihilation.
+2. [`Papers/arxiv_2307_09722/Basic.lean`](Papers/arxiv_2307_09722/Basic.lean) — Proposition 1 (`proposition_one_contraction_root`), two-mode switched dynamics `switchedDynamics`, BVP solution predicate `IsSwitchedBVPSol`, tube smoothness `DynamicsSmoothness`, state and costate fundamental operators `stateFundamentalOp` and `costateFundamentalOp`, primal–dual block invertibility equivalence `isInvertible_coordBlock_state_iff_dualCoordBlock_costate`, mode Hamiltonians `modeHamiltonian`, and unique costate existence `existsUnique_isCostateSol`.
+3. [`Papers/arxiv_2307_09722/TerminalStability.lean`](Papers/arxiv_2307_09722/TerminalStability.lean) — Radially cut-off two-mode tube flows `twoModeTubeFlow`, perturbed IVP sensitivity and quadratic Taylor remainder bounds, Fréchet differentiability of the shooting map, Lemma 1 (`lemma_ic_stability`, stability with respect to terminal boundary perturbations), and a counterexample (`erratum_exponential_rate_L_counterexample`) illustrating the exponential rate discrepancy documented in [Formalization Notes](#formalization-notes).
+4. [`Papers/arxiv_2307_09722/SwitchStability.lean`](Papers/arxiv_2307_09722/SwitchStability.lean) — Perturbed-switch IVP estimates, variational propagator sensitivity across moving switch times, Lemma 2 (`lemma_s_stability`, stability of BVP solutions with respect to switch-point perturbations for both $\Delta s \ge 0$ and $\Delta s < 0$), and tube-localized uniqueness.
+5. [`Papers/arxiv_2307_09722/SwitchDerivative.lean`](Papers/arxiv_2307_09722/SwitchDerivative.lean) — Jump-linearized variation `Z`, adjoint pairing conservation on mode subintervals, and Theorem 1 (`theorem_switch_point_derivative`, showing $\frac{d}{ds} C(x^s(T)) = H_0(x(s), p(s), s) - H_1(x(s), p(s), s)$).
+6. [`Papers/arxiv_2307_09722/MultiSwitch.lean`](Papers/arxiv_2307_09722/MultiSwitch.lean) — Valid switch meshes `IsValidSwitchMesh`, general $(M + 1)$-mode switched dynamics `multiSwitchedDynamics`, multi-mode fundamental operators, primal–dual block invertibility equivalence, unique multi-switch costate existence `existsUnique_isMultiCostateSol`, and specialization to the two-mode setting ($M = 1$).
+7. [`Papers/arxiv_2307_09722/MultiSwitchSegment.lean`](Papers/arxiv_2307_09722/MultiSwitchSegment.lean) — Segment-wise tube flows `segTubeFlow`, nominal variational propagator composition `segNominalPropagator`, and multi-segment sensitivity and quadratic remainder bounds.
+8. [`Papers/arxiv_2307_09722/MultiSwitchFlow.lean`](Papers/arxiv_2307_09722/MultiSwitchFlow.lean) — Perturbed interior switch window flows `multiWindowTubeFlow` and variational operators `multiWindowVariationalOp`.
+9. [`Papers/arxiv_2307_09722/MultiSwitchWindowODE.lean`](Papers/arxiv_2307_09722/MultiSwitchWindowODE.lean) — Carathéodory integral/derivative characterization, Fréchet differentiability, and nominal coincidence of `multiWindowTubeFlow`.
+10. [`Papers/arxiv_2307_09722/MultiSwitchStability.lean`](Papers/arxiv_2307_09722/MultiSwitchStability.lean) — Multi-switch shooting map `multiShootingMap` and general $(M + 1)$-mode switch-point BVP stability (`lemma_multi_s_stability`).
+11. [`Papers/arxiv_2307_09722/MultiSwitchDerivativePairing.lean`](Papers/arxiv_2307_09722/MultiSwitchDerivativePairing.lean) — Segment-wise costate pairing conservation, nominal-segment quadratic remainder induction, and two-mode switch window jump estimates.
+12. [`Papers/arxiv_2307_09722/MultiSwitchDerivative.lean`](Papers/arxiv_2307_09722/MultiSwitchDerivative.lean) — General $(M + 1)$-mode objective derivative (`hasDerivAt_multi_objective_of_localized_branch`, `theorem_multi_switch_point_derivative`), proving $\frac{\partial}{\partial s_j} C(\mathbf{x}(T)) = H_j(\mathbf{x}(s_j), \mathbf{p}(s_j), s_j) - H_{j+1}(\mathbf{x}(s_j), \mathbf{p}(s_j), s_j)$ for every interior switch point.
+13. [`Papers/arxiv_2307_09722.lean`](Papers/arxiv_2307_09722/) — Umbrella module re-exporting all formalization components.
+
+## Mathematical Scope
+
+- **Verified under standard Lean axioms**: Every theorem, lemma, and proposition in `Papers.arxiv_2307_09722` (and its supporting `PaperLib` modules `ContractionRoot` and `VariationalTube`) is proved from standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+- **Paper coverage**: All formal mathematical definitions, equations, and numbered results of Sections 1–5 of `arXiv:2307.09722v1` (Proposition 1, Lemma 1, Lemma 2, Theorem 1, and the multi-switch BVP stability, costate system, and switch-point partial derivative formula) are formalized. Sections 6–8 of the source paper consist of expository remarks on state-and-costate-dependent singular controls (referring to Aghaee and Hager, *SIAM J. Control Optim.* 59, 2021, Sect. 3), numerical discretization and Newton shooting heuristics, and concluding remarks, and contain no numbered mathematical claims.
+- **Discrepancies**: Minor exponent-constant typos in intermediate bounds (`L` vs. $\beta$) are documented with a compiling counterexample and repaired bounds in [Formalization Notes](#formalization-notes).
+
+## Formalization Notes
+
+This note documents minor mathematical discrepancies identified in the compiled source `main.tex` (`arXiv:2307.09722v1`, William W. Hager, *Extension of Switch Point Algorithm to Boundary-Value Problems*) during formalization in Lean 4, together with the corrected statements and a compiling counterexample in `Papers.arxiv_2307_09722`.
+
+### 1. Exponential Sensitivity Rate in Eq. (12) and Eq. (27) ($L$ vs. $\beta$)
+
+- **Source location**: `main.tex`, Section 3 (Eq. (12), line 451) and Section 4 (Eq. (27), line 702).
+- **Discrepancy**: In Eq. (12), the perturbation estimate for the initial-value problem Eq. (11) is stated as
+  $$\|\mathbf{y}_\theta(t) - \mathbf{x}(t)\| = \|\mathbf{y}_\theta(t) - \mathbf{y}_0(t)\| \le e^{Lt}\|\boldsymbol{\theta}\| \quad \text{for all } t \in [0, T],$$
+  and in Eq. (27) the analogous bound for Eq. (24) is written as
+  $$\|\mathbf{y}_\theta^+(t) - \mathbf{y}^+(t)\| \le e^{Lt}\|\boldsymbol{\theta}\| \quad \text{for all } t \in [0, T],$$
+  where $L$ is the spatial Lipschitz constant of the Jacobian $\nabla_x \mathbf{F}_j(\boldsymbol{\chi}, t)$ introduced in *Dynamics Smoothness* (line 434). However, $L$ measures the Lipschitz constant of $\nabla_x \mathbf{F}_j$ (a second-derivative bound), whereas the exponential Grönwall rate governing $\|\mathbf{y}_\theta(t) - \mathbf{x}(t)\|$ is the uniform operator-norm bound $\beta$ on the Jacobian $\nabla_x \mathbf{F}(\boldsymbol{\chi}, t)$ itself introduced immediately afterward in Eq. (13) (line 457). When $\mathbf{F}_j$ is linear in $\boldsymbol{\chi}$ with a large Jacobian norm $\beta > 0$, the Jacobian is constant in $\boldsymbol{\chi}$, so *Dynamics Smoothness* holds with $L = 0$ ($e^{Lt} = 1$), while $\|\mathbf{y}_\theta(t) - \mathbf{x}(t)\| = e^{\beta t}\|\boldsymbol{\theta}\| > e^{Lt}\|\boldsymbol{\theta}\|$ for every $t > 0$ and $\boldsymbol{\theta} \ne \mathbf{0}$.
+- **Counterexample (`Papers.arxiv_2307_09722.erratum_exponential_rate_L_counterexample`)**: Take $n = 1$, $V = \mathbb{R}$, $I = \emptyset$, $E = \{0\}$ ($|I| + |E| = 1 = n$), $T = 1$, $s = 1/2$, $\mathbf{b}_I = 0$, $\mathbf{b}_E = 0$, linear dynamics $F_0(\chi, t) = F_1(\chi, t) = 2\chi$, and nominal BVP solution $x(t) = 0$. All standing assumptions of the paper hold with tube radius $\rho = 1$ (inner cutoff radius $\rho' = 3/4$), spatial Jacobian Lipschitz constant $L = 0$, and invertible $\Phi_{EJ}(1) = [e^2]$. For $\theta = 1/128$, the perturbed IVP solution stays inside the $\rho'$-tube on $[0, 1]$ and equals $y_\theta(t) = \frac{1}{128}e^{2t}$, giving
+  $$\|y_\theta(1) - x(1)\| = \frac{1}{128}e^2 > \frac{1}{128} = e^{0 \cdot 1}\|\theta\| = e^{L \cdot 1}\|\theta\|.$$
+- **Resolution in formalization**: `Papers.arxiv_2307_09722.norm_perturbedIVPSol_sub_le` (in [`TerminalStability.lean`](Papers/arxiv_2307_09722/TerminalStability.lean)), `Papers.arxiv_2307_09722.norm_perturbedSwitchIVPSol_sub_unperturbed_le` (in [`SwitchStability.lean`](Papers/arxiv_2307_09722/SwitchStability.lean)), and the multi-switch window estimates in [`MultiSwitchStability.lean`](Papers/arxiv_2307_09722/MultiSwitchStability.lean) establish the sharp exponential bounds $\exp(\beta t)\|\theta\|$ using the Jacobian operator-norm bound $\beta$ from Eq. (13), which is sufficient for all downstream proofs of Lemma 1, Lemma 2, and Theorem 1 (and their multi-switch generalizations).

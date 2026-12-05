@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.16607"
+  description: "Lean 4 formalization of \"Spectral gap of the symmetric inclusion process\" (arXiv:2303.16607v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spectral gap of the symmetric inclusion process"
+    authors:
+      - "Seonwoo Kim"
+      - "Federico Sau"
+    id: "https://arxiv.org/abs/2303.16607"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.16607"
+    source_category: "arxiv"
+    arxiv: "2303.16607"
+    arxiv_version: "v2"
+    submitted_date: "2024-05-01"
+    updated_date: "2025-12-09"
+    doi: "10.1214/24-AAP2085"
+    note: "source_tarball_sha256=d9514ea05f1bcdb4bd37eaad5e1f4d8ac2f5ff3f7afab2d91a6ebef738a42ab6"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

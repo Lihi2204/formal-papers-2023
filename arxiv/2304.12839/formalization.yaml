@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.12839"
+  description: "Lean 4 formalization of \"Uniqueness of solutions to a class of isotropic curvature problems\" (arXiv:2304.12839)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Uniqueness of solutions to a class of isotropic curvature problems"
+    authors:
+      - "Mohammad N. Ivaki"
+      - "Emanuel Milman"
+    id: "https://arxiv.org/abs/2304.12839"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.12839"
+    source_category: "arxiv"
+    arxiv: "2304.12839"
+    arxiv_version: "v1"
+    submitted_date: "2023-04-25"
+    updated_date: "2025-07-02"
+    doi: "10.1016/j.aim.2023.109350"
+    note: "source_tarball_sha256=69925560a2d37839c37f3cd40146a64c26009cce60f84e97531020f9fc0438e3"
+
+classification:
+  arxiv:
+    - "math.DG"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem 1.6 (\\label{sigma k soliton}) omits 1 <= k in its formal hypothesis k < n (refuted at k = 0 and repaired under 1 <= k < n); see Papers/arxiv-2304.12839/README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

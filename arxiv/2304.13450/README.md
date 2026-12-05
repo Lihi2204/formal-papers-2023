@@ -1,0 +1,50 @@
+# A Solution to a Question by A. Wigderson and Y. Wigderson (`arXiv:2304.13450v1`)
+
+- **Title (arXiv)**: *A solution to a question by A.Wigderson and Y.Wigderson*
+- **Published Title**: *A Simple Observation on Heisenberg-Like Uncertainty Principles* (*J. Math. Sci.* **268**, 2022, 810–815; DOI `10.1007/s10958-022-06221-z`)
+- **Author**: Yiyu Tang
+- **Source**: `arXiv:2304.13450v1` (`main.tex`)
+- **Lean Entrypoint**: `Papers/arxiv_2304_13450.lean` (`Papers.arxiv_2304_13450`)
+
+## Source & Attribution
+
+- **Title**: *A Simple Observation on Heisenberg-Like Uncertainty Principles*
+- **Author(s)**: Yiyu Tang
+- **Copyright**: Copyright © 2023 Yiyu Tang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2304.13450 (`arXiv:2304.13450`); DOI: https://doi.org/10.1007/s10958-022-06221-z; J Math Sci (2022) 268 810-815
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+This formalization covers every definition, fact, proposition, and theorem proved in Sections 1–5 of Yiyu Tang's paper (`arXiv:2304.13450v1`) — Theorem 1.1 ($1 < q < 2$ and $2 < q < \infty$), Theorem 1.2 ($1 < q < p < \infty$), Fact 2.1, Proposition 2.2, and Proposition 2.3, and all Section 3–5 chirp-Gaussian, self-dual Gaussian, interpolation, and Hausdorff–Young estimates — on the Schwartz space $\mathscr{S}(\mathbb{R}, \mathbb{C})$ (`𝓢(ℝ, ℂ)`), equipped with Mathlib's Fourier transform `𝓕` ($\hat{f}(\xi) = \int_{\mathbb{R}} f(x)\,\mathrm{e}^{-2\pi\mathrm{i}x\xi}\,\mathrm{d}x$) and Lebesgue $L^p$ norm `‖f.toLp p volume‖`.
+
+All Lean declarations are proved cleanly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+
+## Source-to-Module Mapping
+
+| Source Section / Statement | Lean Module | Key Declarations |
+| :--- | :--- | :--- |
+| Sec. 1: Question ($F_q$), Def. of $F_{q,p}$ | `Papers/arxiv_2304_13450/Basic.lean` | `Papers.arxiv_2304_13450.heisenbergRatio`, `Papers.arxiv_2304_13450.heisenbergLpRatio`, `Papers.arxiv_2304_13450.heisenbergRatio_eq_div` |
+| Sec. 1, line 61: $L^q$ norm notation check | `Papers/arxiv_2304_13450/Basic.lean` | `Papers.arxiv_2304_13450.norm_toLp_ne_integral_rpow_rpow_gaussian` |
+| Sec. 2: Fact 2.1 (Fourier homeomorphism & $L^p$ continuity) | `Papers/arxiv_2304_13450/Basic.lean` | `Papers.arxiv_2304_13450.fourierHomeomorph`, `Papers.arxiv_2304_13450.tendsto_toLp_of_tendsto`, `Papers.arxiv_2304_13450.continuous_norm_toLp` |
+| Sec. 2: Proposition 2.2 ($\mathrm{Im}(F_q)$ is an interval) | `Papers/arxiv_2304_13450/Basic.lean` | `Papers.arxiv_2304_13450.one_lt_rank_real_schwartz`, `Papers.arxiv_2304_13450.isConnected_compl_zero_schwartz`, `Papers.arxiv_2304_13450.ordConnected_image_heisenbergRatio`, `Papers.arxiv_2304_13450.ordConnected_image_heisenbergLpRatio` |
+| Sec. 2: Chirp-Gaussian $f_a$, $\hat{f}_a$, norms, ratios | `Papers/arxiv_2304_13450/ChirpGaussian.lean` | `Papers.arxiv_2304_13450.chirpGaussian`, `Papers.arxiv_2304_13450.fourier_chirpGaussian_apply`, `Papers.arxiv_2304_13450.fourier_chirpGaussian_erratum_counterexample`, `Papers.arxiv_2304_13450.norm_toLp_chirpGaussian`, `Papers.arxiv_2304_13450.norm_toLp_fourier_chirpGaussian`, `Papers.arxiv_2304_13450.heisenbergRatio_chirpGaussian` |
+| Sec. 2: Proposition 2.3 | `Papers/arxiv_2304_13450/ChirpGaussian.lean` | `Papers.arxiv_2304_13450.Ioi_subset_image_heisenbergRatio_of_one_lt_lt_two`, `Papers.arxiv_2304_13450.Ioo_subset_image_heisenbergRatio_of_two_lt` |
+| Sec. 3: Self-dual Gaussian $g_c$, equations (1)–(3) | `Papers/arxiv_2304_13450/SelfDualGaussian.lean` | `Papers.arxiv_2304_13450.selfDualGaussian`, `Papers.arxiv_2304_13450.fourier_selfDualGaussian`, `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_sq`, `Papers.arxiv_2304_13450.selfDualGaussian_threeTerm_lower_le_norm_toLp_sq`, `Papers.arxiv_2304_13450.le_norm_toLp_sq_selfDualGaussian_of_two_lt`, `Papers.arxiv_2304_13450.exists_heisenbergRatio_selfDualGaussian_gt` |
+| Sec. 3 & Theorem 1.1 ($2 < q < \infty$) | `Papers/arxiv_2304_13450/MainTheorems.lean` | `Papers.arxiv_2304_13450.tendsto_heisenbergRatio_selfDualGaussian_atTop`, `Papers.arxiv_2304_13450.image_heisenbergRatio_eq_Ioi_of_two_lt` |
+| Sec. 4 & Theorem 1.1 ($1 < q < 2$) | `Papers/arxiv_2304_13450/MainTheorems.lean` | `Papers.arxiv_2304_13450.norm_fourier_toLp_conjExponent_le`, `Papers.arxiv_2304_13450.norm_toLp_conjExponent_le_fourier`, `Papers.arxiv_2304_13450.norm_toLp_two_le_rpow_mul_rpow_conj`, `Papers.arxiv_2304_13450.norm_toLp_two_le_rpow_mul_fourier`, `Papers.arxiv_2304_13450.one_le_heisenbergRatio_of_one_lt_lt_two`, `Papers.arxiv_2304_13450.image_heisenbergRatio_of_one_lt_lt_two` |
+| Sec. 5 (lines 200–217): Chirp-Gaussian ray for $F_{q,p}$ | `Papers/arxiv_2304_13450/ChirpGaussian.lean` | `Papers.arxiv_2304_13450.heisenbergLpRatio_chirpGaussian`, `Papers.arxiv_2304_13450.Ioi_subset_image_heisenbergLpRatio_chirp` |
+| Sec. 5.1.1 ($q < p < 2$) & Sec. 5.1.2 ($q < 2 \le p$) | `Papers/arxiv_2304_13450/MainTheorems.lean` | `Papers.arxiv_2304_13450.norm_toLp_le_interp_two`, `Papers.arxiv_2304_13450.heisenbergRatio_rpow_le_heisenbergLpRatio`, `Papers.arxiv_2304_13450.one_le_heisenbergLpRatio_of_lt_two`, `Papers.arxiv_2304_13450.heisenbergLpRatio_conjExponent_le`, `Papers.arxiv_2304_13450.one_le_heisenbergLpRatio_of_le_inv_add`, `Papers.arxiv_2304_13450.conjExponent_two_erratum_counterexample`, `Papers.arxiv_2304_13450.conjExponent_three_erratum_counterexample` |
+| Sec. 5.2: Upper estimates & $F_{q,p}(g_c) \to 0$ | `Papers/arxiv_2304_13450/SelfDualGaussian.lean` & `Papers/arxiv_2304_13450/MainTheorems.lean` | `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_sq_le_four`, `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_erratum_counterexample`, `Papers.arxiv_2304_13450.norm_toLp_sq_selfDualGaussian_le_of_lt_two`, `Papers.arxiv_2304_13450.norm_toLp_sq_selfDualGaussian_le_of_two_lt`, `Papers.arxiv_2304_13450.heisenbergLpRatio_selfDualGaussian_le_of_le_two`, `Papers.arxiv_2304_13450.heisenbergLpRatio_selfDualGaussian_le_of_two_lt`, `Papers.arxiv_2304_13450.tendsto_heisenbergLpRatio_selfDualGaussian_atTop_nhds_zero` |
+| Theorem 1.2 (i) & (ii) | `Papers/arxiv_2304_13450/MainTheorems.lean` | `Papers.arxiv_2304_13450.image_heisenbergLpRatio_of_one_le_inv_add`, `Papers.arxiv_2304_13450.image_heisenbergLpRatio_eq_Ioi_of_inv_add_lt_one` |
+
+## Formalization Notes
+
+Four minor notational or boundary slips appear in the compiled LaTeX source `arXiv:2304.13450v1` (`main.tex`). None affect the paper's main theorems, and each is accompanied by a verified Lean witness and the corrected statement under standard Lean axioms:
+
+1. **$L^q$ norm outer exponent (`main.tex:61`, `arXiv:2304.13450v1`, Section 1)**: The definition display prints $\|f\|_q = (\int_{\mathbb{R}} |f|^q\,\mathrm{d}x)^q$ with outer exponent $q$ instead of $1/q$, while every subsequent norm calculation uses the standard exponent $1/q$. Witnessed at $q = 2$ on $g(x) = \mathrm{e}^{-\pi x^2}$ by `Papers.arxiv_2304_13450.norm_toLp_ne_integral_rpow_rpow_gaussian` (`Papers/arxiv_2304_13450/Basic.lean`); formalized throughout via the standard $L^q$ norm `‖f.toLp q volume‖`.
+2. **Phase sign in $\hat{f}_a(\xi)$ (`main.tex:120`, `arXiv:2304.13450v1`, Section 2)**: Under the Fourier convention of line 60, the chirp-Gaussian $f_a(x) = \mathrm{e}^{-\pi(a+\mathrm{i})^2 x^2}$ ($a > 1$) transforms to $\hat{f}_a(\xi) = (a+\mathrm{i})^{-1}\exp(-\pi\xi^2(a^2-1)/(a^2+1)^2)\exp(+2\pi\mathrm{i}\xi^2 a/(a^2+1)^2)$, whereas line 120 prints $-2\pi\mathrm{i}$ in the phase factor. Because the discrepancy is a unit-modulus phase factor, $|\hat{f}_a(\xi)|$, $\|\hat{f}_a\|_q$, $F_q(f_a)$, and $F_{q,p}(f_a)$ are unaffected. Witnessed at $a = 2, \xi = 1$ by `Papers.arxiv_2304_13450.fourier_chirpGaussian_erratum_counterexample` and proved with the exact $+2\pi\mathrm{i}$ phase in `Papers.arxiv_2304_13450.fourier_chirpGaussian_apply` (`Papers/arxiv_2304_13450/ChirpGaussian.lean`).
+3. **Boundary equalities in the conjugate-exponent reduction (`main.tex:249`, `arXiv:2304.13450v1`, Section 5.1.2)**: Under $1 < q < p$, $q < 2 \le p$, and $1/p + 1/q \ge 1$, line 249 states $1 < q \le p' < 2$ and invokes the strict regime $1 < q < p' < 2$ of Section 5.1.1 on $F_{q,p'}(f)$, overlooking the boundary equalities $p' = 2$ (when $p = 2$) and $p' = q$ (when $1/p + 1/q = 1$). Witnessed at $(q, p) = (3/2, 2)$ and $(3/2, 3)$ by `Papers.arxiv_2304_13450.conjExponent_two_erratum_counterexample` and `Papers.arxiv_2304_13450.conjExponent_three_erratum_counterexample`, and handled uniformly across all subcases ($p < 2$, $p = 2$, $q = p'$, and $q < p' < 2$) in `Papers.arxiv_2304_13450.one_le_heisenbergLpRatio_of_le_inv_add` (`Papers/arxiv_2304_13450/MainTheorems.lean`).
+4. **Third-term coefficient in the $q = 2$ bound for $\|g_c\|_2^2$ (`main.tex:263`, `arXiv:2304.13450v1`, Section 5.2)**: Specializing the general three-term expression to $q = 2$ yields third-term numerator $2^{(2+1)/2} = 2\sqrt{2}$ (matching equation (1) at line 145), whereas line 263 prints $(2/\sqrt{2}) c/\sqrt{c^4+1}$, which at $c = 1$ evaluates to $\sqrt{2} + 1 < 2\sqrt{2} = \|g_1\|_2^2$. The final upper bound $\|g_c\|_2^2 \le 4$ remains valid for all $c > 0$. Witnessed at $c = 1$ by `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_erratum_counterexample`, with the exact identity and uniform bound proved in `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_sq` and `Papers.arxiv_2304_13450.norm_toLp_two_selfDualGaussian_sq_le_four` (`Papers/arxiv_2304_13450/SelfDualGaussian.lean`).

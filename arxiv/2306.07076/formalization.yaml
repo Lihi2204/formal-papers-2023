@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.07076"
+  description: "Lean 4 formalization of \"Upper bounds for the blow-up time of the 2-D parabolic-elliptic Patlak-Keller-Segel model of chemotaxis\" (arXiv:2306.07076)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Upper bounds for the blow-up time of the 2-D parabolic-elliptic Patlak-Keller-Segel model of chemotaxis"
+    authors:
+      - "Patrick Maheux"
+    id: "https://arxiv.org/abs/2306.07076"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.07076"
+    source_category: "arxiv"
+    arxiv: "2306.07076"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-09"
+    updated_date: "2025-04-10"
+    doi: "10.1016/j.jmaa.2025.129487"
+    venue: "J. Math. Anal. Appl. 549 (2025), no. 2, article no. 129487"
+    note: "source_tarball_sha256=1772da96591d837be2ee50e4208f2def9c63c11a2d5b5c4681a30dc9333e3de1"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "PaperLib.PatlakKellerSegel.wei_twod_pks_dichotomy"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2306.07076/README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

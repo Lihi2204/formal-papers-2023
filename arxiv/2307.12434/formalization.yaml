@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2307.12434"
+  description: "Lean 4 formalization of \"Arndt and De Morgan Integer Compositions\" (arxiv:2307.12434)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Arndt and De Morgan Integer Compositions"
+    authors:
+      - "Brian Hopkins"
+      - "Aram Tangboonduangjit"
+    id: "arxiv:2307.12434"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.12434"
+    source_category: "arxiv"
+    arxiv: "2307.12434"
+    arxiv_version: "v1"
+    submitted_date: "2023-07-23"
+    updated_date: "2026-06-11"
+    doi: "10.5281/zenodo.20597443"
+    venue: "Integers 26 (2026) A64"
+    note: "source_tarball_sha256=0880bf1fc9a4d969862ee6c366e374b9b4c0aa9d72d34a23ca0236793358bfde"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

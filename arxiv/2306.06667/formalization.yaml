@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.06667"
+  description: "Lean 4 formalization of \"Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of the same weighted projective space\" (arXiv:2306.06667)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of the same weighted projective space"
+    authors:
+      - "Alexander Belavin"
+      - "Doron Gepner"
+    id: "https://arxiv.org/abs/2306.06667"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.06667"
+    source_category: "arxiv"
+    arxiv: "2306.06667"
+    arxiv_version: "v1"
+    submitted_date: "2023-06-11"
+    updated_date: "2023-07-22"
+    doi: "10.1016/j.nuclphysb.2023.116313"
+    venue: "arXiv hep-th (2023)"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.AG"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

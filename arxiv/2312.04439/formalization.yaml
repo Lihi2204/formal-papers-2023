@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.04439"
+  description: "Lean 4 formalization of \"On power monoids and their automorphisms\" (arXiv:2312.04439)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On power monoids and their automorphisms"
+    authors:
+      - "Salvatore Tringali"
+      - "Weihao Yan"
+    id: "https://arxiv.org/abs/2312.04439"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.04439"
+    source_category: "arxiv"
+    arxiv: "2312.04439"
+    arxiv_version: "v2"
+    submitted_date: "2023-12-07"
+    updated_date: "2024-08-16"
+    doi: "10.1016/j.jcta.2024.105961"
+    venue: "Journal of Combinatorial Theory, Ser. A 209 (2025), #105961, 16 pp"
+    note: "source_tarball_sha256=7a1c40067eddff32087ea3c1b8681f0b594a8fd6e88b2697acc71953c19e0548"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

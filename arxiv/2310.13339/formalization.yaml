@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.13339"
+  description: "Lean 4 formalization of \"Bootstrap-based tests for the total time on test and the excess wealth orders\" (arXiv:2310.13339)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bootstrap-based tests for the total time on test and the excess wealth orders"
+    authors:
+      - "Tommaso Lando"
+      - "Sirio Legramanti"
+    id: "https://arxiv.org/abs/2310.13339"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.13339"
+    source_category: "arxiv"
+    arxiv: "2310.13339"
+    arxiv_version: "v2"
+    updated_date: "2025-06-25"
+    doi: "10.1016/j.jspi.2025.106315"
+    note: "source_tarball_sha256=2b9f05b0b2de32df347cad529747df4ca35bc75b13b94a6e689d5264f19cd81c"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

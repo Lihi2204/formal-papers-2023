@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.08086"
+  description: "Lean 4 formalization of \"A note on an application of discrete Morse theoretic techniques on the complex of disconnected graphs\" (arXiv:2305.08086)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on an application of discrete Morse theoretic techniques on the complex of disconnected graphs"
+    authors:
+      - "Anupam Mondal"
+      - "Pritam Chandra Pramanik"
+    id: "https://arxiv.org/abs/2305.08086"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.08086"
+    source_category: "arxiv"
+    arxiv: "2305.08086"
+    submitted_date: "2023-05-14"
+    updated_date: "2025-01-17"
+    doi: "10.1016/j.exco.2025.100174"
+    venue: "Examples and Counterexamples, Volume 7, June 2025, 100174"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

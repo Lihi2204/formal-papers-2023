@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.02291"
+  description: "Lean 4 formalization of \"Sufficient Loading Conditions for Self-organization in the $n$-dimensional Version of BML Model with Stochastic Direction Choice\" (arXiv:2310.02291)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sufficient Loading Conditions for Self-organization in the $n$-dimensional Version of BML Model with Stochastic Direction Choice"
+    authors:
+      - "Valery V. Kozlov"
+      - "Alexander G. Tatashev"
+      - "Marina V. Yashina"
+    id: "https://arxiv.org/abs/2310.02291"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.02291"
+    source_category: "arxiv"
+    arxiv: "2310.02291"
+    arxiv_version: "v1"
+    submitted_date: "2023-10-03"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

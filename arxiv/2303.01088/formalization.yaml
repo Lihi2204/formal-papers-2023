@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formalization of arXiv:2303.01088 (Ning and Tan, 2023)"
+  description: "Lean 4 formalization of Zhijun Ning and Zhongquan Tan, \"The asymptotic relation between the first crossing point and the last exit time of Gaussian order statistics sequences\" (arXiv:2303.01088v1), proving all compiled theorems, corollaries, and lemmas (with counterexamples and sharp repairs for four minor source discrepancies) under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The asymptotic relation between the first crossing point and the last exit time of Gaussian order statistics sequences"
+    authors:
+      - "Zhijun Ning"
+      - "Zhongquan Tan"
+    id: "arXiv:2303.01088v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.01088"
+    source_category: "arxiv"
+    arxiv: "2303.01088"
+    arxiv_version: "v1"
+    note: "arXiv:2303.01088v1 (submitted 2023-03-02, math.PR). Original paper copyright (c) 2023 Zhijun Ning, Zhongquan Tan, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode). Provided without warranties. Adapted AI-generated Lean 4 formalization; no endorsement by the original authors is implied."
+
+classification:
+  arxiv:
+    - "math.PR"
+  msc2020:
+    - "60F05"
+    - "60G70"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Theorems 1.1, 2.1, 2.2, 2.3, Corollary 2.1, and Lemmas 3.1-3.6 (including counterexamples and sharp repairs for Theorem 1.1, Lemma 3.1, Lemma 3.3(2), and Lemma 3.6, plus non-vacuity witnesses for all headline results)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four minor repairable discrepancies in the compiled arXiv:2303.01088v1 source are documented under Formalization Notes in README.md with verified counterexamples and sharp repairs (Theorem 1.1 scaling factor (a_n/r)^(-r) vs a_n^(-r), Lemma 3.1 positivity/joint-Gaussianity/uniform-correlation hypotheses, Lemma 3.3(2) missing minus sign in exponent, and Lemma 3.6 y vs x index typo)."
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "dual-pass adversarial reviewer"

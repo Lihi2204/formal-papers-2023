@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.06840"
+  description: "Lean 4 formalization of \"Omitted Labels Induce Nontransitive Paradoxes in Causality\" (arXiv:2311.06840)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Omitted Labels Induce Nontransitive Paradoxes in Causality"
+    authors:
+      - "Bijan Mazaheri"
+      - "Siddharth Jain"
+      - "Matthew Cook"
+      - "Jehoshua Bruck"
+    id: "https://arxiv.org/abs/2311.06840"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.06840"
+    source_category: "arxiv"
+    arxiv: "2311.06840"
+    arxiv_version: "v4"
+    submitted_date: "2025-04-30"
+    updated_date: "2025-05-02"
+    note: "source_tarball_sha256=312f0b7f4840518db0362173a4c909c4627148a42b8c94c2999c1c895be6428b"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "cs.IT"
+    - "cs.SI"
+    - "math.IT"
+    - "stat.ME"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

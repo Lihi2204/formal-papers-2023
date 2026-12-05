@@ -1,0 +1,58 @@
+# Formalization of `arXiv:2301.08373v1`
+
+Lean 4 formalization of the mathematical definitions, analytical theorems, and model-specific results from Jacob C. Vandenberg and Mark B. Flegg, *"Turing pattern or system heterogeneity? A numerical continuation approach to assessing the role of Turing instabilities in heterogeneous reaction-diffusion systems"* (`arXiv:2301.08373v1`). All formalized definitions and theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
+
+## Formalization Notes
+
+Source paper: Jacob C. Vandenberg and Mark B. Flegg, *"Turing pattern or system heterogeneity? A numerical continuation approach to assessing the role of Turing instabilities in heterogeneous reaction-diffusion systems"*, `arXiv:2301.08373v1` (2023).
+
+Two statement discrepancies in Section 2.1 of `arXiv:2301.08373v1` were identified during formalization and verified with compiling counterexamples on the canonical one-dimensional Neumann reaction-diffusion carrier `TauCeti.PDE.intervalDomain 0 1`:
+
+1. **Continuity at $\theta = 0$ in Definition 1 (, `main.tex:279–284` vs. `main.tex:233, 241`)**:
+   - *Printed statement*: Definition 1 defines a spatially-dependent Turing base state associated with a uniform steady state $\mathbf{u}_0 \in \mathbb{R}^{N_s}$ ($\hat{\mathbf{F}}(\mathbf{u}_0) = \mathbf{0}$) by requiring the existence of a branch $\mathbf{u}^\star_\theta(\mathbf{x}; \theta) \in C^1(\Omega \times (0, 1], \mathbb{R}^{N_s})$ that solves the parameterized steady-state problem for all $\theta \in (0, 1]$ and satisfies $\mathbf{u}^\star_0(\mathbf{x}; 0) = \mathbf{u}_0$.
+   - *Discrepancy*: Because the printed regularity domain $\Omega \times (0, 1]$ excludes $\theta = 0$, the literal printed clauses place no continuity link between $\mathbf{u}^\star_\theta$ for $\theta \in (0, 1]$ and the anchor $\mathbf{u}_0$ at $\theta = 0$. In `Papers.arxiv_2301_08373.exists_discontinuous_at_zero_branch_counterexample` (`Papers/arxiv_2301_08373/BaseStateContinuation.lean`), for the homogeneous reaction-diffusion system on `(0, 1)` with $D = 1$, $\gamma = 1$, $\hat{F}(u) = -u(1 - u)$, and $G = 0$, the piecewise branch setting $u^\star_0 = 0$ and $u^\star_\theta = 1$ for $\theta \in (0, 1]$ satisfies all literal printed clauses of Definition 1 anchored at $u_0 = 0$ while jumping to the unrelated steady state $u_1 = 1$.
+   - *Formalized repair*: Matching the surrounding text (`main.tex:233, 241`, requiring that $\mathbf{u}^\star_\theta$ become $\mathbf{u}^\star_0$ as $\theta \to 0$ and vary continuously with respect to $\theta$), `Papers.arxiv_2301_08373.IsTuringBaseStateBranch` (`Papers/arxiv_2301_08373/Defs.lean`) adjoins joint continuity `ContinuousOn` on $\Omega \times [0, 1]$ alongside $C^1$ regularity on $\Omega \times (0, 1]$.
+
+2. **Solvability under the naive decomposition $\hat{\mathbf{F}} = \mathbf{0}, \mathbf{G} = \mathbf{F}$ (`main.tex:288`)**:
+   - *Printed statement*: On `main.tex:288`, the paper notes that if one chooses $\mathbf{G} = \mathbf{F}$ and $\hat{\mathbf{F}} = \mathbf{0}$, then $\mathbf{j}_{\hat{\mathbf{F}}}(\mathbf{u}^\star_0)$ is singular and states without qualification that *"continuation to the heterogeneous base state is impossible."*
+   - *Discrepancy*: While $\bar{\mathbf{J}}_0(\mathbf{u}_0) = (\mathsf{D}\nabla^2, \mathbf{n} \cdot \nabla)^\top$ is indeed always non-invertible when $\hat{\mathbf{F}} = \mathbf{0}$ (so the Implicit Function Theorem hypothesis fails) and differentiable continuation from $\mathbf{u}_0$ is obstructed whenever the spatial average $\int_\Omega \mathbf{F}(\mathbf{u}_0, \mathbf{x})\,\mathrm{d}\mathbf{x}$ is nonzero, continuation is not impossible when the Fredholm orthogonality condition $\int_\Omega \mathbf{F}(\mathbf{u}_0, \mathbf{x})\,\mathrm{d}\mathbf{x} = \mathbf{0}$ holds at $\mathbf{u}_0$. In `Papers.arxiv_2301_08373.exists_turingBaseState_with_zero_homReaction` (`Papers/arxiv_2301_08373/BaseStateContinuation.lean`), on `(0, 1)` with $D = 1$, $\gamma = 1$, and $F(u, x) = -u + \pi^2 \cos(\pi x)$ (which has nonzero autonomous spatial average $\hat{F}(u) = -u$), taking $\hat{F}_{\mathrm{naive}} = 0$, $G_{\mathrm{naive}} = F$, and $u_0 = 0$ yields a singular $\bar{\mathbf{J}}_0$, yet the smooth family $u^\star_\theta(x) = \frac{\theta \pi^2}{\pi^2 + \theta} \cos(\pi x)$ satisfies `IsTuringBaseStateBranch` across $[0, 1]$ and reaches the heterogeneous steady state $u^\star_1(x) = \frac{\pi^2}{\pi^2 + 1}\cos(\pi x)$.
+   - *Formalized repair*: `Papers.arxiv_2301_08373.not_isInvertible_steadyStateJacobianOp_zero_homReaction` proves unconditional non-invertibility of $\bar{\mathbf{J}}_0$ when $\hat{\mathbf{F}} = \mathbf{0}$, and `Papers.arxiv_2301_08373.not_exists_hasDerivAt_continuation_zero_homReaction_of_integral_ne_zero` proves that differentiable continuation from $\mathbf{u}_0$ is impossible under the sharp Fredholm hypothesis $\int_a^b \mathbf{F}(\mathbf{u}_0, x)\,\mathrm{d}x \ne \mathbf{0}$.
+
+## Source & Attribution
+
+- **Title**: *Turing pattern or system heterogeneity? A numerical continuation approach to assessing the role of Turing instabilities in heterogeneous reaction-diffusion systems*
+- **Author(s)**: Jacob C. Vandenberg, Mark B. Flegg
+- **Copyright**: Copyright © 2023 Jacob C. Vandenberg, Mark B. Flegg (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2301.08373 (`arXiv:2301.08373v1`, version `arXiv:2301.08373v1`); arXiv math.AP (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Formalized analytical framework and case studies**:
+  - **General reaction-diffusion framework (Section 2)**: Homogeneous, spatially heterogeneous, linearly parameterized, and nonlinearly parameterized Neumann reaction-diffusion systems on Euclidean domains $\Omega \subseteq \mathbb{R}^d$; canonical spatial-average reaction decomposition ($\hat{\mathbf{F}} = \mathrm{avgReaction}$, $\mathbf{G} = \mathrm{hetFluctuation}$); Definition 1 (`IsTuringBaseStateBranch`, `IsTuringBaseState`); and exact 1D reduction on `TauCeti.PDE.intervalDomain 0 1`.
+  - **Base-state continuation and Fredholm obstructions (Sections 2.1, 2.3, 3.1)**: The combined interior-boundary operator $\Phi(\theta, \mathbf{u})$ on $\mathbb{R} \times C^2([a, b], \mathbb{R}^{N_s})$, large-$\gamma$ $O(|\gamma|^{-1})$ reaction residual bound, strict Fréchet differentiability with linearized operator $\bar{\mathbf{J}}_\theta(\mathbf{u})$, complete modal invertibility characterization via $\det \mathsf{A}_m \ne 0$, local existence, continuity, and uniqueness of $\theta \mapsto \mathbf{u}^\star(\theta)$ via the Banach-space Implicit Function Theorem, the forward-Euler continuation predictor (`eulerContinuationStep`) and its first-order accuracy, and Fredholm alternative solvability obstructions.
+  - **Schnakenberg and Gierer–Meinhardt test problems (Sections 2.2, 3.1–3.2)**: Unit total production conservation, canonical average/fluctuation decompositions, unique uniform base states (guarded on $v > 0$ for Gierer–Meinhardt), reaction Jacobians, quadratic modal dispersion determinants, Hurwitz eigenvalue criteria, unique unstable mode $m = 1$ at benchmark parameters $(d, \gamma, \beta_0) = (1/40, 1, 4/5)$, Turing instability and resonant Fredholm obstructions along $\Lambda_n = 0$, and odd-$n$ spatial reflection symmetry ($\theta \mapsto -\theta$).
+  - **Critical domain length and persistence (Section 3.3)**: Critical scale parameter $\gamma_c$ (`IsCriticalScaleParam`), dimensionless critical domain length $L_c = \sqrt{\gamma_c}$, exact classical ($\theta = 0$) formula for two-species Turing systems, opposite parameter monotonicity ($\partial_{\beta_0} L_{c,0} < 0$ in Schnakenberg vs. $\partial_{a_0} L_{c,0} > 0$ in Gierer–Meinhardt), persistence of nonempty open local Turing subintervals for arbitrary $\theta \in \mathbb{R}$, central decoupling-gap subset inclusion, and non-existence of $\gamma_{c,0}$ outside the Turing region.
+- **Numerical computation boundary**: Numerical `pde2path` continuation sweeps, fold-location plots, and discrete parameter-scan figures reported in Sections 3.1–3.3 are computational experiments rather than formal mathematical theorems; the underlying analytical structures, exact dispersion formulas, benchmark instability/invertibility regimes, symmetries, and obstructions are formalized here.
+- **Formalization notes**: Two statement discrepancies in Section 2.1 (continuity at $\theta = 0$ in Definition 1, and unconditional impossibility claims when $\hat{\mathbf{F}} = \mathbf{0}$) are documented with compiling counterexamples and repairs in `## Formalization Notes`.
+
+## Module Map
+
+### Paper Modules (`Papers.arxiv_2301_08373`)
+
+- [Papers/arxiv_2301_08373.lean](Papers/arxiv_2301_08373/): Root export module re-exporting all six formalization modules.
+- [Defs.lean](Papers/arxiv_2301_08373/Defs.lean): Homogeneous, heterogeneous, and parameterized reaction-diffusion definitions, canonical spatial-average decomposition, and Definition 1 (`IsTuringBaseStateBranch`, `IsTuringBaseState`).
+- [IntervalBridge.lean](Papers/arxiv_2301_08373/IntervalBridge.lean): 1D correspondence between `TauCeti.PDE.intervalDomain 0 1`, scalar ODEs, and `ODE.C2Interval 0 1`, with Section 2 witnesses.
+- [BaseStateContinuation.lean](Papers/arxiv_2301_08373/BaseStateContinuation.lean): Combined operator $\Phi$, Jacobian $\bar{\mathbf{J}}_\theta$, modal invertibility, Banach-space IFT branch continuation, Euler predictor, Fredholm obstruction, and Section 2.1 formalization notes counterexamples.
+- [SchnakenbergModel.lean](Papers/arxiv_2301_08373/SchnakenbergModel.lean): Heterogeneous Schnakenberg system, dispersion relation, benchmark $\gamma = 1$ instability, resonant obstruction, and odd-$n$ reflection symmetry.
+- [GiererMeinhardtModel.lean](Papers/arxiv_2301_08373/GiererMeinhardtModel.lean): Heterogeneous Gierer–Meinhardt system, positive-inhibitor domain, dispersion quadratic, benchmark instability, and resonant obstruction.
+- [CriticalDomainLength.lean](Papers/arxiv_2301_08373/CriticalDomainLength.lean): Critical scale parameter, domain length $L_c = \sqrt{\gamma_c}$, opposite monotonicity in Schnakenberg vs. Gierer–Meinhardt, local Turing persistence, decoupling-gap inclusion, and outside-Turing stability.
+- `## Formalization Notes`: Source discrepancies in Section 2.1 with compiling counterexamples and formalized repairs.
+
+### Reusable `PaperLib` Modules
+
+- `PaperLib.Analysis.ODE.NeumannBVP.Basic`: Banach space `ODE.C2Interval a b E` of $C^2$ curves on $[a, b]$, derivative/Neumann boundary trace operators, Fourier cosine modes, and integration by parts.
+- `PaperLib.Analysis.ODE.NeumannBVP.Composition`: Open compact-graph loci and strict Fréchet differentiability of Nemytskii composition operators on $P \times C(K, E)$.
+- `PaperLib.Analysis.ODE.NeumannBVP.Spectral`: Linear Neumann operator `ODE.neumannLinearOp`, modal matrices `ODE.neumannModeMatrix`, modal invertibility characterization via Duhamel's formula, and Fredholm continuation necessity.

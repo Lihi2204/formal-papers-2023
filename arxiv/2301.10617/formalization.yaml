@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.10617"
+  description: "Lean 4 formalization of \"Extended Nullstellensatz proof systems\" (arXiv:2301.10617)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extended Nullstellensatz proof systems"
+    authors:
+      - "Jan Krajicek"
+    id: "https://arxiv.org/abs/2301.10617"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.10617"
+    source_category: "arxiv"
+    arxiv: "2301.10617"
+    arxiv_version: "v3"
+    submitted_date: "2023-09-27"
+    updated_date: "2025-09-16"
+    doi: "10.1090/proc/16709"
+    venue: "Proc. of the AMS, Vol.152, Number 11, November 2024, pp.4881-4892"
+    note: "source_tarball_sha256=c9f01bf96ac7c297b07e9af10c9668545e93560028faad88c70b0ed53eb97bdd"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

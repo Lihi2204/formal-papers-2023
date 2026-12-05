@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.15279"
+  description: "Lean 4 formalization of \"The linear system for Sudoku and a fractional completion threshold\" (arXiv:2310.15279)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The linear system for Sudoku and a fractional completion threshold"
+    authors:
+      - "Peter J. Dukes"
+      - "Kate Nimegeers"
+    id: "https://arxiv.org/abs/2310.15279"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.15279"
+    source_category: "arxiv"
+    arxiv: "2310.15279"
+    arxiv_version: "v3"
+    updated_date: "2024-04-16"
+    doi: "10.5802/alco.375"
+    note: "source_tarball_sha256=57f17116196f398f5cced2916933475f70098e66463e126c6fe62926260ebd30"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,48 @@
+# On the Intelligent Proportional Controller Applied to Linear Systems
+
+## Formalization Notes
+
+1. **Sign and offset discrepancy in Example 3, Equation (51) (`arXiv:2309.06992v1`)**:
+   - **Compiled source statement**: In Example 3, for the first-order plant $\dot{y} + \alpha_2 y = \beta_1 u$ ($\beta_1 \neq 0$) with $\alpha = \theta \operatorname{sign}(\beta_1)$ ($\theta > 0$), Equation (51) states that the fourth condition of Theorem 2, Equation (33), holds provided
+     $$-\left(1 + \frac{|\beta_1|}{\theta}\right)\left(\alpha_2 + \frac{\beta_1}{\theta} K\right) + \tau |\alpha_2| \left|\alpha_2 + \frac{|\beta_1|}{\theta} K\right| + |\alpha_2| < 0.$$
+   - **Note**: Because $\alpha = \theta \operatorname{sign}(\beta_1)$ gives $\beta_1 / \alpha = |\beta_1| / \theta$, the second parenthesized factor should contain $|\beta_1| / \theta$ rather than $\beta_1 / \theta$ when $\beta_1 < 0$. In addition, for $a = 1$, $b = 0$, the companion-matrix entry in Theorem 2 is $A_2 = (-\bar{\alpha}_2 + \alpha_2)/\bar{\alpha}_1 = -(|\beta_1|/\theta) K / (1 + |\beta_1|/\theta)$, so Equation (33) evaluates to
+     $$-\left(1 + \frac{|\beta_1|}{\theta}\right)\frac{|\beta_1|}{\theta} K + \left(1 + \tau |\alpha_2|\right)\frac{|\beta_1|}{\theta} K < 0,$$
+     without the extra $\alpha_2$ offset inside the first factor.
+   - **Counterexample and amended statement**: For $\alpha_2 = 1$, $\beta_1 = -2$, $\theta = 1$, $K = 1$, and $\tau = 1/10$ ($\alpha = -1$), the left-hand side of Equation (51) as printed equals $4.3 > 0$, yet all four hypotheses (30)–(33) of Theorem 2 hold and the closed-loop system is exponentially stable (`Papers.arxiv_2309_06992.example3_eqexplast_erratum_counterexample`). The sharp sufficient conditions $\theta > 0$, $K > 0$, and $\tau |\alpha_2| \theta < |\beta_1|$ are proved in `Papers.arxiv_2309_06992.example3_expStable_of_tuned_params`.
+2. **Companion-state history norm and structural scope of Theorem 2, Equation (33)**:
+   - `Papers.arxiv_2309_06992.ipClosedLoop_expStable_state` formalizes Theorem 2 in the companion-state history norm `ODE.historySupNorm τ (companionStateVec (b + 1) y)`, matching the paper's state-space proof via Chen et al., and recovers the scalar output exponential stability predicate `IsExpStableIPClosedLoop` for the first-order case $a = 1, b = 0$ in `Papers.arxiv_2309_06992.ipClosedLoop_expStable_of_order_one`.
+   - Furthermore, the source paper's fourth condition (Equation (33)), formulated using the unweighted Euclidean $2$-norm logarithmic norm $\mu_2(\hat{A})$, is structurally uninhabited for $a \ge 2$ ($b \ge 1$): the $(0, 0)$ entry of the companion matrix $\hat{A}$ vanishes ($\hat{A}_{0,0} = 0$), forcing $\mu_2(\hat{A}) \ge 0$ and preventing the right-hand side of Equation (33) from being strictly negative. The Lean proof of `ipClosedLoop_expStable_state` does not exploit this vacuity and carries out the state-space decay argument uniformly for all $b \in \mathbb{N}$.
+3. **Explicit standing assumptions and shifted undelayed regime**:
+   - Standing positivity of the delay $\tau \in \mathbb{R}_{>0}$ from Section I (Notation) is made explicit as `(hτ : 0 < τ)` where required.
+   - In the second regime of Remark 3 ($a = b + 1$ and $\alpha_i = K_{di}$ for all $i$), the unshifted terms cancel on $t \ge 0$, leaving `linearDiffOp α y (t - τ) = 0` for $t \ge 0$.
+
+## Source & Attribution
+
+- **Title**: *On the Intelligent Proportional Controller Applied to Linear Systems*
+- **Author(s)**: Mohamed Camil Belhadjoudja, Mohamed Maghenem, Emmanuel Witrant
+- **Copyright**: Copyright © 2023 Mohamed Camil Belhadjoudja, Mohamed Maghenem, Emmanuel Witrant (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2309.06992 (`arXiv:2309.06992v1`); arXiv math.OC (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+This formalization proves the analytical statements of `arXiv:2309.06992v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+1. **Ultra-local formulation and delayed iP control (Section II)**: Defines the descending-order differential operator `linearDiffOp`, the ultra-local term $F(t) = \dot{y}(t) - \alpha u(t)$, the iP control law $u(t) = \alpha^{-1}(-K y(t) - \hat{F}(t))$, the exact-compensation exponential stability equivalence $K > 0$ (`expStable_exact_ip_iff_pos`), the delayed estimator $\hat{F}(t) = \dot{y}(t) - \alpha u(t-\tau)$, and classical closed-loop trajectories `IsIPClosedLoopSol` with Lyapunov and exponential stability predicates (`IsStableIPClosedLoop`, `IsExpStableIPClosedLoop`).
+2. **Neutral, advanced-type, and PD-controlled delay systems (Section III)**: Formalizes Krall's asymptotic root chains for neutral characteristic quasi-polynomials (`exists_neutral_char_root_chain`, Lemma 1) and unstable right-half-plane root chains for advanced-type characteristic quasi-polynomials (`advanced_char_root_properties`, `exists_re_tendsto_atTop_advancedCharFun`, Lemma 2), together with $(b + 1)$-order PD feedback on $a$-th order neutral systems (`isNeutralDelayScalarSol_of_isNeutralPDSol`, `exists_isAdvancedDelayScalarSol_of_isNeutralPDSol`).
+3. **Closed-loop PD reduction and three-regime trichotomy (Section IV-A)**: Proves Lemma 3 (`isNeutralPDSol_of_isIPClosedLoopSol`, `descendingPoly_ipEquivalentPDGains`) and the mutually exclusive and jointly exhaustive classification into advanced-type, shifted undelayed, and neutral delayed regimes (`ipClosedLoop_trichotomy`, Remark 3).
+4. **Instability and lack of exponential stability (Section IV-B)**: Proves Theorem 1 (`ipClosedLoop_instability_and_non_exp_stability`) across all three regimes: lack of exponential stability when $a > b + 1$ (`not_isExpStableIPClosedLoop_of_gt_succ`), instability in the advanced-type regime when $a = b + 1$ and $\alpha = -\beta_1/\alpha_1$ (`not_isStableIPClosedLoop_of_advanced`), and supercritical instability / critical lack of exponential stability when $|\alpha_1 / (\alpha_1 + \beta_1/\alpha)| \ge 1$ (`not_isStableIPClosedLoop_of_neutral_supercritical`, `not_isExpStableIPClosedLoop_of_neutral_critical`).
+5. **Sufficient conditions for exponential stability (Section IV-C)**: Proves Theorem 2 (`ipClosedLoop_expStable_state`, `ipClosedLoop_expStable_of_order_one`) via the companion state-space lift (`companionStateVec_neutral_ode`), exact Euclidean operator $2$-norm formulas for $D$, $B$, $\hat{A}^\top B$, and $\hat{A}^\top D$, and the Chen–Lien–Fan–Cheng delay-dependent logarithmic-norm criterion.
+6. **Numerical examples and experimental model verification (Sections V–VI)**: Formalizes Examples 1–3 (`example1_alpha_criterion_iff`, `example1_unstable_of_lt_neg_half`, `example2_not_expStable`, `example3_expStable_of_tuned_params`, `exists_ip_gains_expStable_order_one`, `example3_benchmark_expStable`), the backward-Euler discrete-time recurrence (`discreteBackwardEulerIP_eq`), and the violation of Theorem 2's third condition, Equation (32), by the identified second-order electronic throttle-valve model (`throttleValveModel_violates_prop2condition3`). Numerical ODE solver simulations and hardware test-bench measurements in Sections V–VI are empirical illustrations outside the scope of formal proof.
+
+## Module Structure
+
+| Source Section | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Root re-export | `Papers/arxiv_2309_06992.lean` | Imports all four paper modules |
+| Sections II, III, IV-A (Lemmas 1–3, Remark 3) | `Papers/arxiv_2309_06992/ClosedLoop.lean` | `linearDiffOp`, `descendingPoly`, `ultraLocalF`, `ipControlLaw`, `expStable_exact_ip_iff_pos`, `IsIPClosedLoopSol`, `exists_neutral_char_root_chain`, `advanced_char_root_properties`, `ipEquivalentPDGains`, `isNeutralPDSol_of_isIPClosedLoopSol`, `ipClosedLoop_trichotomy` |
+| Section IV-B (Theorem 1) | `Papers/arxiv_2309_06992/Instability.lean` | `isIPClosedLoopSol_re_mul_exp`, `not_isStableIPClosedLoop_of_charRoot_re_pos`, `not_isExpStableIPClosedLoop_of_charRoot_re_tendsto_zero`, `not_isExpStableIPClosedLoop_of_gt_succ`, `not_isStableIPClosedLoop_of_advanced`, `not_isStableIPClosedLoop_of_neutral_supercritical`, `not_isExpStableIPClosedLoop_of_neutral_critical`, `ipClosedLoop_instability_and_non_exp_stability` |
+| Section IV-C (Theorem 2) | `Papers/arxiv_2309_06992/Stability.lean` | `ipCompanionD`, `ipCompanionB`, `ipCompanionA`, `ipCompanionAHat`, `norm_toLpCLM_two_ipCompanionD`, `norm_toLpCLM_two_ipCompanionB`, `norm_toLpCLM_two_transpose_ipCompanionAHat_mul_ipCompanionB`, `norm_toLpCLM_two_transpose_ipCompanionAHat_mul_ipCompanionD`, `companionStateVec_neutral_ode`, `ipClosedLoop_expStable_state`, `ipClosedLoop_expStable_of_order_one` |
+| Sections V–VI (Examples 1–3, Experimental Benchmark) | `Papers/arxiv_2309_06992/Examples.lean` | `example1_alpha_criterion_iff`, `example1_unstable_of_lt_neg_half`, `example2_not_expStable`, `example3_expStable_of_tuned_params`, `exists_ip_gains_expStable_order_one`, `example3_benchmark_expStable`, `example3_eqexplast_erratum_counterexample`, `discreteBackwardEulerIP_eq`, `throttleValveModel_violates_prop2condition3` |

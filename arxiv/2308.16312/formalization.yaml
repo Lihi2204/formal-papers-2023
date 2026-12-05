@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.16312"
+  description: "Lean 4 formalization of \"On Euler's Solution of the simple Difference Equation\" (arXiv:2308.16312)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Euler's Solution of the simple Difference Equation"
+    authors:
+      - "Alexander Aycock"
+    id: "https://arxiv.org/abs/2308.16312"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.16312"
+    source_category: "arxiv"
+    arxiv: "2308.16312"
+    arxiv_version: "v1"
+    submitted_date: "2023-08-30"
+    doi: "10.56031/2693-9908.1058"
+    venue: "Euleriana: 3(2), pp.136-146 (2023)"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

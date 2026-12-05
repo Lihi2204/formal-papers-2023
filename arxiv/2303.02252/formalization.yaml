@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.02252"
+  description: "Lean 4 formalization of \"Oscillatory behaviour of the RBF-FD approximation accuracy under increasing stencil size\" (arXiv:2303.02252)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Oscillatory behaviour of the RBF-FD approximation accuracy under increasing stencil size"
+    authors:
+      - "Andrej Kolar-Požun"
+      - "Mitja Jančič"
+      - "Miha Rot"
+      - "Gregor Kosec"
+    id: "https://arxiv.org/abs/2303.02252"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.02252v3"
+    source_category: "arxiv"
+    arxiv: "2303.02252"
+    arxiv_version: "v3"
+    doi: "10.1007/978-3-031-36027-5_40"
+    venue: "In conference proceedings, Computational Science - ICCS 2023, pages 515-522"
+    note: "source_tarball_sha256=b97591eb98aecda42c769bd3fa7804c3631e0a8219906a72cd1a1f581b410092"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

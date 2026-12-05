@@ -1,0 +1,1045 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Hao Yin, Bayu Jayawardhana, Stephan Trenn,
+   "Contraction analysis of time-varying DAE systems via auxiliary ODE systems",
+   arXiv:2312.06180 (v1), https://arxiv.org/abs/2312.06180. Original paper copyright (c) 2023
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2312_06180.Preliminaries
+
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+
+/-!
+# Real-Carrier Counterexamples for Statement and Formula Discrepancies
+
+Provides self-contained counterexamples and algebraic identities on canonical `TimeVaryingDAE`,
+`auxiliaryODEMatrix`, `weightedAuxiliaryJacobian`, and `Matrix.lpLogNorm` carriers for the four
+statement and formula discrepancies in `arXiv:2312.06180v1`, proved under standard Lean axioms:
+
+1. **Converse of contraction vs. variational UGES**: smooth index-1 DAE
+   `prop1CounterexampleDAE` with unique global solutions and variational UGES
+   (`exists_isSolution_prop1CounterexampleDAE`, `isVariationalUGES_prop1CounterexampleDAE`), yet
+   not globally contracting (`not_isContracting_prop1CounterexampleDAE`).
+2. **Chain-rule formula for $\frac{\mathrm{d}}{\mathrm{d}t}(\partial g / \partial z)$**: smooth
+index-1 DAE `auxDerivSignCounterexampleDAE` ($\dot{w} = 0$,
+   $0 = e^z - e^{-t}$) separating true derivative $-e^{-t}$ from $+e^{-t}$ on line 596
+   (`deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE`,
+   `not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE`).
+3. **Same-time condition-number hypothesis on $M(t)$**:
+   `thm1WeightCounterexampleDAE` ($\dot{w} = 0$, $0 = -z$) with $M(t) = e^{-2t} I_2$ satisfies
+   $\|M(t)^{-1}\|_q \|M(t)\|_q = 1$ and $\mu_q(J_M(t)) = -2$
+   (`thm1WeightCounterexample_weightedJacobian_lpLogNorm`), yet is not contracting
+   (`not_isContracting_thm1WeightCounterexampleDAE`).
+4. **Differential Riccati congruence and rate factor**:
+   proves $M^\top (J_M^\top + J_M) M = A_{\mathrm{aux}}^\top P + P A_{\mathrm{aux}} + \dot{P}$
+   (`riccati_congruence_weightedAuxiliaryJacobian`) and gives a $1 \oplus 1$ example
+   (`riccati_factor_counterexample`) with $A_{\mathrm{aux}}^\top P + P A_{\mathrm{aux}} \le -P$
+   while $\mu_2(J_M) = -3/4 > -1$.
+
+## Main declarations
+
+* `Papers.arxiv_2312_06180.prop1Psi0`, `Papers.arxiv_2312_06180.prop1Psi1`,
+  `Papers.arxiv_2312_06180.prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.contDiff_prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isIndexOne_prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isSolution_prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isSolution_prop1CounterexampleDAE_iff`,
+  `Papers.arxiv_2312_06180.exists_isSolution_prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isVariationalUGES_prop1CounterexampleDAE`,
+  `Papers.arxiv_2312_06180.not_isContracting_prop1CounterexampleDAE`.
+* `Papers.arxiv_2312_06180.auxDerivSignCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.contDiff_auxDerivSignCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isIndexOne_auxDerivSignCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isSolution_auxDerivSignCounterexampleDAE_iff`,
+  `Papers.arxiv_2312_06180.deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE`.
+* `Papers.arxiv_2312_06180.thm1WeightCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.contDiff_thm1WeightCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isIndexOne_thm1WeightCounterexampleDAE`,
+  `Papers.arxiv_2312_06180.isSolution_thm1WeightCounterexampleDAE_iff`,
+  `Papers.arxiv_2312_06180.thm1WeightCounterexample_weightedJacobian_lpLogNorm`,
+  `Papers.arxiv_2312_06180.not_isContracting_thm1WeightCounterexampleDAE`.
+* `Papers.arxiv_2312_06180.riccati_congruence_weightedAuxiliaryJacobian`,
+  `Papers.arxiv_2312_06180.riccati_factor_counterexample`.
+
+## Source correspondence
+
+* `ieeecolor.tex` (`arXiv:2312.06180v1`):
+  - Proposition III.1 (`\label{proposition1}`, lines 232–234; proof lines 236–553) ↔
+    `prop1Psi0`, `prop1Psi1`, `prop1CounterexampleDAE`, `contDiff_prop1CounterexampleDAE`,
+    `isIndexOne_prop1CounterexampleDAE`, `isSolution_prop1CounterexampleDAE`,
+    `isSolution_prop1CounterexampleDAE_iff`, `exists_isSolution_prop1CounterexampleDAE`,
+    `isVariationalUGES_prop1CounterexampleDAE`, `not_isContracting_prop1CounterexampleDAE`.
+  - Auxiliary ODE chain-rule (`\label{auxode}`, lines 588–615, line 596) ↔
+    `auxDerivSignCounterexampleDAE`, `contDiff_auxDerivSignCounterexampleDAE`,
+    `isIndexOne_auxDerivSignCounterexampleDAE`, `isSolution_auxDerivSignCounterexampleDAE_iff`,
+    `deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE`,
+    `not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE`.
+  - Theorem III.4 and Coppel back-transformation (`\label{theorem1}`, lines 772–888) ↔
+    `thm1WeightCounterexampleDAE`, `contDiff_thm1WeightCounterexampleDAE`,
+    `isIndexOne_thm1WeightCounterexampleDAE`, `isSolution_thm1WeightCounterexampleDAE_iff`,
+    `thm1WeightCounterexample_weightedJacobian_lpLogNorm`,
+    `not_isContracting_thm1WeightCounterexampleDAE`.
+  - Remark III.5 (`\label{remark2}`, lines 891–911; `\label{ex10}`, 1188–1200) ↔
+    `riccati_congruence_weightedAuxiliaryJacobian`, `riccati_factor_counterexample`.
+
+## Formalization Notes
+
+See `README.md#formalization-notes` for full details on
+`ieeecolor.tex` (`arXiv:2312.06180v1`):
+1. Proposition III.1 (`\label{proposition1}`, lines 232–234): recovering global contraction from
+   variational UGES requires a uniform initial Lipschitz bound on $w_0 \mapsto z_0(w_0)$ at $t_0$
+   (e.g. uniform boundedness of $(\partial g / \partial z)^{-1}(\partial g / \partial w)$).
+2. Auxiliary ODE display (`\label{auxode}`, line 596): differentiating $g(t, w(t), z(t)) = 0$ gives
+   $\dot{z} = -g_z^{-1}(g_t + g_w f)$, so the third term of
+   $\frac{\mathrm{d}}{\mathrm{d}t}(\partial g / \partial z)$ is $-g_{zz} g_z^{-1}(g_t + g_w f)$
+   rather than $+g_{zz} g_z^{-1}(g_t - g_w f)$.
+3. Theorem III.4 (`\label{theorem1}`, line 783) and `\label{dini21}` (lines 856–875): pulling Coppel
+   decay back through $p(t) = M(t)\mathrm{col}(\xi_\gamma(t), \nu_\gamma(t))$ involves the two-time
+   ratio $\|M(t)^{-1}\|_q \|M(t_0)\|_q$ rather than the same-time product
+   $\|M(t)^{-1}\|_q \|M(t)\|_q$.
+4. Remark III.5 (`\label{ric}`, lines 896–906): the lower blocks of $A_{\mathrm{aux}}$ carry minus
+   signs ($-F^{-1}C$, $-F^{-1}D$), and $\mu_2(J_M(t)) \le -\beta$ corresponds under congruence by
+   $M(t)$ to right-hand side $-2\beta P(t)$ rather than $-\beta P(t)$.
+-/
+
+public section
+
+namespace Papers.arxiv_2312_06180
+
+open Filter Function Matrix Set
+open scoped ENNReal InnerProductSpace NNReal Topology
+
+/-! ### Private calculus and matrix helpers -/
+
+private lemma toMatrix'_fderiv_eq {n m : ℕ} {F : (Fin n → ℝ) → (Fin m → ℝ)} {x : Fin n → ℝ}
+    {M : Matrix (Fin m) (Fin n) ℝ}
+    (hF : ∀ i : Fin m,
+      HasFDerivAt (fun y ↦ F y i)
+        (∑ j : Fin n, M i j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j) x) :
+    LinearMap.toMatrix' (fderiv ℝ F x).toLinearMap = M := by
+  rw [(hasFDerivAt_pi.mpr hF).fderiv]
+  ext i k; simp [LinearMap.toMatrix'_apply, Pi.single_apply]
+
+private lemma hasFDerivAt_comp_proj {n : ℕ} {φ : ℝ → ℝ} {dφ : ℝ}
+    {x : Fin n → ℝ} (j : Fin n) (hφ : HasDerivAt φ dφ (x j)) :
+    HasFDerivAt (fun y : Fin n → ℝ ↦ φ (y j))
+      (dφ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j) x := by
+  have hproj := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j).hasFDerivAt (x := x)
+  exact (hφ.comp_hasFDerivAt x hproj).congr_fderiv (by ext; simp)
+
+private lemma hasFDerivAt_fin1 {g : (Fin 1 → ℝ) → ℝ} {φ : ℝ → ℝ} {d : ℝ} {x : Fin 1 → ℝ}
+    (hg : ∀ y, g y = φ (y 0)) (hφ : HasDerivAt φ d (x 0)) :
+    HasFDerivAt g
+      (∑ j : Fin 1, d • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) j) x := by
+  rw [funext hg]
+  exact (hasFDerivAt_comp_proj 0 hφ).congr_fderiv (by ext; simp)
+
+private lemma inv_matrix_fin_one {c : ℝ} (hc : c ≠ 0) :
+    (Matrix.of fun _ _ : Fin 1 ↦ c)⁻¹ = Matrix.of fun _ _ ↦ c⁻¹ := by
+  apply Matrix.inv_eq_right_inv
+  ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
+  simp [Matrix.mul_apply, mul_inv_cancel₀ hc]
+
+private lemma inv_one_matrix {I : Type*} [Fintype I] [DecidableEq I] :
+    (1 : Matrix I I ℝ)⁻¹ = 1 := by
+  exact Matrix.inv_eq_right_inv (mul_one (1 : Matrix I I ℝ))
+
+private lemma eq_const_of_hasDerivAt_zero_Ici {Φ : ℝ → ℝ} {t₀ : ℝ}
+    (hderiv : ∀ s ≥ t₀, HasDerivAt Φ 0 s) {t : ℝ} (ht : t ≥ t₀) :
+    Φ t = Φ t₀ := by
+  rcases eq_or_lt_of_le ht with rfl | hlt
+  · rfl
+  · have hcont : ContinuousOn Φ (Icc t₀ t) := fun s hs ↦
+      (hderiv s hs.1).continuousAt.continuousWithinAt
+    have hdiff : ∀ s ∈ Ioo t₀ t, HasDerivAt Φ (deriv Φ s) s := fun s hs ↦ by
+      have hd := hderiv s hs.1.le; rwa [hd.deriv]
+    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope Φ (deriv Φ) hlt hcont hdiff
+    rw [(hderiv c hc.1.le).deriv, eq_comm, div_eq_zero_iff] at hslope
+    exact hslope.elim sub_eq_zero.mp fun hne ↦ absurd hne (sub_ne_zero.mpr hlt.ne')
+
+private lemma exp_mul_eq_init_of_hasDerivAt_neg {u : ℝ → ℝ} (h : ∀ s ≥ 0, HasDerivAt u (-u s) s)
+    {t : ℝ} (ht : t ≥ 0) :
+    Real.exp t * u t = u 0 := by
+  let Φ : ℝ → ℝ := fun s ↦ Real.exp s * u s
+  have hΦ : ∀ s ≥ 0, HasDerivAt Φ 0 s := fun s hs ↦
+    ((Real.hasDerivAt_exp s).mul (h s hs)).congr_deriv (by ring)
+  simpa [Φ] using eq_const_of_hasDerivAt_zero_Ici hΦ ht
+
+private lemma norm_toLpCLM_smul_one {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    (q : ℝ≥0∞) [Fact (1 ≤ q)] {c : ℝ} (hc : 0 ≤ c) :
+    ‖Matrix.toLpCLM q (c • (1 : Matrix I I ℝ))‖ = c := by
+  obtain ⟨i₀⟩ := ‹Nonempty I›
+  have : Nontrivial (WithLp q (I → ℝ)) := ⟨0, WithLp.toLp q (fun _ ↦ 1), fun h ↦
+    zero_ne_one (congrArg (fun x : WithLp q (I → ℝ) ↦ x.ofLp i₀) h)⟩
+  have hid : (1 : WithLp q (I → ℝ) →L[ℝ] WithLp q (I → ℝ)) = ContinuousLinearMap.id ℝ _ := rfl
+  rw [Matrix.toLpCLM_smul, Matrix.toLpCLM_one, norm_smul, hid, ContinuousLinearMap.norm_id,
+    Real.norm_of_nonneg hc, mul_one]
+
+/-! ### 1. Discrepancy 1: Proposition III.1 -/
+
+/-- Auxiliary smooth profile $\psi_0(x) = x\sin x + \cos x - 1$ satisfying $\psi_0'(x) = x\cos x$
+and $\psi_0(2\pi k) = 0$ for all $k \in \mathbb{N}$. -/
+noncomputable def prop1Psi0 (x : ℝ) : ℝ :=
+  x * Real.sin x + Real.cos x - 1
+
+/-- Definitional unfolding of `prop1Psi0`. -/
+theorem prop1Psi0_def : prop1Psi0 = fun x ↦ x * Real.sin x + Real.cos x - 1 := by rfl
+
+/-- Auxiliary smooth profile
+$\psi_1(x) = \frac{1}{4}x^2 + \frac{x}{4}\sin(2x) + \frac{1}{8}\cos(2x) - \frac{1}{8}$ satisfying
+$\psi_1'(x) = x\cos^2 x$ and $\psi_1(2\pi k) = \pi^2 k^2$ for all $k \in \mathbb{N}$. -/
+noncomputable def prop1Psi1 (x : ℝ) : ℝ :=
+  x ^ 2 / 4 + (x / 4) * Real.sin (2 * x) + (1 / 8 : ℝ) * Real.cos (2 * x) - 1 / 8
+
+/-- Definitional unfolding of `prop1Psi1`. -/
+theorem prop1Psi1_def :
+    prop1Psi1 =
+      fun x ↦ x ^ 2 / 4 + (x / 4) * Real.sin (2 * x) + (1 / 8 : ℝ) * Real.cos (2 * x) - 1 / 8 := by
+  rfl
+
+private lemma hasDerivAt_prop1Psi0 (x : ℝ) : HasDerivAt prop1Psi0 (x * Real.cos x) x := by
+  rw [prop1Psi0_def]
+  exact (((hasDerivAt_id' x).mul (Real.hasDerivAt_sin x)).add
+    (Real.hasDerivAt_cos x) |>.sub_const 1).congr_deriv (by ring)
+
+private lemma hasDerivAt_prop1Psi1 (x : ℝ) : HasDerivAt prop1Psi1 (x * Real.cos x ^ 2) x := by
+  rw [prop1Psi1_def]
+  have h1 := (hasDerivAt_pow 2 x).div_const 4
+  have hlin : HasDerivAt (fun s : ℝ ↦ 2 * s) (2 * 1) x := (hasDerivAt_id' x).const_mul 2
+  have h2 := (((hasDerivAt_id' x).div_const 4).mul hlin.sin).congr_deriv
+    (by ring : (1 : ℝ) / 4 * Real.sin (2 * x) + x / 4 * (Real.cos (2 * x) * (2 * 1)) =
+      (1 / 4 : ℝ) * Real.sin (2 * x) + (x / 2) * Real.cos (2 * x))
+  refine (((h1.add h2).add (hlin.cos.const_mul (1 / 8 : ℝ))).sub_const (1 / 8 : ℝ)).congr_deriv ?_
+  rw [Real.cos_two_mul]; ring
+
+private lemma prop1Psi0_two_pi_mul_nat (k : ℕ) : prop1Psi0 (2 * Real.pi * (k : ℝ)) = 0 := by
+  rw [prop1Psi0_def]; dsimp only
+  have harg : 2 * Real.pi * (k : ℝ) = 0 + (k : ℝ) * (2 * Real.pi) := by ring
+  rw [harg, Real.sin_add_nat_mul_two_pi, Real.cos_add_nat_mul_two_pi, Real.sin_zero, Real.cos_zero]
+  ring
+
+private lemma prop1Psi1_two_pi_mul_nat (k : ℕ) :
+    prop1Psi1 (2 * Real.pi * (k : ℝ)) = Real.pi ^ 2 * (k : ℝ) ^ 2 := by
+  rw [prop1Psi1_def]; dsimp only
+  have harg2 : 2 * (2 * Real.pi * (k : ℝ)) = 0 + ((2 * k : ℕ) : ℝ) * (2 * Real.pi) := by
+    push_cast; ring
+  rw [harg2, Real.sin_add_nat_mul_two_pi, Real.cos_add_nat_mul_two_pi, Real.sin_zero, Real.cos_zero]
+  ring
+
+/-- Smooth scalar index-1 time-varying DAE
+$\dot{w} = -w$, $0 = e^{-3t/2}\psi_0(e^t w) + (e^{-t/2} - e^{-3t/2})\psi_1(e^t w) - z$, whose
+variational DAE system is uniformly globally exponentially stable while the nonlinear DAE fails to
+be globally contracting on $[0, \infty)$. -/
+noncomputable def prop1CounterexampleDAE : TimeVaryingDAE (Fin 1) (Fin 1) where
+  f _ w _ _ := -w 0
+  g t w z _ :=
+    Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (Real.exp t * w 0) +
+      (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+        prop1Psi1 (Real.exp t * w 0) - z 0
+
+/-- Definitional unfolding of `prop1CounterexampleDAE`. -/
+theorem prop1CounterexampleDAE_def :
+    prop1CounterexampleDAE =
+      { f := fun _ w _ _ ↦ -w 0
+        g := fun t w z _ ↦
+          Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (Real.exp t * w 0) +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+              prop1Psi1 (Real.exp t * w 0) - z 0 } := by rfl
+
+@[simp, grind =]
+theorem prop1CounterexampleDAE_f (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    prop1CounterexampleDAE.f t w z i = -w 0 := by rfl
+
+@[simp, grind =]
+theorem prop1CounterexampleDAE_g (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    prop1CounterexampleDAE.g t w z i =
+      Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (Real.exp t * w 0) +
+        (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+          prop1Psi1 (Real.exp t * w 0) - z 0 := by rfl
+
+/-- Both $f$ and $g$ of `prop1CounterexampleDAE` are $C^\infty$ smooth on
+$\mathbb{R} \times \mathbb{R}^1 \times \mathbb{R}^1$. -/
+theorem contDiff_prop1CounterexampleDAE :
+    ContDiff ℝ (⊤ : ℕ∞)
+      (fun x : ℝ × (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦
+        (prop1CounterexampleDAE.f x.1 x.2.1 x.2.2,
+          prop1CounterexampleDAE.g x.1 x.2.1 x.2.2)) := by
+  rw [prop1CounterexampleDAE_def, prop1Psi0_def, prop1Psi1_def]; fun_prop
+
+private lemma jacFw_prop1CounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    prop1CounterexampleDAE.jacFw t w z = Matrix.of fun _ _ ↦ (-1 : ℝ) := by
+  rw [TimeVaryingDAE.jacFw_def]
+  exact toMatrix'_fderiv_eq fun i ↦
+    hasFDerivAt_fin1 (φ := fun s ↦ -s) (fun y ↦ prop1CounterexampleDAE_f t y z i)
+      (hasDerivAt_id' (w 0)).fun_neg
+
+private lemma jacFz_prop1CounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    prop1CounterexampleDAE.jacFz t w z = 0 := by
+  rw [TimeVaryingDAE.jacFz_def]
+  exact toMatrix'_fderiv_eq fun _ ↦ (hasFDerivAt_const (-w 0) z).congr_fderiv (by ext; simp)
+
+private lemma jacGz_prop1CounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    prop1CounterexampleDAE.jacGz t w z = Matrix.of fun _ _ ↦ (-1 : ℝ) := by
+  rw [TimeVaryingDAE.jacGz_def]
+  refine toMatrix'_fderiv_eq fun i ↦ hasFDerivAt_fin1
+    (φ := fun s ↦
+      Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (Real.exp t * w 0) +
+        (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+          prop1Psi1 (Real.exp t * w 0) - s)
+    (fun y ↦ prop1CounterexampleDAE_g t w y i) ?_
+  exact ((hasDerivAt_const (z 0) _).sub (hasDerivAt_id' (z 0))).congr_deriv
+    (by change _ = (-1 : ℝ); ring)
+
+private lemma jacGw_prop1CounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    prop1CounterexampleDAE.jacGw t w z =
+      Matrix.of fun _ _ ↦
+        Real.exp t *
+          (Real.exp (-(3 / 2 : ℝ) * t) * ((Real.exp t * w 0) * Real.cos (Real.exp t * w 0)) +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+              ((Real.exp t * w 0) * Real.cos (Real.exp t * w 0) ^ 2)) := by
+  rw [TimeVaryingDAE.jacGw_def]
+  refine toMatrix'_fderiv_eq fun i ↦ hasFDerivAt_fin1
+    (φ := fun s ↦
+      Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (Real.exp t * s) +
+        (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+          prop1Psi1 (Real.exp t * s) - z 0)
+    (fun y ↦ prop1CounterexampleDAE_g t y z i) ?_
+  set u : ℝ := Real.exp t * w 0
+  have hmul : HasDerivAt (fun x : ℝ ↦ Real.exp t * x) (Real.exp t) (w 0) :=
+    ((hasDerivAt_id' (w 0)).const_mul (Real.exp t)).congr_deriv (mul_one _)
+  have hd0 := (hasDerivAt_prop1Psi0 u).comp (w 0) hmul
+  have hd1 := (hasDerivAt_prop1Psi1 u).comp (w 0) hmul
+  refine (((hd0.const_mul _).add (hd1.const_mul _)).sub_const (z 0)).congr_deriv ?_
+  change _ = Real.exp t *
+    (Real.exp (-(3 / 2 : ℝ) * t) * (u * Real.cos u) +
+      (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * (u * Real.cos u ^ 2))
+  ring
+
+/-- `prop1CounterexampleDAE` satisfies the global index-1 condition (`jacGz = -1` everywhere). -/
+theorem isIndexOne_prop1CounterexampleDAE : prop1CounterexampleDAE.IsIndexOne := by
+  rw [TimeVaryingDAE.isIndexOne_iff]
+  intro t _ w z; rw [jacGz_prop1CounterexampleDAE]; simp
+
+/-- Explicit global solution of `prop1CounterexampleDAE` on $[0, \infty)$ for any initial
+differential value $w_0 \in \mathbb{R}$. -/
+theorem isSolution_prop1CounterexampleDAE (w₀ : ℝ) :
+    prop1CounterexampleDAE.IsSolution 0
+      (fun t _ ↦ w₀ * Real.exp (-t))
+      (fun t _ ↦
+        Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 w₀ +
+          (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * prop1Psi1 w₀) := by
+  rw [TimeVaryingDAE.isSolution_iff]
+  intro t _
+  refine ⟨hasDerivAt_pi.mpr fun _ ↦ ?_, ?_⟩
+  · exact ((((hasDerivAt_id' t).fun_neg).exp).const_mul w₀).congr_deriv
+      (by rw [prop1CounterexampleDAE_f]; ring)
+  · ext i
+    have hexp : Real.exp t * (w₀ * Real.exp (-t)) = w₀ := by
+      rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+    simp only [prop1CounterexampleDAE_g, Pi.zero_apply, hexp]; ring
+
+/-- Exact global characterization of solutions of `prop1CounterexampleDAE` on $[0, \infty)$:
+$(w, z)$ solves `prop1CounterexampleDAE` on $[0, \infty)$ if and only if $\dot{w}(0) = -w(0)$ and,
+for all $t \ge 0$, $w(t)_0 = w(0)_0 e^{-t}$ and
+$z(t)_0 = e^{-3t/2}\psi_0(w(0)_0) + (e^{-t/2} - e^{-3t/2})\psi_1(w(0)_0)$. -/
+theorem isSolution_prop1CounterexampleDAE_iff (w z : ℝ → Fin 1 → ℝ) :
+    prop1CounterexampleDAE.IsSolution 0 w z ↔
+      HasDerivAt w (prop1CounterexampleDAE.f 0 (w 0) (z 0)) 0 ∧
+      ∀ t ≥ 0,
+        w t 0 = w 0 0 * Real.exp (-t) ∧
+        z t 0 =
+          Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (w 0 0) +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * prop1Psi1 (w 0 0) := by
+  rw [TimeVaryingDAE.isSolution_iff]
+  constructor
+  · intro hsol
+    refine ⟨(hsol 0 le_rfl).1, fun t ht ↦ ?_⟩
+    have hw_deriv : ∀ s ≥ 0, HasDerivAt (fun r ↦ w r 0) (-w s 0) s := fun s hs ↦ by
+      simpa using hasDerivAt_pi.mp (hsol s hs).1 0
+    have hexp_w : Real.exp t * w t 0 = w 0 0 := exp_mul_eq_init_of_hasDerivAt_neg hw_deriv ht
+    have hw_eq : w t 0 = w 0 0 * Real.exp (-t) := by
+      calc w t 0 = Real.exp (-t) * (Real.exp t * w t 0) := by
+            rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+        _ = w 0 0 * Real.exp (-t) := by rw [hexp_w, mul_comm]
+    have hg := congrFun (hsol t ht).2 0
+    simp only [prop1CounterexampleDAE_g, Pi.zero_apply] at hg
+    rw [hexp_w] at hg
+    exact ⟨hw_eq, by linarith⟩
+  · rintro ⟨hd0, htraj⟩ t ht
+    refine ⟨?_, ?_⟩
+    · rcases eq_or_lt_of_le ht with rfl | ht_pos
+      · exact hd0
+      · let w_exp : ℝ → Fin 1 → ℝ := fun s _ ↦ w 0 0 * Real.exp (-s)
+        have hd_exp : HasDerivAt w_exp (prop1CounterexampleDAE.f t (w t) (z t)) t := by
+          refine hasDerivAt_pi.mpr fun _ ↦ ?_
+          refine ((((hasDerivAt_id' t).fun_neg).exp).const_mul (w 0 0)).congr_deriv ?_
+          rw [prop1CounterexampleDAE_f, (htraj t ht).1]; ring
+        have hev : w =ᶠ[𝓝 t] w_exp := by
+          filter_upwards [Ioi_mem_nhds ht_pos] with s (hs : 0 < s)
+          ext i; rw [Subsingleton.elim i 0]; exact (htraj s hs.le).1
+        exact hd_exp.congr_of_eventuallyEq hev
+    · ext i; rw [Subsingleton.elim i 0]
+      have hexp_w : Real.exp t * w t 0 = w 0 0 := by
+        rw [(htraj t ht).1, mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+      simp only [prop1CounterexampleDAE_g, Pi.zero_apply, hexp_w, (htraj t ht).2]; ring
+
+/-- Every admissible initial condition $(w_0, z_0)$ of `prop1CounterexampleDAE` at $t_0 = 0$ admits
+a global solution on $[0, \infty)$, and solutions on $[0, \infty)$ are uniquely determined by
+$w(0)$. -/
+theorem exists_isSolution_prop1CounterexampleDAE (w₀ z₀ : Fin 1 → ℝ)
+    (hadm : prop1CounterexampleDAE.IsAdmissibleInit 0 w₀ z₀) :
+    (∃ w z, w 0 = w₀ ∧ z 0 = z₀ ∧ prop1CounterexampleDAE.IsSolution 0 w z) ∧
+    (∀ w₁ z₁ w₂ z₂,
+      prop1CounterexampleDAE.IsSolution 0 w₁ z₁ →
+      prop1CounterexampleDAE.IsSolution 0 w₂ z₂ →
+      w₁ 0 = w₂ 0 → ∀ t ≥ 0, w₁ t = w₂ t ∧ z₁ t = z₂ t) := by
+  refine ⟨?_, ?_⟩
+  · rw [TimeVaryingDAE.isAdmissibleInit_iff] at hadm
+    have hz₀ : z₀ 0 = prop1Psi0 (w₀ 0) := by
+      have hg := congrFun hadm 0
+      simp only [prop1CounterexampleDAE_g, Pi.zero_apply] at hg; norm_num at hg; linarith
+    refine ⟨fun t _ ↦ w₀ 0 * Real.exp (-t),
+      fun t _ ↦
+        Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 (w₀ 0) +
+          (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * prop1Psi1 (w₀ 0),
+      by ext i; rw [Subsingleton.elim i 0]; simp,
+      by ext i; rw [Subsingleton.elim i 0]; simp [hz₀],
+      isSolution_prop1CounterexampleDAE (w₀ 0)⟩
+  · intro w₁ z₁ w₂ z₂ h₁ h₂ hw0 t ht
+    have ht₁ := ((isSolution_prop1CounterexampleDAE_iff w₁ z₁).mp h₁).2 t ht
+    have ht₂ := ((isSolution_prop1CounterexampleDAE_iff w₂ z₂).mp h₂).2 t ht
+    have hw00 : w₁ 0 0 = w₂ 0 0 := congrFun hw0 0
+    exact ⟨by ext i; rw [Subsingleton.elim i 0, ht₁.1, ht₂.1, hw00],
+      by ext i; rw [Subsingleton.elim i 0, ht₁.2, ht₂.2, hw00]⟩
+
+/-- The variational DAE system of `prop1CounterexampleDAE` is uniformly globally exponentially
+stable (`IsVariationalUGES p 0`) with constants $c = 1$ and $\alpha = 1/2$ for every
+$1 \le p \le \infty$. -/
+theorem isVariationalUGES_prop1CounterexampleDAE (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    prop1CounterexampleDAE.IsVariationalUGES p 0 := by
+  rw [TimeVaryingDAE.isVariationalUGES_iff]
+  refine ⟨1, zero_lt_one, 1 / 2, by norm_num, fun w z hwz ξ ν hξν t ht ↦ ?_⟩
+  rw [TimeVaryingDAE.isVariationalSolutionAlong_iff, isVariationalDAESolution_iff] at hξν
+  have hw_traj := ((isSolution_prop1CounterexampleDAE_iff w z).mp hwz).2
+  have hexp_w : ∀ s ≥ 0, Real.exp s * w s 0 = w 0 0 := fun s hs ↦ by
+    rw [(hw_traj s hs).1, mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+  have hξ_deriv : ∀ s ≥ 0, HasDerivAt (fun r ↦ ξ r 0) (-ξ s 0) s := fun s hs ↦ by
+    have hd := hasDerivAt_pi.mp (hξν s hs).1 0
+    rw [jacFw_prop1CounterexampleDAE, jacFz_prop1CounterexampleDAE] at hd
+    exact hd.congr_deriv (by simp [mulVec, dotProduct])
+  have hexp_ξ : Real.exp t * ξ t 0 = ξ 0 0 := exp_mul_eq_init_of_hasDerivAt_neg hξ_deriv ht
+  have hξ_eq : ξ t 0 = ξ 0 0 * Real.exp (-t) := by
+    calc ξ t 0 = Real.exp (-t) * (Real.exp t * ξ t 0) := by
+          rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+      _ = ξ 0 0 * Real.exp (-t) := by rw [hexp_ξ, mul_comm]
+  have halg : ∀ s ≥ 0,
+      ν s 0 =
+        (Real.exp s * ξ s 0) *
+          (Real.exp (-(3 / 2 : ℝ) * s) * (w 0 0 * Real.cos (w 0 0)) +
+            (Real.exp (-(1 / 2 : ℝ) * s) - Real.exp (-(3 / 2 : ℝ) * s)) *
+              (w 0 0 * Real.cos (w 0 0) ^ 2)) := fun s hs ↦ by
+    have h0 := congrFun (hξν s hs).2 0
+    rw [jacGw_prop1CounterexampleDAE, jacGz_prop1CounterexampleDAE] at h0
+    simp only [Pi.add_apply, Pi.zero_apply, mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+      hexp_w s hs] at h0
+    linarith
+  have hν0 : ν 0 0 = ξ 0 0 * (w 0 0 * Real.cos (w 0 0)) := by
+    have h0 := halg 0 le_rfl; norm_num at h0; linarith
+  have hνt : ν t 0 =
+      Real.exp (-(3 / 2 : ℝ) * t) * ν 0 0 +
+        (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+          (ν 0 0 * Real.cos (w 0 0)) := by
+    rw [halg t ht, hexp_ξ, hν0]; ring
+  have hξ_bound : ∀ i : Fin 1, |ξ t i| ≤ |(Real.exp (-(1 / 2 : ℝ) * t) • ξ 0) i| := fun i ↦ by
+    rw [Subsingleton.elim i 0, Pi.smul_apply, smul_eq_mul, hξ_eq, abs_mul, abs_mul,
+      abs_of_pos (Real.exp_pos (-t)), abs_of_pos (Real.exp_pos (-(1 / 2 : ℝ) * t))]
+    nlinarith [abs_nonneg (ξ 0 0), Real.exp_le_exp.mpr (by linarith : -t ≤ -(1 / 2 : ℝ) * t)]
+  have hν_bound : ∀ j : Fin 1, |ν t j| ≤ |(Real.exp (-(1 / 2 : ℝ) * t) • ν 0) j| := fun j ↦ by
+    rw [Subsingleton.elim j 0, Pi.smul_apply, smul_eq_mul, abs_mul,
+      abs_of_pos (Real.exp_pos (-(1 / 2 : ℝ) * t)), hνt]
+    have he3_nn : 0 ≤ Real.exp (-(3 / 2 : ℝ) * t) := (Real.exp_pos _).le
+    have hdiff_nn : 0 ≤ Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t) :=
+      sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
+    have hcos_le : |Real.cos (w 0 0)| ≤ 1 := Real.abs_cos_le_one (w 0 0)
+    calc |Real.exp (-(3 / 2 : ℝ) * t) * ν 0 0 +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+              (ν 0 0 * Real.cos (w 0 0))|
+      _ ≤ |Real.exp (-(3 / 2 : ℝ) * t) * ν 0 0| +
+            |(Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+              (ν 0 0 * Real.cos (w 0 0))| := abs_add_le _ _
+      _ = Real.exp (-(3 / 2 : ℝ) * t) * |ν 0 0| +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) *
+              (|ν 0 0| * |Real.cos (w 0 0)|) := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg he3_nn, abs_of_nonneg hdiff_nn]
+      _ ≤ Real.exp (-(3 / 2 : ℝ) * t) * |ν 0 0| +
+            (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * (|ν 0 0| * 1) := by
+          gcongr
+      _ = Real.exp (-(1 / 2 : ℝ) * t) * |ν 0 0| := by ring
+  have hmono := norm_toLp_sumElim_mono p hξ_bound hν_bound
+  have hsmul : WithLp.toLp p (Sum.elim (Real.exp (-(1 / 2 : ℝ) * t) • ξ 0)
+      (Real.exp (-(1 / 2 : ℝ) * t) • ν 0)) =
+      Real.exp (-(1 / 2 : ℝ) * t) • WithLp.toLp p (Sum.elim (ξ 0) (ν 0)) := by
+    ext (i | j) <;> simp
+  rw [hsmul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le] at hmono
+  simpa [one_mul, neg_div] using hmono
+
+/-- Despite satisfying `IsVariationalUGES p 0`, `prop1CounterexampleDAE` is **not** contracting on
+$[0, \infty)$ (`¬ IsContracting p 0`) for any $1 \le p \le \infty$. -/
+theorem not_isContracting_prop1CounterexampleDAE (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    ¬ prop1CounterexampleDAE.IsContracting p 0 := by
+  rw [TimeVaryingDAE.isContracting_iff]
+  rintro ⟨c, hc, α, hα, hbound⟩
+  let wSol (a t : ℝ) : Fin 1 → ℝ := fun _ ↦ a * Real.exp (-t)
+  let zSol (a t : ℝ) : Fin 1 → ℝ := fun _ ↦
+    Real.exp (-(3 / 2 : ℝ) * t) * prop1Psi0 a +
+      (Real.exp (-(1 / 2 : ℝ) * t) - Real.exp (-(3 / 2 : ℝ) * t)) * prop1Psi1 a
+  let x₀ : WithLp p (Fin 1 ⊕ Fin 1 → ℝ) :=
+    WithLp.toLp p (Sum.elim (fun _ : Fin 1 ↦ -2 * Real.pi) (0 : Fin 1 → ℝ))
+  let C₀ : ℝ := c * Real.exp (-α * 1) * ‖x₀‖
+  let δ : ℝ := (Real.exp (-(1 / 2 : ℝ)) - Real.exp (-(3 / 2 : ℝ))) * Real.pi ^ 2
+  have hδ_pos : 0 < δ :=
+    mul_pos (sub_pos.mpr (Real.exp_lt_exp.mpr (by norm_num))) (sq_pos_of_pos Real.pi_pos)
+  obtain ⟨k, hk⟩ := exists_nat_gt (C₀ / δ)
+  let a₁ : ℝ := 2 * Real.pi * (k : ℝ)
+  let a₂ : ℝ := 2 * Real.pi * (((k + 1 : ℕ) : ℝ))
+  have hle : ‖WithLp.toLp p (Sum.elim (wSol a₁ 1 - wSol a₂ 1) (zSol a₁ 1 - zSol a₂ 1))‖ ≤
+      c * Real.exp (-α * 1) *
+        ‖WithLp.toLp p (Sum.elim (wSol a₁ 0 - wSol a₂ 0) (zSol a₁ 0 - zSol a₂ 0))‖ :=
+    hbound _ _ _ _ (isSolution_prop1CounterexampleDAE a₁)
+      (isSolution_prop1CounterexampleDAE a₂) 1 zero_le_one
+  have hinit_eq : Sum.elim (wSol a₁ 0 - wSol a₂ 0) (zSol a₁ 0 - zSol a₂ 0) =
+      Sum.elim (fun _ : Fin 1 ↦ -2 * Real.pi) (0 : Fin 1 → ℝ) := by
+    ext (i | j)
+    · simp only [wSol, Sum.elim_inl, Pi.sub_apply, neg_zero, Real.exp_zero, mul_one, a₁, a₂]
+      push_cast; ring
+    · simp only [zSol, Sum.elim_inr, Pi.zero_apply, mul_zero, Real.exp_zero, sub_self, zero_mul,
+        add_zero, a₁, a₂, prop1Psi0_two_pi_mul_nat]
+  have hcoord := PiLp.norm_apply_le
+    (WithLp.toLp p (Sum.elim (wSol a₁ 1 - wSol a₂ 1) (zSol a₁ 1 - zSol a₂ 1))) (Sum.inr 0)
+  have hval : |zSol a₁ 1 0 - zSol a₂ 1 0| = δ * (2 * (k : ℝ) + 1) := by
+    have hdiff : zSol a₁ 1 0 - zSol a₂ 1 0 = -(δ * (2 * (k : ℝ) + 1)) := by
+      simp only [zSol, a₁, a₂, prop1Psi0_two_pi_mul_nat, prop1Psi1_two_pi_mul_nat, mul_zero,
+        zero_add, mul_one, δ]
+      push_cast; ring
+    rw [hdiff, abs_neg, abs_of_pos (mul_pos hδ_pos (by positivity))]
+  simp only [Sum.elim_inr, Pi.sub_apply, Real.norm_eq_abs, hval] at hcoord
+  rw [hinit_eq] at hle
+  nlinarith [(div_lt_iff₀ hδ_pos).mp hk, Nat.cast_nonneg (α := ℝ) k, hcoord.trans hle]
+
+/-! ### 2. Discrepancy 2: Auxiliary ODE total derivative of $\partial g / \partial z$
+(`\label{auxode}`, line 596) -/
+
+/-- Smooth scalar index-1 time-varying DAE $\dot{w} = 0$, $0 = e^z - e^{-t}$, separating the true
+trajectory time derivative $\frac{\mathrm{d}}{\mathrm{d}t}\bigl(\frac{\partial g}{\partial z}\bigr)$
+from the chain-rule candidate with reversed signs inside $\dot{z}$. -/
+noncomputable def auxDerivSignCounterexampleDAE : TimeVaryingDAE (Fin 1) (Fin 1) where
+  f _ _ _ _ := 0
+  g t _ z _ := Real.exp (z 0) - Real.exp (-t)
+
+/-- Definitional unfolding of `auxDerivSignCounterexampleDAE`. -/
+theorem auxDerivSignCounterexampleDAE_def :
+    auxDerivSignCounterexampleDAE =
+      { f := fun _ _ _ _ ↦ 0, g := fun t _ z _ ↦ Real.exp (z 0) - Real.exp (-t) } := by rfl
+
+@[simp, grind =]
+theorem auxDerivSignCounterexampleDAE_f (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    auxDerivSignCounterexampleDAE.f t w z i = 0 := by rfl
+
+@[simp, grind =]
+theorem auxDerivSignCounterexampleDAE_g (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    auxDerivSignCounterexampleDAE.g t w z i = Real.exp (z 0) - Real.exp (-t) := by rfl
+
+/-- Both $f$ and $g$ of `auxDerivSignCounterexampleDAE` are $C^\infty$ smooth on
+$\mathbb{R} \times \mathbb{R}^1 \times \mathbb{R}^1$. -/
+theorem contDiff_auxDerivSignCounterexampleDAE :
+    ContDiff ℝ (⊤ : ℕ∞)
+      (fun x : ℝ × (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦
+        (auxDerivSignCounterexampleDAE.f x.1 x.2.1 x.2.2,
+          auxDerivSignCounterexampleDAE.g x.1 x.2.1 x.2.2)) := by
+  rw [auxDerivSignCounterexampleDAE_def]; fun_prop
+
+private lemma jacGz_auxDerivSignCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    auxDerivSignCounterexampleDAE.jacGz t w z = Matrix.of fun _ _ ↦ Real.exp (z 0) := by
+  rw [TimeVaryingDAE.jacGz_def]
+  exact toMatrix'_fderiv_eq fun i ↦
+    hasFDerivAt_fin1 (φ := fun s ↦ Real.exp s - Real.exp (-t))
+      (fun y ↦ auxDerivSignCounterexampleDAE_g t w y i)
+      ((Real.hasDerivAt_exp (z 0)).sub_const (Real.exp (-t)))
+
+private lemma jacGw_auxDerivSignCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    auxDerivSignCounterexampleDAE.jacGw t w z = 0 := by
+  rw [TimeVaryingDAE.jacGw_def]
+  exact toMatrix'_fderiv_eq fun _ ↦
+    (hasFDerivAt_const (Real.exp (z 0) - Real.exp (-t)) w).congr_fderiv (by ext; simp)
+
+private lemma jacGt_auxDerivSignCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    auxDerivSignCounterexampleDAE.jacGt t w z = fun _ ↦ Real.exp (-t) := by
+  rw [TimeVaryingDAE.jacGt_def]
+  refine (hasDerivAt_pi.mpr fun _ ↦ ?_).deriv
+  have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (-s)) (-Real.exp (-t)) t :=
+    (((hasDerivAt_id' t).fun_neg).exp).congr_deriv (by ring)
+  exact ((hasDerivAt_const t (Real.exp (z 0))).sub hexp).congr_deriv (by ring)
+
+/-- `auxDerivSignCounterexampleDAE` satisfies the global index-1 condition (`jacGz = e^{z_0} > 0`
+everywhere). -/
+theorem isIndexOne_auxDerivSignCounterexampleDAE : auxDerivSignCounterexampleDAE.IsIndexOne := by
+  rw [TimeVaryingDAE.isIndexOne_iff]
+  intro t _ w z; rw [jacGz_auxDerivSignCounterexampleDAE]; simp [(Real.exp_pos (z 0)).ne']
+
+/-- Exact global characterization of solutions of `auxDerivSignCounterexampleDAE` on $[0, \infty)$:
+$(w, z)$ solves `auxDerivSignCounterexampleDAE` on $[0, \infty)$ if and only if $\dot{w}(0) = 0$
+and $w(t) = w(0)$, $z(t)_0 = -t$ for all $t \ge 0$. -/
+theorem isSolution_auxDerivSignCounterexampleDAE_iff (w z : ℝ → Fin 1 → ℝ) :
+    auxDerivSignCounterexampleDAE.IsSolution 0 w z ↔
+      HasDerivAt w 0 0 ∧ ∀ t ≥ 0, w t = w 0 ∧ z t 0 = -t := by
+  rw [TimeVaryingDAE.isSolution_iff]
+  constructor
+  · intro hsol
+    refine ⟨(hsol 0 le_rfl).1, fun t ht ↦ ⟨?_, ?_⟩⟩
+    · ext i; rw [Subsingleton.elim i 0]
+      exact eq_const_of_hasDerivAt_zero_Ici
+        (fun s hs ↦ by simpa using hasDerivAt_pi.mp (hsol s hs).1 0) ht
+    · have hg := congrFun (hsol t ht).2 0
+      simp only [auxDerivSignCounterexampleDAE_g, Pi.zero_apply, sub_eq_zero] at hg
+      exact Real.exp_injective hg
+  · rintro ⟨hd0, htraj⟩ t ht
+    refine ⟨?_, by ext i; rw [Subsingleton.elim i 0]; simp [(htraj t ht).2]⟩
+    rcases eq_or_lt_of_le ht with rfl | ht_pos
+    · exact hd0
+    · have hev : w =ᶠ[𝓝 t] fun _ ↦ w 0 := by
+        filter_upwards [Ioi_mem_nhds ht_pos] with s (hs : 0 < s)
+        exact (htraj s hs.le).1
+      exact (hasDerivAt_const t (w 0)).congr_of_eventuallyEq hev
+
+/-- Along the global solution $w(t) = 0$, $z(t)_0 = -t$ of `auxDerivSignCounterexampleDAE`, the
+exact time derivative $\frac{\mathrm{d}}{\mathrm{d}t}\bigl(\frac{\partial g}{\partial z}\bigr)$
+equals $-e^{-t}$ for every $t \ge 0$, whereas the candidate formula
+$g_{zt} + g_{wz} f + g_{zz} g_z^{-1} (g_t - g_w f)$ evaluates to $+e^{-t} \ne -e^{-t}$. -/
+theorem deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE :
+    let w : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
+    let z : ℝ → Fin 1 → ℝ := fun t _ ↦ -t
+    auxDerivSignCounterexampleDAE.IsSolution 0 w z ∧
+    ∀ t ≥ 0,
+      let g_zt := deriv (fun s ↦ (auxDerivSignCounterexampleDAE.jacGz s (w t) (z t)) 0 0) t
+      let g_wz_f := deriv (fun x ↦
+          (auxDerivSignCounterexampleDAE.jacGz t (fun _ ↦ x) (z t)) 0 0) (w t 0) *
+        auxDerivSignCounterexampleDAE.f t (w t) (z t) 0
+      let g_zz := deriv (fun y ↦
+          (auxDerivSignCounterexampleDAE.jacGz t (w t) (fun _ ↦ y)) 0 0) (z t 0)
+      let inv_gz := ((auxDerivSignCounterexampleDAE.jacGz t (w t) (z t))⁻¹) 0 0
+      let g_t := auxDerivSignCounterexampleDAE.jacGt t (w t) (z t) 0
+      let gw_f := (auxDerivSignCounterexampleDAE.jacGw t (w t) (z t) *ᵥ
+        auxDerivSignCounterexampleDAE.f t (w t) (z t)) 0
+      let printed := g_zt + g_wz_f + g_zz * inv_gz * (g_t - gw_f)
+      HasDerivAt (fun s ↦ (auxDerivSignCounterexampleDAE.jacGz s (w s) (z s)) 0 0)
+        (-Real.exp (-t)) t ∧
+      printed = Real.exp (-t) ∧
+      deriv (fun s ↦ (auxDerivSignCounterexampleDAE.jacGz s (w s) (z s)) 0 0) t ≠ printed := by
+  dsimp only
+  refine ⟨(isSolution_auxDerivSignCounterexampleDAE_iff _ _).mpr
+    ⟨hasDerivAt_const 0 _, fun _ _ ↦ ⟨rfl, rfl⟩⟩, fun t _ ↦ ?_⟩
+  let sys := auxDerivSignCounterexampleDAE
+  have htrue : HasDerivAt (fun s ↦ (sys.jacGz s (fun _ ↦ 0) (fun _ ↦ -s)) 0 0)
+      (-Real.exp (-t)) t := by
+    have hfun : (fun s ↦ (sys.jacGz s (fun _ ↦ 0) (fun _ ↦ -s)) 0 0) = fun s ↦ Real.exp (-s) := by
+      ext s; rw [jacGz_auxDerivSignCounterexampleDAE]; rfl
+    rw [hfun]; exact (((hasDerivAt_id' t).fun_neg).exp).congr_deriv (by ring)
+  have hgzt : deriv (fun s ↦ (sys.jacGz s (fun _ ↦ 0) (fun _ ↦ -t)) 0 0) t = 0 := by
+    have hfun : (fun s ↦ (sys.jacGz s (fun _ ↦ 0) (fun _ ↦ -t)) 0 0) = fun _ ↦ Real.exp (-t) := by
+      ext s; rw [jacGz_auxDerivSignCounterexampleDAE]; rfl
+    rw [hfun, deriv_const]
+  have hgzz : deriv (fun y ↦ (sys.jacGz t (fun _ ↦ 0) (fun _ ↦ y)) 0 0) (-t) = Real.exp (-t) := by
+    have hfun : (fun y ↦ (sys.jacGz t (fun _ ↦ 0) (fun _ ↦ y)) 0 0) = Real.exp := by
+      ext y; rw [jacGz_auxDerivSignCounterexampleDAE]; rfl
+    rw [hfun]; exact (Real.hasDerivAt_exp (-t)).deriv
+  have hinv : ((sys.jacGz t (fun _ ↦ 0) (fun _ ↦ -t))⁻¹) 0 0 = (Real.exp (-t))⁻¹ := by
+    rw [jacGz_auxDerivSignCounterexampleDAE, inv_matrix_fin_one (Real.exp_pos (-t)).ne']; rfl
+  have hgt : sys.jacGt t (fun _ ↦ 0) (fun _ ↦ -t) 0 = Real.exp (-t) := by
+    rw [jacGt_auxDerivSignCounterexampleDAE]
+  have hgw := jacGw_auxDerivSignCounterexampleDAE t (fun _ ↦ 0) (fun _ ↦ -t)
+  have hprinted :
+      deriv (fun s ↦ (sys.jacGz s (fun _ ↦ 0) (fun _ ↦ -t)) 0 0) t +
+        deriv (fun x ↦ (sys.jacGz t (fun _ ↦ x) (fun _ ↦ -t)) 0 0) 0 *
+          sys.f t (fun _ ↦ 0) (fun _ ↦ -t) 0 +
+        deriv (fun y ↦ (sys.jacGz t (fun _ ↦ 0) (fun _ ↦ y)) 0 0) (-t) *
+          ((sys.jacGz t (fun _ ↦ 0) (fun _ ↦ -t))⁻¹) 0 0 *
+          (sys.jacGt t (fun _ ↦ 0) (fun _ ↦ -t) 0 -
+            (sys.jacGw t (fun _ ↦ 0) (fun _ ↦ -t) *ᵥ sys.f t (fun _ ↦ 0) (fun _ ↦ -t)) 0) =
+      Real.exp (-t) := by
+    rw [hgzt, hgzz, hinv, hgt, hgw]
+    simp only [sys, auxDerivSignCounterexampleDAE_f, mul_zero, add_zero, zero_add, zero_mulVec,
+      Pi.zero_apply, sub_zero]
+    rw [mul_inv_cancel₀ (Real.exp_pos (-t)).ne', one_mul]
+  refine ⟨htrue, hprinted, ?_⟩
+  rw [htrue.deriv, hprinted]; linarith [Real.exp_pos (-t)]
+
+/-- Substituting $dF_{\mathrm{printed}}(t) = [e^{-t}]$ into `IsAuxiliaryODESolution` along
+$(w(t), z(t)) = (0, -t)$ at $\gamma = 1$ yields the trajectory $\xi_\gamma(t) = 0$,
+$\nu_\gamma(t) = e^{-2t}$, whose algebraic residual
+$q(t) = E(t)\xi_\gamma(t) + F(t)\nu_\gamma(t) = e^{-3t}$ violates the residual ODE
+$\dot{q}(t) = -\gamma q(t)$ at every $t \ge 0$. -/
+theorem not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE :
+    let F : ℝ → Matrix (Fin 1) (Fin 1) ℝ :=
+      fun t ↦ auxDerivSignCounterexampleDAE.jacGz t (fun _ ↦ 0) (fun _ ↦ -t)
+    let E : ℝ → Matrix (Fin 1) (Fin 1) ℝ :=
+      fun t ↦ auxDerivSignCounterexampleDAE.jacGw t (fun _ ↦ 0) (fun _ ↦ -t)
+    let dF_printed : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun t ↦ Matrix.of fun _ _ ↦ Real.exp (-t)
+    let ξ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
+    let ν : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (-2 * t)
+    IsAuxiliaryODESolution 0 0 E F 0 dF_printed 1 0 ξ ν ∧
+    ∀ t ≥ 0,
+      ¬ HasDerivAt (fun s ↦ E s *ᵥ ξ s + F s *ᵥ ν s)
+          (-(1 : ℝ) • (E t *ᵥ ξ t + F t *ᵥ ν t)) t := by
+  dsimp only
+  refine ⟨?_, fun t _ hbad ↦ ?_⟩
+  · rw [isAuxiliaryODESolution_iff]
+    intro t _
+    refine ⟨by simpa using hasDerivAt_const t (fun _ : Fin 1 ↦ (0 : ℝ)), ?_⟩
+    refine hasDerivAt_pi.mpr fun i ↦ ?_
+    rw [Subsingleton.elim i 0]
+    have hinv : (auxDerivSignCounterexampleDAE.jacGz t (fun _ ↦ 0) (fun _ ↦ -t))⁻¹ =
+        Matrix.of fun _ _ ↦ (Real.exp (-t))⁻¹ := by
+      rw [jacGz_auxDerivSignCounterexampleDAE, inv_matrix_fin_one (Real.exp_pos (-t)).ne']
+    have hd : HasDerivAt (fun s : ℝ ↦ Real.exp (-2 * s)) (-2 * Real.exp (-2 * t)) t :=
+      (((hasDerivAt_id' t).const_mul (-2 : ℝ)).exp).congr_deriv (by ring)
+    refine hd.congr_deriv ?_
+    rw [hinv, auxiliaryBlockC_apply, auxiliaryBlockD_apply,
+      jacGz_auxDerivSignCounterexampleDAE, jacGw_auxDerivSignCounterexampleDAE]
+    simp only [Pi.zero_apply, mul_zero, add_zero, one_smul, Pi.add_apply, mulVec, dotProduct,
+      Fin.sum_univ_one, Matrix.neg_apply, Matrix.add_apply, Matrix.of_apply]
+    field_simp [(Real.exp_pos (-t)).ne']; ring
+  · have hbad0 := hasDerivAt_pi.mp hbad 0
+    have hres_eq : (fun s : ℝ ↦
+        (auxDerivSignCounterexampleDAE.jacGw s (fun _ ↦ 0) (fun _ ↦ -s) *ᵥ (fun _ ↦ 0) +
+          auxDerivSignCounterexampleDAE.jacGz s (fun _ ↦ 0) (fun _ ↦ -s) *ᵥ
+            (fun _ ↦ Real.exp (-2 * s))) 0) =
+        fun s ↦ Real.exp (-3 * s) := by
+      ext s; rw [jacGw_auxDerivSignCounterexampleDAE, jacGz_auxDerivSignCounterexampleDAE]
+      simp only [Pi.add_apply, mulVec, dotProduct, Fin.sum_univ_one, mul_zero, zero_add,
+        Matrix.of_apply, ← Real.exp_add]
+      ring_nf
+    have htrue0 : HasDerivAt (fun s : ℝ ↦ Real.exp (-3 * s)) (-3 * Real.exp (-3 * t)) t :=
+      (((hasDerivAt_id' t).const_mul (-3 : ℝ)).exp).congr_deriv (by ring)
+    rw [hres_eq] at hbad0
+    have hrhs : (-(1 : ℝ) •
+        (auxDerivSignCounterexampleDAE.jacGw t (fun _ ↦ 0) (fun _ ↦ -t) *ᵥ (fun _ ↦ 0) +
+          auxDerivSignCounterexampleDAE.jacGz t (fun _ ↦ 0) (fun _ ↦ -t) *ᵥ
+            (fun _ ↦ Real.exp (-2 * t)))) 0 = -Real.exp (-3 * t) := by
+      rw [neg_smul, one_smul, Pi.neg_apply, congrFun hres_eq t]
+    rw [hrhs] at hbad0
+    linarith [htrue0.unique hbad0, Real.exp_pos (-3 * t)]
+
+/-! ### 3. Discrepancy 3: Theorem III.4 (`\label{theorem1}`, line 783 & eq. `\label{dini21}`) -/
+
+/-- Smooth scalar index-1 time-varying DAE $\dot{w} = 0$, $0 = -z$, showing that boundedness of the
+same-time condition number $\|M(t)^{-1}\|_q \|M(t)\|_q$ together with $\mu_q(J_M(t)) \le -\beta < 0$
+does not imply contraction. -/
+def thm1WeightCounterexampleDAE : TimeVaryingDAE (Fin 1) (Fin 1) where
+  f _ _ _ _ := 0
+  g _ _ z _ := -z 0
+
+/-- Definitional unfolding of `thm1WeightCounterexampleDAE`. -/
+theorem thm1WeightCounterexampleDAE_def :
+    thm1WeightCounterexampleDAE = { f := fun _ _ _ _ ↦ 0, g := fun _ _ z _ ↦ -z 0 } := by rfl
+
+@[simp, grind =]
+theorem thm1WeightCounterexampleDAE_f (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    thm1WeightCounterexampleDAE.f t w z i = 0 := by rfl
+
+@[simp, grind =]
+theorem thm1WeightCounterexampleDAE_g (t : ℝ) (w z : Fin 1 → ℝ) (i : Fin 1) :
+    thm1WeightCounterexampleDAE.g t w z i = -z 0 := by rfl
+
+/-- Both $f$ and $g$ of `thm1WeightCounterexampleDAE` are $C^\infty$ smooth on
+$\mathbb{R} \times \mathbb{R}^1 \times \mathbb{R}^1$. -/
+theorem contDiff_thm1WeightCounterexampleDAE :
+    ContDiff ℝ (⊤ : ℕ∞)
+      (fun x : ℝ × (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦
+        (thm1WeightCounterexampleDAE.f x.1 x.2.1 x.2.2,
+          thm1WeightCounterexampleDAE.g x.1 x.2.1 x.2.2)) := by
+  rw [thm1WeightCounterexampleDAE_def]; fun_prop
+
+private lemma jacFw_thm1WeightCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    thm1WeightCounterexampleDAE.jacFw t w z = 0 := by
+  rw [TimeVaryingDAE.jacFw_def]
+  exact toMatrix'_fderiv_eq fun _ ↦ (hasFDerivAt_const (0 : ℝ) w).congr_fderiv (by ext; simp)
+
+private lemma jacFz_thm1WeightCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    thm1WeightCounterexampleDAE.jacFz t w z = 0 := by
+  rw [TimeVaryingDAE.jacFz_def]
+  exact toMatrix'_fderiv_eq fun _ ↦ (hasFDerivAt_const (0 : ℝ) z).congr_fderiv (by ext; simp)
+
+private lemma jacGw_thm1WeightCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    thm1WeightCounterexampleDAE.jacGw t w z = 0 := by
+  rw [TimeVaryingDAE.jacGw_def]
+  exact toMatrix'_fderiv_eq fun _ ↦ (hasFDerivAt_const (-z 0) w).congr_fderiv (by ext; simp)
+
+private lemma jacGz_thm1WeightCounterexampleDAE (t : ℝ) (w z : Fin 1 → ℝ) :
+    thm1WeightCounterexampleDAE.jacGz t w z = Matrix.of fun _ _ ↦ (-1 : ℝ) := by
+  rw [TimeVaryingDAE.jacGz_def]
+  exact toMatrix'_fderiv_eq fun i ↦
+    hasFDerivAt_fin1 (φ := fun s ↦ -s) (fun y ↦ thm1WeightCounterexampleDAE_g t w y i)
+      (hasDerivAt_id' (z 0)).fun_neg
+
+/-- `thm1WeightCounterexampleDAE` satisfies the global index-1 condition (`jacGz = -1`). -/
+theorem isIndexOne_thm1WeightCounterexampleDAE : thm1WeightCounterexampleDAE.IsIndexOne := by
+  rw [TimeVaryingDAE.isIndexOne_iff]
+  intro t _ w z; rw [jacGz_thm1WeightCounterexampleDAE]; simp
+
+/-- Exact global characterization of solutions of `thm1WeightCounterexampleDAE` on $[0, \infty)$:
+$(w, z)$ solves `thm1WeightCounterexampleDAE` on $[0, \infty)$ if and only if $\dot{w}(0) = 0$ and
+$w(t) = w(0)$, $z(t) = 0$ for all $t \ge 0$. -/
+theorem isSolution_thm1WeightCounterexampleDAE_iff (w z : ℝ → Fin 1 → ℝ) :
+    thm1WeightCounterexampleDAE.IsSolution 0 w z ↔
+      HasDerivAt w 0 0 ∧ ∀ t ≥ 0, w t = w 0 ∧ z t = 0 := by
+  rw [TimeVaryingDAE.isSolution_iff]
+  constructor
+  · intro hsol
+    refine ⟨(hsol 0 le_rfl).1, fun t ht ↦ ⟨?_, ?_⟩⟩
+    · ext i; rw [Subsingleton.elim i 0]
+      exact eq_const_of_hasDerivAt_zero_Ici
+        (fun s hs ↦ by simpa using hasDerivAt_pi.mp (hsol s hs).1 0) ht
+    · ext i; rw [Subsingleton.elim i 0]
+      simpa using congrFun (hsol t ht).2 0
+  · rintro ⟨hd0, htraj⟩ t ht
+    refine ⟨?_, by ext i; rw [Subsingleton.elim i 0]; simp [(htraj t ht).2]⟩
+    rcases eq_or_lt_of_le ht with rfl | ht_pos
+    · exact hd0
+    · have hev : w =ᶠ[𝓝 t] fun _ ↦ w 0 := by
+        filter_upwards [Ioi_mem_nhds ht_pos] with s (hs : 0 < s)
+        exact (htraj s hs.le).1
+      exact (hasDerivAt_const t (w 0)).congr_of_eventuallyEq hev
+
+/-- For `thm1WeightCounterexampleDAE` with $\gamma = 1$ and smooth weight
+$M(t) = e^{-2t} I_2$, $M(t)$ is invertible for all $t \in \mathbb{R}$, its same-time condition
+number satisfies $\|M(t)^{-1}\|_q \|M(t)\|_q = 1$, and its weighted auxiliary Jacobian equals
+$\mathrm{diag}(-2, -3)$ with $\mu_q(J_M(t)) = -2$ for every $1 \le q \le \infty$. -/
+theorem thm1WeightCounterexample_weightedJacobian_lpLogNorm (q : ℝ≥0∞) [Fact (1 ≤ q)]
+    (w z : ℝ → Fin 1 → ℝ) (t : ℝ) :
+    let A := fun s ↦ thm1WeightCounterexampleDAE.jacFw s (w s) (z s)
+    let B := fun s ↦ thm1WeightCounterexampleDAE.jacFz s (w s) (z s)
+    let E := fun s ↦ thm1WeightCounterexampleDAE.jacGw s (w s) (z s)
+    let F := fun s ↦ thm1WeightCounterexampleDAE.jacGz s (w s) (z s)
+    let M : ℝ → Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := fun s ↦ Real.exp (-2 * s) • 1
+    let dM : ℝ → Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
+      fun s ↦ (-2 * Real.exp (-2 * s)) • 1
+    IsUnit (M t).det ∧
+    HasDerivAt M (dM t) t ∧
+    ‖Matrix.toLpCLM q (M t)⁻¹‖ * ‖Matrix.toLpCLM q (M t)‖ = 1 ∧
+    weightedAuxiliaryJacobian A B E F 0 0 1 M dM t =
+      Matrix.diagonal (Sum.elim (fun _ : Fin 1 ↦ (-2 : ℝ)) (fun _ : Fin 1 ↦ -3)) ∧
+    Matrix.lpLogNorm q (weightedAuxiliaryJacobian A B E F 0 0 1 M dM t) = -2 := by
+  dsimp only
+  let I₂ := (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ)
+  have h0 : -2 * t + 2 * t = 0 := by ring
+  have h0' : 2 * t + -2 * t = 0 := by ring
+  have hMN : (Real.exp (-2 * t) • I₂) * (Real.exp (2 * t) • I₂) = 1 := by
+    dsimp only [I₂]; rw [smul_mul_smul_comm, mul_one, ← Real.exp_add, h0, Real.exp_zero, one_smul]
+  have hMinv : (Real.exp (-2 * t) • I₂)⁻¹ = Real.exp (2 * t) • I₂ := Matrix.inv_eq_right_inv hMN
+  have hM_unit : IsUnit (Real.exp (-2 * t) • I₂).det :=
+    IsUnit.of_mul_eq_one (Real.exp (2 * t) • I₂).det
+      (by rw [← Matrix.det_mul, hMN, Matrix.det_one])
+  have hM_deriv :
+      HasDerivAt (fun s : ℝ ↦ Real.exp (-2 * s) • I₂) ((-2 * Real.exp (-2 * t)) • I₂) t := by
+    refine hasDerivAt_pi.mpr fun i ↦ hasDerivAt_pi.mpr fun j ↦ ?_
+    by_cases hij : i = j
+    · subst hij
+      have hfn : (fun s : ℝ ↦ (Real.exp (-2 * s) • I₂) i i) = fun s ↦ Real.exp (-2 * s) := by
+        ext s; simp [I₂]
+      rw [hfn]; exact (((hasDerivAt_id' t).const_mul (-2 : ℝ)).exp).congr_deriv (by simp [I₂]; ring)
+    · have hfn : (fun s : ℝ ↦ (Real.exp (-2 * s) • I₂) i j) = fun _ ↦ 0 := by ext s; simp [I₂, hij]
+      rw [hfn]; exact (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp [I₂, hij])
+  have hcond :
+      ‖Matrix.toLpCLM q (Real.exp (-2 * t) • I₂)⁻¹‖ *
+        ‖Matrix.toLpCLM q (Real.exp (-2 * t) • I₂)‖ = 1 := by
+    rw [hMinv, norm_toLpCLM_smul_one q (Real.exp_pos _).le,
+      norm_toLpCLM_smul_one q (Real.exp_pos _).le, ← Real.exp_add, h0', Real.exp_zero]
+  set A_aux := auxiliaryODEMatrix
+    (fun s ↦ thm1WeightCounterexampleDAE.jacFw s (w s) (z s))
+    (fun s ↦ thm1WeightCounterexampleDAE.jacFz s (w s) (z s))
+    (fun s ↦ thm1WeightCounterexampleDAE.jacGw s (w s) (z s))
+    (fun s ↦ thm1WeightCounterexampleDAE.jacGz s (w s) (z s)) 0 0 1 t
+  have hJ :
+      weightedAuxiliaryJacobian
+        (fun s ↦ thm1WeightCounterexampleDAE.jacFw s (w s) (z s))
+        (fun s ↦ thm1WeightCounterexampleDAE.jacFz s (w s) (z s))
+        (fun s ↦ thm1WeightCounterexampleDAE.jacGw s (w s) (z s))
+        (fun s ↦ thm1WeightCounterexampleDAE.jacGz s (w s) (z s))
+        0 0 1 (fun s ↦ Real.exp (-2 * s) • I₂) (fun s ↦ (-2 * Real.exp (-2 * s)) • I₂) t =
+      Matrix.diagonal (Sum.elim (fun _ : Fin 1 ↦ (-2 : ℝ)) (fun _ : Fin 1 ↦ -3)) := by
+    rw [weightedAuxiliaryJacobian_apply, hMinv]
+    change ((-2 * Real.exp (-2 * t)) • I₂) * (Real.exp (2 * t) • I₂) +
+        (Real.exp (-2 * t) • I₂) * A_aux * (Real.exp (2 * t) • I₂) = _
+    dsimp only [I₂]
+    rw [smul_mul_smul_comm, mul_one, mul_assoc (-2 : ℝ), ← Real.exp_add, h0, Real.exp_zero,
+      mul_one, smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul, ← Real.exp_add, h0',
+      Real.exp_zero, one_smul]
+    dsimp only [A_aux]
+    rw [auxiliaryODEMatrix_apply, auxiliaryBlockC_apply, auxiliaryBlockD_apply,
+      jacFw_thm1WeightCounterexampleDAE, jacFz_thm1WeightCounterexampleDAE,
+      jacGw_thm1WeightCounterexampleDAE, jacGz_thm1WeightCounterexampleDAE,
+      inv_matrix_fin_one (by norm_num : (-1 : ℝ) ≠ 0)]
+    ext (i | i) (j | j) <;> rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
+    · simp
+    · simp
+    · simp
+    · simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq,
+        Matrix.diagonal_apply_eq, fromBlocks_apply₂₂, Matrix.neg_apply, Matrix.mul_apply,
+        Matrix.of_apply, Pi.zero_apply, Fin.sum_univ_one, Sum.elim_inr, smul_eq_mul]
+      norm_num
+  refine ⟨hM_unit, hM_deriv, hcond, hJ, ?_⟩
+  rw [hJ, Matrix.lpLogNorm_diagonal]
+  refine le_antisymm
+    (Finset.sup'_le _ _ fun x _ ↦ by rcases x with (i | j) <;> dsimp <;> norm_num)
+    (Finset.le_sup' (Sum.elim (fun _ : Fin 1 ↦ (-2 : ℝ)) (fun _ : Fin 1 ↦ -3))
+      (Finset.mem_univ (Sum.inl 0)))
+
+/-- `thm1WeightCounterexampleDAE` is **not** contracting (`¬ IsContracting q 0`) for any
+$1 \le q \le \infty$, since distinct constant differential states $w_1 \equiv 1$ and $w_2 \equiv 0$
+maintain constant positive separation $\|W_1(t) - W_2(t)\|_q = \|W_1(0) - W_2(0)\|_q > 0$. -/
+theorem not_isContracting_thm1WeightCounterexampleDAE (q : ℝ≥0∞) [Fact (1 ≤ q)] :
+    ¬ thm1WeightCounterexampleDAE.IsContracting q 0 := by
+  rw [TimeVaryingDAE.isContracting_iff]
+  rintro ⟨c, hc, α, hα, hbound⟩
+  let w₁ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 1
+  let w₂ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
+  let z₀ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
+  have hsol₁ : thm1WeightCounterexampleDAE.IsSolution 0 w₁ z₀ :=
+    (isSolution_thm1WeightCounterexampleDAE_iff _ _).mpr
+      ⟨hasDerivAt_const 0 _, fun _ _ ↦ ⟨rfl, rfl⟩⟩
+  have hsol₂ : thm1WeightCounterexampleDAE.IsSolution 0 w₂ z₀ :=
+    (isSolution_thm1WeightCounterexampleDAE_iff _ _).mpr
+      ⟨hasDerivAt_const 0 _, fun _ _ ↦ ⟨rfl, rfl⟩⟩
+  let v : WithLp q (Fin 1 ⊕ Fin 1 → ℝ) :=
+    WithLp.toLp q (Sum.elim (fun _ : Fin 1 ↦ (1 : ℝ)) (0 : Fin 1 → ℝ))
+  have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr fun hv0 ↦ by
+    have h1 := congrArg (fun x : WithLp q (Fin 1 ⊕ Fin 1 → ℝ) ↦ x.ofLp (Sum.inl 0)) hv0
+    simp [v] at h1
+  let t : ℝ := max 0 (Real.log (c + 1) / α)
+  have hle := hbound w₁ z₀ w₂ z₀ hsol₁ hsol₂ t (le_max_left 0 _)
+  have hsub : ∀ s : ℝ, WithLp.toLp q (Sum.elim (w₁ s - w₂ s) (z₀ s - z₀ s)) = v := fun s ↦ by
+    ext (i | j) <;> simp [w₁, w₂, z₀, v]
+  have hfactor : 1 ≤ c * Real.exp (-α * t) :=
+    le_of_mul_le_mul_right (by simpa only [hsub t, hsub 0, one_mul] using hle) hv_pos
+  have hlog_le : Real.log (c + 1) ≤ t * α := (div_le_iff₀ hα).mp (le_max_right 0 _)
+  have hexp_le : Real.exp (-α * t) ≤ (c + 1)⁻¹ := by
+    calc Real.exp (-α * t)
+      _ ≤ Real.exp (-Real.log (c + 1)) := Real.exp_le_exp.mpr (by linarith)
+      _ = (c + 1)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by positivity)]
+  have hlt : c * Real.exp (-α * t) < 1 := by
+    calc c * Real.exp (-α * t)
+      _ ≤ c * (c + 1)⁻¹ := mul_le_mul_of_nonneg_left hexp_le hc.le
+      _ < (c + 1) * (c + 1)⁻¹ :=
+          mul_lt_mul_of_pos_right (lt_add_one c) (inv_pos.mpr (by positivity))
+      _ = 1 := mul_inv_cancel₀ (by positivity)
+  linarith
+
+/-! ### 4. Discrepancy 4: Remark III.5 -/
+
+/-- Congruence identity between $J_M(t)^\top + J_M(t)$ and the differential Riccati operator: for
+invertible $M(t)$, $P(t) = M(t)^\top M(t)$, and
+$\dot{P}(t) = \dot{M}(t)^\top M(t) + M(t)^\top \dot{M}(t)$, one has
+$M(t)^\top \bigl(J_M(t)^\top + J_M(t)\bigr) M(t) =
+A_{\mathrm{aux}}(t)^\top P(t) + P(t) A_{\mathrm{aux}}(t) + \dot{P}(t)$. -/
+theorem riccati_congruence_weightedAuxiliaryJacobian {n m : Type*}
+    [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+    (A : ℝ → Matrix n n ℝ) (B : ℝ → Matrix n m ℝ)
+    (E : ℝ → Matrix m n ℝ) (F : ℝ → Matrix m m ℝ)
+    (dE : ℝ → Matrix m n ℝ) (dF : ℝ → Matrix m m ℝ)
+    (γ : ℝ) (M dM : ℝ → Matrix (n ⊕ m) (n ⊕ m) ℝ) {t : ℝ}
+    (hM : IsUnit (M t).det) :
+    let J := weightedAuxiliaryJacobian A B E F dE dF γ M dM t
+    let A_aux := auxiliaryODEMatrix A B E F dE dF γ t
+    let P := (M t)ᵀ * M t
+    let dP := (dM t)ᵀ * M t + (M t)ᵀ * dM t
+    (M t)ᵀ * (Jᵀ + J) * M t = A_auxᵀ * P + P * A_aux + dP := by
+  dsimp only
+  rw [weightedAuxiliaryJacobian_apply]
+  have hinvL : (M t)⁻¹ * M t = 1 := Matrix.nonsing_inv_mul (M t) hM
+  have hinvT : (M t)ᵀ * ((M t)⁻¹)ᵀ = 1 := by
+    rw [← Matrix.transpose_mul, hinvL, Matrix.transpose_one]
+  set A_aux := auxiliaryODEMatrix A B E F dE dF γ t
+  have h1 : (M t)ᵀ * (dM t * (M t)⁻¹ + M t * A_aux * (M t)⁻¹)ᵀ * M t =
+      (dM t)ᵀ * M t + A_auxᵀ * ((M t)ᵀ * M t) := by
+    rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_mul,
+      Matrix.mul_add, Matrix.add_mul]
+    repeat rw [← Matrix.mul_assoc]
+    rw [hinvT, Matrix.one_mul, Matrix.one_mul, Matrix.mul_assoc]
+  have h2 : (M t)ᵀ * (dM t * (M t)⁻¹ + M t * A_aux * (M t)⁻¹) * M t =
+      (M t)ᵀ * dM t + ((M t)ᵀ * M t) * A_aux := by
+    rw [Matrix.mul_add, Matrix.add_mul]
+    repeat rw [← Matrix.mul_assoc]
+    rw [Matrix.mul_assoc ((M t)ᵀ * dM t) (M t)⁻¹ (M t),
+      Matrix.mul_assoc ((M t)ᵀ * M t * A_aux) (M t)⁻¹ (M t), hinvL, Matrix.mul_one,
+      Matrix.mul_one]
+  rw [Matrix.mul_add, Matrix.add_mul, h1, h2]; abel
+
+/-- Constant $1 \oplus 1$ auxiliary system ($A = -3/4$, $B = 0$, $E = 0$, $F = -1$, $\gamma = 3/4$)
+with $M = I_2$, $P = M^\top M = I_2$, and $\beta = 1$: the quadratic Riccati inequality
+$\langle x, (A_{\mathrm{aux}}^\top P + P A_{\mathrm{aux}}) x \rangle \le
+-\beta \langle x, P x \rangle$ holds for all $x$, yet $\mu_2(J_M) = -3/4 > -1 = -\beta$. -/
+theorem riccati_factor_counterexample :
+    let A : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ Matrix.of fun _ _ ↦ (-3 / 4 : ℝ)
+    let F : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ Matrix.of fun _ _ ↦ (-1 : ℝ)
+    let M : ℝ → Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := fun _ ↦ 1
+    let A_aux := auxiliaryODEMatrix A 0 0 F 0 0 (3 / 4) 0
+    let J_M := weightedAuxiliaryJacobian A 0 0 F 0 0 (3 / 4) M 0 0
+    let P : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := 1
+    (∀ x : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1),
+      ⟪x, Matrix.toLpCLM 2 (A_auxᵀ * P + P * A_aux) x⟫_ℝ ≤
+        -(1 : ℝ) * ⟪x, Matrix.toLpCLM 2 P x⟫_ℝ) ∧
+    Matrix.lpLogNorm 2 J_M = -3 / 4 ∧
+    ¬ (Matrix.lpLogNorm 2 J_M ≤ -1) := by
+  dsimp only
+  have hAaux :
+      auxiliaryODEMatrix (fun _ ↦ Matrix.of fun _ _ : Fin 1 ↦ (-3 / 4 : ℝ)) 0 0
+        (fun _ ↦ Matrix.of fun _ _ : Fin 1 ↦ (-1 : ℝ)) 0 0 (3 / 4) 0 =
+      Matrix.diagonal (fun _ : Fin 1 ⊕ Fin 1 ↦ (-3 / 4 : ℝ)) := by
+    rw [auxiliaryODEMatrix_apply, inv_matrix_fin_one (by norm_num : (-1 : ℝ) ≠ 0)]
+    ext (i | i) (j | j) <;> rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
+    · simp
+    · simp
+    · simp [auxiliaryBlockC_apply]
+    · simp only [fromBlocks_apply₂₂, Matrix.neg_apply, Matrix.mul_apply, auxiliaryBlockD_apply,
+        Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, Pi.zero_apply, Fin.sum_univ_one,
+        Matrix.diagonal_apply_eq, smul_eq_mul]
+      norm_num
+  have hJM :
+      weightedAuxiliaryJacobian (fun _ ↦ Matrix.of fun _ _ : Fin 1 ↦ (-3 / 4 : ℝ)) 0 0
+        (fun _ ↦ Matrix.of fun _ _ : Fin 1 ↦ (-1 : ℝ)) 0 0 (3 / 4) (fun _ ↦ 1) 0 0 =
+      Matrix.diagonal (fun _ : Fin 1 ⊕ Fin 1 ↦ (-3 / 4 : ℝ)) := by
+    rw [weightedAuxiliaryJacobian_apply, Pi.zero_apply, inv_one_matrix, zero_mul, zero_add,
+      one_mul, mul_one, hAaux]
+  have hRic :
+      (Matrix.diagonal (fun _ : Fin 1 ⊕ Fin 1 ↦ (-3 / 4 : ℝ)))ᵀ * 1 +
+        1 * Matrix.diagonal (fun _ : Fin 1 ⊕ Fin 1 ↦ (-3 / 4 : ℝ)) =
+      (-3 / 2 : ℝ) • (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ) := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp only [Matrix.add_apply, Matrix.transpose_apply, Matrix.mul_one, one_mul,
+        Matrix.diagonal_apply_eq, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul]
+      norm_num
+    · simp [hij]
+  refine ⟨fun x ↦ ?_, by rw [hJM, Matrix.lpLogNorm_diagonal]; simp,
+    by rw [hJM, Matrix.lpLogNorm_diagonal]; simp only [Finset.sup'_const]; norm_num⟩
+  rw [hAaux, hRic, Matrix.toLpCLM_smul, Matrix.toLpCLM_one]
+  simp only [smul_apply, one_apply_eq_self, real_inner_smul_right, real_inner_self_eq_norm_sq]
+  nlinarith [sq_nonneg ‖x‖]
+
+end Papers.arxiv_2312_06180

@@ -1,0 +1,985 @@
+module
+
+/- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
+Alexandre Magueresse and Santiago Badia, "Adaptive quadratures for nonlinear approximation of
+low-dimensional PDEs using smooth neural networks", arXiv:2303.11617,
+https://arxiv.org/abs/2303.11617. Original paper copyright (c) 2023 the authors, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
+proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
+See README.md. -/
+
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Papers.arxiv_2303_11617.CPWLApproxSpace
+
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Data.Finset.Sort
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.OpenPos
+
+/-!
+# Equidistribution and Tangent-Node Regularity (`arXiv:2303.11617`, §4.2–§4.3)
+
+Equidistribution of positive integrable curvature weights on open extended intervals
+`erealIoo a b`, assembly of equidistributed `TangentNodes`, subinterval decomposition and
+Lipschitz/a.e.-differentiability properties of `cpwlFromNodes`, `L^q` and `L^∞` subinterval norm
+decompositions, and arithmetic bounds for partition-subinterval counts under standard Lean axioms.
+
+## Main declarations
+
+- **Subinterval splitting & equidistribution**: `exists_strictMono_mem_erealIoo`,
+  `subIntervalLeft`, `subIntervalRight`, `subInterval_lt`, `subInterval_subset`,
+  `exists_equidistributed_erealIoo`, `nest_in_strictMono_grid`, `assemble_tangentNodes`.
+- **Regularity & local structure of `cpwlFromNodes`**: `ae_differentiableAt_cpwlFromNodes`,
+  `cpwlFromNodes_lipschitz_and_deriv_le`, `cpwlFromNodes_eq_on_affine_interval`,
+  `cpwlFromNodes_eq_twoTangentApprox_on_nonlinear`, `subinterval_eLpNorm_eq_zero_of_affine`.
+- **Subinterval norm & arithmetic helpers**: `integrable_secondDeriv_rpow`,
+  `eLpNorm_secondDeriv_eq_ofReal_integral`, `eLpNorm_secondDeriv_univ_eq_ofReal_integral`,
+  `ae_abs_secondDeriv_le_top`, `integral_secondDeriv_rpow_le_mul_top`,
+  `zero_on_interval_of_nonLinearCount_eq_zero`, `pairwise_disjoint_tangentNodes_erealIoo`,
+  `eLpNorm_rpow_eq_sum_tangentNodes`, `eLpNorm_top_le_of_tangentNodes`,
+  `nat_le_z_mul_kappa_mul_succ`, `inv_succ_le_z_kappa_div_n`, `sum_rpow_le_rpow_sum_real`.
+
+## Source correspondence
+
+- `src/4.cpwlisation.tex`: lines 42–54, 74–89.
+- `src/9.proofs.tex`: lines 64–112.
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace Papers.arxiv_2303_11617
+
+open Filter MeasureTheory Set
+open scoped ENNReal NNReal Topology
+
+/-! ### Equidistribution, Subinterval Splitting, and Regularity of `cpwlFromNodes` -/
+
+section EquidistributionAndNodes
+
+/-- Construct `m` strictly increasing real points inside an open extended interval `(x, y)`. -/
+lemma exists_strictMono_mem_erealIoo {x y : EReal} (hxy : x < y) (m : ℕ) :
+    ∃ f : Fin m → ℝ, StrictMono f ∧ ∀ j, f j ∈ erealIoo x y := by
+  have hsub : ∃ a b : ℝ, a < b ∧ Set.Ioo a b ⊆ erealIoo x y := by
+    induction x using EReal.rec with
+    | bot => induction y using EReal.rec with
+      | bot => exact absurd hxy (lt_irrefl _)
+      | coe s => exact ⟨s - 1, s, by linarith, fun _ ht ↦
+          ⟨EReal.bot_lt_coe _, EReal.coe_lt_coe_iff.mpr ht.2⟩⟩
+      | top => exact ⟨0, 1, zero_lt_one, fun _ _ ↦ ⟨EReal.bot_lt_coe _, EReal.coe_lt_top _⟩⟩
+    | coe r => induction y using EReal.rec with
+      | bot => exact absurd hxy (not_lt_of_ge bot_le)
+      | coe s =>
+        rw [EReal.coe_lt_coe_iff] at hxy
+        exact ⟨r, s, hxy, fun _ ht ↦
+          ⟨EReal.coe_lt_coe_iff.mpr ht.1, EReal.coe_lt_coe_iff.mpr ht.2⟩⟩
+      | top => exact ⟨r, r + 1, by linarith, fun _ ht ↦
+          ⟨EReal.coe_lt_coe_iff.mpr ht.1, EReal.coe_lt_top _⟩⟩
+    | top => exact absurd hxy (not_lt_of_ge le_top)
+  obtain ⟨a, b, hab, hIoo⟩ := hsub
+  refine ⟨fun j ↦ a + ((j.1 : ℝ) + 1) / ((m : ℝ) + 1) * (b - a), fun i j hij ↦ ?_, fun j ↦ hIoo ?_⟩
+  · have hij' : ((i.1 : ℝ) + 1) < (j.1 : ℝ) + 1 := by
+      have : (i.1 : ℝ) < (j.1 : ℝ) := by exact_mod_cast hij
+      linarith
+    have hdiv := div_lt_div_of_pos_right hij' (by positivity : (0 : ℝ) < (m : ℝ) + 1)
+    nlinarith [sub_pos.mpr hab]
+  · have hden : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+    have h0 : (0 : ℝ) < ((j.1 : ℝ) + 1) / ((m : ℝ) + 1) := by positivity
+    have h1 : ((j.1 : ℝ) + 1) / ((m : ℝ) + 1) < 1 := by
+      rw [div_lt_one hden]; have hj : (j.1 : ℝ) + 1 ≤ m := by exact_mod_cast j.isLt
+      linarith
+    exact ⟨by nlinarith [sub_pos.mpr hab], by nlinarith [sub_pos.mpr hab]⟩
+
+/-- Left endpoint of the `k`-th subinterval generated by `ξ : Fin m → ℝ` in `(a, b)`. -/
+def subIntervalLeft (a : EReal) {m : ℕ} (ξ : Fin m → ℝ) (k : Fin (m + 1)) : EReal :=
+  if h : k.1 = 0 then a else (ξ ⟨k.1 - 1, by omega⟩ : EReal)
+
+/-- Definitional unfolding of `subIntervalLeft`. -/
+lemma subIntervalLeft_def (a : EReal) {m : ℕ} (ξ : Fin m → ℝ) (k : Fin (m + 1)) :
+    subIntervalLeft a ξ k = if h : k.1 = 0 then a else (ξ ⟨k.1 - 1, by omega⟩ : EReal) := rfl
+
+/-- Right endpoint of the `k`-th subinterval generated by `ξ : Fin m → ℝ` in `(a, b)`. -/
+def subIntervalRight (b : EReal) {m : ℕ} (ξ : Fin m → ℝ) (k : Fin (m + 1)) : EReal :=
+  if h : k.1 = m then b else (ξ ⟨k.1, by omega⟩ : EReal)
+
+/-- Definitional unfolding of `subIntervalRight`. -/
+lemma subIntervalRight_def (b : EReal) {m : ℕ} (ξ : Fin m → ℝ) (k : Fin (m + 1)) :
+    subIntervalRight b ξ k = if h : k.1 = m then b else (ξ ⟨k.1, by omega⟩ : EReal) := rfl
+
+/-- Strict ordering `subIntervalLeft a ξ k < subIntervalRight b ξ k` for strictly monotone
+interior points `ξ` in `erealIoo a b`. -/
+lemma subInterval_lt {a b : EReal} (hab : a < b) {m : ℕ} {ξ : Fin m → ℝ}
+    (hmono : StrictMono ξ) (hmem : ∀ j, ξ j ∈ erealIoo a b) (k : Fin (m + 1)) :
+    subIntervalLeft a ξ k < subIntervalRight b ξ k := by
+  dsimp only [subIntervalLeft, subIntervalRight]
+  split_ifs with h0 hm
+  · exact hab
+  · exact (hmem ⟨k.1, by omega⟩).1
+  · exact (hmem ⟨k.1 - 1, by omega⟩).2
+  · exact EReal.coe_lt_coe_iff.mpr (hmono (Fin.mk_lt_mk.mpr (by omega)))
+
+/-- Each subinterval `(subIntervalLeft a ξ k, subIntervalRight b ξ k)` is contained in `(a, b)`. -/
+lemma subInterval_subset {a b : EReal} {m : ℕ} {ξ : Fin m → ℝ}
+    (hmem : ∀ j, ξ j ∈ erealIoo a b) (k : Fin (m + 1)) :
+    erealIoo (subIntervalLeft a ξ k) (subIntervalRight b ξ k) ⊆ erealIoo a b := by
+  refine erealIoo_mono ?_ ?_
+  · dsimp only [subIntervalLeft]; split_ifs <;> [exact le_rfl; exact (hmem _).1.le]
+  · dsimp only [subIntervalRight]; split_ifs <;> [exact le_rfl; exact (hmem _).2.le]
+
+private lemma erealIoo_split_at {a b : EReal} {x : ℝ} (hax : a < (x : EReal))
+    (hxb : (x : EReal) < b) :
+    erealIoo a b = erealIoo a (x : EReal) ∪ ({x} ∪ erealIoo (x : EReal) b) := by
+  ext s; simp only [mem_erealIoo_iff, Set.mem_union, Set.mem_singleton_iff]
+  refine ⟨fun ⟨has, hsb⟩ ↦ ?_, ?_⟩
+  · rcases lt_trichotomy s x with hsx | rfl | hxs
+    · exact Or.inl ⟨has, EReal.coe_lt_coe_iff.mpr hsx⟩
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr ⟨EReal.coe_lt_coe_iff.mpr hxs, hsb⟩)
+  · rintro (⟨has, hsx⟩ | rfl | ⟨hxs, hsb⟩)
+    · exact ⟨has, hsx.trans hxb⟩
+    · exact ⟨hax, hxb⟩
+    · exact ⟨hax.trans hxs, hsb⟩
+
+private lemma setIntegral_erealIoo_sub_eq {a b : EReal} {g : ℝ → ℝ}
+    (hg : IntegrableOn g (erealIoo a b)) {x y : ℝ} (hax : a < (x : EReal))
+    (hxy : x < y) (hyb : (y : EReal) < b) :
+    ∫ s in erealIoo (x : EReal) (y : EReal), g s =
+      (∫ s in erealIoo a (y : EReal), g s) - ∫ s in erealIoo a (x : EReal), g s := by
+  have hy_sub : erealIoo a (y : EReal) ⊆ erealIoo a b := erealIoo_mono le_rfl hyb.le
+  have hx_sub : erealIoo a (x : EReal) ⊆ erealIoo a (y : EReal) :=
+    erealIoo_mono le_rfl (EReal.coe_lt_coe_iff.mpr hxy).le
+  have hxy_sub : erealIoo (x : EReal) (y : EReal) ⊆ erealIoo a (y : EReal) :=
+    erealIoo_mono hax.le le_rfl
+  have hsplit : erealIoo a (y : EReal) = erealIoo a (x : EReal) ∪ Set.Ico x y := by
+    ext s; simp only [mem_erealIoo_iff, Set.mem_union, Set.mem_Ico]
+    refine ⟨fun ⟨has, hsy⟩ ↦ ?_, ?_⟩
+    · rcases lt_or_ge s x with hsx | hxs
+      · exact Or.inl ⟨has, EReal.coe_lt_coe_iff.mpr hsx⟩
+      · exact Or.inr ⟨hxs, EReal.coe_lt_coe_iff.mp hsy⟩
+    · rintro (⟨has, hsx⟩ | ⟨hxs, hsy⟩)
+      · exact ⟨has, hsx.trans (EReal.coe_lt_coe_iff.mpr hxy)⟩
+      · exact ⟨hax.trans_le (EReal.coe_le_coe_iff.mpr hxs), EReal.coe_lt_coe_iff.mpr hsy⟩
+  have hd : Disjoint (erealIoo a (x : EReal)) (Set.Ico x y) :=
+    Set.disjoint_left.mpr fun s hs1 hs2 ↦ (EReal.coe_lt_coe_iff.mp hs1.2).not_ge hs2.1
+  have hint_y := hg.mono_set hy_sub
+  have hint_xy : IntegrableOn g (Set.Ico x y) := by
+    rw [IntegrableOn, ← MeasureTheory.restrict_Ioo_eq_restrict_Ico, ← erealIoo_coe_coe]
+    exact hint_y.mono_set hxy_sub
+  have hu := setIntegral_union hd measurableSet_Ico (hint_y.mono_set hx_sub) hint_xy
+  rw [← hsplit, show ∫ s in Set.Ico x y, g s = ∫ s in erealIoo (x : EReal) (y : EReal), g s by
+    rw [erealIoo_coe_coe, MeasureTheory.restrict_Ioo_eq_restrict_Ico]] at hu
+  linarith
+
+private lemma setIntegral_erealIoo_right_eq {a b : EReal} {g : ℝ → ℝ}
+    (hg : IntegrableOn g (erealIoo a b)) {x : ℝ} (hax : a < (x : EReal))
+    (hxb : (x : EReal) < b) :
+    ∫ s in erealIoo (x : EReal) b, g s =
+      (∫ s in erealIoo a b, g s) - ∫ s in erealIoo a (x : EReal), g s := by
+  have hd : Disjoint (erealIoo a (x : EReal)) ({x} ∪ erealIoo (x : EReal) b) :=
+    Set.disjoint_left.mpr fun s hs1 hs2 ↦ by
+      rcases hs2 with rfl | hs2
+      · exact (EReal.coe_lt_coe_iff.mp hs1.2).ne rfl
+      · exact (EReal.coe_lt_coe_iff.mp (hs1.2.trans hs2.1)).ne rfl
+  have hint_x := hg.mono_set (erealIoo_mono le_rfl hxb.le)
+  have hint_xb := hg.mono_set (erealIoo_mono hax.le le_rfl)
+  have h_ae_eq : ({x} ∪ erealIoo (x : EReal) b : Set ℝ) =ᵐ[volume] erealIoo (x : EReal) b := by
+    rw [ae_eq_set]; refine ⟨measure_mono_null (fun s hs ↦ ?_) (measure_singleton x), ?_⟩
+    · rcases hs.1 with rfl | h2 <;> [rfl; exact absurd h2 hs.2]
+    · rw [Set.sdiff_eq_empty.mpr Set.subset_union_right, measure_empty]
+  have hint_u : IntegrableOn g ({x} ∪ erealIoo (x : EReal) b) := by
+    rwa [IntegrableOn, Measure.restrict_congr_set h_ae_eq]
+  have hu := setIntegral_union hd
+    ((measurableSet_singleton x).union (isOpen_erealIoo _ _).measurableSet) hint_x hint_u
+  rw [← erealIoo_split_at hax hxb, show ∫ s in ({x} ∪ erealIoo (x : EReal) b), g s =
+      ∫ s in erealIoo (x : EReal) b, g s by rw [Measure.restrict_congr_set h_ae_eq]] at hu
+  linarith
+
+private lemma tendsto_left_seq_erealIoo {a b : EReal} (hab : a < b) {g : ℝ → ℝ}
+    (hg_meas : AEStronglyMeasurable g volume) (hg_int : IntegrableOn g (erealIoo a b))
+    {m₀ : ℝ} (hm₀ : m₀ ∈ erealIoo a b) {c : ℝ} (hc : 0 < c) :
+    ∃ u ∈ erealIoo a b, u ≤ m₀ ∧ ∫ s in erealIoo a (u : EReal), g s < c := by
+  let g' : ℝ → ℝ := (erealIoo a b).indicator g
+  have hg'_int : Integrable g' volume :=
+    (integrable_indicator_iff (isOpen_erealIoo a b).measurableSet).mpr hg_int
+  have h_from : ∀ (u : ℕ → ℝ), (∀ k, u k ∈ erealIoo a b ∧ u k ≤ m₀) →
+      (∀ s : ℝ, a < (s : EReal) → ∀ᶠ k in atTop, (u k : EReal) ≤ (s : EReal)) →
+      ∃ u' ∈ erealIoo a b, u' ≤ m₀ ∧ ∫ s in erealIoo a (u' : EReal), g s < c := by
+    intro u hu_mem hu_lim
+    let G : ℕ → ℝ → ℝ := fun k ↦ (erealIoo a (u k : EReal)).indicator g
+    have hG_eq : ∀ k : ℕ, ∫ s, G k s ∂volume = ∫ s in erealIoo a (u k : EReal), g s := fun k ↦
+      integral_indicator (isOpen_erealIoo a (u k : EReal)).measurableSet
+    have h_tend : Tendsto (fun k : ℕ ↦ ∫ s, G k s ∂volume) atTop (𝓝 0) := by
+      rw [show (0 : ℝ) = ∫ _ : ℝ, (0 : ℝ) ∂volume by simp]
+      apply tendsto_integral_filter_of_dominated_convergence (fun s ↦ ‖g' s‖)
+      · exact Eventually.of_forall fun k ↦
+          hg_meas.indicator (isOpen_erealIoo a (u k : EReal)).measurableSet
+      · refine Eventually.of_forall fun k ↦ Eventually.of_forall fun s ↦ ?_
+        by_cases hs : s ∈ erealIoo a (u k : EReal)
+        · simp [G, g', hs, erealIoo_mono le_rfl (hu_mem k).1.2.le hs]
+        · simp [G, hs]
+      · exact hg'_int.norm
+      · filter_upwards with s
+        by_cases hsa : a < (s : EReal)
+        · refine tendsto_const_nhds.congr' ((hu_lim s hsa).mono fun k hk ↦ ?_)
+          simp [G, show s ∉ erealIoo a (u k : EReal) from fun hs ↦ hk.not_gt hs.2]
+        · exact tendsto_const_nhds.congr fun k ↦ by
+            simp [G, show s ∉ erealIoo a (u k : EReal) from fun hs ↦ hsa hs.1]
+    obtain ⟨k, hk⟩ := (h_tend.eventually (eventually_lt_nhds hc)).exists
+    exact ⟨u k, (hu_mem k).1, (hu_mem k).2, hG_eq k ▸ hk⟩
+  cases a using EReal.rec with
+  | top => exact absurd hm₀.1 (not_lt_of_ge le_top)
+  | bot =>
+    let u : ℕ → ℝ := fun k ↦ m₀ - (k : ℝ)
+    refine h_from u (fun k ↦ ⟨⟨EReal.bot_lt_coe _,
+        (EReal.coe_le_coe_iff.mpr (by dsimp [u]; linarith)).trans_lt hm₀.2⟩,
+      by dsimp [u]; linarith⟩) (fun s _ ↦ ?_)
+    obtain ⟨K, hK⟩ := exists_nat_gt (m₀ - s)
+    filter_upwards [eventually_ge_atTop K] with k hk
+    have hk' : m₀ - s < (k : ℝ) := hK.trans_le (by exact_mod_cast hk)
+    exact EReal.coe_le_coe_iff.mpr (by dsimp [u]; linarith)
+  | coe a₀ =>
+    have ha₀ := EReal.coe_lt_coe_iff.mp hm₀.1
+    let u : ℕ → ℝ := fun k ↦ a₀ + (m₀ - a₀) / ((k : ℝ) + 2)
+    refine h_from u (fun k ↦ ?_) (fun s hsa ↦ ?_)
+    · have hpos : 0 < (m₀ - a₀) / ((k : ℝ) + 2) := div_pos (sub_pos.mpr ha₀) (by positivity)
+      have hlt : (m₀ - a₀) / ((k : ℝ) + 2) < m₀ - a₀ := by
+        rw [div_lt_iff₀ (by positivity)]; nlinarith
+      exact ⟨⟨EReal.coe_lt_coe_iff.mpr (by dsimp [u]; linarith),
+          (EReal.coe_le_coe_iff.mpr (by dsimp [u]; linarith)).trans_lt hm₀.2⟩,
+        by dsimp [u]; linarith⟩
+    · have hsa₀ := EReal.coe_lt_coe_iff.mp hsa
+      obtain ⟨K, hK⟩ := exists_nat_gt ((m₀ - a₀) / (s - a₀))
+      filter_upwards [eventually_ge_atTop K] with k hk
+      have hk' : (m₀ - a₀) / (s - a₀) < (k : ℝ) + 2 :=
+        lt_of_lt_of_le hK (by exact_mod_cast (by omega : K ≤ k + 2))
+      have hdiv : (m₀ - a₀) / ((k : ℝ) + 2) < s - a₀ := by
+        rw [div_lt_iff₀ (by positivity)] at hk' ⊢; nlinarith [sub_pos.mpr hsa₀]
+      exact EReal.coe_le_coe_iff.mpr (by dsimp [u]; linarith)
+
+private lemma tendsto_right_seq_erealIoo {a b : EReal} (hab : a < b) {g : ℝ → ℝ}
+    (hg_meas : AEStronglyMeasurable g volume) (hg_int : IntegrableOn g (erealIoo a b))
+    {m₀ : ℝ} (hm₀ : m₀ ∈ erealIoo a b) {c : ℝ} (hc : c < ∫ s in erealIoo a b, g s) :
+    ∃ w ∈ erealIoo a b, m₀ ≤ w ∧ c < ∫ s in erealIoo a (w : EReal), g s := by
+  let g' : ℝ → ℝ := (erealIoo a b).indicator g
+  have hg'_int : Integrable g' volume :=
+    (integrable_indicator_iff (isOpen_erealIoo a b).measurableSet).mpr hg_int
+  have h_from : ∀ (w : ℕ → ℝ), (∀ k, w k ∈ erealIoo a b ∧ m₀ ≤ w k) →
+      (∀ s : ℝ, (s : EReal) < b → ∀ᶠ k in atTop, (s : EReal) < (w k : EReal)) →
+      ∃ w' ∈ erealIoo a b, m₀ ≤ w' ∧ c < ∫ s in erealIoo a (w' : EReal), g s := by
+    intro w hw_mem hw_lim
+    let G : ℕ → ℝ → ℝ := fun k ↦ (erealIoo a (w k : EReal)).indicator g
+    have hG_eq : ∀ k : ℕ, ∫ s, G k s ∂volume = ∫ s in erealIoo a (w k : EReal), g s := fun k ↦
+      integral_indicator (isOpen_erealIoo a (w k : EReal)).measurableSet
+    have hM_eq : ∫ s, g' s ∂volume = ∫ s in erealIoo a b, g s :=
+      integral_indicator (isOpen_erealIoo a b).measurableSet
+    have h_tend : Tendsto (fun k : ℕ ↦ ∫ s, G k s ∂volume) atTop
+        (𝓝 (∫ s in erealIoo a b, g s)) := by
+      rw [← hM_eq]
+      apply tendsto_integral_filter_of_dominated_convergence (fun s ↦ ‖g' s‖)
+      · exact Eventually.of_forall fun k ↦
+          hg_meas.indicator (isOpen_erealIoo a (w k : EReal)).measurableSet
+      · refine Eventually.of_forall fun k ↦ Eventually.of_forall fun s ↦ ?_
+        by_cases hs : s ∈ erealIoo a (w k : EReal)
+        · simp [G, g', hs, erealIoo_mono le_rfl (hw_mem k).1.2.le hs]
+        · simp [G, hs]
+      · exact hg'_int.norm
+      · filter_upwards with s
+        by_cases hs : s ∈ erealIoo a b
+        · refine tendsto_const_nhds.congr' ((hw_lim s hs.2).mono fun k hk ↦ ?_)
+          simp [G, g', hs, show s ∈ erealIoo a (w k : EReal) from ⟨hs.1, hk⟩]
+        · exact tendsto_const_nhds.congr fun k ↦ by
+            simp [G, g', hs, show s ∉ erealIoo a (w k : EReal) from
+              fun hmem ↦ hs (erealIoo_mono le_rfl (hw_mem k).1.2.le hmem)]
+    obtain ⟨k, hk⟩ := (h_tend.eventually (eventually_gt_nhds hc)).exists
+    exact ⟨w k, (hw_mem k).1, (hw_mem k).2, hG_eq k ▸ hk⟩
+  cases b using EReal.rec with
+  | bot => exact absurd hm₀.2 (not_lt_of_ge bot_le)
+  | top =>
+    let w : ℕ → ℝ := fun k ↦ m₀ + (k : ℝ)
+    refine h_from w (fun k ↦ ⟨⟨hm₀.1.trans_le (EReal.coe_le_coe_iff.mpr (by dsimp [w]; linarith)),
+        EReal.coe_lt_top _⟩, by dsimp [w]; linarith⟩) (fun s _ ↦ ?_)
+    obtain ⟨K, hK⟩ := exists_nat_gt (s - m₀)
+    filter_upwards [eventually_ge_atTop K] with k hk
+    have hk' : s - m₀ < (k : ℝ) := hK.trans_le (by exact_mod_cast hk)
+    exact EReal.coe_lt_coe_iff.mpr (by dsimp [w]; linarith)
+  | coe b₀ =>
+    have hb₀ := EReal.coe_lt_coe_iff.mp hm₀.2
+    let w : ℕ → ℝ := fun k ↦ b₀ - (b₀ - m₀) / ((k : ℝ) + 2)
+    refine h_from w (fun k ↦ ?_) (fun s hsb ↦ ?_)
+    · have hpos : 0 < (b₀ - m₀) / ((k : ℝ) + 2) := div_pos (sub_pos.mpr hb₀) (by positivity)
+      have hlt : (b₀ - m₀) / ((k : ℝ) + 2) < b₀ - m₀ := by
+        rw [div_lt_iff₀ (by positivity)]; nlinarith
+      exact ⟨⟨hm₀.1.trans_le (EReal.coe_le_coe_iff.mpr (by dsimp [w]; linarith)),
+          EReal.coe_lt_coe_iff.mpr (by dsimp [w]; linarith)⟩, by dsimp [w]; linarith⟩
+    · have hsb₀ := EReal.coe_lt_coe_iff.mp hsb
+      obtain ⟨K, hK⟩ := exists_nat_gt ((b₀ - m₀) / (b₀ - s))
+      filter_upwards [eventually_ge_atTop K] with k hk
+      have hk' : (b₀ - m₀) / (b₀ - s) < (k : ℝ) + 2 :=
+        lt_of_lt_of_le hK (by exact_mod_cast (by omega : K ≤ k + 2))
+      have hdiv : (b₀ - m₀) / ((k : ℝ) + 2) < b₀ - s := by
+        rw [div_lt_iff₀ (by positivity)] at hk' ⊢; nlinarith [sub_pos.mpr hsb₀]
+      exact EReal.coe_lt_coe_iff.mpr (by dsimp [w]; linarith)
+
+/-- Equidistribution on an open extended interval `(a, b)`: for any nonnegative integrable
+`g` strictly positive on `(a, b)`, there exist `m` strictly increasing nodes inside `(a, b)`
+such that every subinterval carries mass `(∫ s in erealIoo a b, g s) / (m + 1)`. -/
+lemma exists_equidistributed_erealIoo {a b : EReal} (hab : a < b) {g : ℝ → ℝ}
+    (hg_meas : AEStronglyMeasurable g volume) (hg_nn : ∀ t : ℝ, 0 ≤ g t)
+    (hg_pos : ∀ t ∈ erealIoo a b, 0 < g t) (hg_int : IntegrableOn g (erealIoo a b)) (m : ℕ) :
+    ∃ ξ : Fin m → ℝ, StrictMono ξ ∧ (∀ j, ξ j ∈ erealIoo a b) ∧
+      ∀ k : Fin (m + 1),
+        ∫ s in erealIoo (subIntervalLeft a ξ k) (subIntervalRight b ξ k), g s =
+          (∫ s in erealIoo a b, g s) / ((m : ℝ) + 1) := by
+  by_cases hm0 : m = 0
+  · subst hm0
+    refine ⟨Fin.elim0, fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j, fun k ↦ ?_⟩
+    fin_cases k; simp [subIntervalLeft, subIntervalRight]
+  have hm_pos : 0 < m := Nat.pos_of_ne_zero hm0
+  let M : ℝ := ∫ s in erealIoo a b, g s
+  have hM_pos : 0 < M := by
+    rw [MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
+      (Eventually.of_forall hg_nn) hg_int]
+    have hsup : erealIoo a b ⊆ Function.support g ∩ erealIoo a b := fun t ht ↦
+      ⟨(hg_pos t ht).ne', ht⟩
+    exact lt_of_lt_of_le
+      ((isOpen_erealIoo a b).measure_pos volume (erealIoo_nonempty hab)) (measure_mono hsup)
+  let F : ℝ → ℝ := fun t ↦ ∫ s in erealIoo a (t : EReal), g s
+  have hF_mono : MonotoneOn F (erealIoo a b) := fun u _ v hv huv ↦
+    setIntegral_mono_set (hg_int.mono_set (erealIoo_mono le_rfl hv.2.le))
+      (Eventually.of_forall hg_nn)
+      (Eventually.of_forall (erealIoo_mono le_rfl (EReal.coe_le_coe_iff.mpr huv)))
+  obtain ⟨m₀, hm₀⟩ := erealIoo_nonempty hab
+  let g' : ℝ → ℝ := (erealIoo a b).indicator g
+  have hg'_int : Integrable g' volume :=
+    (integrable_indicator_iff (isOpen_erealIoo a b).measurableSet).mpr hg_int
+  have hF_eq_prim : Set.EqOn F (fun t ↦ F m₀ + ∫ s in m₀..t, g' s) (erealIoo a b) := by
+    intro t ht
+    have h_int_eq : ∫ s in m₀..t, g' s = ∫ s in m₀..t, g s := by
+      refine intervalIntegral.integral_congr fun s hs ↦ ?_
+      rcases le_total m₀ t with hmt | htm
+      · have hs' : s ∈ Set.Icc m₀ t := by rwa [Set.uIcc_of_le hmt] at hs
+        exact Set.indicator_of_mem ((convex_erealIoo a b).ordConnected.out hm₀ ht hs') g
+      · have hs' : s ∈ Set.Icc t m₀ := by rwa [Set.uIcc_of_ge htm] at hs
+        exact Set.indicator_of_mem ((convex_erealIoo a b).ordConnected.out ht hm₀ hs') g
+    dsimp only; rw [h_int_eq]
+    rcases lt_trichotomy m₀ t with hmt | rfl | htm
+    · rw [intervalIntegral.integral_of_le hmt.le, ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc,
+        ← erealIoo_coe_coe]
+      exact (setIntegral_erealIoo_sub_eq hg_int hm₀.1 hmt ht.2).symm ▸ by ring
+    · simp [F]
+    · rw [intervalIntegral.integral_symm, intervalIntegral.integral_of_le htm.le,
+        ← MeasureTheory.restrict_Ioo_eq_restrict_Ioc, ← erealIoo_coe_coe,
+        setIntegral_erealIoo_sub_eq hg_int ht.1 htm hm₀.2]
+      change F t = F m₀ + -(F m₀ - F t); ring
+  have hF_cont : ContinuousOn F (erealIoo a b) :=
+    (continuous_const.add (intervalIntegral.continuous_primitive
+      (fun x y ↦ Integrable.intervalIntegrable (a := x) (b := y) hg'_int) m₀)).continuousOn.congr
+      hF_eq_prim
+  obtain ⟨u, hu_mem, hum₀, hFu⟩ := tendsto_left_seq_erealIoo hab hg_meas hg_int hm₀
+    (by positivity : 0 < (1 / ((m : ℝ) + 1)) * M)
+  have hlt_M : ((m : ℝ) / ((m : ℝ) + 1)) * M < M := by
+    have hlt1 : (m : ℝ) / ((m : ℝ) + 1) < 1 := by rw [div_lt_one (by positivity)]; linarith
+    nlinarith
+  obtain ⟨w, hw_mem, hm₀w, hFw⟩ := tendsto_right_seq_erealIoo hab hg_meas hg_int hm₀ hlt_M
+  have huw : u ≤ w := hum₀.trans hm₀w
+  have hIcc_sub : Set.Icc u w ⊆ erealIoo a b :=
+    (convex_erealIoo a b).ordConnected.out hu_mem hw_mem
+  have h_iv : ∀ j : Fin m,
+      ∃ x ∈ Set.Icc u w, F x = (((j.1 : ℝ) + 1) / ((m : ℝ) + 1)) * M := fun j ↦ by
+    refine intermediate_value_Icc huw (hF_cont.mono hIcc_sub) ⟨?_, ?_⟩
+    · refine hFu.le.trans (mul_le_mul_of_nonneg_right ?_ hM_pos.le)
+      exact div_le_div_of_nonneg_right (by linarith [show (0 : ℝ) ≤ j.1 by positivity])
+        (by positivity)
+    · refine le_trans (mul_le_mul_of_nonneg_right ?_ hM_pos.le) hFw.le
+      have hj : (j.1 : ℝ) + 1 ≤ m := by exact_mod_cast j.isLt
+      exact div_le_div_of_nonneg_right hj (by positivity)
+  choose ξ hξ_mem hξ_val using h_iv
+  have hξ_ereal : ∀ j : Fin m, ξ j ∈ erealIoo a b := fun j ↦ hIcc_sub (hξ_mem j)
+  have hξ_mono : StrictMono ξ := fun i j hij ↦ by
+    have hF_lt : F (ξ i) < F (ξ j) := by
+      rw [hξ_val i, hξ_val j]
+      have hij' : (i.1 : ℝ) + 1 < (j.1 : ℝ) + 1 := by
+        have : (i.1 : ℝ) < (j.1 : ℝ) := by exact_mod_cast hij
+        linarith
+      exact mul_lt_mul_of_pos_right (div_lt_div_of_pos_right hij' (by positivity)) hM_pos
+    rcases lt_or_ge (ξ i) (ξ j) with hlt | hge
+    · exact hlt
+    · exact absurd (hF_mono (hξ_ereal j) (hξ_ereal i) hge) hF_lt.not_ge
+  refine ⟨ξ, hξ_mono, hξ_ereal, fun k ↦ ?_⟩
+  dsimp only [subIntervalLeft, subIntervalRight]
+  split_ifs with h0 hm
+  · omega
+  · have h_eq : F (ξ ⟨k.1, by omega⟩) = ∫ s in erealIoo a (ξ ⟨k.1, by omega⟩ : EReal), g s := rfl
+    rw [← h_eq, hξ_val ⟨k.1, by omega⟩, h0]; simp only [Nat.cast_zero, zero_add]; ring
+  · rw [setIntegral_erealIoo_right_eq hg_int (hξ_ereal ⟨k.1 - 1, by omega⟩).1
+        (hξ_ereal ⟨k.1 - 1, by omega⟩).2]
+    change M - F (ξ ⟨k.1 - 1, by omega⟩) = M / ((m : ℝ) + 1)
+    rw [hξ_val ⟨k.1 - 1, by omega⟩]
+    have hk_cast : ((k.1 - 1 : ℕ) : ℝ) + 1 = m := by exact_mod_cast (by omega : k.1 - 1 + 1 = m)
+    rw [hk_cast]; field_simp [show ((m : ℝ) + 1) ≠ 0 by positivity]; ring
+  · have hk_lt : ξ ⟨k.1 - 1, by omega⟩ < ξ ⟨k.1, by omega⟩ :=
+      hξ_mono (Fin.mk_lt_mk.mpr (by omega))
+    rw [setIntegral_erealIoo_sub_eq hg_int (hξ_ereal ⟨k.1 - 1, by omega⟩).1 hk_lt
+        (hξ_ereal ⟨k.1, by omega⟩).2]
+    change F (ξ ⟨k.1, by omega⟩) - F (ξ ⟨k.1 - 1, by omega⟩) = M / ((m : ℝ) + 1)
+    rw [hξ_val ⟨k.1, by omega⟩, hξ_val ⟨k.1 - 1, by omega⟩]
+    have hk_cast : ((k.1 - 1 : ℕ) : ℝ) + 1 = k.1 := by exact_mod_cast (by omega : k.1 - 1 + 1 = k.1)
+    rw [hk_cast]; ring
+
+/-- Almost-everywhere differentiability of `cpwlFromNodes S` away from its finite knot set. -/
+lemma ae_differentiableAt_cpwlFromNodes {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n) :
+    ∀ᵐ t ∂volume, DifferentiableAt ℝ (cpwlFromNodes S) t := by
+  have hnot : ∀ᵐ t ∂volume, t ∉ Set.range S.knot :=
+    compl_mem_ae_iff.mpr ((Set.finite_range _).measure_zero volume)
+  filter_upwards [hnot] with t ht
+  obtain ⟨i, hi⟩ := pieceInterval_cover hα hρ S t
+  have h2 := S.two_le
+  have hnhds : S.pieceInterval i ∈ 𝓝 t := by
+    by_cases h0 : i.1 = 0
+    · rw [S.pieceInterval_of_zero h0] at hi ⊢
+      exact mem_nhds_iff.mpr ⟨Set.Iio _, fun _ h ↦ h.le, isOpen_Iio,
+        lt_of_le_of_ne hi fun heq ↦ ht ⟨_, heq.symm⟩⟩
+    · by_cases hlast : i.1 = n - 1
+      · rw [S.pieceInterval_of_last hlast] at hi ⊢
+        exact mem_nhds_iff.mpr ⟨Set.Ioi _, fun _ h ↦ h.le, isOpen_Ioi,
+          lt_of_le_of_ne hi fun heq ↦ ht ⟨_, heq⟩⟩
+      · rw [S.pieceInterval_of_mid h0 hlast] at hi ⊢
+        exact mem_nhds_iff.mpr ⟨Set.Ioo _ _, fun _ h ↦ Set.Ioo_subset_Icc_self h, isOpen_Ioo,
+          ⟨lt_of_le_of_ne hi.1 fun heq ↦ ht ⟨_, heq⟩,
+           lt_of_le_of_ne hi.2 fun heq ↦ ht ⟨_, heq.symm⟩⟩⟩
+  have hev : cpwlFromNodes S =ᶠ[𝓝 t] extTangent ρ (S.nodes i) :=
+    Filter.eventuallyEq_of_mem hnhds fun s hs ↦ cpwlFromNodes_eq_on_pieceInterval hα hρ S hs
+  exact (hasDerivAt_extTangent ρ (S.nodes i) t).differentiableAt.congr_of_eventuallyEq hev
+
+/-- Global derivative bound and Lipschitz continuity for `cpwlFromNodes S` when `|deriv ρ| ≤ M`. -/
+lemma cpwlFromNodes_lipschitz_and_deriv_le {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n)
+    {M : ℝ} (hM : ∀ t : ℝ, |deriv ρ t| ≤ M) :
+    (∀ t : ℝ, |deriv (cpwlFromNodes S) t| ≤ M) ∧
+      ∃ hM0 : 0 ≤ M, LipschitzWith ⟨M, hM0⟩ (cpwlFromNodes S) := by
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have h_ext : ∀ x : EReal, |extSlope ρ x| ≤ M := fun x ↦ by
+    cases x using EReal.rec with
+    | bot =>
+      rw [extSlope_bot]; exact abs_le.mpr (mem_Icc.mp (isClosed_Icc.mem_of_tendsto
+        (tendsto_deriv_atBot_slantSlopeNeg hα hρ) (Eventually.of_forall fun t ↦ abs_le.mp (hM t))))
+    | top =>
+      rw [extSlope_top]; exact abs_le.mpr (mem_Icc.mp (isClosed_Icc.mem_of_tendsto
+        (tendsto_deriv_atTop_slantSlopePos hα hρ) (Eventually.of_forall fun t ↦ abs_le.mp (hM t))))
+    | coe r => rw [extSlope_coe]; exact hM r
+  have hle_sup : (Finset.univ.sup fun i : Fin n ↦ ‖extSlope ρ (S.nodes i)‖₊) ≤ ⟨M, hM0⟩ := by
+    refine Finset.sup_le fun i _ ↦ ?_
+    change ‖extSlope ρ (S.nodes i)‖ ≤ M; rw [Real.norm_eq_abs]; exact h_ext (S.nodes i)
+  have hlip : LipschitzWith ⟨M, hM0⟩ (cpwlFromNodes S) :=
+    (lipschitzWith_cpwlFromNodes hα hρ S).weaken hle_sup
+  refine ⟨fun t ↦ ?_, ⟨hM0, hlip⟩⟩
+  have hd := norm_deriv_le_of_lipschitz hlip (x₀ := t); rwa [Real.norm_eq_abs] at hd
+
+private lemma cpwlFromNodes_eq_on_subinterval_cases {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n) (k : Fin (n - 1))
+    {t : ℝ} (ht : t ∈ erealIcc (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+      (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩)) :
+    (t ≤ S.knot k → cpwlFromNodes S t = extTangent ρ (S.nodes ⟨k.1, by
+      have := S.two_le; omega⟩) t) ∧
+    (S.knot k < t → cpwlFromNodes S t = extTangent ρ (S.nodes ⟨k.1 + 1, by
+      have := S.two_le; omega⟩) t) := by
+  have h2 := S.two_le; have hk_lt := k.isLt
+  refine ⟨fun htc ↦ ?_, fun hgt ↦ ?_⟩
+  · refine cpwlFromNodes_eq_on_pieceInterval hα hρ S (i := ⟨k.1, by omega⟩) ?_
+    by_cases h0 : (⟨k.1, by omega⟩ : Fin n).1 = 0
+    · rw [S.pieceInterval_of_zero h0]; simpa [show k = ⟨0, by omega⟩ from Fin.ext h0] using htc
+    · have hne_last : (⟨k.1, by omega⟩ : Fin n).1 ≠ n - 1 := by dsimp; omega
+      rw [S.pieceInterval_of_mid h0 hne_last]; refine ⟨?_, htc⟩; dsimp at h0
+      have hk1 := S.knot_mem_erealIoo hα hρ ⟨k.1 - 1, by omega⟩
+      rw [show (⟨k.1 - 1 + 1, by omega⟩ : Fin n) = ⟨k.1, by omega⟩ from
+        Fin.ext (by dsimp; omega)] at hk1
+      exact EReal.coe_le_coe_iff.mp (hk1.2.le.trans ht.1)
+  · refine cpwlFromNodes_eq_on_pieceInterval hα hρ S (i := ⟨k.1 + 1, by omega⟩) ?_
+    have hne0 : (⟨k.1 + 1, by omega⟩ : Fin n).1 ≠ 0 := by simp
+    by_cases hlast : (⟨k.1 + 1, by omega⟩ : Fin n).1 = n - 1
+    · rw [S.pieceInterval_of_last hlast]
+      simpa [show k = ⟨n - 2, by omega⟩ from Fin.ext (by dsimp at hlast ⊢; omega)] using hgt.le
+    · rw [S.pieceInterval_of_mid hne0 hlast]; refine ⟨?_, ?_⟩
+      · rw [show (⟨(⟨k.1 + 1, by omega⟩ : Fin n).1 - 1, by omega⟩ : Fin (n - 1)) = k from
+          Fin.ext (by simp)]
+        exact hgt.le
+      · dsimp at hlast; exact EReal.coe_le_coe_iff.mp
+          (ht.2.trans (S.knot_mem_erealIoo hα hρ ⟨k.1 + 1, by omega⟩).1.le)
+
+/-- On any subinterval `(S_k, S_{k+1})` contained in an interval `(a, b)` where `ρ'' = 0`,
+`cpwlFromNodes S` and its derivative agree identically with `ρ` and `deriv ρ`. -/
+lemma cpwlFromNodes_eq_on_affine_interval {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n) (k : Fin (n - 1))
+    {a b : EReal} (ha : a ≤ S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+    (hb : S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩ ≤ b)
+    (hzero : ∀ t ∈ erealIoo a b, deriv (deriv ρ) t = 0) :
+    (∀ t ∈ erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩), cpwlFromNodes S t = ρ t) ∧
+      (∀ t ∈ erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩),
+        deriv (cpwlFromNodes S) t = deriv ρ t) := by
+  have h2 := S.two_le
+  have hlt := S.strictMono_nodes (Fin.mk_lt_mk.mpr (Nat.lt_succ_self k.1) :
+    (⟨k.1, by omega⟩ : Fin n) < ⟨k.1 + 1, by omega⟩)
+  obtain ⟨A, B, hρ_aff, hext_aff⟩ := affine_on_erealIoo_of_secondDeriv_eq_zero hα hρ
+    (lt_of_le_of_lt ha (hlt.trans_le hb)) hzero
+  have hext_k := hext_aff _ ha (hlt.le.trans hb)
+  have hext_k1 := hext_aff _ (ha.trans hlt.le) hb
+  have heq : ∀ t ∈ erealIoo (S.nodes ⟨k.1, by omega⟩) (S.nodes ⟨k.1 + 1, by omega⟩),
+      cpwlFromNodes S t = ρ t := fun t ht ↦ by
+    have ht_cc := erealIoo_subset_erealIcc _ _ ht
+    have ht_ab : t ∈ erealIcc a b := ⟨ha.trans ht_cc.1, ht_cc.2.trans hb⟩
+    have hcases := cpwlFromNodes_eq_on_subinterval_cases hα hρ S k ht_cc
+    by_cases htc : t ≤ S.knot k
+    · rw [hcases.1 htc, extTangent_def, hext_k.1, hext_k.2, (hρ_aff t ht_ab).2]
+    · rw [hcases.2 (not_le.mp htc), extTangent_def, hext_k1.1, hext_k1.2, (hρ_aff t ht_ab).2]
+  exact ⟨heq, fun t ht ↦ (Filter.eventuallyEq_of_mem ((isOpen_erealIoo _ _).mem_nhds ht)
+    heq).deriv_eq⟩
+
+/-- On any subinterval `(S_k, S_{k+1})` contained in a nonlinear interval `(a, b)` disjoint from
+`zeroFrontier ρ`, `cpwlFromNodes S` and its derivative match `twoTangentApprox ρ S_k S_{k+1}`. -/
+lemma cpwlFromNodes_eq_twoTangentApprox_on_nonlinear {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n) (k : Fin (n - 1))
+    {a b : EReal} (ha : a ≤ S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+    (hb : S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩ ≤ b)
+    (hnonlin : ¬ ∀ t ∈ erealIoo a b, deriv (deriv ρ) t = 0)
+    (hdisj : Disjoint (erealIoo a b) (zeroFrontier ρ)) :
+    (∀ t ∈ erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩),
+        cpwlFromNodes S t = twoTangentApprox ρ (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩) t) ∧
+      (∀ t ∈ erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩),
+        deriv (cpwlFromNodes S) t =
+          deriv (twoTangentApprox ρ (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+            (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩)) t) := by
+  have h2 := S.two_le
+  have hlt_nodes : S.nodes ⟨k.1, by omega⟩ < S.nodes ⟨k.1 + 1, by omega⟩ :=
+    S.strictMono_nodes (Fin.mk_lt_mk.mpr (Nat.lt_succ_self k.1))
+  have hne : extSlope ρ (S.nodes ⟨k.1, by omega⟩) ≠ extSlope ρ (S.nodes ⟨k.1 + 1, by omega⟩) := by
+    rcases erealIoo_trichotomy hρ (lt_of_le_of_lt ha (hlt_nodes.trans_le hb)) hdisj with
+        hzero | hpos | hneg
+    · exact absurd hzero hnonlin
+    · exact (extSlope_lt_extSlope_of_pos hα hρ hpos ha hlt_nodes hb).ne
+    · exact (extSlope_gt_extSlope_of_neg hα hρ hneg ha hlt_nodes hb).ne'
+  have heq : ∀ t ∈ erealIoo (S.nodes ⟨k.1, by omega⟩) (S.nodes ⟨k.1 + 1, by omega⟩),
+      cpwlFromNodes S t = twoTangentApprox ρ (S.nodes ⟨k.1, by omega⟩)
+        (S.nodes ⟨k.1 + 1, by omega⟩) t := fun t ht ↦
+    cpwlFromNodes_eq_twoTangentApprox hα hρ S k (erealIoo_subset_erealIcc _ _ ht) hne
+  exact ⟨heq, fun t ht ↦ (Filter.eventuallyEq_of_mem ((isOpen_erealIoo _ _).mem_nhds ht)
+    heq).deriv_eq⟩
+
+/-- Cardinality of `{j : Fin M | j.1 < m}` when `m ≤ M`. -/
+lemma card_fin_lt_eq' {M m : ℕ} (hm : m ≤ M) :
+    (Finset.univ.filter fun j : Fin M ↦ j.1 < m).card = m := by
+  have hmap : (Finset.univ.filter fun j : Fin M ↦ j.1 < m) =
+      (Finset.range m).attach.map
+        ⟨fun j ↦ ⟨j.1, (Finset.mem_range.mp j.2).trans_le hm⟩,
+          fun _ _ hab ↦ Subtype.ext (Fin.mk.injEq _ _ _ _ |>.mp hab)⟩ := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map,
+      Finset.mem_attach, Subtype.exists, Finset.mem_range]
+    exact ⟨fun hj ↦ ⟨j.1, hj, Fin.ext rfl⟩, by rintro ⟨q, hq, rfl⟩; exact hq⟩
+  rw [hmap, Finset.card_map, Finset.card_attach, Finset.card_range]
+
+private lemma ae_mem_iUnion_erealIoo_tangentNodes {ρ : ℝ → ℝ} {n : ℕ} (S : TangentNodes ρ n) :
+    ∀ᵐ t ∂volume, t ∈ ⋃ k : Fin (n - 1),
+      erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩) := by
+  have h2 := S.two_le
+  let bad : Set ℝ := ⋃ j : Fin n, {t : ℝ | S.nodes j = (t : EReal)}
+  have hbad_null : volume bad = 0 := measure_iUnion_null fun j ↦ by
+    cases h : S.nodes j using EReal.rec with
+    | bot => rw [show {t : ℝ | (⊥ : EReal) = (t : EReal)} = ∅ by ext; simp [EReal.bot_ne_coe]]; simp
+    | top => rw [show {t : ℝ | (⊤ : EReal) = (t : EReal)} = ∅ by ext; simp [EReal.top_ne_coe]]; simp
+    | coe r =>
+      rw [show {t : ℝ | (r : EReal) = (t : EReal)} = {r} by
+        ext; simp [EReal.coe_eq_coe_iff, eq_comm]]
+      simp
+  filter_upwards [compl_mem_ae_iff.mpr hbad_null] with t ht
+  have hne : ∀ j : Fin n, S.nodes j ≠ (t : EReal) := fun j heq ↦ ht (Set.mem_iUnion.mpr ⟨j, heq⟩)
+  let Fset := Finset.univ.filter fun j : Fin n ↦ S.nodes j < (t : EReal)
+  have h0F : (⟨0, by omega⟩ : Fin n) ∈ Fset := by
+    simp only [Fset, Finset.mem_filter, Finset.mem_univ, true_and, S.nodes_zero]
+    exact EReal.bot_lt_coe t
+  have hlastF : (⟨n - 1, Nat.sub_lt (by omega) zero_lt_one⟩ : Fin n) ∉ Fset := by
+    simp only [Fset, Finset.mem_filter, Finset.mem_univ, true_and, S.nodes_last]
+    exact not_lt_of_ge (EReal.coe_lt_top t).le
+  have hm_pos : 1 ≤ Fset.card := Finset.card_pos.mpr ⟨_, h0F⟩
+  have hm_le : Fset.card ≤ n - 1 := by
+    have hsub : Fset ⊆ Finset.univ.erase ⟨n - 1, Nat.sub_lt (by omega) zero_lt_one⟩ := fun j hj ↦
+      Finset.mem_erase.mpr ⟨fun heq ↦ hlastF (heq ▸ hj), Finset.mem_univ _⟩
+    exact (Finset.card_le_card hsub).trans (by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_fin])
+  let k : Fin (n - 1) := ⟨Fset.card - 1, by omega⟩
+  have h_all_lt : ∀ j : Fin n, j.1 < Fset.card → S.nodes j < (t : EReal) := fun j hj ↦ by
+    by_contra hnot
+    have hgt : (t : EReal) < S.nodes j := lt_of_le_of_ne (not_lt.mp hnot) (hne j).symm
+    have hsub : Fset ⊆ Finset.univ.filter fun i : Fin n ↦ i.1 < j.1 := fun i hi ↦ by
+      rw [Finset.mem_filter] at hi ⊢
+      exact ⟨Finset.mem_univ _, Decidable.byContradiction fun hij ↦ hgt.not_gt
+        ((S.strictMono_nodes.monotone (Fin.mk_le_mk.mpr (not_lt.mp hij))).trans_lt hi.2)⟩
+    have hcard : Fset.card ≤ j.1 :=
+      (Finset.card_le_card hsub).trans_eq (card_fin_lt_eq' j.isLt.le)
+    omega
+  have h_all_gt : ∀ j : Fin n, Fset.card ≤ j.1 → (t : EReal) < S.nodes j := fun j hj ↦ by
+    refine lt_of_le_of_ne (not_lt.mp fun hlt ↦ ?_) (hne j).symm
+    have hsub : Finset.Iic j ⊆ Fset := fun i hi ↦ Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, (S.strictMono_nodes.monotone (Finset.mem_Iic.mp hi)).trans_lt hlt⟩
+    have hcard : j.1 + 1 ≤ Fset.card := by simpa [Fin.card_Iic] using Finset.card_le_card hsub
+    omega
+  exact Set.mem_iUnion.mpr ⟨k, h_all_lt ⟨k.1, by omega⟩ (by dsimp [k]; omega),
+    h_all_gt ⟨k.1 + 1, by omega⟩ (by dsimp [k]; omega)⟩
+
+/-- Pairwise disjointness of the open subintervals `(S_i, S_{i+1})` of `S : TangentNodes ρ n`. -/
+lemma pairwise_disjoint_tangentNodes_erealIoo {ρ : ℝ → ℝ} {n : ℕ} (S : TangentNodes ρ n) :
+    Pairwise fun i j : Fin (n - 1) ↦
+      Disjoint (erealIoo (S.nodes ⟨i.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨i.1 + 1, by have := S.two_le; omega⟩))
+        (erealIoo (S.nodes ⟨j.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨j.1 + 1, by have := S.two_le; omega⟩)) := by
+  have h2 := S.two_le
+  intro i j hij; refine Set.disjoint_left.mpr fun t hti htj ↦ ?_
+  rcases lt_or_gt_of_ne hij with hlt | hgt
+  · exact (hti.2.trans_le (S.strictMono_nodes.le_iff_le.mpr (Fin.mk_le_mk.mpr hlt))).not_gt htj.1
+  · exact (htj.2.trans_le (S.strictMono_nodes.le_iff_le.mpr (Fin.mk_le_mk.mpr hgt))).not_gt hti.1
+
+/-- Decomposition of `(eLpNorm f (ENNReal.ofReal q) volume) ^ q` across the open node subintervals
+of `S : TangentNodes ρ n`. -/
+lemma eLpNorm_rpow_eq_sum_tangentNodes {ρ : ℝ → ℝ} {n : ℕ} (S : TangentNodes ρ n)
+    {f : ℝ → ℝ} (hf : AEStronglyMeasurable f volume) {q : ℝ} (hq : 0 < q) :
+    (eLpNorm f (ENNReal.ofReal q) volume) ^ q =
+      ∑ k : Fin (n - 1), (eLpNorm f (ENNReal.ofReal q) (volume.restrict
+        (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩)))) ^ q := by
+  have h2 := S.two_le
+  let I : Fin (n - 1) → Set ℝ := fun k ↦
+    erealIoo (S.nodes ⟨k.1, by omega⟩) (S.nodes ⟨k.1 + 1, by omega⟩)
+  have h_meas : ∀ k : Fin (n - 1), MeasurableSet (I k) :=
+    fun _ ↦ (isOpen_erealIoo _ _).measurableSet
+  have hae_U : (⋃ k : Fin (n - 1), I k) =ᵐ[volume] (Set.univ : Set ℝ) :=
+    ae_eq_univ.mpr (ae_iff.mp (ae_mem_iUnion_erealIoo_tangentNodes S))
+  have hvol_U : volume.restrict (⋃ k : Fin (n - 1), I k) = volume := by
+    rw [Measure.restrict_congr_set hae_U, Measure.restrict_univ]
+  have h_lhs : (eLpNorm f (ENNReal.ofReal q) volume) ^ q = ∫⁻ t, ‖f t‖ₑ ^ q ∂volume := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hq).ne'
+      ENNReal.ofReal_ne_top hf, ENNReal.toReal_ofReal hq.le, ← ENNReal.rpow_mul,
+      one_div_mul_cancel hq.ne', ENNReal.rpow_one]
+  have h_rhs : ∀ k : Fin (n - 1),
+      (eLpNorm f (ENNReal.ofReal q) (volume.restrict (I k))) ^ q =
+        ∫⁻ t in I k, ‖f t‖ₑ ^ q ∂volume := fun k ↦ by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hq).ne'
+      ENNReal.ofReal_ne_top hf.restrict, ENNReal.toReal_ofReal hq.le, ← ENNReal.rpow_mul,
+      one_div_mul_cancel hq.ne', ENNReal.rpow_one]
+  calc (eLpNorm f (ENNReal.ofReal q) volume) ^ q
+      = ∫⁻ t, ‖f t‖ₑ ^ q ∂volume := h_lhs
+    _ = ∫⁻ t in ⋃ k : Fin (n - 1), I k, ‖f t‖ₑ ^ q ∂volume := by rw [hvol_U]
+    _ = ∑' k : Fin (n - 1), ∫⁻ t in I k, ‖f t‖ₑ ^ q ∂volume :=
+        lintegral_iUnion h_meas (pairwise_disjoint_tangentNodes_erealIoo S) _
+    _ = ∑ k : Fin (n - 1), ∫⁻ t in I k, ‖f t‖ₑ ^ q ∂volume := tsum_fintype _
+    _ = _ := Finset.sum_congr rfl fun k _ ↦ (h_rhs k).symm
+
+/-- Global `L^∞(ℝ)` norm bound from uniform `L^∞` bounds on the open node subintervals of
+`S : TangentNodes ρ n`. -/
+lemma eLpNorm_top_le_of_tangentNodes {ρ : ℝ → ℝ} {n : ℕ} (S : TangentNodes ρ n)
+    {f : ℝ → ℝ} (hf : AEStronglyMeasurable f volume) {C : ℝ≥0∞}
+    (h_sub : ∀ k : Fin (n - 1),
+      eLpNorm f ⊤ (volume.restrict (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩))) ≤ C) :
+    eLpNorm f ⊤ volume ≤ C := by
+  rw [eLpNorm_exponent_top hf]; refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
+  have hk_ae : ∀ k : Fin (n - 1),
+      ∀ᵐ t ∂volume, t ∈ erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩) → ‖f t‖ₑ ≤ C := fun k ↦ by
+    have hae := ae_le_eLpNormEssSup (f := f)
+      (μ := volume.restrict (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+        (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩)))
+    rw [← eLpNorm_exponent_top hf.restrict, ae_restrict_iff' (isOpen_erealIoo _ _).measurableSet]
+      at hae
+    exact hae.mono fun t ht hmem ↦ (ht hmem).trans (h_sub k)
+  filter_upwards [ae_mem_iUnion_erealIoo_tangentNodes S, ae_all_iff.mpr hk_ae] with t htU hts
+  obtain ⟨k, hk⟩ := Set.mem_iUnion.mp htU; exact hts k hk
+
+/-- Arithmetic inequality `n ≤ P.z * P.nonLinearCount * ((n - P.z) / P.nonLinearCount + 1)`
+when `P.z ≤ n` and `1 ≤ P.nonLinearCount`. -/
+lemma nat_le_z_mul_kappa_mul_succ {ρ : ℝ → ℝ} (P : CompatiblePartition ρ) {n : ℕ}
+    (hn : P.z ≤ n) (hκ : 1 ≤ P.nonLinearCount) :
+    n ≤ P.z * P.nonLinearCount * ((n - P.z) / P.nonLinearCount + 1) := by
+  have hz1 : 1 ≤ P.z := le_trans (by norm_num) P.z_ge_two
+  have hmod : n - P.z = P.nonLinearCount * ((n - P.z) / P.nonLinearCount) +
+      (n - P.z) % P.nonLinearCount := (Nat.div_add_mod _ _).symm
+  have hlt : (n - P.z) % P.nonLinearCount < P.nonLinearCount := Nat.mod_lt _ hκ
+  set b := P.nonLinearCount * ((n - P.z) / P.nonLinearCount + 1)
+  have hb1 : 1 ≤ b := Nat.mul_pos hκ (Nat.succ_pos _)
+  have hnb : n ≤ P.z + (b - 1) := by
+    have : n - P.z ≤ b - 1 := by dsimp [b]; rw [Nat.mul_add, Nat.mul_one]; omega
+    omega
+  have hmul : P.z + (b - 1) ≤ P.z * b := by zify [hz1, hb1]; nlinarith
+  rw [Nat.mul_assoc]; exact hnb.trans hmul
+
+/-- Reciprocal bound `(((n - P.z) / P.nonLinearCount) + 1)⁻¹ ≤ (P.z * max P.nonLinearCount 1) / n`
+when `P.z ≤ n` and `1 ≤ P.nonLinearCount`. -/
+lemma inv_succ_le_z_kappa_div_n {ρ : ℝ → ℝ} (P : CompatiblePartition ρ) {n : ℕ}
+    (hn : P.z ≤ n) (hκ : 1 ≤ P.nonLinearCount) :
+    (((n - P.z) / P.nonLinearCount : ℕ) + 1 : ℝ)⁻¹ ≤
+      (P.z * max P.nonLinearCount 1 : ℝ) / (n : ℝ) := by
+  have hpos : (0 : ℝ) < n := by
+    have : 2 ≤ n := P.z_ge_two.trans hn; exact_mod_cast (by omega : 0 < n)
+  have hden : (0 : ℝ) < ((n - P.z) / P.nonLinearCount : ℕ) + 1 := by positivity
+  have hreal : (n : ℝ) ≤ (P.z * P.nonLinearCount : ℝ) *
+      (((n - P.z) / P.nonLinearCount : ℕ) + 1 : ℝ) := by
+    exact_mod_cast nat_le_z_mul_kappa_mul_succ P hn hκ
+  rw [max_eq_left hκ, inv_eq_one_div, div_le_div_iff₀ hden hpos]; linarith
+
+/-- Superadditivity bound `∑ i ∈ s, a i ^ q ≤ (∑ i ∈ s, a i) ^ q` for nonnegative real terms
+and exponent `1 ≤ q`. -/
+lemma sum_rpow_le_rpow_sum_real {ι : Type*} (s : Finset ι) (a : ι → ℝ)
+    (ha : ∀ i ∈ s, 0 ≤ a i) {q : ℝ} (hq : 1 ≤ q) :
+    ∑ i ∈ s, a i ^ q ≤ (∑ i ∈ s, a i) ^ q := by
+  let S : ℝ := ∑ i ∈ s, a i
+  have hS : 0 ≤ S := Finset.sum_nonneg ha
+  have h_term : ∀ i ∈ s, a i ^ q ≤ a i * S ^ (q - 1) := fun i hi ↦ by
+    have hai : 0 ≤ a i := ha i hi
+    by_cases h0 : a i = 0
+    · rw [h0, Real.zero_rpow (by linarith), zero_mul]
+    · have ha_pos : 0 < a i := lt_of_le_of_ne hai (Ne.symm h0)
+      calc a i ^ q = a i ^ (1 + (q - 1)) := by ring_nf
+        _ = a i * a i ^ (q - 1) := by rw [Real.rpow_add ha_pos, Real.rpow_one]
+        _ ≤ a i * S ^ (q - 1) := mul_le_mul_of_nonneg_left
+            (Real.rpow_le_rpow hai (Finset.single_le_sum ha hi) (by linarith)) hai
+  calc ∑ i ∈ s, a i ^ q ≤ ∑ i ∈ s, a i * S ^ (q - 1) := Finset.sum_le_sum h_term
+    _ = S * S ^ (q - 1) := (Finset.sum_mul s a (S ^ (q - 1))).symm
+    _ = S ^ q := by
+      by_cases hS0 : S = 0
+      · rw [hS0, zero_mul, Real.zero_rpow (by linarith)]
+      · conv_lhs => arg 1; rw [← Real.rpow_one S]
+        rw [← Real.rpow_add (lt_of_le_of_ne hS (Ne.symm hS0)), add_sub_cancel]
+
+/-- Integrability of `s ↦ |deriv (deriv ρ) s| ^ r` on `ℝ` for `ρ ∈ \mathcal{A}^α` and
+`1 / (2 + α) < r`. -/
+lemma integrable_secondDeriv_rpow {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {r : ℝ} (hr : 1 / (2 + α) < r) :
+    Integrable (fun s ↦ |deriv (deriv ρ) s| ^ r) volume := by
+  have hr0 : 0 < r := lt_trans (one_div_pos.mpr (by linarith)) hr
+  have hfin := (memLp_secondDeriv hα hρ hr).eLpNorm_lt_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hr0).ne'
+    ENNReal.ofReal_ne_top (measurable_secondDeriv hρ).aestronglyMeasurable,
+    ENNReal.toReal_ofReal hr0.le, ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at hfin
+  refine ⟨((continuous_abs.measurable.comp (measurable_secondDeriv hρ)).pow_const
+    r).aestronglyMeasurable, ?_⟩
+  simpa [hasFiniteIntegral_iff_norm, Real.norm_eq_abs,
+    abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) r), Real.eNorm_eq_ofReal_abs,
+    ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr0.le] using hfin
+
+/-- Representation of `eLpNorm (deriv (deriv ρ)) (ENNReal.ofReal r) (volume.restrict J)` via the
+Bochner integral `∫ s in J, |deriv (deriv ρ) s| ^ r` for `1 / (2 + α) < r`. -/
+lemma eLpNorm_secondDeriv_eq_ofReal_integral {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {r : ℝ} (hr : 1 / (2 + α) < r) (J : Set ℝ) :
+    eLpNorm (deriv (deriv ρ)) (ENNReal.ofReal r) (volume.restrict J) =
+      ENNReal.ofReal ((∫ s in J, |deriv (deriv ρ) s| ^ r) ^ (1 / r)) := by
+  have hr0 : 0 < r := lt_trans (one_div_pos.mpr (by linarith)) hr
+  have hint_all := integrable_secondDeriv_rpow hα hρ hr
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hr0).ne'
+    ENNReal.ofReal_ne_top (measurable_secondDeriv hρ).aestronglyMeasurable,
+    ENNReal.toReal_ofReal hr0.le]
+  have hlint : ∫⁻ s in J, ‖deriv (deriv ρ) s‖ₑ ^ r ∂volume =
+      ENNReal.ofReal (∫ s in J, |deriv (deriv ρ) s| ^ r) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hint_all.integrableOn
+      (Eventually.of_forall fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _)]
+    refine lintegral_congr_ae ?_
+    filter_upwards with s
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr0.le]
+  rw [hlint, ENNReal.ofReal_rpow_of_nonneg
+    (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _) (by positivity)]
+
+/-- Global Bochner-integral formula for `eLpNorm (deriv (deriv ρ)) (ENNReal.ofReal r) volume`
+when `1 / (2 + α) < r`. -/
+lemma eLpNorm_secondDeriv_univ_eq_ofReal_integral {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {r : ℝ} (hr : 1 / (2 + α) < r) :
+    eLpNorm (deriv (deriv ρ)) (ENNReal.ofReal r) volume =
+      ENNReal.ofReal ((∫ s : ℝ, |deriv (deriv ρ) s| ^ r) ^ (1 / r)) := by
+  simpa [Measure.restrict_univ, setIntegral_univ] using
+    eLpNorm_secondDeriv_eq_ofReal_integral hα hρ hr Set.univ
+
+/-- Almost-everywhere pointwise bound `|deriv (deriv ρ) s| ≤ ‖ρ''‖_{L^∞(ℝ)}` for
+`ρ ∈ \mathcal{A}^α`. -/
+lemma ae_abs_secondDeriv_le_top {α : ℝ} {ρ : ℝ → ℝ} (hρ : InAsymptoticClass α ρ) :
+    ∀ᵐ s ∂volume, |deriv (deriv ρ) s| ≤ (eLpNorm (deriv (deriv ρ)) ⊤ volume).toReal := by
+  have htop_ne : eLpNorm (deriv (deriv ρ)) ⊤ volume ≠ ⊤ :=
+    (memLp_secondDeriv_top hρ).eLpNorm_lt_top.ne
+  have hae := ae_le_eLpNormEssSup (f := deriv (deriv ρ)) (μ := volume)
+  rw [← eLpNorm_exponent_top (measurable_secondDeriv hρ).aestronglyMeasurable] at hae
+  filter_upwards [hae] with s hs
+  rwa [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_toReal htop_ne,
+    ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg] at hs
+
+/-- Interpolation of Bochner integrals `∫_J |ρ''|^{r₁} ≤ ‖ρ''‖_{L^∞}^{r₁ - r₂} ∫_J |ρ''|^{r₂}`
+for `1 / (2 + α) < r₂ < r₁`. -/
+lemma integral_secondDeriv_rpow_le_mul_top {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {r₁ r₂ : ℝ} (hr₂ : 1 / (2 + α) < r₂) (hr : r₂ < r₁)
+    (J : Set ℝ) :
+    ∫ s in J, |deriv (deriv ρ) s| ^ r₁ ≤
+      (eLpNorm (deriv (deriv ρ)) ⊤ volume).toReal ^ (r₁ - r₂) *
+        ∫ s in J, |deriv (deriv ρ) s| ^ r₂ := by
+  have hr₂_pos : 0 < r₂ := lt_trans (one_div_pos.mpr (by linarith)) hr₂
+  have hr₁ : 1 / (2 + α) < r₁ := lt_trans hr₂ hr
+  have hr₁_pos : 0 < r₁ := lt_trans hr₂_pos hr
+  let M : ℝ := (eLpNorm (deriv (deriv ρ)) ⊤ volume).toReal
+  have hae : ∀ᵐ s ∂(volume.restrict J),
+      |deriv (deriv ρ) s| ^ r₁ ≤ M ^ (r₁ - r₂) * |deriv (deriv ρ) s| ^ r₂ := by
+    filter_upwards [ae_restrict_of_ae (ae_abs_secondDeriv_le_top hρ)] with s hs
+    by_cases h0 : deriv (deriv ρ) s = 0
+    · simp [h0, Real.zero_rpow hr₁_pos.ne', Real.zero_rpow hr₂_pos.ne']
+    · have hpos : 0 < |deriv (deriv ρ) s| := abs_pos.mpr h0
+      calc |deriv (deriv ρ) s| ^ r₁ = |deriv (deriv ρ) s| ^ ((r₁ - r₂) + r₂) := by ring_nf
+        _ = |deriv (deriv ρ) s| ^ (r₁ - r₂) * |deriv (deriv ρ) s| ^ r₂ := Real.rpow_add hpos _ _
+        _ ≤ M ^ (r₁ - r₂) * |deriv (deriv ρ) s| ^ r₂ :=
+            mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hpos.le hs (sub_pos.mpr hr).le)
+              (Real.rpow_nonneg hpos.le _)
+  rw [← integral_const_mul]
+  exact integral_mono_ae (integrable_secondDeriv_rpow hα hρ hr₁).integrableOn
+    (((integrable_secondDeriv_rpow hα hρ hr₂).const_mul _).integrableOn) hae
+
+/-- Vanishing of subinterval `L^p` value and derivative errors when `ρ'' = 0` on a containing
+open extended interval `(a, b)`. -/
+lemma subinterval_eLpNorm_eq_zero_of_affine {α : ℝ} {ρ : ℝ → ℝ} (hα : 0 < α)
+    (hρ : InAsymptoticClass α ρ) {n : ℕ} (S : TangentNodes ρ n) (k : Fin (n - 1))
+    {a b : EReal} (ha : a ≤ S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+    (hb : S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩ ≤ b)
+    (hzero : ∀ t ∈ erealIoo a b, deriv (deriv ρ) t = 0) (p : ℝ≥0∞) :
+    eLpNorm (fun t ↦ ρ t - cpwlFromNodes S t) p
+        (volume.restrict (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩))) = 0 ∧
+      eLpNorm (fun t ↦ deriv ρ t - deriv (cpwlFromNodes S) t) p
+        (volume.restrict (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩))) = 0 := by
+  obtain ⟨hv, hd⟩ := cpwlFromNodes_eq_on_affine_interval hα hρ S k ha hb hzero
+  refine ⟨?_, ?_⟩
+  · have hae : (fun t ↦ ρ t - cpwlFromNodes S t) =ᵐ[volume.restrict
+        (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩))] (0 : ℝ → ℝ) := by
+      filter_upwards [ae_restrict_mem (isOpen_erealIoo _ _).measurableSet] with t ht
+      simp [hv t ht]
+    rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+  · have hae : (fun t ↦ deriv ρ t - deriv (cpwlFromNodes S) t) =ᵐ[volume.restrict
+        (erealIoo (S.nodes ⟨k.1, by have := S.two_le; omega⟩)
+          (S.nodes ⟨k.1 + 1, by have := S.two_le; omega⟩))] (0 : ℝ → ℝ) := by
+      filter_upwards [ae_restrict_mem (isOpen_erealIoo _ _).measurableSet] with t ht
+      simp [hd t ht]
+    rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+
+/-- Independence of `P.nonLinearCount` from the `DecidablePred` instance used to filter nonlinear
+compatible intervals. -/
+lemma card_filter_nonLinear_eq {ρ : ℝ → ℝ} (P : CompatiblePartition ρ)
+    [DecidablePred fun i : Fin (P.numInterior + 1) ↦
+      ¬ ∀ x ∈ P.interval i, deriv (deriv ρ) x = 0] :
+    (Finset.univ.filter fun i : Fin (P.numInterior + 1) ↦
+      ¬ ∀ x ∈ P.interval i, deriv (deriv ρ) x = 0).card = P.nonLinearCount := by
+  change _ = (@Finset.filter (Fin (P.numInterior + 1))
+    (fun i ↦ ¬ ∀ x ∈ P.interval i, deriv (deriv ρ) x = 0)
+    (fun _ ↦ Classical.propDecidable _) Finset.univ).card
+  congr 2
+
+/-- When `P.nonLinearCount = 0`, `deriv (deriv ρ)` vanishes on every compatible interval of `P`. -/
+lemma zero_on_interval_of_nonLinearCount_eq_zero {ρ : ℝ → ℝ}
+    (P : CompatiblePartition ρ) (hκ0 : P.nonLinearCount = 0) (i : Fin (P.numInterior + 1)) :
+    ∀ x ∈ P.interval i, deriv (deriv ρ) x = 0 := by
+  classical
+  by_contra hnl
+  have hcard_eq := card_filter_nonLinear_eq P
+  have hpos : 0 < (Finset.univ.filter fun j : Fin (P.numInterior + 1) ↦
+      ¬ ∀ x ∈ P.interval j, deriv (deriv ρ) x = 0).card :=
+    Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnl⟩⟩
+  omega
+
+/-- Any adjacent pair `(sNodes k, sNodes (k + 1))` of a strictly monotone refinement `sNodes`
+containing a coarser strictly monotone grid `gNodes` lies inside a unique grid cell
+`[gNodes i, gNodes (i + 1)]`. -/
+lemma nest_in_strictMono_grid {M n : ℕ} (h2 : 2 ≤ n) (hM2 : 2 ≤ M)
+    {sNodes : Fin n → EReal} (hs_mono : StrictMono sNodes)
+    {gNodes : Fin M → EReal} (hg_mono : StrictMono gNodes) {k : Fin (n - 1)}
+    (h_left : gNodes ⟨0, by omega⟩ ≤ sNodes ⟨k.1, by omega⟩)
+    (h_right : sNodes ⟨k.1 + 1, by omega⟩ ≤ gNodes ⟨M - 1, by omega⟩)
+    (hg_mem : ∀ j : Fin M, gNodes j ∈ Set.range sNodes) :
+    ∃ i : Fin (M - 1), gNodes ⟨i.1, by omega⟩ ≤ sNodes ⟨k.1, by omega⟩ ∧
+      sNodes ⟨k.1 + 1, by omega⟩ ≤ gNodes ⟨i.1 + 1, by omega⟩ := by
+  let Fset := Finset.univ.filter fun j : Fin M ↦ gNodes j ≤ sNodes ⟨k.1, by omega⟩
+  have h0F : (⟨0, by omega⟩ : Fin M) ∈ Fset := Finset.mem_filter.mpr ⟨Finset.mem_univ _, h_left⟩
+  have hlastF : (⟨M - 1, by omega⟩ : Fin M) ∉ Fset := by
+    simp only [Fset, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact not_le_of_gt ((hs_mono (Fin.mk_lt_mk.mpr (by omega))).trans_le h_right)
+  have hcard_pos : 1 ≤ Fset.card := Finset.card_pos.mpr ⟨_, h0F⟩
+  have hcard_le : Fset.card ≤ M - 1 :=
+    (Finset.card_le_card (s := Fset) (t := Finset.univ.erase ⟨M - 1, by omega⟩) fun j hj ↦
+      Finset.mem_erase.mpr ⟨fun heq ↦ hlastF (heq ▸ hj), Finset.mem_univ _⟩).trans
+      (by rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_fin])
+  let i : Fin (M - 1) := ⟨Fset.card - 1, by omega⟩
+  have hi_le : gNodes ⟨i.1, by omega⟩ ≤ sNodes ⟨k.1, by omega⟩ := by
+    by_contra hgt
+    have hsub : Fset ⊆ Finset.univ.filter fun j : Fin M ↦ j.1 < i.1 := fun j hj ↦ by
+      rw [Finset.mem_filter] at hj ⊢
+      exact ⟨Finset.mem_univ _, Decidable.byContradiction fun hij ↦
+        hgt ((hg_mono.monotone (Fin.mk_le_mk.mpr (not_lt.mp hij))).trans hj.2)⟩
+    have hcard_lt : Fset.card ≤ i.1 :=
+      (Finset.card_le_card hsub).trans_eq (card_fin_lt_eq' (by dsimp [i]; omega))
+    dsimp [i] at hcard_lt; omega
+  have hi1_gt : sNodes ⟨k.1, by omega⟩ < gNodes ⟨i.1 + 1, by omega⟩ := by
+    by_contra hle
+    have hsub : Finset.Iic (⟨i.1 + 1, by omega⟩ : Fin M) ⊆ Fset := fun j hj ↦ Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, (hg_mono.monotone (Finset.mem_Iic.mp hj)).trans (not_lt.mp hle)⟩
+    have hcard_ge : i.1 + 1 < Fset.card := by simpa [Fin.card_Iic] using Finset.card_le_card hsub
+    dsimp [i] at hcard_ge; omega
+  refine ⟨i, hi_le, ?_⟩
+  by_contra hlt
+  obtain ⟨m, hm⟩ := hg_mem ⟨i.1 + 1, by omega⟩
+  have hm1 : k.1 < m.1 := hs_mono.lt_iff_lt.mp (hm ▸ hi1_gt)
+  have hm2 : m.1 < k.1 + 1 := hs_mono.lt_iff_lt.mp (hm ▸ not_le.mp hlt)
+  omega
+
+/-- Sort an `n`-element `Finset EReal` containing `Set.range P.nodes` into a `TangentNodes ρ n`
+configuration with the same underlying node set. -/
+lemma assemble_tangentNodes {ρ : ℝ → ℝ} (P : CompatiblePartition ρ) {n : ℕ}
+    (hn2 : 2 ≤ n) (nodeSet : Finset EReal) (hsub : Finset.univ.image P.nodes ⊆ nodeSet)
+    (hcard : nodeSet.card = n) :
+    ∃ S : TangentNodes ρ n, Set.range S.nodes = (nodeSet : Set EReal) := by
+  let f : Fin n ↪o EReal := nodeSet.orderEmbOfFin hcard
+  have hf_finset : Finset.univ.image f = nodeSet := by
+    refine Finset.eq_of_subset_of_card_le (fun z hz ↦ ?_) ?_
+    · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hz; exact Finset.orderEmbOfFin_mem nodeSet hcard k
+    · rw [Finset.card_image_of_injective _ f.injective, Finset.card_fin, hcard]
+  have hf_range : Set.range f = (nodeSet : Set EReal) := by
+    rw [← hf_finset, Finset.coe_image, Finset.coe_univ, Set.image_univ]
+  have hbot : f ⟨0, by omega⟩ = ⊥ := by
+    obtain ⟨k, hk⟩ : (⊥ : EReal) ∈ Set.range f :=
+      hf_range ▸ hsub (Finset.mem_image.mpr ⟨0, Finset.mem_univ _, P.nodes_zero⟩)
+    by_contra hne
+    have hk0 : (⟨0, by omega⟩ : Fin n) < k := Fin.mk_lt_mk.mpr (by
+      have : k.1 ≠ 0 := fun h0 ↦ hne (hk ▸ congrArg f (Fin.ext h0.symm)); omega)
+    exact (f.strictMono hk0).not_ge (hk ▸ bot_le)
+  have htop : f ⟨n - 1, Nat.sub_lt (by omega) zero_lt_one⟩ = ⊤ := by
+    obtain ⟨k, hk⟩ : (⊤ : EReal) ∈ Set.range f :=
+      hf_range ▸ hsub (Finset.mem_image.mpr ⟨Fin.last _, Finset.mem_univ _, P.nodes_last⟩)
+    by_contra hne
+    have hklast : k < (⟨n - 1, Nat.sub_lt (by omega) zero_lt_one⟩ : Fin n) := Fin.mk_lt_mk.mpr (by
+      have : k.1 ≠ n - 1 := fun h0 ↦ hne (hk ▸ congrArg f (Fin.ext h0.symm)); omega)
+    exact (f.strictMono hklast).not_ge (hk ▸ le_top)
+  refine ⟨{
+    two_le := hn2, nodes := f, strictMono_nodes := f.strictMono
+    nodes_zero := hbot, nodes_last := htop
+    extZeroSet_subset := by
+      rw [← P.range_nodes, hf_range]; rintro z ⟨j, rfl⟩
+      exact hsub (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩) }, hf_range⟩
+
+end EquidistributionAndNodes
+
+end Papers.arxiv_2303_11617

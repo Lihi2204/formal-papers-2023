@@ -1,0 +1,1193 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Juan Vidal Alegría, Fredrik Rusek,
+   "Trade-Offs in Decentralized Multi-Antenna Architectures: Sparse Combining Modules for WAX
+   Decomposition", arXiv:2309.04297 (v1), https://arxiv.org/abs/2309.04297v1, DOI:
+   https://doi.org/10.1109/TSP.2023.3302939. Original paper copyright (c) 2023 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
+-/
+
+public import Mathlib.Algebra.ContinuedFractions.Basic
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Papers.arxiv_2309_04297.EquivalentFormulation
+
+import Mathlib.Algebra.ContinuedFractions.Translations
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2309_04297.HybridCombining
+import Papers.arxiv_2309_04297.SparseCombining
+import TauCeti.LinearAlgebra.Matrix.Rank
+import TauCeti.MeasureTheory.Constructions.Pi
+
+/-!
+# Generalized Euclidean Combining Construction, Sparsity, and Continued-Fraction Trade-Off
+
+This module formalizes Section IV-C of `arXiv:2309.04297v1` under standard Lean axioms:
+1. Euclidean quotients `euclidQuotients`, step count `waxNQ`, continued fraction `waxQtot`,
+   `waxQtot_eq_div`, and `waxQtot_bound_iff_achievableTradeoff`.
+2. Algorithm 1 (`alg1TailEntry`, `alg1Tail`, `tildeAB4`, `tildeA4`, `combiningA4`), Figure 2
+   (`Mp = 12, Tp = 9, Φ = 3`), exact ones count `(Tp - 1) + Φ - gcd (Tp - 1) Φ`, and
+   `erratum_alg1_sparsity_formula` (`main.tex` line 501).
+3. Reductions to `combiningA1`, `combiningA2`, and (via `alg1ColSwap`) `combiningA3`, WAX validity
+   for centralized (`Φ = 0`) and fully decentralized (`Tp = 1`, `L = K`) architectures,
+   `conjectureAb4`, and unconditional proofs of Conjecture 1 for all `1`-step and `2`-step
+   continued-fraction instances (`conjectureAb4_of_dvd_sub_one`, `conjectureAb4_of_sub_one_dvd`,
+   `conjectureAb4_of_waxJ_dvd`, `conjectureAb4_of_contFrac_length_le_two`).
+
+## Main declarations
+
+* `euclidQuotients`, `waxNQ`, `euclidQuotients_length_pos`, `waxNQ_le_min`, `contFracQuotients`,
+  `evalContFrac`, `toGenContFractSeq`, `evalContFrac_eq_genContFract_convs'`, `waxQtot`,
+  `waxQtot_eq_div`, `waxQtot_bound_iff_achievableTradeoff`.
+* `alg1TailEntry`, `alg1Tail`, `tildeAB4`, `tildeA4`, `combiningA4`, `onesCount_alg1Tail_eq`,
+  `alg1Tail_frobenius_sq`, `tildeAB4_tail_frobenius_sq`, `fig_euler_alg1Tail_eq`,
+  `fig_euler_entries`, `fig_euler_quotients_and_ones`, `erratum_alg1_sparsity_formula`.
+* `tildeAB4_eq_tildeAB1_of_dvd`, `combiningA4_eq_combiningA1_of_dvd`,
+  `tildeAB4_eq_tildeAB2_of_dvd`, `combiningA4_eq_combiningA2_of_dvd`, `alg1ColSwap`,
+  `tildeAB4_submatrix_alg1ColSwap_eq_tildeAB3_of_dvd`, `tildeA4_perm_mul_eq_tildeA3_of_dvd`,
+  `isValidWAXCombining_combiningA4_iff_combiningA3_of_dvd`.
+* `isValidWAXCombining_combiningA4_centralized`, `tildeA4_fullyDecentralized_eq_one`,
+  `isValidWAXCombining_combiningA4_fullyDecentralized`, `conjectureAb4`,
+  `conjectureAb4_of_dvd_sub_one`, `conjectureAb4_of_sub_one_dvd`, `conjectureAb4_of_waxJ_dvd`,
+  `conjectureAb4_of_contFrac_length_le_two`.
+
+## Source correspondence
+
+* `\label{alg:A_gen_const}`, `\label{fig:euler}`: `alg1TailEntry`, `alg1Tail`, `tildeAB4`,
+  `tildeA4`, `combiningA4`, `fig_euler_alg1Tail_eq`, `fig_euler_entries`,
+  `fig_euler_quotients_and_ones`, `onesCount_alg1Tail_eq`, `tildeAB4_tail_frobenius_sq`.
+* `\label{con:Ab4}`, `\eqref{eq:cond_Ab4}`, `\eqref{eq:Q_cont}`: `euclidQuotients`, `waxNQ`,
+  `waxNQ_le_min`, `evalContFrac`, `waxQtot`, `waxQtot_eq_div`,
+  `waxQtot_bound_iff_achievableTradeoff`, `conjectureAb4`.
+* `Section IV-C` (`main.tex` lines 511–513): `tildeAB4_eq_tildeAB1_of_dvd`,
+  `tildeAB4_eq_tildeAB2_of_dvd`, `alg1ColSwap`, `conjectureAb4_of_dvd_sub_one`,
+  `conjectureAb4_of_sub_one_dvd`, `conjectureAb4_of_waxJ_dvd`,
+  `conjectureAb4_of_contFrac_length_le_two`, `isValidWAXCombining_combiningA4_centralized`,
+  `tildeA4_fullyDecentralized_eq_one`, `isValidWAXCombining_combiningA4_fullyDecentralized`.
+
+## Formalization Notes
+
+* `main.tex` line 501 (`Section IV-C`): prints
+  `\|[\widetilde{A}_B]_{:, 2:T_P}\|_F^2 = \Phi - \mathrm{GCD}(T_P - 1, \Phi)`; the true count is
+  `(T_P - 1) + \Phi - \mathrm{GCD}(T_P - 1, \Phi)` (`onesCount_alg1Tail_eq`,
+  `erratum_alg1_sparsity_formula`). See `README.md#formalization-notes`.
+-/
+
+public section
+
+namespace Papers.arxiv_2309_04297
+
+open Matrix MeasureTheory
+open scoped Kronecker
+
+/-! ### 1. Euclidean quotients, iteration count, continued fraction, and achievable trade-off -/
+
+section ContinuedFraction
+
+/-- Sequence of positive Euclidean quotients `[Q_1, ..., Q_{N_Q}]` generated by the alternating
+horizontal/vertical division loop on remaining column count `rRow` and row count `rCol`. -/
+def euclidQuotients (rRow rCol : ℕ) : List ℕ :=
+  if rRow = 0 ∨ rCol = 0 then []
+  else if rCol > rRow then (rCol / rRow) :: euclidQuotients rRow (rCol % rRow)
+  else (rRow / rCol) :: euclidQuotients (rRow % rCol) rCol
+termination_by rRow + rCol
+decreasing_by
+  all_goals rename_i h0 hgt; push Not at h0; rcases h0 with ⟨hr0, hc0⟩
+  · have hlt : rCol % rRow < rRow := Nat.mod_lt _ (Nat.pos_of_ne_zero hr0); omega
+  · have hlt : rRow % rCol < rCol := Nat.mod_lt _ (Nat.pos_of_ne_zero hc0); omega
+
+/-- Unfolding equation for `euclidQuotients`. -/
+theorem euclidQuotients_def (rRow rCol : ℕ) :
+    euclidQuotients rRow rCol =
+      if rRow = 0 ∨ rCol = 0 then []
+      else if rCol > rRow then (rCol / rRow) :: euclidQuotients rRow (rCol % rRow)
+      else (rRow / rCol) :: euclidQuotients (rRow % rCol) rCol := by rw [euclidQuotients]
+
+@[simp, grind =]
+theorem euclidQuotients_zero_left (rCol : ℕ) : euclidQuotients 0 rCol = [] := by
+  rw [euclidQuotients_def]; simp
+
+@[simp, grind =]
+theorem euclidQuotients_zero_right (rRow : ℕ) : euclidQuotients rRow 0 = [] := by
+  rw [euclidQuotients_def]; simp
+
+/-- When `0 < rRow` and `0 < rCol`, `euclidQuotients rRow rCol` is nonempty. -/
+theorem euclidQuotients_ne_nil {rRow rCol : ℕ} (hr : 0 < rRow) (hc : 0 < rCol) :
+    euclidQuotients rRow rCol ≠ [] := by
+  rw [euclidQuotients_def, ite_eq_right (by omega)]; by_cases hgt : rCol > rRow <;> simp [hgt]
+
+/-- When `0 < rRow` and `0 < rCol`, `euclidQuotients rRow rCol` has positive length. -/
+theorem euclidQuotients_length_pos {rRow rCol : ℕ} (hr : 0 < rRow) (hc : 0 < rCol) :
+    0 < (euclidQuotients rRow rCol).length :=
+  List.length_pos_iff_ne_nil.mpr (euclidQuotients_ne_nil hr hc)
+
+/-- `(euclidQuotients rRow rCol).length` never exceeds `min rRow rCol`. -/
+theorem euclidQuotients_length_le_min (rRow rCol : ℕ) :
+    (euclidQuotients rRow rCol).length ≤ min rRow rCol := by
+  suffices h : ∀ n a b, a + b = n → (euclidQuotients a b).length ≤ min a b from
+    h (rRow + rCol) rRow rCol rfl
+  intro n; induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro a b hn; rw [euclidQuotients_def]
+    by_cases h0 : a = 0 ∨ b = 0
+    · rw [ite_eq_left h0]; simp
+    · rw [ite_eq_right h0]; push Not at h0; rcases h0 with ⟨ha0, hb0⟩
+      have ha : 0 < a := Nat.pos_of_ne_zero ha0
+      have hb : 0 < b := Nat.pos_of_ne_zero hb0
+      by_cases hgt : b > a
+      · rw [ite_eq_left hgt, List.length_cons]
+        have hlt : b % a < a := Nat.mod_lt b ha
+        have hstep := ih (a + b % a) (by omega) a (b % a) rfl
+        have h1 : min a (b % a) = b % a := Nat.min_eq_right (le_of_lt hlt)
+        have h2 : min a b = a := Nat.min_eq_left (le_of_lt hgt); omega
+      · rw [ite_eq_right hgt, List.length_cons]
+        have hlt : a % b < b := Nat.mod_lt a hb
+        have hstep := ih (a % b + b) (by omega) (a % b) b rfl
+        have h1 : min (a % b) b = a % b := Nat.min_eq_left (le_of_lt hlt)
+        have h2 : min a b = b := Nat.min_eq_right (not_lt.mp hgt); omega
+
+/-- Number of Euclidean steps `N_Q` taken by the block-allocation loop for `Tp` and `Φ`. -/
+def waxNQ (Tp Φ : ℕ) : ℕ := (euclidQuotients (Tp - 1) Φ).length
+
+/-- Definitional expansion of `waxNQ`. -/
+theorem waxNQ_def (Tp Φ : ℕ) : waxNQ Tp Φ = (euclidQuotients (Tp - 1) Φ).length := by rfl
+
+/-- When `1 < Tp` and `0 < Φ`, `0 < waxNQ Tp Φ`. -/
+theorem waxNQ_pos {Tp Φ : ℕ} (hTp : 1 < Tp) (hPhi : 0 < Φ) : 0 < waxNQ Tp Φ :=
+  euclidQuotients_length_pos (by omega) hPhi
+
+/-- For all `Tp` and `Φ`, `waxNQ Tp Φ ≤ min (Tp - 1) Φ`. -/
+theorem waxNQ_le_min (Tp Φ : ℕ) : waxNQ Tp Φ ≤ min (Tp - 1) Φ :=
+  euclidQuotients_length_le_min (Tp - 1) Φ
+
+/-- Continued-fraction quotient sequence of `rRow / rCol`, prepending `0` when `rRow < rCol`. -/
+def contFracQuotients (rRow rCol : ℕ) : List ℕ :=
+  if rCol = 0 then []
+  else if rRow < rCol then 0 :: euclidQuotients rRow rCol
+  else euclidQuotients rRow rCol
+
+/-- Definitional expansion of `contFracQuotients`. -/
+theorem contFracQuotients_def (rRow rCol : ℕ) :
+    contFracQuotients rRow rCol =
+      if rCol = 0 then [] else if rRow < rCol then 0 :: euclidQuotients rRow rCol
+      else euclidQuotients rRow rCol := by rfl
+
+@[simp]
+theorem contFracQuotients_eq_euclidQuotients_of_le {rRow rCol : ℕ} (hc : 0 < rCol)
+    (hle : rCol ≤ rRow) : contFracQuotients rRow rCol = euclidQuotients rRow rCol := by
+  rw [contFracQuotients_def, ite_eq_right hc.ne', ite_eq_right (not_lt.mpr hle)]
+
+/-- Evaluate a finite continued fraction `[q_1, q_2, ..., q_n]` over `ℝ`. -/
+noncomputable def evalContFrac : List ℕ → ℝ
+  | [] => 0
+  | [q] => (q : ℝ)
+  | q :: q' :: qs => (q : ℝ) + (evalContFrac (q' :: qs))⁻¹
+
+@[simp, grind =]
+theorem evalContFrac_nil : evalContFrac [] = 0 := by rfl
+
+@[simp, grind =]
+theorem evalContFrac_singleton (q : ℕ) : evalContFrac [q] = (q : ℝ) := by rfl
+
+/-- Evaluation of `evalContFrac` on `q :: qs` when `qs` is nonempty. -/
+theorem evalContFrac_cons_of_ne_nil (q : ℕ) {qs : List ℕ} (hqs : qs ≠ []) :
+    evalContFrac (q :: qs) = (q : ℝ) + (evalContFrac qs)⁻¹ := by
+  cases qs with | nil => contradiction | cons _ _ => rfl
+
+/-- Sequence of simple continued-fraction pairs `(1, q)` built from a finite list of partial
+denominators. -/
+def toGenContFractSeq : List ℕ → Stream'.Seq (GenContFract.Pair ℝ)
+  | [] => Stream'.Seq.nil
+  | q :: qs => Stream'.Seq.cons ⟨(1 : ℝ), (q : ℝ)⟩ (toGenContFractSeq qs)
+
+private lemma convs'Aux_toGenContFractSeq : ∀ qs : List ℕ, qs ≠ [] →
+    GenContFract.convs'Aux (toGenContFractSeq qs) qs.length = (evalContFrac qs)⁻¹
+  | [], h => (h rfl).elim
+  | [q], _ => by
+    rw [toGenContFractSeq, List.length_singleton, GenContFract.convs'Aux_succ_some
+      (Stream'.Seq.head_cons _ _) 0, Stream'.Seq.tail_cons, GenContFract.zeroth_conv'Aux_eq_zero,
+      add_zero, evalContFrac_singleton, one_div]
+  | q :: q' :: qs, _ => by
+    have hrec := convs'Aux_toGenContFractSeq (q' :: qs) (List.cons_ne_nil _ _)
+    rw [toGenContFractSeq, List.length_cons, GenContFract.convs'Aux_succ_some
+      (Stream'.Seq.head_cons _ _) _, Stream'.Seq.tail_cons, hrec,
+      evalContFrac_cons_of_ne_nil q (List.cons_ne_nil q' qs), one_div]
+
+/-- Finite-list continued fraction evaluation `evalContFrac (q :: qs)` agrees with Mathlib's
+`GenContFract.convs'` for the simple continued fraction `[q; qs]`. -/
+theorem evalContFrac_eq_genContFract_convs' (q : ℕ) (qs : List ℕ) :
+    evalContFrac (q :: qs) =
+      ({ h := (q : ℝ), s := toGenContFractSeq qs } : GenContFract ℝ).convs' qs.length := by
+  cases qs with
+  | nil => rw [evalContFrac_singleton, List.length_nil, GenContFract.zeroth_conv'_eq_h]
+  | cons q' qs' =>
+    rw [evalContFrac_cons_of_ne_nil q (List.cons_ne_nil q' qs'), GenContFract.convs',
+      convs'Aux_toGenContFractSeq (q' :: qs') (List.cons_ne_nil q' qs')]
+
+private lemma evalContFrac_euclidQuotients_aux (rRow rCol : ℕ) :
+    (0 < rCol → rCol ≤ rRow → evalContFrac (euclidQuotients rRow rCol) = (rRow : ℝ) / rCol) ∧
+      (0 < rRow → rRow < rCol →
+        evalContFrac (euclidQuotients rRow rCol) = (rCol : ℝ) / rRow) := by
+  suffices h : ∀ n rRow rCol, rRow + rCol = n →
+      (0 < rCol → rCol ≤ rRow → evalContFrac (euclidQuotients rRow rCol) = (rRow : ℝ) / rCol) ∧
+        (0 < rRow → rRow < rCol →
+          evalContFrac (euclidQuotients rRow rCol) = (rCol : ℝ) / rRow) from
+    h (rRow + rCol) rRow rCol rfl
+  intro n; induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro rRow rCol hn; refine ⟨fun hc hle ↦ ?_, fun hr hlt ↦ ?_⟩
+    · have hr : 0 < rRow := lt_of_lt_of_le hc hle
+      rw [euclidQuotients_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle)]
+      by_cases hrem : rRow % rCol = 0
+      · rw [hrem, euclidQuotients_zero_left, evalContFrac_singleton,
+          eq_div_iff (Nat.cast_ne_zero.mpr hc.ne')]
+        have hdiv : (rRow / rCol) * rCol = rRow := by
+          have := Nat.div_add_mod rRow rCol; linarith [mul_comm rCol (rRow / rCol)]
+        exact_mod_cast hdiv
+      · have hrem_pos : 0 < rRow % rCol := Nat.pos_of_ne_zero hrem
+        have hrem_lt : rRow % rCol < rCol := Nat.mod_lt _ hc
+        rw [evalContFrac_cons_of_ne_nil _ (euclidQuotients_ne_nil hrem_pos hc)]
+        have hih := (ih (rRow % rCol + rCol) (by omega) (rRow % rCol) rCol rfl).2 hrem_pos hrem_lt
+        rw [hih, inv_div, add_div' _ _ _ (Nat.cast_ne_zero.mpr hc.ne')]; congr 1
+        have hdiv : (rRow / rCol : ℕ) * rCol + rRow % rCol = rRow := by
+          have := Nat.div_add_mod rRow rCol; linarith [mul_comm rCol (rRow / rCol)]
+        exact_mod_cast hdiv
+    · have hc : 0 < rCol := lt_trans hr hlt
+      rw [euclidQuotients_def, ite_eq_right (by omega), ite_eq_left hlt]
+      by_cases hrem : rCol % rRow = 0
+      · rw [hrem, euclidQuotients_zero_right, evalContFrac_singleton,
+          eq_div_iff (Nat.cast_ne_zero.mpr hr.ne')]
+        have hdiv : (rCol / rRow) * rRow = rCol := by
+          have := Nat.div_add_mod rCol rRow; linarith [mul_comm rRow (rCol / rRow)]
+        exact_mod_cast hdiv
+      · have hrem_pos : 0 < rCol % rRow := Nat.pos_of_ne_zero hrem
+        have hrem_lt : rCol % rRow < rRow := Nat.mod_lt _ hr
+        rw [evalContFrac_cons_of_ne_nil _ (euclidQuotients_ne_nil hr hrem_pos)]
+        have hih := (ih (rRow + rCol % rRow) (by omega) rRow (rCol % rRow) rfl).1
+          hrem_pos (le_of_lt hrem_lt)
+        rw [hih, inv_div, add_div' _ _ _ (Nat.cast_ne_zero.mpr hr.ne')]; congr 1
+        have hdiv : (rCol / rRow : ℕ) * rRow + rCol % rRow = rCol := by
+          have := Nat.div_add_mod rCol rRow; linarith [mul_comm rRow (rCol / rRow)]
+        exact_mod_cast hdiv
+
+/-- When `0 < rCol ≤ rRow`, `evalContFrac (euclidQuotients rRow rCol) = rRow / rCol`. -/
+theorem evalContFrac_euclidQuotients_ge {rRow rCol : ℕ} (hc : 0 < rCol) (hle : rCol ≤ rRow) :
+    evalContFrac (euclidQuotients rRow rCol) = (rRow : ℝ) / rCol :=
+  (evalContFrac_euclidQuotients_aux rRow rCol).1 hc hle
+
+/-- When `0 < rRow < rCol`, `evalContFrac (euclidQuotients rRow rCol) = rCol / rRow`. -/
+theorem evalContFrac_euclidQuotients_lt {rRow rCol : ℕ} (hr : 0 < rRow) (hlt : rRow < rCol) :
+    evalContFrac (euclidQuotients rRow rCol) = (rCol : ℝ) / rRow :=
+  (evalContFrac_euclidQuotients_aux rRow rCol).2 hr hlt
+
+/-- Continued-fraction value `Q_tot` of `(Tp - 1) / Φ` (`\eqref{eq:Q_cont}`). -/
+noncomputable def waxQtot (Tp Φ : ℕ) : ℝ := evalContFrac (contFracQuotients (Tp - 1) Φ)
+
+/-- Definitional expansion of `waxQtot`. -/
+theorem waxQtot_def (Tp Φ : ℕ) :
+    waxQtot Tp Φ = evalContFrac (contFracQuotients (Tp - 1) Φ) := by rfl
+
+/-- For `1 < Tp` and `0 < Φ`, `waxQtot Tp Φ = (Tp - 1) / Φ`. -/
+theorem waxQtot_eq_div {Tp Φ : ℕ} (hTp : 1 < Tp) (hPhi : 0 < Φ) :
+    waxQtot Tp Φ = (Tp - 1 : ℝ) / Φ := by
+  have hr : 0 < Tp - 1 := by omega
+  have hcast : ((Tp - 1 : ℕ) : ℝ) = (Tp : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ Tp), Nat.cast_one]
+  rw [waxQtot_def, contFracQuotients_def, ite_eq_right hPhi.ne', ← hcast]
+  by_cases hlt : Tp - 1 < Φ
+  · rw [ite_eq_left hlt, evalContFrac_cons_of_ne_nil 0 (euclidQuotients_ne_nil hr hPhi),
+      Nat.cast_zero, zero_add, evalContFrac_euclidQuotients_lt hr hlt, inv_div]
+  · rw [ite_eq_right hlt]; exact evalContFrac_euclidQuotients_ge hPhi (not_lt.mp hlt)
+
+/-- Substituting `waxQtot Tp Φ` into `K / (1 + Q_tot) ≤ L` (`\eqref{eq:cond_Ab4}`) recovers
+`achievableTradeoff (Tp + Φ) Tp K L` (`\eqref{eq:new_tradeoff}`). -/
+theorem waxQtot_bound_iff_achievableTradeoff {Tp Φ K L : ℕ} (hTp : 1 < Tp) (hPhi : 0 < Φ) :
+    (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L ↔ achievableTradeoff (Tp + Φ) Tp K L := by
+  rw [waxQtot_eq_div hTp hPhi, achievableTradeoff_def]
+  have hPhir : (Φ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hPhi.ne'
+  have h1 : 1 + ((Tp : ℝ) - 1) / Φ = (((Tp + Φ : ℕ) : ℝ) - 1) / Φ := by
+    rw [one_add_div hPhir]; push_cast; ring
+  have h2 : ((Tp + Φ : ℕ) : ℝ) - Tp = Φ := by push_cast; ring
+  rw [h1, h2, div_div_eq_mul_div]
+
+end ContinuedFraction
+
+/-! ### 2. Euclidean block-allocation matrix, Figure 2 benchmark, and sparsity -/
+
+section TailMatrixAndSparsity
+
+/-- Entry `(r, c)` (`0`-indexed, `r < Φ`, `c < Tp - 1`) of `[\widetilde{A}_B]_{:, 2:Tp}` produced
+by the Euclidean block-allocation loop. -/
+def alg1TailEntry (rRow rCol r c : ℕ) : ℕ :=
+  if rRow = 0 ∨ rCol = 0 then 0
+  else if rCol > rRow then
+    let q := rCol / rRow
+    if r < q * rRow then (if r % rRow = c then 1 else 0)
+    else alg1TailEntry rRow (rCol % rRow) (r - q * rRow) c
+  else
+    let q := rRow / rCol
+    if c < q * rCol then (if c % rCol = r then 1 else 0)
+    else alg1TailEntry (rRow % rCol) rCol r (c - q * rCol)
+termination_by rRow + rCol
+decreasing_by
+  all_goals rename_i h0 _ _; push Not at h0; rcases h0 with ⟨hr0, hc0⟩
+  · have hlt : rCol % rRow < rRow := Nat.mod_lt _ (Nat.pos_of_ne_zero hr0); omega
+  · have hlt : rRow % rCol < rCol := Nat.mod_lt _ (Nat.pos_of_ne_zero hc0); omega
+
+/-- Unfolding equation for `alg1TailEntry`. -/
+theorem alg1TailEntry_def (rRow rCol r c : ℕ) :
+    alg1TailEntry rRow rCol r c =
+      if rRow = 0 ∨ rCol = 0 then 0
+      else if rCol > rRow then
+        let q := rCol / rRow
+        if r < q * rRow then (if r % rRow = c then 1 else 0)
+        else alg1TailEntry rRow (rCol % rRow) (r - q * rRow) c
+      else
+        let q := rRow / rCol
+        if c < q * rCol then (if c % rCol = r then 1 else 0)
+        else alg1TailEntry (rRow % rCol) rCol r (c - q * rCol) := by
+  rw [alg1TailEntry]
+
+@[simp, grind =]
+theorem alg1TailEntry_zero_left (rCol r c : ℕ) : alg1TailEntry 0 rCol r c = 0 := by
+  rw [alg1TailEntry_def]; simp
+
+@[simp, grind =]
+theorem alg1TailEntry_zero_right (rRow r c : ℕ) : alg1TailEntry rRow 0 r c = 0 := by
+  rw [alg1TailEntry_def]; simp
+
+/-- Every entry of `alg1TailEntry` lies in `{0, 1}`. -/
+theorem alg1TailEntry_eq_zero_or_one (rRow rCol r c : ℕ) :
+    alg1TailEntry rRow rCol r c = 0 ∨ alg1TailEntry rRow rCol r c = 1 := by
+  suffices h : ∀ n rRow rCol r c, rRow + rCol = n →
+      alg1TailEntry rRow rCol r c = 0 ∨ alg1TailEntry rRow rCol r c = 1 from
+    h (rRow + rCol) rRow rCol r c rfl
+  intro n; induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro rRow rCol r c hn; rw [alg1TailEntry_def]
+    by_cases h0 : rRow = 0 ∨ rCol = 0
+    · rw [ite_eq_left h0]; left; rfl
+    · rw [ite_eq_right h0]; push Not at h0; rcases h0 with ⟨hr0, hc0⟩
+      by_cases hgt : rCol > rRow
+      · rw [ite_eq_left hgt]; dsimp only
+        by_cases hr : r < (rCol / rRow) * rRow
+        · rw [ite_eq_left hr]; by_cases hm : r % rRow = c <;> simp [hm]
+        · rw [ite_eq_right hr]
+          have hlt : rCol % rRow < rRow := Nat.mod_lt _ (Nat.pos_of_ne_zero hr0)
+          exact ih (rRow + rCol % rRow) (by omega) rRow (rCol % rRow) _ c rfl
+      · rw [ite_eq_right hgt]; dsimp only
+        by_cases hc : c < (rRow / rCol) * rCol
+        · rw [ite_eq_left hc]; by_cases hm : c % rCol = r <;> simp [hm]
+        · rw [ite_eq_right hc]
+          have hlt : rRow % rCol < rCol := Nat.mod_lt _ (Nat.pos_of_ne_zero hc0)
+          exact ih (rRow % rCol + rCol) (by omega) (rRow % rCol) rCol r _ rfl
+
+@[simp]
+theorem alg1TailEntry_sq (rRow rCol r c : ℕ) :
+    alg1TailEntry rRow rCol r c ^ 2 = alg1TailEntry rRow rCol r c := by
+  rcases alg1TailEntry_eq_zero_or_one rRow rCol r c with h | h <;> simp [h]
+
+/-- The `rCol × rRow` (`Φ × (Tp - 1)`) tail matrix `[\widetilde{A}_B]_{:, 2:Tp}` produced by the
+Euclidean block-allocation loop. -/
+def alg1Tail (rRow rCol : ℕ) : Matrix (Fin rCol) (Fin rRow) ℕ :=
+  Matrix.of fun r c ↦ alg1TailEntry rRow rCol r.1 c.1
+
+/-- Definitional expansion of `alg1Tail`. -/
+theorem alg1Tail_def (rRow rCol : ℕ) :
+    alg1Tail rRow rCol = Matrix.of fun r c ↦ alg1TailEntry rRow rCol r.1 c.1 := by rfl
+
+@[simp, grind =]
+theorem alg1Tail_apply (rRow rCol : ℕ) (r : Fin rCol) (c : Fin rRow) :
+    alg1Tail rRow rCol r c = alg1TailEntry rRow rCol r.1 c.1 := by rfl
+
+/-- Generalized Euclidean bottom-block construction `\widetilde{A}_B` of size `Φ × Tp`. -/
+def tildeAB4 {R : Type*} [NatCast R] (Tp Φ : ℕ) (α : ℕ → R) : Matrix (Fin Φ) (Fin Tp) R :=
+  Matrix.of fun r c ↦
+    if c.1 = 0 then α r.1 else (alg1TailEntry (Tp - 1) Φ r.1 (c.1 - 1) : R)
+
+/-- Definitional expansion of `tildeAB4`. -/
+theorem tildeAB4_def {R : Type*} [NatCast R] (Tp Φ : ℕ) (α : ℕ → R) :
+    tildeAB4 Tp Φ α = Matrix.of fun r c ↦
+      if c.1 = 0 then α r.1 else (alg1TailEntry (Tp - 1) Φ r.1 (c.1 - 1) : R) := by rfl
+
+@[simp, grind =]
+theorem tildeAB4_apply {R : Type*} [NatCast R] (Tp Φ : ℕ) (α : ℕ → R) (r : Fin Φ) (c : Fin Tp) :
+    tildeAB4 Tp Φ α r c =
+      if c.1 = 0 then α r.1 else (alg1TailEntry (Tp - 1) Φ r.1 (c.1 - 1) : R) := by rfl
+
+/-- Tail-column entry of `tildeAB4` in terms of `alg1Tail (Tp - 1) Φ`. -/
+theorem tildeAB4_apply_succ {R : Type*} [NatCast R] {Tp Φ : ℕ} (hTp : 0 < Tp) (α : ℕ → R)
+    (r : Fin Φ) (c : Fin (Tp - 1)) :
+    tildeAB4 Tp Φ α r ⟨c.1 + 1, by omega⟩ = (alg1Tail (Tp - 1) Φ r c : R) := by
+  rw [tildeAB4_apply, ite_eq_right (Nat.succ_ne_zero c.1), Nat.add_sub_cancel, alg1Tail_apply]
+
+/-- Reduced panel combining matrix `\widetilde{A}` associated to `tildeAB4`. -/
+def tildeA4 {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R) :
+    Matrix (Fin Tp ⊕ Fin Φ) (Fin Tp) R := fromBotPanelBlock (tildeAB4 Tp Φ α)
+
+/-- Definitional expansion of `tildeA4`. -/
+theorem tildeA4_def {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R) :
+    tildeA4 Tp Φ α = fromBotPanelBlock (tildeAB4 Tp Φ α) := by rfl
+
+@[simp, grind =]
+theorem tildeA4_apply_inl {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R)
+    (m₁ c : Fin Tp) :
+    tildeA4 Tp Φ α (Sum.inl m₁) c = (1 : Matrix (Fin Tp) (Fin Tp) R) m₁ c := by
+  rw [tildeA4_def, fromBotPanelBlock_apply_inl]
+
+@[simp, grind =]
+theorem tildeA4_apply_inr {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R)
+    (m₂ : Fin Φ) (c : Fin Tp) :
+    tildeA4 Tp Φ α (Sum.inr m₂) c = tildeAB4 Tp Φ α m₂ c := by
+  rw [tildeA4_def, fromBotPanelBlock_apply_inr]
+
+@[simp]
+theorem topPanelBlock_tildeA4 {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R) :
+    topPanelBlock (tildeA4 Tp Φ α) = (1 : Matrix (Fin Tp) (Fin Tp) R) := by
+  rw [tildeA4_def, topPanelBlock_fromBotPanelBlock]
+
+@[simp]
+theorem botPanelBlock_tildeA4 {R : Type*} [NatCast R] [Zero R] [One R] (Tp Φ : ℕ) (α : ℕ → R) :
+    botPanelBlock (tildeA4 Tp Φ α) = tildeAB4 Tp Φ α := by
+  rw [tildeA4_def, botPanelBlock_fromBotPanelBlock]
+
+/-- Full Kronecker combining matrix `tildeA4 Tp Φ α ⊗ₖ 1_L`. -/
+def combiningA4 {R : Type*} [NatCast R] [Mul R] [Zero R] [One R] (Tp Φ L : ℕ) (α : ℕ → R) :
+    Matrix ((Fin Tp ⊕ Fin Φ) × Fin L) (Fin Tp × Fin L) R :=
+  tildeA4 Tp Φ α ⊗ₖ (1 : Matrix (Fin L) (Fin L) R)
+
+/-- Definitional expansion of `combiningA4`. -/
+theorem combiningA4_def {R : Type*} [NatCast R] [Mul R] [Zero R] [One R]
+    (Tp Φ L : ℕ) (α : ℕ → R) :
+    combiningA4 Tp Φ L α = tildeA4 Tp Φ α ⊗ₖ (1 : Matrix (Fin L) (Fin L) R) := by rfl
+
+@[simp, grind =]
+theorem combiningA4_apply {R : Type*} [NatCast R] [Mul R] [Zero R] [One R]
+    (Tp Φ L : ℕ) (α : ℕ → R) (m : Fin Tp ⊕ Fin Φ) (i : Fin L) (c : Fin Tp) (j : Fin L) :
+    combiningA4 Tp Φ L α (m, i) (c, j) =
+      tildeA4 Tp Φ α m c * (1 : Matrix (Fin L) (Fin L) R) i j := by rfl
+
+private lemma sum_range_ite_mod_eq {m n : ℕ} (hn : 0 < n) :
+    (∑ i ∈ Finset.range (m * n), ∑ j ∈ Finset.range n, if i % n = j then 1 else 0) = m * n := by
+  have hinner : ∀ i ∈ Finset.range (m * n),
+      (∑ j ∈ Finset.range n, if i % n = j then 1 else 0) = 1 := fun i _ ↦ by
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr (Nat.mod_lt i hn))]
+  rw [Finset.sum_congr rfl hinner, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+
+/-- Exact total count of `1`s in the `rCol × rRow` matrix generated by `alg1TailEntry`. -/
+theorem sum_alg1TailEntry_range (rRow rCol : ℕ) :
+    (∑ r ∈ Finset.range rCol, ∑ c ∈ Finset.range rRow, alg1TailEntry rRow rCol r c) =
+      rRow + rCol - Nat.gcd rRow rCol := by
+  suffices h : ∀ n rRow rCol, rRow + rCol = n →
+      (∑ r ∈ Finset.range rCol, ∑ c ∈ Finset.range rRow, alg1TailEntry rRow rCol r c) =
+        rRow + rCol - Nat.gcd rRow rCol from
+    h (rRow + rCol) rRow rCol rfl
+  intro n; induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro rRow rCol hn
+    by_cases h0 : rRow = 0 ∨ rCol = 0
+    · rcases h0 with rfl | rfl <;> simp
+    · push Not at h0; rcases h0 with ⟨hr0, hc0⟩
+      have hr_pos : 0 < rRow := Nat.pos_of_ne_zero hr0
+      have hc_pos : 0 < rCol := Nat.pos_of_ne_zero hc0
+      by_cases hgt : rCol > rRow
+      · let q := rCol / rRow
+        let rem := rCol % rRow
+        have hdecomp : rCol = q * rRow + rem := by
+          dsimp only [q, rem]; have := Nat.div_add_mod rCol rRow
+          linarith [mul_comm rRow (rCol / rRow)]
+        rw [congr_arg Finset.range hdecomp, Finset.sum_range_add]
+        have htop : (∑ r ∈ Finset.range (q * rRow), ∑ c ∈ Finset.range rRow,
+            alg1TailEntry rRow rCol r c) = q * rRow := by
+          have hcongr : ∀ r ∈ Finset.range (q * rRow),
+              (∑ c ∈ Finset.range rRow, alg1TailEntry rRow rCol r c) =
+                ∑ c ∈ Finset.range rRow, if r % rRow = c then 1 else 0 := fun r hr ↦
+            Finset.sum_congr rfl fun c _ ↦ by
+              rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_left hgt]; dsimp only
+              rw [ite_eq_left (Finset.mem_range.mp hr)]
+          rw [Finset.sum_congr rfl hcongr]; exact sum_range_ite_mod_eq hr_pos
+        have hbot : (∑ r' ∈ Finset.range rem, ∑ c ∈ Finset.range rRow,
+            alg1TailEntry rRow rCol (q * rRow + r') c) = rRow + rem - Nat.gcd rRow rem := by
+          have hcongr : ∀ r' ∈ Finset.range rem,
+              (∑ c ∈ Finset.range rRow, alg1TailEntry rRow rCol (q * rRow + r') c) =
+                ∑ c ∈ Finset.range rRow, alg1TailEntry rRow rem r' c := fun r' _ ↦
+            Finset.sum_congr rfl fun c _ ↦ by
+              rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_left hgt]; dsimp only
+              have hnotlt : ¬ (q * rRow + r' < (rCol / rRow) * rRow) := by dsimp only [q]; omega
+              rw [ite_eq_right hnotlt, Nat.add_sub_cancel_left]
+          rw [Finset.sum_congr rfl hcongr]
+          have hlt : rem < rRow := Nat.mod_lt _ hr_pos
+          exact ih (rRow + rem) (by omega) rRow rem rfl
+        rw [htop, hbot]
+        have hgcd : Nat.gcd rRow rem = Nat.gcd rRow rCol := by
+          dsimp only [rem]; rw [Nat.gcd_comm rRow (rCol % rRow), ← Nat.gcd_rec rRow rCol,
+            Nat.gcd_comm]
+        have hgcd_le : Nat.gcd rRow rCol ≤ rRow := hgcd ▸ Nat.gcd_le_left rem hr_pos
+        omega
+      · let q := rRow / rCol
+        let rem := rRow % rCol
+        have hdecomp : rRow = q * rCol + rem := by
+          dsimp only [q, rem]; have := Nat.div_add_mod rRow rCol
+          linarith [mul_comm rCol (rRow / rCol)]
+        rw [Finset.sum_comm, congr_arg Finset.range hdecomp, Finset.sum_range_add]
+        have hleft : (∑ c ∈ Finset.range (q * rCol), ∑ r ∈ Finset.range rCol,
+            alg1TailEntry rRow rCol r c) = q * rCol := by
+          have hcongr : ∀ c ∈ Finset.range (q * rCol),
+              (∑ r ∈ Finset.range rCol, alg1TailEntry rRow rCol r c) =
+                ∑ r ∈ Finset.range rCol, if c % rCol = r then 1 else 0 := fun c hc ↦
+            Finset.sum_congr rfl fun r _ ↦ by
+              rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_right hgt]; dsimp only
+              rw [ite_eq_left (Finset.mem_range.mp hc)]
+          rw [Finset.sum_congr rfl hcongr]; exact sum_range_ite_mod_eq hc_pos
+        have hright : (∑ c' ∈ Finset.range rem, ∑ r ∈ Finset.range rCol,
+            alg1TailEntry rRow rCol r (q * rCol + c')) = rem + rCol - Nat.gcd rem rCol := by
+          have hcongr : ∀ c' ∈ Finset.range rem,
+              (∑ r ∈ Finset.range rCol, alg1TailEntry rRow rCol r (q * rCol + c')) =
+                ∑ r ∈ Finset.range rCol, alg1TailEntry rem rCol r c' := fun c' _ ↦
+            Finset.sum_congr rfl fun r _ ↦ by
+              rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_right hgt]; dsimp only
+              have hnotlt : ¬ (q * rCol + c' < (rRow / rCol) * rCol) := by dsimp only [q]; omega
+              rw [ite_eq_right hnotlt, Nat.add_sub_cancel_left]
+          rw [Finset.sum_congr rfl hcongr, Finset.sum_comm]
+          have hlt : rem < rCol := Nat.mod_lt _ hc_pos
+          exact ih (rem + rCol) (by omega) rem rCol rfl
+        rw [hleft, hright]
+        have hgcd : Nat.gcd rem rCol = Nat.gcd rRow rCol := by
+          dsimp only [rem]; rw [← Nat.gcd_rec rCol rRow, Nat.gcd_comm]
+        have hgcd_le : Nat.gcd rRow rCol ≤ rCol := hgcd ▸ Nat.gcd_le_right rem hc_pos
+        omega
+
+/-- Exact count of `1`s in `alg1Tail rRow rCol`: `rRow + rCol - Nat.gcd rRow rCol`. -/
+theorem onesCount_alg1Tail_eq (rRow rCol : ℕ) :
+    (∑ r : Fin rCol, ∑ c : Fin rRow, alg1Tail rRow rCol r c) =
+      rRow + rCol - Nat.gcd rRow rCol := by
+  simp_rw [alg1Tail_apply]
+  rw [Fin.sum_univ_eq_sum_range (fun r ↦ ∑ c : Fin rRow, alg1TailEntry rRow rCol r c.1)]
+  simp_rw [Fin.sum_univ_eq_sum_range]
+  exact sum_alg1TailEntry_range rRow rCol
+
+/-- Squared Frobenius norm of `alg1Tail rRow rCol` cast to any semiring `R`. -/
+theorem alg1Tail_frobenius_sq (R : Type*) [Semiring R] (rRow rCol : ℕ) :
+    (∑ r : Fin rCol, ∑ c : Fin rRow, ((alg1Tail rRow rCol r c : R)) ^ 2) =
+      ((rRow + rCol - Nat.gcd rRow rCol : ℕ) : R) := by
+  have hsq : ∀ (r : Fin rCol) (c : Fin rRow),
+      ((alg1Tail rRow rCol r c : R)) ^ 2 = (alg1Tail rRow rCol r c : R) := fun r c ↦ by
+    rw [← Nat.cast_pow, alg1Tail_apply, alg1TailEntry_sq]
+  simp_rw [hsq, ← Nat.cast_sum, onesCount_alg1Tail_eq]
+
+/-- Squared Frobenius norm of the last `Tp - 1` columns of `tildeAB4`:
+`(Tp - 1) + Φ - Nat.gcd (Tp - 1) Φ`. -/
+theorem tildeAB4_tail_frobenius_sq {R : Type*} [Semiring R] {Tp Φ : ℕ} (hTp : 0 < Tp)
+    (α : ℕ → R) :
+    (∑ r : Fin Φ, ∑ c : Fin (Tp - 1), (tildeAB4 Tp Φ α r ⟨c.1 + 1, by omega⟩) ^ 2) =
+      (((Tp - 1) + Φ - Nat.gcd (Tp - 1) Φ : ℕ) : R) := by
+  simp_rw [tildeAB4_apply_succ hTp, alg1Tail_frobenius_sq]
+
+/-- Explicit `3 × 8` tail matrix `alg1Tail 8 3` in Figure 2 (`Mp = 12, Tp = 9, Φ = 3`). -/
+theorem fig_euler_alg1Tail_eq :
+    alg1Tail 8 3 = Matrix.of ![![1, 0, 0, 1, 0, 0, 1, 0], ![0, 1, 0, 0, 1, 0, 0, 1],
+      ![0, 0, 1, 0, 0, 1, 1, 1]] := by
+  ext r c; rw [alg1Tail_apply, Matrix.of_apply]
+  fin_cases r <;> fin_cases c <;> simp [alg1TailEntry_def]
+
+/-- Closed-form entrywise formula for `alg1Tail 8 3` in Figure 2. -/
+theorem fig_euler_entries (r : Fin 3) (c : Fin 8) :
+    alg1Tail 8 3 r c =
+      if c.1 < 6 then (if c.1 % 3 = r.1 then 1 else 0)
+      else if r.1 < 2 then (if r.1 = c.1 - 6 then 1 else 0) else 1 := by
+  rw [alg1Tail_apply]; fin_cases r <;> fin_cases c <;> simp [alg1TailEntry_def]
+
+/-- Euclidean quotients, step count, continued fraction, and ones count for Figure 2. -/
+theorem fig_euler_quotients_and_ones :
+    euclidQuotients 8 3 = [2, 1, 2] ∧ waxNQ 9 3 = 3 ∧ waxQtot 9 3 = (8 : ℝ) / 3 ∧
+      (∑ r : Fin 3, ∑ c : Fin 8, alg1Tail 8 3 r c) = 10 := by
+  have hq : euclidQuotients 8 3 = [2, 1, 2] := by
+    rw [euclidQuotients_def]; norm_num; rw [euclidQuotients_def]; norm_num
+    rw [euclidQuotients_def]; norm_num
+  refine ⟨hq, by rw [waxNQ_def]; simpa using congr_arg List.length hq,
+    by rw [waxQtot_eq_div (by decide) (by decide)]; norm_num,
+    by rw [onesCount_alg1Tail_eq]; decide⟩
+
+/-- Counterexample to the printed sparsity formula `Φ - GCD(Tp - 1, Φ)` on `main.tex` line 501,
+evaluated on Figure 2 (`Mp = 12, Tp = 9, Φ = 3`): `alg1Tail 8 3` has `10` ones, strictly unequal
+to `3 - gcd 8 3 = 2`. -/
+theorem erratum_alg1_sparsity_formula :
+    (∑ r : Fin 3, ∑ c : Fin 8, alg1Tail 8 3 r c) = 10 ∧ 8 + 3 - Nat.gcd 8 3 = 10 ∧
+      3 - Nat.gcd 8 3 = 2 ∧ (∑ r : Fin 3, ∑ c : Fin 8, alg1Tail 8 3 r c) ≠ 3 - Nat.gcd 8 3 := by
+  rw [onesCount_alg1Tail_eq]; decide
+
+/-- For all `1 < Tp` and `0 < Φ`, `Φ - Nat.gcd (Tp - 1) Φ` strictly undercounts the number of ones
+in `alg1Tail (Tp - 1) Φ`. -/
+theorem erratum_alg1_sparsity_strict_gap {Tp Φ : ℕ} (hTp : 1 < Tp) (hPhi : 0 < Φ) :
+    Φ - Nat.gcd (Tp - 1) Φ < ∑ r : Fin Φ, ∑ c : Fin (Tp - 1), alg1Tail (Tp - 1) Φ r c := by
+  rw [onesCount_alg1Tail_eq]
+  have hle : Nat.gcd (Tp - 1) Φ ≤ Φ := Nat.gcd_le_right (Tp - 1) hPhi; omega
+
+end TailMatrixAndSparsity
+
+/-! ### 3. Structural equivalences, extreme architectures, and Conjecture 1 -/
+
+section ReductionsAndConjecture
+
+/-- When `0 < Φ ≤ Tp - 1` and `Φ ∣ Tp - 1`, `waxNQ Tp Φ = 1`. -/
+theorem waxNQ_eq_one_of_dvd_le {Tp Φ : ℕ} (hPhi : 0 < Φ) (hle : Φ ≤ Tp - 1)
+    (hdvd : Φ ∣ Tp - 1) : waxNQ Tp Φ = 1 := by
+  rw [waxNQ_def, euclidQuotients_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle),
+    Nat.mod_eq_zero_of_dvd hdvd, euclidQuotients_zero_left, List.length_singleton]
+
+/-- When `0 < Φ ≤ Tp - 1` and `Φ ∣ Tp - 1`, `tildeAB4` (unit first col) equals `tildeAB1`. -/
+theorem tildeAB4_eq_tildeAB1_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hPhi : 0 < Φ) (hle : Φ ≤ Tp - 1) (hdvd : Φ ∣ Tp - 1) :
+    tildeAB4 Tp Φ (fun _ ↦ (1 : R)) = tildeAB1 R Tp Φ := by
+  have hJ : waxJ Tp Φ = 0 := by rw [waxJ_eq_mod, Nat.mod_eq_zero_of_dvd hdvd]
+  ext r c; rw [tildeAB4_apply, tildeAB1_apply, hJ]
+  by_cases hc0 : c.1 = 0
+  · simp [hc0]
+  · rw [ite_eq_right hc0]; have hc1 : 1 + 0 ≤ c.1 := by omega
+    rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle)]; dsimp only
+    have hq : ((Tp - 1) / Φ) * Φ = Tp - 1 := Nat.div_mul_cancel hdvd
+    rw [ite_eq_left (by rw [hq]; omega)]
+    by_cases hmod : (c.1 - 1) % Φ = r.1 <;> simp [hc0, hc1, hmod]
+
+/-- When `0 < Φ ≤ Tp - 1` and `Φ ∣ Tp - 1`, `tildeA4` with unit first column equals `tildeA1`. -/
+theorem tildeA4_eq_tildeA1_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hPhi : 0 < Φ) (hle : Φ ≤ Tp - 1) (hdvd : Φ ∣ Tp - 1) :
+    tildeA4 Tp Φ (fun _ ↦ (1 : R)) = tildeA1 R Tp Φ := by
+  rw [tildeA4_def, tildeA1_def, tildeAB4_eq_tildeAB1_of_dvd R hPhi hle hdvd]
+
+/-- When `0 < Φ ≤ Tp - 1` and `Φ ∣ Tp - 1`, `combiningA4` with unit first column equals
+`combiningA1`. -/
+theorem combiningA4_eq_combiningA1_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ} (L : ℕ)
+    (hPhi : 0 < Φ) (hle : Φ ≤ Tp - 1) (hdvd : Φ ∣ Tp - 1) :
+    combiningA4 Tp Φ L (fun _ ↦ (1 : R)) = combiningA1 R Tp Φ L := by
+  rw [combiningA4_def, combiningA1_def, tildeA4_eq_tildeA1_of_dvd R hPhi hle hdvd]
+
+/-- When `1 < Tp`, `Tp - 1 < Φ`, `(Tp - 1) ∣ Φ`, and `∀ r < Φ, α r = α_blk (r / (Tp - 1))`,
+`tildeAB4 Tp Φ α = tildeAB2 Tp Φ α_blk`. -/
+theorem tildeAB4_eq_tildeAB2_of_dvd {R : Type*} [Semiring R] {Tp Φ : ℕ}
+    (hTp : 1 < Tp) (hlt : Tp - 1 < Φ) (hdvd : Tp - 1 ∣ Φ) {α α_blk : ℕ → R}
+    (hα : ∀ r < Φ, α r = α_blk (r / (Tp - 1))) :
+    tildeAB4 Tp Φ α = tildeAB2 Tp Φ α_blk := by
+  ext r c; rw [tildeAB4_apply, tildeAB2_apply]
+  by_cases hc0 : c.1 = 0
+  · simp [hc0, hα r.1 r.2]
+  · rw [ite_eq_right hc0, ite_eq_right hc0, alg1TailEntry_def, ite_eq_right (by omega),
+      ite_eq_left hlt]; dsimp only
+    have hq : (Φ / (Tp - 1)) * (Tp - 1) = Φ := Nat.div_mul_cancel hdvd
+    rw [ite_eq_left (by rw [hq]; exact r.2)]
+    by_cases hmod : r.1 % (Tp - 1) = c.1 - 1 <;> simp [hmod]
+
+/-- Under `tildeAB4_eq_tildeAB2_of_dvd`, `tildeA4 Tp Φ α = tildeA2 Tp Φ α_blk`. -/
+theorem tildeA4_eq_tildeA2_of_dvd {R : Type*} [Semiring R] {Tp Φ : ℕ}
+    (hTp : 1 < Tp) (hlt : Tp - 1 < Φ) (hdvd : Tp - 1 ∣ Φ) {α α_blk : ℕ → R}
+    (hα : ∀ r < Φ, α r = α_blk (r / (Tp - 1))) :
+    tildeA4 Tp Φ α = tildeA2 Tp Φ α_blk := by
+  rw [tildeA4_def, tildeA2_def, tildeAB4_eq_tildeAB2_of_dvd hTp hlt hdvd hα]
+
+/-- Under the hypotheses of `tildeAB4_eq_tildeAB2_of_dvd`,
+`combiningA4 Tp Φ L α = combiningA2 Tp Φ L α_blk`. -/
+theorem combiningA4_eq_combiningA2_of_dvd {R : Type*} [Semiring R] {Tp Φ : ℕ} (L : ℕ)
+    (hTp : 1 < Tp) (hlt : Tp - 1 < Φ) (hdvd : Tp - 1 ∣ Φ) {α α_blk : ℕ → R}
+    (hα : ∀ r < Φ, α r = α_blk (r / (Tp - 1))) :
+    combiningA4 Tp Φ L α = combiningA2 Tp Φ L α_blk := by
+  rw [combiningA4_def, combiningA2_def, tildeA4_eq_tildeA2_of_dvd hTp hlt hdvd hα]
+
+/-- When `0 < Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ`, `waxNQ Tp Φ = 2`. -/
+theorem waxNQ_eq_two_of_waxJ_dvd {Tp Φ : ℕ} (hPhi : 0 < Φ) (hle : Φ ≤ Tp - 1)
+    (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) : waxNQ Tp Φ = 2 := by
+  have hJlt : waxJ Tp Φ < Φ := by rw [waxJ_eq_mod]; exact Nat.mod_lt _ hPhi
+  have hrem : (Tp - 1) % Φ = waxJ Tp Φ := (waxJ_eq_mod Tp Φ).symm
+  rw [waxNQ_def, euclidQuotients_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle),
+    hrem, List.length_cons, euclidQuotients_def, ite_eq_right (by omega), ite_eq_left hJlt,
+    Nat.mod_eq_zero_of_dvd hdvd, euclidQuotients_zero_right, List.length_singleton]
+
+private def swapIdx (a b n : ℕ) : ℕ :=
+  if n = 0 then 0 else if n < 1 + a then n + b else n - a
+
+private lemma swapIdx_lt {a b Tp n : ℕ} (hsum : 1 + a + b = Tp) (hn : n < Tp) :
+    swapIdx a b n < Tp := by dsimp only [swapIdx]; split_ifs <;> omega
+
+private lemma swapIdx_invol {a b Tp n : ℕ} (hsum : 1 + a + b = Tp) (hn : n < Tp) :
+    swapIdx b a (swapIdx a b n) = n := by dsimp only [swapIdx]; split_ifs <;> omega
+
+private lemma one_add_waxJ_fin {Tp Φ : ℕ} (c : Fin Tp) :
+    1 + waxJ Tp Φ + waxQ1 Tp Φ * Φ = Tp :=
+  one_add_waxJ_add_waxQ1_mul (Nat.zero_lt_of_lt c.2)
+
+private lemma one_add_waxQ1_mul_fin {Tp Φ : ℕ} (c : Fin Tp) :
+    1 + waxQ1 Tp Φ * Φ + waxJ Tp Φ = Tp := by
+  have := one_add_waxJ_fin (Φ := Φ) c; omega
+
+/-- Column permutation of `Fin Tp` fixing column `0` and swapping the first `waxJ Tp Φ` tail
+columns `1 .. J` with the last `waxQ1 Tp Φ * Φ` tail columns (Footnote 5). -/
+def alg1ColSwap (Tp Φ : ℕ) : Equiv.Perm (Fin Tp) where
+  toFun c := ⟨swapIdx (waxJ Tp Φ) (waxQ1 Tp Φ * Φ) c.1, swapIdx_lt (one_add_waxJ_fin c) c.2⟩
+  invFun d := ⟨swapIdx (waxQ1 Tp Φ * Φ) (waxJ Tp Φ) d.1, swapIdx_lt (one_add_waxQ1_mul_fin d) d.2⟩
+  left_inv c := Fin.ext (swapIdx_invol (one_add_waxJ_fin c) c.2)
+  right_inv d := Fin.ext (swapIdx_invol (one_add_waxQ1_mul_fin d) d.2)
+
+@[simp, grind =]
+theorem alg1ColSwap_val (Tp Φ : ℕ) (c : Fin Tp) :
+    (alg1ColSwap Tp Φ c).1 =
+      if c.1 = 0 then 0 else if c.1 < 1 + waxJ Tp Φ then c.1 + waxQ1 Tp Φ * Φ
+      else c.1 - waxJ Tp Φ := by rfl
+
+/-- When `Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ`, permuting the columns of `tildeAB4`
+by `alg1ColSwap Tp Φ` yields `tildeAB3`. -/
+theorem tildeAB4_submatrix_alg1ColSwap_eq_tildeAB3_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) :
+    (tildeAB4 Tp Φ (fun _ ↦ (1 : R))).submatrix id (alg1ColSwap Tp Φ) = tildeAB3 R Tp Φ := by
+  ext r c
+  have hPhi : 0 < Φ := Nat.zero_lt_of_lt r.2
+  have hJlt : waxJ Tp Φ < Φ := by rw [waxJ_eq_mod]; exact Nat.mod_lt _ hPhi
+  have hsum := one_add_waxJ_fin (Φ := Φ) c
+  rw [Matrix.submatrix_apply, id_eq, tildeAB4_apply, tildeAB3_apply]
+  by_cases hc0 : c.1 = 0
+  · simp [hc0]
+  · by_cases hcJ : c.1 < 1 + waxJ Tp Φ
+    · have hswap : (alg1ColSwap Tp Φ c).1 = c.1 + waxQ1 Tp Φ * Φ := by
+        rw [alg1ColSwap_val, ite_eq_right hc0, ite_eq_left hcJ]
+      rw [ite_eq_right (by omega : (alg1ColSwap Tp Φ c).1 ≠ 0), hswap]
+      rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle)]; dsimp only
+      have hq1 : ((Tp - 1) / Φ) * Φ = waxQ1 Tp Φ * Φ := by rw [waxQ1_def]
+      rw [ite_eq_right (by rw [hq1]; omega)]
+      have hrem : (Tp - 1) % Φ = waxJ Tp Φ := (waxJ_eq_mod Tp Φ).symm
+      have hsub : c.1 + waxQ1 Tp Φ * Φ - 1 - ((Tp - 1) / Φ) * Φ = c.1 - 1 := by rw [hq1]; omega
+      rw [hrem, hsub, alg1TailEntry_def, ite_eq_right (by omega), ite_eq_left hJlt]; dsimp only
+      have hq2 : (Φ / waxJ Tp Φ) * waxJ Tp Φ = Φ := Nat.div_mul_cancel hdvd
+      rw [ite_eq_left (by rw [hq2]; exact r.2)]
+      have hc1 : 1 ≤ c.1 := by omega
+      have hnotge : ¬ (1 + waxJ Tp Φ ≤ c.1) := not_le.mpr hcJ
+      by_cases hmod : r.1 % waxJ Tp Φ = c.1 - 1 <;>
+        simp only [hc0, hc1, hcJ, hnotge, hmod, true_and, false_and, or_false, false_or,
+          ↓reduceIte, Nat.cast_one, Nat.cast_zero]
+    · have hswap : (alg1ColSwap Tp Φ c).1 = c.1 - waxJ Tp Φ := by
+        rw [alg1ColSwap_val, ite_eq_right hc0, ite_eq_right hcJ]
+      rw [ite_eq_right (by omega : (alg1ColSwap Tp Φ c).1 ≠ 0), hswap]
+      rw [alg1TailEntry_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle)]; dsimp only
+      have hq1 : ((Tp - 1) / Φ) * Φ = waxQ1 Tp Φ * Φ := by rw [waxQ1_def]
+      rw [ite_eq_left (by rw [hq1]; have := c.2; omega)]
+      have hge : 1 + waxJ Tp Φ ≤ c.1 := not_lt.mp hcJ
+      have hsub : c.1 - waxJ Tp Φ - 1 = c.1 - (1 + waxJ Tp Φ) := by omega
+      rw [hsub]
+      by_cases hmod : (c.1 - (1 + waxJ Tp Φ)) % Φ = r.1 <;>
+        simp only [hc0, hcJ, hge, hmod, true_and, false_and, and_false, false_or, ↓reduceIte,
+          Nat.cast_one, Nat.cast_zero]
+
+private lemma mul_permMatrixHom {m n R : Type*} [Fintype n] [DecidableEq n] [Semiring R]
+    (M : Matrix m n R) (σ : Equiv.Perm n) :
+    M * Matrix.permMatrixHom (R := R) σ = M.submatrix id σ := by
+  change M * σ⁻¹.permMatrix R = M.submatrix id σ
+  rw [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv]; rfl
+
+/-- Right-multiplying `tildeAB4` by the column permutation matrix of `alg1ColSwap Tp Φ` yields
+`tildeAB3` when `Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ`. -/
+theorem tildeAB4_mul_perm_eq_tildeAB3_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) :
+    tildeAB4 Tp Φ (fun _ ↦ (1 : R)) * Matrix.permMatrixHom (R := R) (alg1ColSwap Tp Φ) =
+      tildeAB3 R Tp Φ := by
+  rw [mul_permMatrixHom, tildeAB4_submatrix_alg1ColSwap_eq_tildeAB3_of_dvd R hle hJ hdvd]
+
+/-- Permuting the top `Tp` rows and all `Tp` columns of `tildeA4` by `alg1ColSwap Tp Φ` recovers
+`tildeA3` when `Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ`. -/
+theorem tildeA4_submatrix_alg1ColSwap_eq_tildeA3_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) :
+    (tildeA4 Tp Φ (fun _ ↦ (1 : R))).submatrix
+      (Equiv.sumCongr (alg1ColSwap Tp Φ) (Equiv.refl (Fin Φ))) (alg1ColSwap Tp Φ) =
+      tildeA3 R Tp Φ := by
+  ext m c; cases m with
+  | inl m₁ =>
+    simp only [Matrix.submatrix_apply, Equiv.sumCongr_apply, Sum.map_inl, tildeA4_apply_inl,
+      tildeA3_def, fromBotPanelBlock_apply_inl, Matrix.one_apply,
+      (alg1ColSwap Tp Φ).injective.eq_iff]
+  | inr m₂ =>
+    simpa [Matrix.submatrix_apply, tildeA3_def] using
+      congr_fun (congr_fun (tildeAB4_submatrix_alg1ColSwap_eq_tildeAB3_of_dvd R hle hJ hdvd) m₂) c
+
+/-- Matrix-product form of `tildeA4_submatrix_alg1ColSwap_eq_tildeA3_of_dvd`. -/
+theorem tildeA4_perm_mul_eq_tildeA3_of_dvd (R : Type*) [Semiring R] {Tp Φ : ℕ}
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) :
+    Matrix.fromBlocks (Matrix.permMatrixHom (R := R) (alg1ColSwap Tp Φ).symm) 0 0
+        (1 : Matrix (Fin Φ) (Fin Φ) R) *
+      tildeA4 Tp Φ (fun _ ↦ (1 : R)) *
+      Matrix.permMatrixHom (R := R) (alg1ColSwap Tp Φ) = tildeA3 R Tp Φ := by
+  rw [mul_permMatrixHom, ← tildeA4_submatrix_alg1ColSwap_eq_tildeA3_of_dvd R hle hJ hdvd]
+  ext m c; rw [Matrix.submatrix_apply, id_eq, Matrix.mul_apply, Fintype.sum_sum_type]
+  let B : Matrix (Fin Tp ⊕ Fin Φ) (Fin Tp ⊕ Fin Φ) R :=
+    Matrix.fromBlocks (Matrix.permMatrixHom (R := R) (alg1ColSwap Tp Φ).symm) 0 0
+      (1 : Matrix (Fin Φ) (Fin Φ) R)
+  change (∑ x : Fin Tp, B m (Sum.inl x) * _) + (∑ x : Fin Φ, B m (Sum.inr x) * _) = _
+  cases m with
+  | inl m₁ =>
+    have h2 : ∑ x : Fin Φ, B (Sum.inl m₁) (Sum.inr x) *
+        tildeA4 Tp Φ (fun _ ↦ (1 : R)) (Sum.inr x) (alg1ColSwap Tp Φ c) = 0 :=
+      Finset.sum_eq_zero fun x _ ↦ by simp [B]
+    have hperm : Matrix.permMatrixHom (R := R) (alg1ColSwap Tp Φ).symm =
+        (1 : Matrix (Fin Tp) (Fin Tp) R).submatrix (alg1ColSwap Tp Φ) id := by
+      change (alg1ColSwap Tp Φ).toPEquiv.toMatrix = _
+      exact PEquiv.toMatrix_toPEquiv_eq _
+    rw [h2, add_zero, Finset.sum_eq_single (alg1ColSwap Tp Φ m₁)]
+    · dsimp only [B]; rw [Matrix.fromBlocks_apply₁₁, hperm, Matrix.submatrix_apply, id_eq,
+        Matrix.one_apply_eq, one_mul]; rfl
+    · intro x _ hx; dsimp only [B]; rw [Matrix.fromBlocks_apply₁₁, hperm, Matrix.submatrix_apply,
+        id_eq, Matrix.one_apply_ne (Ne.symm hx), zero_mul]
+    · simp
+  | inr m₂ =>
+    have h1 : ∑ x : Fin Tp, B (Sum.inr m₂) (Sum.inl x) *
+        tildeA4 Tp Φ (fun _ ↦ (1 : R)) (Sum.inl x) (alg1ColSwap Tp Φ c) = 0 :=
+      Finset.sum_eq_zero fun x _ ↦ by simp [B]
+    rw [h1, zero_add, Finset.sum_eq_single m₂]
+    · dsimp only [B]; rw [Matrix.fromBlocks_apply₂₂, Matrix.one_apply_eq, one_mul]; rfl
+    · intro x _ hx; dsimp only [B]; rw [Matrix.fromBlocks_apply₂₂,
+        Matrix.one_apply_ne (Ne.symm hx), zero_mul]
+    · simp
+
+private lemma hasWAXDecomp_kronecker_submatrix {p p' t t' l k R : Type*} [Fintype p] [Fintype p']
+    [Fintype l] [Fintype t] [Fintype t'] [DecidableEq p] [DecidableEq p'] [DecidableEq l]
+    [Semiring R] {Atil : Matrix p' t' R} (τ : p ≃ p') (σ : t ≃ t') {H : Matrix (p' × l) k R}
+    (h : HasWAXDecomp (Atil ⊗ₖ (1 : Matrix l l R)) H) :
+    HasWAXDecomp ((Atil.submatrix τ σ) ⊗ₖ (1 : Matrix l l R))
+      (H.submatrix (Prod.map τ id) id) := by
+  rw [hasWAXDecomp_def] at h ⊢; rcases h with ⟨W, X, hWAX⟩
+  rw [isWAXDecomp_iff, Matrix.mul_assoc] at hWAX
+  refine ⟨fun m ↦ W (τ m), X.submatrix (Prod.map σ id) id, ?_⟩
+  rw [isWAXDecomp_iff, Matrix.mul_assoc]
+  have hAX : ∀ m : p,
+      panelBlock (((Atil.submatrix τ σ) ⊗ₖ (1 : Matrix l l R)) *
+        X.submatrix (Prod.map σ id) id) m =
+        panelBlock ((Atil ⊗ₖ (1 : Matrix l l R)) * X) (τ m) := fun m ↦ by
+    ext i' j; rw [panelBlock_apply, panelBlock_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+      Matrix.mul_apply, Fintype.sum_prod_type]
+    exact σ.sum_comp fun c' ↦
+      ∑ j' : l, (Atil ⊗ₖ (1 : Matrix l l R)) (τ m, i') (c', j') * X (c', j') j
+  ext ⟨m, i⟩ j
+  have hblk : panelBlock (panelDiag (fun m ↦ W (τ m)) *
+      (((Atil.submatrix τ σ) ⊗ₖ (1 : Matrix l l R)) * X.submatrix (Prod.map σ id) id)) m =
+      panelBlock H (τ m) := by
+    rw [panelBlock_panelDiag_mul, hAX, ← panelBlock_panelDiag_mul, ← hWAX]
+  simpa [panelBlock_apply] using (congr_fun (congr_fun hblk i) j).symm
+
+private lemma isValidWAXCombining_kronecker_submatrix {p p' t t' l k : Type*} [Fintype p]
+    [Fintype p'] [Fintype l] [Fintype t] [Fintype t'] [Fintype k] [DecidableEq p]
+    [DecidableEq p'] [DecidableEq l] [DecidableEq k] {Atil : Matrix p' t' ℂ}
+    (τ : p ≃ p') (σ : t ≃ t') (hvalid : IsValidWAXCombining k (Atil ⊗ₖ (1 : Matrix l l ℂ))) :
+    IsValidWAXCombining k ((Atil.submatrix τ σ) ⊗ₖ (1 : Matrix l l ℂ)) := by
+  rw [isValidWAXCombining_iff_ae_volume] at hvalid ⊢
+  let e : (p' × l) × k ≃ (p × l) × k :=
+    (Equiv.prodCongr (Equiv.prodCongr τ (Equiv.refl l)) (Equiv.refl k)).symm
+  let me := MeasurableEquiv.piCongrLeft (fun _ : (p × l) × k ↦ ℂ) e
+  have hmp : MeasurePreserving me.symm volume volume :=
+    (MeasureTheory.volume_measurePreserving_piCongrLeft (fun _ : (p × l) × k ↦ ℂ) e).symm _
+  refine (hmp.quasiMeasurePreserving.tendsto_ae.eventually hvalid).mono fun ω hω ↦ ?_
+  have hmat : entryToMatrix ω = (entryToMatrix (me.symm ω)).submatrix (Prod.map τ id) id := by
+    ext ⟨m, i⟩ j; simp only [entryToMatrix_apply, Matrix.submatrix_apply, Prod.map_apply, id_eq]
+    have hval : me (me.symm ω) ((m, i), j) = ω ((m, i), j) :=
+      congr_fun (me.apply_symm_apply ω) ((m, i), j)
+    have hdef : me (me.symm ω) ((m, i), j) = (me.symm ω) (e.symm ((m, i), j)) := by
+      change Equiv.piCongrLeft (fun _ : (p × l) × k ↦ ℂ) e (me.symm ω) ((m, i), j) = _
+      simp [Equiv.piCongrLeft_apply]
+    exact (hval.symm.trans hdef).trans rfl
+  rw [hmat]; exact hasWAXDecomp_kronecker_submatrix τ σ hω
+
+/-- Invariance of `IsValidWAXCombining` under arbitrary panel permutations `τ` and CPU-port
+permutations `σ` on Kronecker combining modules `Atil ⊗ₖ 1_L`. -/
+theorem isValidWAXCombining_kronecker_submatrix_equiv {p p' t t' l : Type*} [Fintype p]
+    [Fintype p'] [Fintype l] [Fintype t] [Fintype t'] [DecidableEq p] [DecidableEq p']
+    [DecidableEq l] (k : Type*) [Fintype k] [DecidableEq k] (Atil : Matrix p' t' ℂ)
+    (τ : p ≃ p') (σ : t ≃ t') :
+    IsValidWAXCombining k ((Atil.submatrix τ σ) ⊗ₖ (1 : Matrix l l ℂ)) ↔
+      IsValidWAXCombining k (Atil ⊗ₖ (1 : Matrix l l ℂ)) := by
+  refine ⟨fun h ↦ ?_, isValidWAXCombining_kronecker_submatrix τ σ⟩
+  have hback := isValidWAXCombining_kronecker_submatrix τ.symm σ.symm h
+  have hsub : (Atil.submatrix τ σ).submatrix τ.symm σ.symm = Atil := by ext m c; simp
+  rwa [hsub] at hback
+
+/-- When `Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ`, `combiningA4` with unit first column
+is valid for WAX decomposition if and only if `combiningA3` is valid. -/
+theorem isValidWAXCombining_combiningA4_iff_combiningA3_of_dvd {Tp Φ L K : ℕ}
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ) :
+    IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L (fun _ ↦ (1 : ℂ))) ↔
+      IsValidWAXCombining (Fin K) (combiningA3 ℂ Tp Φ L) := by
+  rw [combiningA4_def, combiningA3_def,
+    ← tildeA4_submatrix_alg1ColSwap_eq_tildeA3_of_dvd ℂ hle hJ hdvd]
+  exact (isValidWAXCombining_kronecker_submatrix_equiv (Fin K) (tildeA4 Tp Φ (fun _ ↦ (1 : ℂ)))
+    (Equiv.sumCongr (alg1ColSwap Tp Φ) (Equiv.refl (Fin Φ))) (alg1ColSwap Tp Φ)).symm
+
+/-- In a centralized architecture (`Φ = 0`, `Tp = Mp`), every channel matrix `H` admits an exact
+full-rank WAX decomposition for `combiningA4 Tp 0 L α` with `W = 1`. -/
+theorem hasFullRankWAXDecomp_combiningA4_centralized {R : Type*} [CommRing R]
+    (Tp L K : ℕ) (α : ℕ → R) (H : Matrix ((Fin Tp ⊕ Fin 0) × Fin L) (Fin K) R) :
+    HasFullRankWAXDecomp (combiningA4 Tp 0 L α) H := by
+  rw [hasFullRankWAXDecomp_def]
+  refine ⟨1, H.submatrix (Prod.map Sum.inl id) id, fun _ ↦ isUnit_one, ?_⟩
+  rw [isWAXDecomp_iff, panelDiag_one, Matrix.one_mul]; ext ⟨m, i⟩ j; cases m with
+  | inl m₁ =>
+    rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single m₁]
+    · rw [Finset.sum_eq_single i]
+      · simp
+      · intro i' _ hi'; simp [Matrix.one_apply_ne (Ne.symm hi')]
+      · simp
+    · intro m₁' _ hm₁'; exact Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Matrix.one_apply_ne (Ne.symm hm₁')]
+    · simp
+  | inr m₂ => exact Fin.elim0 m₂
+
+/-- In a centralized architecture (`Φ = 0`), `combiningA4 Tp 0 L α` satisfies
+`IsValidWAXCombining (Fin K)` unconditionally. -/
+theorem isValidWAXCombining_combiningA4_centralized (Tp L K : ℕ) (α : ℕ → ℂ) :
+    IsValidWAXCombining (Fin K) (combiningA4 Tp 0 L α) := by
+  rw [isValidWAXCombining_def]; exact Filter.Eventually.of_forall fun ω ↦
+    (hasFullRankWAXDecomp_combiningA4_centralized Tp L K α (entryToMatrix ω)).hasWAXDecomp
+
+/-- In a fully decentralized architecture (`Tp = 1`) with unit first-column weights, every entry
+of `tildeA4 1 Φ (fun _ ↦ 1)` equals `1`. -/
+theorem tildeA4_fullyDecentralized_eq_one {R : Type*} [NatCast R] [Zero R] [One R]
+    (Φ : ℕ) (m : Fin 1 ⊕ Fin Φ) (c : Fin 1) :
+    tildeA4 1 Φ (fun _ ↦ (1 : R)) m c = 1 := by
+  have hc : c = 0 := Fin.eq_zero c; subst hc
+  cases m with
+  | inl m₁ => have hm : m₁ = 0 := Fin.eq_zero m₁; subst hm; simp
+  | inr m₂ => simp
+
+private lemma isUnit_of_rank_eq_card_fin {n : ℕ} {F : Type*} [Field F]
+    {M : Matrix (Fin n) (Fin n) F} (h : M.rank = n) : IsUnit M := by
+  rwa [← Matrix.mulVec_injective_iff_isUnit, ← Matrix.rank_eq_card_iff_mulVec_injective,
+    Fintype.card_fin]
+
+/-- In a fully decentralized architecture (`Tp = 1`, `L = K`), any channel matrix `H` whose local
+`K × K` panel blocks all have full rank `K` admits a full-rank WAX decomposition for
+`combiningA4 1 Φ K (fun _ ↦ 1)`. -/
+theorem hasFullRankWAXDecomp_combiningA4_fullyDecentralized {F : Type*} [Field F]
+    (Φ K : ℕ) {H : Matrix ((Fin 1 ⊕ Fin Φ) × Fin K) (Fin K) F}
+    (hrank : ∀ m, (panelBlock H m).rank = K) :
+    HasFullRankWAXDecomp (combiningA4 1 Φ K (fun _ ↦ (1 : F))) H := by
+  rw [hasFullRankWAXDecomp_def]
+  let H₀ : Matrix (Fin K) (Fin K) F := panelBlock H (Sum.inl 0)
+  have hdet₀ : IsUnit H₀.det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_of_rank_eq_card_fin (hrank (Sum.inl 0)))
+  have hU₀_inv : IsUnit H₀⁻¹ :=
+    (Matrix.isUnit_iff_isUnit_det _).mpr (Matrix.isUnit_nonsing_inv_det _ hdet₀)
+  let W : Fin 1 ⊕ Fin Φ → Matrix (Fin K) (Fin K) F := fun m ↦ panelBlock H m * H₀⁻¹
+  let X : Matrix (Fin 1 × Fin K) (Fin K) F := Matrix.of fun (_, i) j ↦ H₀ i j
+  refine ⟨W, X, fun m ↦ (isUnit_of_rank_eq_card_fin (hrank m)).mul hU₀_inv, ?_⟩
+  rw [isWAXDecomp_iff, Matrix.mul_assoc]
+  have hAX : ∀ m : Fin 1 ⊕ Fin Φ,
+      panelBlock (combiningA4 1 Φ K (fun _ ↦ (1 : F)) * X) m = H₀ := fun m ↦ by
+    ext i j
+    rw [panelBlock_apply, Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single 0]
+    · rw [Finset.sum_eq_single i]
+      · simp [X, tildeA4_fullyDecentralized_eq_one]
+      · intro i' _ hi'; simp [Matrix.one_apply_ne (Ne.symm hi')]
+      · simp
+    · intro c _ hc; exact (hc (Fin.eq_zero c)).elim
+    · simp
+  ext ⟨m, i⟩ j
+  have hblk : panelBlock (panelDiag W * (combiningA4 1 Φ K (fun _ ↦ (1 : F)) * X)) m =
+      panelBlock H m := by
+    rw [panelBlock_panelDiag_mul, hAX]; dsimp only [W]
+    rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet₀, Matrix.mul_one]
+  simpa [panelBlock_apply] using (congr_fun (congr_fun hblk i) j).symm
+
+/-- In a fully decentralized architecture (`Tp = 1`, `L = K`), `combiningA4 1 Φ K (fun _ ↦ 1)`
+satisfies `IsValidWAXCombining (Fin K)`. -/
+theorem isValidWAXCombining_combiningA4_fullyDecentralized (Φ K : ℕ) :
+    IsValidWAXCombining (Fin K) (combiningA4 1 Φ K (fun _ ↦ (1 : ℂ))) := by
+  rw [isValidWAXCombining_def]
+  have hae := ae_rank_panelBlock_eq_card (p := Fin 1 ⊕ Fin Φ)
+    (le_rfl : Fintype.card (Fin K) ≤ Fintype.card (Fin K))
+  filter_upwards [hae] with ω hω
+  exact (hasFullRankWAXDecomp_combiningA4_fullyDecentralized Φ K
+    (fun m ↦ by simpa using hω m)).hasWAXDecomp
+
+/-- Conjecture (`\label{con:Ab4}` of `arXiv:2309.04297v1`): for `1 < Tp`, `0 < Φ`, `0 < L ≤ K`
+satisfying `K / (1 + waxQtot Tp Φ) ≤ L` (`\eqref{eq:cond_Ab4}`), with unit first-column weights
+when `Φ ≤ Tp - 1` and block-constant non-vanishing distinct first-column weights for `Tp - 1 < Φ`,
+`combiningA4 Tp Φ L α` satisfies `IsValidWAXCombining (Fin K)`. -/
+def conjectureAb4 : Prop :=
+  ∀ (Tp Φ L K : ℕ) (α : ℕ → ℂ),
+    1 < Tp → 0 < Φ → 0 < L → L ≤ K →
+    (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L →
+    (Φ ≤ Tp - 1 → ∀ r < Φ, α r = 1) →
+    (Tp - 1 < Φ →
+      (∀ r < Φ, α r = α ((r / (Tp - 1)) * (Tp - 1)) ∧ α r ≠ 0) ∧
+      (∀ q₁ < waxQ2 Tp Φ, ∀ q₂ < waxQ2 Tp Φ, q₁ ≠ q₂ →
+        α (q₁ * (Tp - 1)) ≠ α (q₂ * (Tp - 1)))) →
+    IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α)
+
+/-- Definitional expansion of `conjectureAb4`. -/
+theorem conjectureAb4_def :
+    conjectureAb4 ↔
+      ∀ (Tp Φ L K : ℕ) (α : ℕ → ℂ),
+        1 < Tp → 0 < Φ → 0 < L → L ≤ K →
+        (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L →
+        (Φ ≤ Tp - 1 → ∀ r < Φ, α r = 1) →
+        (Tp - 1 < Φ →
+          (∀ r < Φ, α r = α ((r / (Tp - 1)) * (Tp - 1)) ∧ α r ≠ 0) ∧
+          (∀ q₁ < waxQ2 Tp Φ, ∀ q₂ < waxQ2 Tp Φ, q₁ ≠ q₂ →
+            α (q₁ * (Tp - 1)) ≠ α (q₂ * (Tp - 1)))) →
+        IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α) := by rfl
+
+/-- Unconditional verification of Conjecture 1 in the 1-step case `Φ ∣ Tp - 1`
+via Proposition 3 (`prop_Ab1`). -/
+theorem conjectureAb4_of_dvd_sub_one {Tp Φ L K : ℕ} {α : ℕ → ℂ} (hTp : 1 < Tp) (hPhi : 0 < Φ)
+    (hdvd : Φ ∣ Tp - 1) (hcond : (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L)
+    (hα : ∀ r < Φ, α r = 1) : IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α) := by
+  have hle : Φ ≤ Tp - 1 := Nat.le_of_dvd (by omega) hdvd
+  have hcomb : combiningA4 Tp Φ L α = combiningA1 ℂ Tp Φ L := by
+    rw [← combiningA4_eq_combiningA1_of_dvd ℂ L hPhi hle hdvd]
+    rw [combiningA4_def, combiningA4_def, tildeA4_def, tildeA4_def]
+    congr 2; ext r c; rw [tildeAB4_apply, tildeAB4_apply]
+    by_cases hc : c.1 = 0
+    · simp [hc, hα r.1 r.2]
+    · simp [hc]
+  have hq : waxQtot Tp Φ = (waxQ1 Tp Φ : ℝ) := by
+    rw [waxQtot_eq_div hTp hPhi, waxQ1_def,
+      div_eq_iff (Nat.cast_ne_zero.mpr hPhi.ne')]
+    have hTp1 : ((Tp - 1 : ℕ) : ℝ) = (Tp : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ Tp), Nat.cast_one]
+    rw [← hTp1]
+    exact_mod_cast (Nat.div_mul_cancel hdvd).symm
+  rw [hcomb]
+  rw [hq] at hcond
+  exact (prop_Ab1 (by omega) hPhi hcond).1
+
+/-- Unconditional verification of Conjecture 1 in the 2-step regime
+`Tp - 1 < Φ` with `(Tp - 1) ∣ Φ` via Proposition 4 (`prop_Ab2`). -/
+theorem conjectureAb4_of_sub_one_dvd {Tp Φ L K : ℕ} {α : ℕ → ℂ} (hTp : 1 < Tp)
+    (hlt : Tp - 1 < Φ) (hdvd : Tp - 1 ∣ Φ) (hLK : L ≤ K)
+    (hcond : (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L)
+    (hα_blk : ∀ r < Φ, α r = α ((r / (Tp - 1)) * (Tp - 1)) ∧ α r ≠ 0)
+    (hα_inj : ∀ q₁ < waxQ2 Tp Φ, ∀ q₂ < waxQ2 Tp Φ, q₁ ≠ q₂ →
+      α (q₁ * (Tp - 1)) ≠ α (q₂ * (Tp - 1))) :
+    IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α) := by
+  have hPhi : 0 < Φ := by omega
+  let α_blk : ℕ → ℂ := fun q ↦ α (q * (Tp - 1))
+  have hcomb : combiningA4 Tp Φ L α = combiningA2 Tp Φ L α_blk :=
+    combiningA4_eq_combiningA2_of_dvd L hTp hlt hdvd fun r hr ↦ (hα_blk r hr).1
+  have hq2_eq : waxQ2 Tp Φ = Φ / (Tp - 1) := by
+    rcases hdvd with ⟨q, hq⟩
+    have hq_pos : 0 < q := by
+      by_contra h0; have : q = 0 := by omega
+      rw [this, mul_zero] at hq; omega
+    have hmul : Φ = (Tp - 1) * q := hq
+    rw [waxQ2_def, hmul, Nat.mul_div_cancel_left _ (by omega : 0 < Tp - 1)]
+    have hnum : (Tp - 1) * q + (Tp - 1) - 1 = (Tp - 1) * q + (Tp - 2) := by omega
+    rw [hnum, Nat.mul_add_div (by omega : 0 < Tp - 1),
+      Nat.div_eq_of_lt (by omega : Tp - 2 < Tp - 1), add_zero]
+  have hq2_mul : waxQ2 Tp Φ * (Tp - 1) = Φ := by
+    rw [hq2_eq]; exact Nat.div_mul_cancel hdvd
+  have hq : waxQtot Tp Φ = 1 / (waxQ2 Tp Φ : ℝ) := by
+    have hq2_pos : 0 < waxQ2 Tp Φ := waxQ2_pos hTp hPhi
+    rw [waxQtot_eq_div hTp hPhi, one_div,
+      div_eq_iff (Nat.cast_ne_zero.mpr hPhi.ne'), eq_inv_mul_iff_mul_eq₀
+        (Nat.cast_ne_zero.mpr hq2_pos.ne')]
+    have hcast : ((waxQ2 Tp Φ : ℝ) * ((Tp - 1 : ℕ) : ℝ)) = (Φ : ℝ) := by
+      exact_mod_cast hq2_mul
+    have hTp1 : ((Tp - 1 : ℕ) : ℝ) = (Tp : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ Tp), Nat.cast_one]
+    rw [← hTp1]; linarith
+  have hα_ne : ∀ q < waxQ2 Tp Φ, α_blk q ≠ 0 := fun q hq_lt ↦ by
+    have hr : q * (Tp - 1) < Φ := by
+      rw [← hq2_mul]
+      exact Nat.mul_lt_mul_of_pos_right hq_lt (by omega)
+    exact (hα_blk (q * (Tp - 1)) hr).2
+  rw [hcomb]; rw [hq] at hcond
+  exact (prop_Ab2 hTp hPhi hLK hcond hα_ne hα_inj).1
+
+/-- Unconditional verification of Conjecture 1 in the 2-step regime
+`Φ ≤ Tp - 1`, `0 < waxJ Tp Φ`, and `waxJ Tp Φ ∣ Φ` via Proposition 5 (`prop_Ab3`). -/
+theorem conjectureAb4_of_waxJ_dvd {Tp Φ L K : ℕ} {α : ℕ → ℂ} (hTp : 1 < Tp) (hPhi : 0 < Φ)
+    (hle : Φ ≤ Tp - 1) (hJ : 0 < waxJ Tp Φ) (hdvd : waxJ Tp Φ ∣ Φ)
+    (hcond : (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L) (hα : ∀ r < Φ, α r = 1) :
+    IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α) := by
+  have hcomb_eq : combiningA4 Tp Φ L α = combiningA4 Tp Φ L (fun _ ↦ (1 : ℂ)) := by
+    rw [combiningA4_def, combiningA4_def, tildeA4_def, tildeA4_def]
+    congr 2; ext r c; rw [tildeAB4_apply, tildeAB4_apply]
+    by_cases hc : c.1 = 0
+    · simp [hc, hα r.1 r.2]
+    · simp [hc]
+  have hQ1 : 1 ≤ waxQ1 Tp Φ := by
+    rw [waxQ1_def]; exact Nat.div_pos hle hPhi
+  have hq2_eq : waxQ2FromJ Tp Φ = Φ / waxJ Tp Φ := by
+    rw [waxQ2FromJ_def]
+    generalize hJ_def : waxJ Tp Φ = J at hJ hdvd ⊢
+    rcases hdvd with ⟨q, hq⟩
+    have hq_pos : 0 < q := by
+      by_contra h0; have : q = 0 := by omega
+      rw [this, mul_zero] at hq; omega
+    rw [hq, Nat.mul_div_cancel_left _ hJ]
+    have hnum : J * q + J - 1 = J * q + (J - 1) := by omega
+    rw [hnum, Nat.mul_add_div hJ, Nat.div_eq_of_lt (by omega : J - 1 < J), add_zero]
+  have hq2_mul : waxQ2FromJ Tp Φ * waxJ Tp Φ = Φ := by
+    rw [hq2_eq]; exact Nat.div_mul_cancel hdvd
+  have hq : waxQtot Tp Φ = (waxQ1 Tp Φ : ℝ) + 1 / (waxQ2FromJ Tp Φ : ℝ) := by
+    have hq2_pos : 0 < waxQ2FromJ Tp Φ := waxQ2FromJ_pos hJ hPhi
+    have hsum : waxJ Tp Φ + waxQ1 Tp Φ * Φ = Tp - 1 := by
+      have := one_add_waxJ_add_waxQ1_mul (Φ := Φ) (by omega : 0 < Tp); omega
+    have hTp1 : ((Tp - 1 : ℕ) : ℝ) = (Tp : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ Tp), Nat.cast_one]
+    rw [waxQtot_eq_div hTp hPhi, ← hTp1]
+    have hsumR : (waxJ Tp Φ : ℝ) + (waxQ1 Tp Φ : ℝ) * (Φ : ℝ) = ((Tp - 1 : ℕ) : ℝ) := by
+      exact_mod_cast hsum
+    have hmulR : (waxQ2FromJ Tp Φ : ℝ) * (waxJ Tp Φ : ℝ) = (Φ : ℝ) := by
+      exact_mod_cast hq2_mul
+    have hPhi_ne : (Φ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hPhi.ne'
+    have hq2_ne : (waxQ2FromJ Tp Φ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hq2_pos.ne'
+    field_simp [hPhi_ne, hq2_ne]
+    nlinarith
+  rw [hcomb_eq, isValidWAXCombining_combiningA4_iff_combiningA3_of_dvd hle hJ hdvd]
+  have hcond' : (K : ℝ) / (1 + (waxQ1 Tp Φ : ℝ) + 1 / (waxQ2FromJ Tp Φ : ℝ)) ≤ L := by
+    simpa [hq, add_assoc] using hcond
+  exact (prop_Ab3 hQ1 hJ hcond').1
+
+/-- Unconditional verification of Conjecture 1 whenever the continued-fraction
+expansion `contFracQuotients (Tp - 1) Φ` has length at most `2` (`main.tex` line 511): every such
+instance reduces directly to Proposition 3, Proposition 4, or Proposition 5. -/
+theorem conjectureAb4_of_contFrac_length_le_two {Tp Φ L K : ℕ} {α : ℕ → ℂ} (hTp : 1 < Tp)
+    (hPhi : 0 < Φ) (hLK : L ≤ K) (hlen : (contFracQuotients (Tp - 1) Φ).length ≤ 2)
+    (hcond : (K : ℝ) / (1 + waxQtot Tp Φ) ≤ L)
+    (hα_ge : Φ ≤ Tp - 1 → ∀ r < Φ, α r = 1)
+    (hα_lt : Tp - 1 < Φ →
+      (∀ r < Φ, α r = α ((r / (Tp - 1)) * (Tp - 1)) ∧ α r ≠ 0) ∧
+      (∀ q₁ < waxQ2 Tp Φ, ∀ q₂ < waxQ2 Tp Φ, q₁ ≠ q₂ →
+        α (q₁ * (Tp - 1)) ≠ α (q₂ * (Tp - 1)))) :
+    IsValidWAXCombining (Fin K) (combiningA4 Tp Φ L α) := by
+  by_cases hlt : Tp - 1 < Φ
+  · have hlen1 : (euclidQuotients (Tp - 1) Φ).length ≤ 1 := by
+      rw [contFracQuotients_def, ite_eq_right hPhi.ne', ite_eq_left hlt, List.length_cons] at hlen
+      omega
+    have hdvd : Tp - 1 ∣ Φ := by
+      rw [euclidQuotients_def, ite_eq_right (by omega), ite_eq_left hlt, List.length_cons] at hlen1
+      by_contra hndvd
+      have hpos : 0 < Φ % (Tp - 1) := Nat.pos_of_ne_zero fun h0 ↦ hndvd (Nat.dvd_of_mod_eq_zero h0)
+      have hge1 := euclidQuotients_length_pos (by omega : 0 < Tp - 1) hpos
+      omega
+    rcases hα_lt hlt with ⟨hblk, hinj⟩
+    exact conjectureAb4_of_sub_one_dvd hTp hlt hdvd hLK hcond hblk hinj
+  · have hle : Φ ≤ Tp - 1 := not_lt.mp hlt
+    rw [contFracQuotients_eq_euclidQuotients_of_le hPhi hle] at hlen
+    by_cases hJ0 : waxJ Tp Φ = 0
+    · have hdvd : Φ ∣ Tp - 1 := Nat.dvd_of_mod_eq_zero (by rwa [← waxJ_eq_mod])
+      exact conjectureAb4_of_dvd_sub_one hTp hPhi hdvd hcond (hα_ge hle)
+    · have hJpos : 0 < waxJ Tp Φ := Nat.pos_of_ne_zero hJ0
+      have hJlt : waxJ Tp Φ < Φ := by rw [waxJ_eq_mod]; exact Nat.mod_lt _ hPhi
+      have hdvd : waxJ Tp Φ ∣ Φ := by
+        rw [euclidQuotients_def, ite_eq_right (by omega), ite_eq_right (not_lt.mpr hle),
+          List.length_cons, ← waxJ_eq_mod, euclidQuotients_def, ite_eq_right (by omega),
+          ite_eq_left hJlt, List.length_cons] at hlen
+        by_contra hndvd
+        have hpos : 0 < Φ % waxJ Tp Φ :=
+          Nat.pos_of_ne_zero fun h0 ↦ hndvd (Nat.dvd_of_mod_eq_zero h0)
+        have hge1 := euclidQuotients_length_pos hJpos hpos
+        omega
+      exact conjectureAb4_of_waxJ_dvd hTp hPhi hle hJpos hdvd hcond (hα_ge hle)
+
+end ReductionsAndConjecture
+
+end Papers.arxiv_2309_04297

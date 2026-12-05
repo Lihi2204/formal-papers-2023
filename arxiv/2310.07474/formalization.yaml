@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.07474"
+  description: "Lean 4 formalization of \"Central nilpotency of left skew braces and solutions of the Yang–Baxter equation\" (arXiv:2310.07474)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Central nilpotency of left skew braces and solutions of the Yang–Baxter equation"
+    authors:
+      - "Adolfo Ballester-Bolinches"
+      - "Ramón Esteban-Romero"
+      - "Maria Ferrara"
+      - "Vicent Pérez-Calabuig"
+      - "Marco Trombetti"
+    id: "https://arxiv.org/abs/2310.07474"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.07474"
+    source_category: "arxiv"
+    arxiv: "2310.07474"
+    arxiv_version: "v2"
+    submitted_date: "2023-10-23"
+    updated_date: "2025-03-26"
+    doi: "10.2140/pjm.2025.335.1"
+    venue: "Pacific J. Math. 335 (2025) 1-32"
+    note: "source_tarball_sha256=648abdf00eac22499dfc24880eae11c4b235e44e3741269ba6aae2b9e18303e2"
+
+classification:
+  arxiv:
+    - "math.GR"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero megatheorems."

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.12070"
+  description: "Lean 4 formalization of \"Wright's Strict Finitistic Logic in the Classical Metatheory: The Propositional Case\" (arXiv:2301.12070)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Wright's Strict Finitistic Logic in the Classical Metatheory: The Propositional Case"
+    authors:
+      - "Takahiro Yamada"
+    id: "https://arxiv.org/abs/2301.12070"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.12070"
+    source_category: "arxiv"
+    arxiv: "2301.12070"
+    arxiv_version: "v1"
+    submitted_date: "2023-01-27"
+    doi: "10.1007/s10992-022-09698-w"
+    venue: "Journal of Philosophical Logic (2023)"
+
+classification:
+  arxiv:
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

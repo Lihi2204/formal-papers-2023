@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2301.11594"
+  description: "Lean 4 formalization of \"On Orlicz classes defined in terms of associated weight functions\" (arXiv:2301.11594)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Orlicz classes defined in terms of associated weight functions"
+    authors:
+      - "Gerhard Schindl"
+    id: "https://arxiv.org/abs/2301.11594"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.11594"
+    source_category: "arxiv"
+    arxiv: "2301.11594"
+    arxiv_version: "v2"
+    submitted_date: "2023-01-27"
+    updated_date: "2024-07-27"
+    doi: "10.1007/s00605-024-01991-x"
+    venue: "Monatsh. Math. 204, 919-968, 2024"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

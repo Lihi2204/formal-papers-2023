@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2308.10387"
+  description: "Lean 4 formalization of \"Modified Ariki-Koike algebra and Yokonuma-Hecke like relations\" (arXiv:2308.10387)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Modified Ariki-Koike algebra and Yokonuma-Hecke like relations"
+    authors:
+      - "Myungho Kim"
+      - "SungSoon Kim"
+    id: "https://arxiv.org/abs/2308.10387"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2308.10387"
+    source_category: "arxiv"
+    arxiv: "2308.10387"
+    arxiv_version: "v2"
+    submitted_date: "2023-08-20"
+    updated_date: "2024-09-05"
+    doi: "10.1007/s10468-024-10286-6"
+    note: "source_tarball_sha256=76d3a21d1748b0a1ae341fd941ad6fd4b5f5fd82ad6bd1604e185a463d956590"
+
+classification:
+  arxiv:
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2304.08723"
+  description: "Lean 4 formalization of \"Root-$T \\overline{T}$ Deformed Boundary Conditions in Holography\" (arXiv:2304.08723)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Root-$T \\overline{T}$ Deformed Boundary Conditions in Holography"
+    authors:
+      - "Stephen Ebert"
+      - "Christian Ferko"
+      - "Zhengdi Sun"
+    id: "https://arxiv.org/abs/2304.08723"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2304.08723"
+    source_category: "arxiv"
+    arxiv: "2304.08723"
+    arxiv_version: "v1"
+    submitted_date: "2023-04-18"
+    updated_date: "2023-06-25"
+    doi: "10.1103/PhysRevD.107.126022"
+    venue: "Phys.Rev.D 107 (2023) 12, 126022"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

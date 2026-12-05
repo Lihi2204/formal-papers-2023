@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2310.01947"
+  description: "Lean 4 formalization of \"The dimension of the set of $\\psi$-badly approximable points in all ambient dimensions; on a question of Beresnevich and Velani\" (arXiv:2310.01947)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The dimension of the set of $\\psi$-badly approximable points in all ambient dimensions; on a question of Beresnevich and Velani"
+    authors:
+      - "Henna Koivusalo"
+      - "Jason Levesley"
+      - "Benjamin Ward"
+      - "Xintian Zhang"
+    id: "https://arxiv.org/abs/2310.01947"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.01947"
+    source_category: "arxiv"
+    arxiv: "2310.01947"
+    arxiv_version: "v1"
+    venue: "arXiv math.NT (2023)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

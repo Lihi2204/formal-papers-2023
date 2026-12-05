@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.13336"
+  description: "Lean 4 formalization of \"The Determinant of Cubic-Matrix of order 2 and order 3: Some basic Properties and Algorithms\" (arXiv:2306.13336)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Determinant of Cubic-Matrix of order 2 and order 3: Some basic Properties and Algorithms"
+    authors:
+      - "Armend Salihu"
+      - "Orgest Zaka"
+    id: "https://arxiv.org/abs/2306.13336"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.13336"
+    source_category: "arxiv"
+    arxiv: "2306.13336"
+    arxiv_version: "v1"
+    submitted_date: "2023-06-23"
+    updated_date: "2025-10-22"
+    doi: "10.55549/epstem.1605538"
+    venue: "The Eurasia Proceedings of Science, Technology, Engineering & Mathematics 2024"
+    note: "source_tarball_sha256=79b646082f638a1dafcb121cd0ec568fd96bb2d08af2ac7340908409eb923dc9"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

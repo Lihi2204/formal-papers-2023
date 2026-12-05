@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2302.00403"
+  description: "Lean 4 formalization of \"Transposed Poisson structures on generalized Witt algebras and Block Lie algebras\" (arXiv:2302.00403v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Transposed Poisson structures on generalized Witt algebras and Block Lie algebras"
+    authors:
+      - "Ivan Kaygorodov"
+      - "Mykola Khrypchenko"
+    id: "https://arxiv.org/abs/2302.00403"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2302.00403"
+    source_category: "arxiv"
+    arxiv: "2302.00403"
+    arxiv_version: "v1"
+    submitted_date: "2023-02-01"
+    doi: "10.1007/s00025-023-01962-y"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three minor statement/typographical discrepancies in Section 3 and Theorem B are documented under ## Formalization Notes in README.md with compiling counterexamples and sharp repairs."
+
+review:
+  status: "agent-reviewed"

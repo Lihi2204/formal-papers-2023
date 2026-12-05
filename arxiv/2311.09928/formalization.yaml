@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.09928"
+  description: "Lean 4 formalization of \"Super-resolved Lasso\" (arXiv:2311.09928)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Super-resolved Lasso"
+    authors:
+      - "Clarice Poon"
+      - "Gabriel Peyré"
+    id: "https://arxiv.org/abs/2311.09928"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.09928v1"
+    source_category: "arxiv"
+    arxiv: "2311.09928v1"
+    venue: "arXiv math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+
+alignment:
+  - source_label: "Proposition 1 (prop:group_spp_stab1, sections/sparsitency-group-lasso.tex:77-80)"
+    target: "Papers.arxiv_2311_09928.prop_group_spp_stab1"
+  - source_label: "Remark 1 (eq:c-BP-unconstr-dual, eq:mnc, eq:mnc2, sections/sparsitency-group-lasso.tex:82-111)"
+    target: "Papers.arxiv_2311_09928.preCertificate_minimal_norm"
+  - source_label: "Theorem 1 (thm:group_IFT, sections/sparsitency-group-lasso.tex:142-145)"
+    target: "Papers.arxiv_2311_09928.thm_group_IFT"
+  - source_label: "Lemma_1 (unnumbered Lemma, sections/sparsitency-group-lasso.tex:183-187)"
+    target: "Papers.arxiv_2311_09928.lem_group_IFT_deriv_limits"
+  - source_label: "Theorem 2 (thm:nondegen, sections/sparsitency-discretized.tex:103-121)"
+    target: "Papers.arxiv_2311_09928.thm_nondegen"
+  - source_label: "Remark 2 (sections/sparsitency-discretized.tex:123-125)"
+    target: "Papers.arxiv_2311_09928.deriv_dualCertificateFn_zero_on_grid"
+  - source_label: "Proposition 2 (thm:stability1, sections/sparsitency-discretized.tex:175-184)"
+    target: "Papers.arxiv_2311_09928.prop_discretized_stability"
+  - source_label: "Lemma (lem:lipschitz_p, sections/sparsitency-discretized.tex:205-216)"
+    target: "Papers.arxiv_2311_09928.abs_iteratedDeriv_two_dualCertificateFn_sub_le_of_norm_le_one"
+  - source_label: "Definition 1 (stable support recovery, sections/trans-inv-kernels.tex:34-39)"
+    target: "Papers.arxiv_2311_09928.StableSupportRecovery"
+  - source_label: "Theorem 3 (thm_G, sections/trans-inv-kernels.tex:78-98)"
+    target: "Papers.arxiv_2311_09928.thm_G"
+  - source_label: "Remark 4 (figs:intuition2, sections/trans-inv-kernels.tex:102-123)"
+    target: "Papers.arxiv_2311_09928.kernelK0_zero"
+  - source_label: "Lemma (lem:property_G, sections/trans-inv-kernels.tex:175-199)"
+    target: "Papers.arxiv_2311_09928.approxCertFn_zero"
+  - source_label: "Theorem 4 (thm:Gaussian, sections/trans-inv-kernels.tex:269-276)"
+    target: "Papers.arxiv_2311_09928.thm_Gaussian"
+  - source_label: "Lemma (lem:gauss1, sections/trans-inv-kernels.tex:313-317)"
+    target: "Papers.arxiv_2311_09928.isKernelDecayBound_gaussianKernel"
+  - source_label: "Lemma (lem:gauss2, sections/trans-inv-kernels.tex:329-346)"
+    target: "Papers.arxiv_2311_09928.gaussian_lemma8"
+  - source_label: "Lemma (lem:coeffs, sections/appendix-bound-coefs.tex:8-18)"
+    target: "Papers.arxiv_2311_09928.norm_u_add_tau_norm_v_le"
+  - source_label: "Lemma (lem:approx_kernel, sections/appendix-bound-coefs.tex:108-122)"
+    target: "Papers.arxiv_2311_09928.etaFn_approx_deriv"
+  - source_label: "Lemma (lem:close, sections/appendix-bound-coefs.tex:166-177)"
+    target: "Papers.arxiv_2311_09928.abs_deriv_dualCertificateFn_at_grid_le"
+  - source_label: "Lemma (lem:hessian, sections/appendix-bound-coefs.tex:273-282)"
+    target: "Papers.arxiv_2311_09928.iteratedDeriv_two_dualCertificateFn_le"
+  - source_label: "Lemma (lem:far, sections/appendix-bound-coefs.tex:318-329)"
+    target: "Papers.arxiv_2311_09928.dualCertificateFn_le_far"

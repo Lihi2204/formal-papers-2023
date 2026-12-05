@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.16674"
+  description: "Lean 4 formalization of \"Online learning for robust voltage control under uncertain grid topology\" (arXiv:2306.16674)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Online learning for robust voltage control under uncertain grid topology"
+    authors:
+      - "Christopher Yeh"
+      - "Jing Yu"
+      - "Yuanyuan Shi"
+      - "Adam Wierman"
+    id: "https://arxiv.org/abs/2306.16674"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.16674"
+    source_category: "arxiv"
+    arxiv: "2306.16674"
+    arxiv_version: "v4"
+    submitted_date: "2023-06-29"
+    updated_date: "2024-09-04"
+    doi: "10.1109/TSG.2024.3383804"
+    venue: "IEEE Transactions on Smart Grid, vol. 15, no. 5, pp. 4754-4764, Sept. 2024."
+    note: "source_tarball_sha256=bb088f740047329cb063844352b8010665aa83dfd7082182b7079a2926f65df2"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

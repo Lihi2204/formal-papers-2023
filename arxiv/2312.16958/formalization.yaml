@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2312_16958"
+  description: "Lean 4 formalization of \"Set-theoretical solutions to the pentagon equation: a survey\" (arxiv:2312.16958)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Set-theoretical solutions to the pentagon equation: a survey"
+    authors:
+      - "Marzia Mazzotta"
+    id: "arxiv:2312.16958"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.16958"
+    source_category: "arxiv"
+    arxiv: "2312.16958"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-01"
+    doi: "10.46298/cm.12763"
+    venue: "Communications in Mathematics, Volume 33 (2025), Issue 3 (Special issue: European Non-Associative Algebra Seminar) (May 7, 2024) cm:12763"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

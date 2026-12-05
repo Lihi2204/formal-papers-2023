@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2306.00307"
+  description: "Lean 4 formalization of \"A Mini-Batch Method for Solving Nonlinear PDEs with Gaussian Processes\" (arXiv:2306.00307)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Mini-Batch Method for Solving Nonlinear PDEs with Gaussian Processes"
+    authors:
+      - "Xianjin Yang"
+      - "Houman Owhadi"
+    id: "https://arxiv.org/abs/2306.00307"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2306.00307"
+    source_category: "arxiv"
+    arxiv: "2306.00307"
+    arxiv_version: "v3"
+    updated_date: "2024-02-01"
+    doi: "10.1137/23m1576372"
+    venue: "arXiv math.NA"
+    note: "source_tarball_sha256=d36a8526fcff876707e04c119d6f8452ef1878c8716f9518d56e74c9d90f0536"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

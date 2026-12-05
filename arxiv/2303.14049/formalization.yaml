@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.14049"
+  description: "Lean 4 formalization of \"Weakly Markov categories and weakly affine monads\" (arXiv:2303.14049)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weakly Markov categories and weakly affine monads"
+    authors:
+      - "Tobias Fritz"
+      - "Fabio Gadducci"
+      - "Paolo Perrone"
+      - "Davide Trotta"
+    id: "https://arxiv.org/abs/2303.14049v2"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.14049v2"
+    source_category: "arxiv"
+    arxiv: "2303.14049v2"
+    submitted_date: "2023-03-24"
+    updated_date: "2023-08-25"
+    doi: "10.4230/LIPIcs.CALCO.2023.16"
+    venue: "10th Conference on Algebra and Coalgebra in Computer Science (CALCO 2023), 16:1--16:17"
+
+classification:
+  arxiv:
+    - "math.CT"
+    - "cs.LO"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

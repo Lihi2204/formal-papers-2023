@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2307.07937"
+  description: "Lean 4 formalization of Pseudo-Riemannian geodesic orbit nilmanifolds of signature (n-2, 2) by Zhiqi Chen, Yuri Nikolayevsky, Joseph A. Wolf, and Shaoxiang Zhang."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pseudo-Riemannian geodesic orbit nilmanifolds of signature (n-2,2)"
+    authors:
+      - "Zhiqi Chen"
+      - "Yuri Nikolayevsky"
+      - "Joseph A. Wolf"
+      - "Shaoxiang Zhang"
+    id: "arXiv:2307.07937"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2307.07937"
+    source_category: "arxiv"
+    arxiv: "2307.07937"
+
+classification:
+  arxiv:
+    - "math.DG"
+  msc2020:
+    - "53C30"
+    - "53B30"
+    - "17B30"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Theorems 1 and 2, Propositions 1-3, Lemmas 1-8, Remarks 2-4, and the Subsection 2.3 12-dimensional 4-step nilpotent example."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2309.07779"
+  description: "Lean 4 formalization of \"Convergence analysis of online algorithms for vector-valued kernel regression\" (arXiv:2309.07779v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Convergence analysis of online algorithms for vector-valued kernel regression"
+    authors:
+      - "Michael Griebel"
+      - "Peter Oswald"
+    id: "https://arxiv.org/abs/2309.07779"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2309.07779"
+    source_category: "arxiv"
+    arxiv: "2309.07779"
+    arxiv_version: "v5"
+    submitted_date: "2025-10-02"
+    updated_date: "2025-10-03"
+    venue: "arXiv stat.ML (2025)"
+    note: "source_tarball_sha256=c262f57712ad462e84aefac2bcbb5b8c8d2e4c5069d90b0ff62ecbcfcd591068"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.01532"
+  description: "Lean 4 formalization of \"Maximal Polarization for Periodic Configurations on the Real Line\" (arXiv:2305.01532)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Maximal Polarization for Periodic Configurations on the Real Line"
+    authors:
+      - "Markus Faulhuber"
+      - "Stefan Steinerberger"
+    id: "https://arxiv.org/abs/2305.01532"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.01532"
+    source_category: "arxiv"
+    arxiv: "2305.01532"
+    arxiv_version: "v2"
+    updated_date: "2025-04-28"
+    doi: "10.1093/imrn/rnae003"
+    venue: "International Mathematics Research Notices"
+    note: "source_tarball_sha256=d96537a0b1733cb82d0b209cb8ff4e72ee491a6b2fce51924392aa4fc57b331b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

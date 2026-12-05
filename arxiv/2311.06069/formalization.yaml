@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2311.06069"
+  description: "Lean 4 formalization of \"A filtered multilevel Monte Carlo method for estimating the expectation of cell-centered discretized random fields\" (arXiv:2311.06069)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A filtered multilevel Monte Carlo method for estimating the expectation of cell-centered discretized random fields"
+    authors:
+      - "Jérémy Briant"
+      - "Paul Mycek"
+      - "Mayeul Destouches"
+      - "Olivier Goux"
+      - "Serge Gratton"
+      - "Selime Gürol"
+      - "Ehouarn Simon"
+      - "Anthony T. Weaver"
+    id: "https://arxiv.org/abs/2311.06069"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.06069"
+    source_category: "arxiv"
+    arxiv: "2311.06069"
+    submitted_date: "2025-07-11"
+    updated_date: "2025-07-14"
+    doi: "10.1615/Int.J.UncertaintyQuantification.2025057754"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

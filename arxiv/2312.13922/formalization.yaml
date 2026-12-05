@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2312.13922"
+  description: "Lean 4 formalization of \"Convexity properties of sections of 1-symmetric bodies and Rademacher sums\" (arXiv:2312.13922)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Convexity properties of sections of 1-symmetric bodies and Rademacher sums"
+    authors:
+      - "Joseph Kalarickal"
+      - "David Rotunno"
+      - "Salil Singh"
+      - "Tomasz Tkocz"
+    id: "https://arxiv.org/abs/2312.13922"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2312.13922"
+    source_category: "arxiv"
+    arxiv: "2312.13922"
+    arxiv_version: "v3"
+    submitted_date: "2024-06-16"
+    updated_date: "2026-03-05"
+    venue: "Proc. Amer. Math. Soc. Ser. B 12 (2025), 187-196"
+    note: "source_tarball_sha256=d5d1cdc63e71b8bb67002a03bb9c8096a277f9210dacef56b18701a1e5ccf670"
+
+classification:
+  arxiv:
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

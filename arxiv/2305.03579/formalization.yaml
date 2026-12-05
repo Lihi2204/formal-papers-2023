@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2305.03579"
+  description: "Lean 4 formalization of \"Pseudo-Riemannian and Hessian Geometry Related to Monge-Amp\\`ere Structures\" (arXiv:2305.03579)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pseudo-Riemannian and Hessian Geometry Related to Monge-Amp\\`ere Structures"
+    authors:
+      - "Radek Suchánek"
+      - "Stanislav Hronek"
+    id: "https://arxiv.org/abs/2305.03579"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2305.03579"
+    source_category: "arxiv"
+    arxiv: "2305.03579"
+    doi: "10.5817/AM2022-5-329"
+    venue: "HRONEK, Stanislav and Radek SUCH\\'ANEK. PSEUDO-RIEMANNIAN AND HESSIAN GEOMETRY RELATED TO MONGE-AMPERE STRUCTURES. Archivum Mathematicum."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
